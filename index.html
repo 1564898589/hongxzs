@@ -8698,15 +8698,15 @@ var BAL={
      再按"这个人怕不怕你、信不信你"折算 —— 纸面规则不会自己投票。 */
   charterVoteBonus:0.18,
   /* ---------- 世界自主推演：官场大染缸 ----------
-     只推演地市级以上。位置越高、越有实权，越容易被围猎；
+     推演县处级及以上（乡镇不单列）。位置越高、越有实权，越容易被围猎；
      越贪越容易被盯上；也确有极少数人能从泥里抽身。 */
   npcCorruptRate:0.028,   /* 清官 NPC 每月被腐蚀的基础概率（乘 11 后按权重放大） */
   npcCorruptProbityLine:0.5,/* 操守高于这条线的人才算"清官"，才会被围猎 */
   npcCorruptStep:0.07,    /* 一次围猎掉多少操守 */
   npcCorruptRumor:0.35,   /* 还没烂透时，传出闲话的概率 */
-  npcRiskInvestFrom:68,   /* 风险越过这条线才开始被查 */
-  npcRiskInvestSpan:260,  /* 越线后每分风险折算的概率分母 */
-  npcRiskInvestCap:0.16,  /* 单人单月被查概率上限 */
+  npcRiskInvestFrom:60,   /* 风险越过这条线才开始被查 */
+  npcRiskInvestSpan:220,  /* 越线后每分风险折算的概率分母 */
+  npcRiskInvestCap:0.2,   /* 单人单月被查概率上限 */
   npcRepentProbity:0.34,  /* 烂到这个程度以下的人，才可能突然想收手 */
   npcRepentRate:0.05,     /* 每月收手的概率 */
   npcRepentStep:0.04,     /* 收手一次回升多少操守 */
@@ -46925,7 +46925,7 @@ function investigateTick(){
   var now=G.year*12+G.month;
   G.world.npcs.forEach(function(p){
     if(!p.alive||p.status!=="investigate")return;
-    if(!p.caseUntil)p.caseUntil=now+2;
+    if(!p.caseUntil)p.caseUntil=now+6+(strHash(p.id)%5);
     if(now<p.caseUntil)return;
     var r=new RNG(strHash(p.id)+G.year*13+G.month*7+11);
     var why=p.caseBy||"";
@@ -47260,7 +47260,11 @@ function livingTickYear(){
     var r=new RNG(strHash(p.id)+G.year*101+7);
     /* 企业主不是官：不提拔、不到龄退休、不被纪委谈话 —— 单走 HX.dyn.bizTick */
     if(p.biz){if(typeof HX!=="undefined"&&HX.dyn&&HX.dyn.bizTick)HX.dyn.bizTick(G,p,r,out);return;}
-    if(p.status==="investigate"){resolveInvestigation(p,r,out);return;}
+    if(p.status==="investigate"){
+      /* 结案时点由月度 investigateTick 按 caseUntil 掌握，年初这一遍只兜底没有期限的旧档 */
+      if(p.caseUntil&&G.year*12+G.month<p.caseUntil)return;
+      resolveInvestigation(p,r,out);return;
+    }
     if(p.status!=="active"){
       /* 0.93.136 退休/退场/出狱 NPC 自然衰老与离世：不再永久滞留百岁占名册 */
       if(p.age>=62)p.health=clamp(p.health-r.range(1,4),0,100);
@@ -49361,13 +49365,13 @@ function npcGovernTick(out){
   G.world.npcs.forEach(function(p){
     if(!p.alive||p.status!=="active")return;
     if(p.biz)return;   /* 企业主不参与官员的腐化推演 */
-    if(p.tier==="town"||p.tier==="county")return;   /* 只推演地市级以上，控制规模 */
+    if(p.tier==="town")return;   /* 县处级及以上纳入推演，乡镇不单列 */
     if(p.villain)return;   /* 反派不参与常规腐化推演（已是既定反派） */
     var rr=new RNG(strHash(p.id+"gov")+G.year*37+11);
     var prof=p.persona||{amb:.5,guile:.5,warm:.5,risk:.5};
     /* 腐化：位置越高、越有实权，越容易被围猎 */
     if(p.probity>BAL.npcCorruptProbityLine){
-      var tempt=BAL.npcCorruptRate*11*(0.55+prof.risk*0.9)*(p.tier==="state"?1.5:p.tier==="nation"?1.35:p.tier==="prov"?1.15:1);
+      var tempt=BAL.npcCorruptRate*11*(0.55+prof.risk*0.9)*(p.tier==="state"?1.5:p.tier==="nation"?1.35:p.tier==="prov"?1.15:p.tier==="county"?0.7:1);
       if(rr.chance(chance01(tempt))){
         p.probity=clamp(p.probity-BAL.npcCorruptStep,0.05,0.98);
         p.risk=clamp(p.risk+rr.range(3,9),0,98);
@@ -53218,15 +53222,81 @@ function topPowerScreenHtml(){
      ⑤ 带 name 的是大型更新，name 就是这一批的名号；不带的是补丁。
    ============================================================ */
 
-var GAME_VERSION="1.1.5";
-var GAME_BUILD="2026-12-29.145";
+var GAME_VERSION="1.1.6";
+var GAME_BUILD="2026-12-29.146";
 /* 正式版对外版本号：玩家界面、公告、手册与关于页统一读这一格。
    自 1.0.0 起 GAME_VERSION 与玩家可见版本号一致；1.0.0 之前的 0.93.x
    条目保留在 PATCHNOTES 里作为内部开发档案，不再进入任何玩家可见界面。 */
-var GAME_RELEASE="1.1.5";
+var GAME_RELEASE="1.1.6";
 function playerVersion(){ return (typeof GAME_RELEASE!=="undefined"&&GAME_RELEASE)?GAME_RELEASE:GAME_VERSION; }
 /* <ANNOUNCEMENT_DATA_BEGIN> */
 var HX_ANNOUNCEMENTS=[
+  {
+    "id": "RL-1.1.6-20261229",
+    "version": "1.1.6",
+    "title": "《红线之上》1.1.6 版本更新说明",
+    "category": "update",
+    "date": "2026-12-29",
+    "summary": "违纪违法的干部从接受调查、查处、判决到服刑、释放都有真实人物、正式通报与法治报道，旧存档自动补齐后续司法流程，全国干部名录列出十个真实岗位。",
+    "pinned": false,
+    "published": true,
+    "isNew": true,
+    "important": false,
+    "saveCompat": {
+      "status": "compatible",
+      "label": "存档兼容性说明",
+      "text": "本次更新与 1.0.0 至 1.1.5 正式版存档兼容，可继续读取原有存档。"
+    },
+    "body": [
+      {
+        "quote": "各位玩家：\n感谢大家体验《红线之上》。本次更新把干部违纪违法的完整司法链条补全了：接受调查、查处、判决、服刑、释放都有真实人物、正式通报与法治报道，旧存档里已经查处的干部会接上后续流程，全国干部名录也补齐了岗位，具体内容如下。"
+      },
+      {
+        "h": "一、新增内容"
+      },
+      {
+        "list": [
+          "干部违纪违法的完整司法链条：接受审查调查、免职或党纪政务处分、移送检察机关、起诉、开庭审理、一审宣判（判决尚未生效）、判决生效交付执行、服刑、刑满释放；证据不足的予以不起诉并澄清。相关干部按真实状态归档。",
+          "案件通报与法治报道：调查、处分、移送、宣判、交付执行、刑满释放都会生成正式通报与新闻稿，人物档案里内嵌本人在册的纪律通报全文。",
+          "旧存档自动补齐：已经查处但只有调查与免职记录的干部，载入后按各自时间陆续接上后续司法流程与通报。",
+          "全国干部名录：省、市、县、镇各列出十个真实岗位。"
+        ]
+      },
+      {
+        "h": "二、系统优化"
+      },
+      {
+        "list": [
+          "人物状态筛选「接受调查、已查处、已被判决、服刑中、已出狱」各档都能筛到真实人物，不再只有已查处一档。",
+          "接受调查的期限按 6–10 个月掌握，一审判决到生效交付执行留出 12 个月的判决在档期。",
+          "县处级及以上干部都纳入腐化与查处推演。"
+        ]
+      },
+      {
+        "h": "三、问题修复"
+      },
+      {
+        "list": [
+          "已故或已被查处干部的档案状态与实际不符的问题。",
+          "已查处干部的免职、判决、服刑、释放记录不完整、通报缺失的问题。"
+        ]
+      },
+      {
+        "h": "四、其他调整"
+      },
+      {
+        "list": [
+          "版本升至 1.1.6。"
+        ]
+      },
+      {
+        "h": "五、存档兼容性说明"
+      },
+      {
+        "p": "本次更新与 1.0.0 至 1.1.5 正式版存档兼容，可继续读取原有存档。"
+      }
+    ]
+  },
   {
     "id": "RL-1.1.5-20261229",
     "version": "1.1.5",
@@ -54665,6 +54735,26 @@ function playerNotes(){ return (window.HX&&HX.announce)?HX.announce.legacyNotes(
 
 /* kind: new 新增 / fix 修复 / tune 调整 */
 var PATCHNOTES=[
+  {v:"1.1.6",date:"2026-12-29",
+   lead: "违纪违法的干部不再只有「已查处」一档：从接受调查到判决、服刑、释放，每一步都有真实人物、正式通报与法治报道；旧存档里已经查处的人会接上后续司法流程；全国干部名录地市一屏十个真实岗位。",
+   groups:[
+    {kind:"new",items:[
+      "干部违纪违法的完整司法链条：接受审查调查、免职或党纪政务处分、移送检察机关、起诉、开庭审理、一审宣判（判决尚未生效）、判决生效交付执行、服刑、刑满释放；证据不足的予以不起诉并澄清。相关干部按真实状态归档。",
+      "案件通报与法治报道：调查、处分、移送、宣判、交付执行、刑满释放都会生成正式通报与新闻稿，人物档案里内嵌本人在册的纪律通报全文。",
+      "旧存档自动补齐：已经查处但只有调查与免职记录的干部，载入后按各自时间陆续接上后续司法流程与通报。",
+      "全国干部名录：省、市、县、镇各列出十个真实岗位。"
+    ]},
+    {kind:"tune",items:[
+      "人物状态筛选「接受调查、已查处、已被判决、服刑中、已出狱」各档都能筛到真实人物，不再只有已查处一档。",
+      "接受调查的期限按 6–10 个月掌握，一审判决到生效交付执行留出 12 个月的判决在档期。",
+      "县处级及以上干部都纳入腐化与查处推演。",
+      "版本升至 1.1.6。"
+    ]},
+    {kind:"fix",items:[
+      "已故或已被查处干部的档案状态与实际不符的问题。",
+      "已查处干部的免职、判决、服刑、释放记录不完整、通报缺失的问题。"
+    ]}
+   ]},
   {v:"1.1.5",date:"2026-12-29",
    lead: "几条来路补上了自己的事：工薪、农家、教师、经商、市直机关出身的人从报到那几年起各有各的场面；月结档也有人上门了，旧人名册清理时档案上记着的事不再跟着消失。",
    groups:[
@@ -101827,13 +101917,51 @@ function letterDocStep(delta){
       paras.push("复核认为：对" + n.name + "的原处理存在偏差，应当予以纠正。相关材料的整理与移交工作已经完成。");
       decision.push("经研究决定：撤销对" + n.name + "的原处理结论，予以澄清，恢复名誉；有关待遇按规定落实。");
       follow.push("原处理期间形成的材料按规定归档保留备查。");
+    } else if (stage === "convicted" || stage === "jailed" || stage === "released") {
+      var GA = (window.G && window.G.worldArc) || null;
+      var arcR = (GA && GA.people) ? GA.people[n.id] : null;
+      var js = (arcR && arcR.judicial) || [];
+      var det = "", mCr = null, jj, e;
+      for (jj = 0; jj < js.length; jj++) {
+        e = js[jj]; if (e && e.stage === "convicted") { det = String(e.detail || ""); mCr = /以(.+?)判处有期徒刑(\d+)年/.exec(det); }
+      }
+      if (!det) for (jj = js.length - 1; jj >= 0; jj--) {
+        e = js[jj]; if (!e) continue;
+        var mm = /以(.+?)判处有期徒刑(\d+)年/.exec(String(e.detail || ""));
+        if (mm) { det = String(e.detail || ""); mCr = mm; break; }
+      }
+      if (!det) for (jj = js.length - 1; jj >= 0; jj--) {
+        e = js[jj];
+        if (e && (e.stage === "verdict_eff" || e.stage === "serving" || e.stage === "released")) { det = String(e.detail || ""); break; }
+      }
+      var crimeT = mCr ? mCr[1] : ((arcR && arcR.crimeType) || "职务犯罪");
+      var yrsT = mCr ? mCr[2] : ((arcR && (arcR.sentenceYears || (arcR.jail && arcR.jail.years))) || "");
+      if (stage === "convicted") {
+        title = "关于" + n.name + "一审宣判情况的通报";
+        paras.push(n.name + "，" + (office || "原任" + (n.title || "有关职务")) + "。");
+        paras.push("经法院依法审理，" + (det || ("一审公开宣判：以" + crimeT + "判处有期徒刑" + yrsT + "年，并处罚金。")));
+        decision.push("一审以" + crimeT + "判处" + n.name + "有期徒刑" + yrsT + "年，并处罚金。判决尚未生效，依法可以提出上诉。");
+        follow.push("判决生效后，有关执行情况按规定另行通报。");
+      } else if (stage === "jailed") {
+        title = "关于" + n.name + "判决生效交付执行的通报";
+        paras.push(n.name + "，" + (office || "原任" + (n.title || "有关职务")) + "。");
+        paras.push("判决生效后，" + n.name + "已被依法交付执行。");
+        decision.push("罪犯" + n.name + "因" + crimeT + "被判处有期徒刑" + yrsT + "年，刑期自判决执行之日起计算。");
+        follow.push("服刑期间，其原任职务待遇按有关规定处理。");
+      } else {
+        title = "关于" + n.name + "刑满释放情况的通报";
+        paras.push(n.name + "，" + (office || "原任" + (n.title || "有关职务")) + "。");
+        paras.push("经执行机关确认，" + n.name + "服刑期满，已被依法释放。");
+        decision.push("罪犯" + n.name + "服刑期满，依法释放，相关司法记录依法留存。");
+        follow.push("回到社会后，按有关规定接受社区矫正与帮教管理。");
+      }
     } else return null;
 
     var body = paras.join("\n") + "\n" + decision.join("\n");
     return {
       subjectId: n.id, subjectName: n.name, stage: stage,
       org: orgFor(n), title: title, paras: paras, decision: decision, follow: follow,
-      stampText: stage === "rehab" ? "复核结论" : (stage === "removed" ? "处理决定" : "立案审查"),
+      stampText: stage === "rehab" ? "复核结论" : stage === "removed" ? "处理决定" : stage === "convicted" ? "一审宣判" : stage === "jailed" ? "交付执行" : stage === "released" ? "刑满释放" : "立案审查",
       secret: stage === "investigate" ? "内部" : "公开",
       body: body, when: when
     };
@@ -101875,18 +102003,32 @@ function letterDocStep(delta){
   }
 
   /* ---------- render 扫描：状态变更 → 通报 ---------- */
-  function stageFor(n, R) {
-    if (n.alive === false) return null;
-    if (n.status === "investigate") return "investigate";
-    if (n.status === "removed") return "removed";
+  function isNpcActiveLike(n) {
+    return n.alive !== false && n.status === "active";
+  }
+  function judicialHas(n, stages) {
+    try {
+      var GA = window.G && window.G.worldArc;
+      var r = GA && GA.people ? GA.people[n.id] : null;
+      var js = (r && r.judicial) || [];
+      for (var i = 0; i < js.length; i++) if (js[i] && stages.indexOf(js[i].stage) >= 0) return true;
+    } catch (e) {}
+    return false;
+  }
+  /* 当前状态对应的完整通报链：走到后段的人，前面缺的环节按司法履历补齐 */
+  function noticeStagesFor(n, R) {
+    if (n.alive === false) return [];
+    var cur = n.status, inv = judicialHas(n, ["investigate", "suspend"]);
+    if (cur === "investigate") return ["investigate"];
+    if (cur === "removed") return inv ? ["investigate", "removed"] : ["removed"];
+    if (cur === "convicted") return inv ? ["investigate", "removed", "convicted"] : ["removed", "convicted"];
+    if (cur === "jailed") return inv ? ["investigate", "removed", "convicted", "jailed"] : ["removed", "convicted", "jailed"];
+    if (cur === "released") return inv ? ["investigate", "removed", "convicted", "jailed", "released"] : ["removed", "convicted", "jailed", "released"];
     /* 平反：曾有撤职通报、人已恢复现任 —— 即复核结论公告 */
     if (isNpcActiveLike(n) && caseKeysOf(R, n.id).some(function (k) {
       return R.byCase[k] && R.byCase[k].stage === "removed";
-    })) return "rehab";
-    return null;
-  }
-  function isNpcActiveLike(n) {
-    return n.alive !== false && n.status === "active";
+    })) return ["rehab"];
+    return [];
   }
   function hxNoticeSweep() {
     var G = window.G;
@@ -101894,12 +102036,14 @@ function letterDocStep(delta){
     var R = ensureRegistry(); if (!R) return;
     G.world.npcs.forEach(function (n) {
       if (!n || !n.id) return;
-      var stage = stageFor(n, R);
-      if (!stage) return;
-      var key = n.id + "|" + stage;
-      if (R.byCase[key]) return;
-      var rec = buildNpcNotice(n, stage);
-      if (rec) publish(key, rec);
+      var stages = noticeStagesFor(n, R);
+      if (!stages.length) return;
+      stages.forEach(function (stage) {
+        var key = n.id + "|" + stage;
+        if (R.byCase[key]) return;
+        var rec = buildNpcNotice(n, stage);
+        if (rec) publish(key, rec);
+      });
     });
   }
 
@@ -154801,8 +154945,7 @@ function meetOrdersCardHtml(){
     if (!rec.born) rec.born = Math.max(1890, now - fin(p.age, 45));
     if (p.alive === false) {
       rec.alive = false;
-      if (rec.status !== "dead") { if (rec.status !== "jailed" && rec.status !== "released") rec.status = "dead"; }
-      if (!rec.jail && rec.status === "dead" && p.status === "dead") rec.status = "dead";
+      if (rec.status !== "dead") rec.status = "dead";
     } else if (p.status) {
       if (rec.status === "convicted" && p.status === "removed") { /* keep convicted until verdict */ }
       else if (rec.status === "jailed" && p.status === "removed") { /* keep jailed */ }
@@ -155608,7 +155751,7 @@ function meetOrdersCardHtml(){
       try { var ids = makeObituary(G, rec, p, imp); if (ids && ids.length) rec.obitNews = ids; } catch (e) { }
     }
     /* 若 p 已是已故，补齐前后字段 */
-    if (p) { p.alive = false; if (p.status !== "dead" && !p.status) p.status = "dead"; }
+    if (p) { p.alive = false; p.status = "dead"; }
     return rec;
   }
   function onDeath(p) {
@@ -155653,13 +155796,140 @@ function meetOrdersCardHtml(){
     }
     return "";
   }
+  var CRIME_POOL = ["受贿罪", "贪污罪", "挪用公款罪", "滥用职权罪", "玩忽职守罪", "私分国有资产罪", "巨额财产来源不明罪", "行贿罪", "徇私枉法罪"];
+  function crimeOf(id, y) { return CRIME_POOL[h32(id + "|crime" + y) % CRIME_POOL.length]; }
+  function sentenceOf(id, y) { return 2 + (h32(id + "|yr" + y) % 13); }
+  function caseOrg(rec, np) {
+    var tier = (np && np.tier) || rec.tier || "";
+    if (tier === "state" || tier === "nation" || tier === "center") return "中央监察委员会";
+    var rg = String((np && (np.jur || np.place)) || rec.region || "").trim();
+    if (rg) return rg + "监察委员会";
+    return tier === "prov" ? "省监察委员会" : tier === "city" ? "市监察委员会" : tier === "county" ? "县监察委员会" : tier === "town" ? "镇监察委员会" : "有关监察机关";
+  }
+  var CASE_NEWS_STAGE = { investigate: 1, discipline: 1, transfer_justice: 1, convicted: 1, released: 1, acquitted: 1 };
+  function caseNews(G, rec, stage, ent, opt) {
+    if (!G || !rec || rec.cat !== "official") return null;
+    if (!CASE_NEWS_STAGE[stage]) return null;
+    if (opt && opt.silent) return null;
+    var N = root.HX && root.HX.news;
+    if (!N || typeof N.add !== "function") return null;
+    var key = "case:" + rec.id + ":" + stage + ":" + ent.y;
+    try {
+      var items = (G.news && G.news.items) || [];
+      for (var i = 0; i < items.length; i++) { if (items[i] && items[i].eventKey === key) return null; }
+    } catch (e) { }
+    var np = null; try { np = typeof root.findNpc === "function" ? root.findNpc(rec.id) : null; } catch (e) { }
+    var name = rec.name || (np && np.name) || "某干部";
+    var org = caseOrg(rec, np);
+    var office = rec.title || (np && np.title) || "";
+    var where = (np && (np.jur || np.place)) || rec.region || "";
+    var tier = (np && np.tier) || rec.tier || "";
+    var ry = Math.max(1, fin(G.year, 1) - Math.max(0, ay() - fin(ent.y, ay())));
+    var rm = fin(ent.m, fin(G.month, 1));
+    var crime = (opt && opt.crime) || rec.crimeType || crimeOf(rec.id, ent.y || ay());
+    var yrs = (opt && opt.years) || rec.sentenceYears || sentenceOf(rec.id, ent.y || ay());
+    var imp = (tier === "state" || tier === "nation" || tier === "prov") ? 3 : (tier === "city" ? 2 : 1);
+    var title, sub, body;
+    if (stage === "investigate") {
+      title = org + "通报：" + name + "接受纪律审查和监察调查";
+      sub = "涉嫌严重违纪违法，正接受纪律审查和监察调查";
+      body = ["据" + org + "消息，" + (where ? where : "") + (office ? "原任" + office : "干部") + name + "涉嫌严重违纪违法，目前正接受纪律审查和监察调查。",
+        "通报称，对" + name + "的有关问题，将依规依纪依法作出处理，调查结果适时向社会公布。"];
+    } else if (stage === "discipline") {
+      title = org + "通报：" + name + "受到党纪政务处分";
+      sub = "经查存在违纪问题";
+      body = ["据" + org + "通报，经查，" + name + "存在违纪问题。",
+        "依据有关规定，决定给予" + name + "党纪政务处分。"];
+    } else if (stage === "transfer_justice") {
+      title = org + "通报：" + name + "涉嫌犯罪问题移送检察机关依法审查起诉";
+      sub = "涉嫌犯罪问题已移送司法机关依法处理";
+      body = ["据" + org + "消息，" + name + "严重违纪违法，其涉嫌犯罪问题已移送检察机关依法审查起诉。",
+        "是否构成犯罪，由司法机关依法认定。"];
+    } else if (stage === "convicted") {
+      title = name + "职务犯罪案一审宣判：以" + crime + "判处有期徒刑" + yrs + "年";
+      sub = "一审判决尚未生效，依法可以提出上诉";
+      body = ["据司法机关消息，" + name + "涉嫌职务犯罪一案一审公开宣判，以" + crime + "判处其有期徒刑" + yrs + "年，并处罚金。",
+        "一审判决尚未生效，依法可以提出上诉。"];
+    } else if (stage === "released") {
+      title = name + "刑满释放";
+      sub = "服刑期满，依法释放";
+      body = ["据司法机关消息，" + name + "服刑期满，已被依法释放。", "相关司法记录依法留存。"];
+    } else if (stage === "acquitted") {
+      title = org + "通报：" + name + "经审查不予起诉并予以澄清";
+      sub = "相关指控证据不足，决定不起诉";
+      body = ["据" + org + "通报，经依法审查，对" + name + "的相关指控证据不足，决定不予起诉。",
+        "有关方面已公开予以澄清，相关记录按规定处理。"];
+    }
+    return N.add(G, {
+      cat: "legal", title: title, sub: sub, body: body, outlet: "zsrb", src: "tonggao",
+      year: ry, month: rm, place: where, people: [rec.id],
+      related: { cat: "legal" }, eventKey: key,
+      facts: [{ k: "通报机关", v: org }, { k: "涉及人员", v: name }, { k: "当前阶段", v: ent.label || stage }],
+      importance: imp, ticker: false
+    });
+  }
   function schedule(G, id, stage, due, opt) {
     var A = ensure(G); if (!A) return;
     A.pending = A.pending || [];
     for (var i = 0; i < A.pending.length; i++) {
       var x = A.pending[i]; if (x && x.id === id && x.stage === stage && Math.abs(fin(x.due, 0) - due) < 1) return;
     }
-    A.pending.push({ id: id, stage: stage, due: due, noRelease: !!(opt && opt.noRelease) });
+    opt = opt || {};
+    A.pending.push({ id: id, stage: stage, due: due, noRelease: !!opt.noRelease, crime: opt.crime || "", years: fin(opt.years, 0), silent: !!opt.silent });
+  }
+  /* 查处后续：按风险与清廉度定是否移送司法，并排好整套司法流程的时间表 */
+  function beginAftermath(G, p, rec, cold) {
+    if (!G || !rec) return false;
+    var id = rec.id;
+    var y = ay();
+    var risk = fin(p && p.risk, 62), prob = fin(p && p.probity, 0.55);
+    var willCourt = h01(id + "|court|" + y) < clamp(0.34 + risk / 220 + (1 - prob) * 0.35, 0.28, 0.88);
+    if (!(rec.judicial || []).some(function (j) { return j && j.stage === "removed"; })) judicial(id, "removed", { src: "纪检监察机关通报", silent: true });
+    var crime = crimeOf(id, y), yrs = sentenceOf(id, y);
+    var base = ms() + (cold ? (1 + (h32(id + "|cold") % 12)) : 0);
+    if (willCourt) {
+      schedule(G, id, "transfer_justice", base + 2, { crime: crime, years: yrs });
+      schedule(G, id, "sue", base + 4, { crime: crime, years: yrs, silent: true });
+      schedule(G, id, "trial", base + 6, { crime: crime, years: yrs, silent: true });
+      schedule(G, id, "convicted", base + 9, { crime: crime, years: yrs });
+      schedule(G, id, "verdict_eff", base + 21, { crime: crime, years: yrs, silent: true });
+    } else {
+      schedule(G, id, "discipline", base + 1, { crime: crime, years: yrs });
+    }
+    return willCourt;
+  }
+  /* 状态一致性：绕过 startInvestigation/判例回写直接改的状态，补记司法履历并接上后续 */
+  function sweepCases(G) {
+    G = G || G_(); if (!G) return 0;
+    var A = ensure(G); if (!A) return 0;
+    var npcs = (G.world && G.world.npcs) || [];
+    var n = 0;
+    npcs.forEach(function (p) {
+      if (!p || !p.id || p.hist || !p.alive) return;
+      var rec = A.people[p.id]; if (!rec || rec.cat !== "official") return;
+      try {
+        if (p.status === "investigate") {
+          if (!(rec.judicial || []).some(function (j) { return j && j.stage === "investigate"; })) {
+            syncNpc(p, G); judicial(p.id, "investigate", { src: "纪检监察机关通报" }); n++;
+          }
+        } else if (p.status === "removed") {
+          var js = rec.judicial || [];
+          if (!js.some(function (j) { return j && (j.stage === "removed" || j.stage === "discipline"); })) {
+            syncNpc(p, G); judicial(p.id, "removed", { src: "纪检监察机关通报", silent: true }); n++;
+            js = rec.judicial || [];
+          }
+          var done = js.some(function (j) { return j && (j.stage === "discipline" || j.stage === "transfer_justice" || j.stage === "sue" || j.stage === "convicted" || j.stage === "acquitted" || j.stage === "released"); });
+          var pend = (A.pending || []).some(function (x) { return x && x.id === p.id; });
+          if (!done && !pend) { beginAftermath(G, p, rec, true); n++; }
+        } else if (p.status === "convicted" || p.status === "jailed" || p.status === "released") {
+          syncNpc(p, G);
+          if (!(rec.judicial || []).some(function (j) { return j && j.stage === "convicted"; })) { judicial(p.id, "convicted", { src: "司法机关通报" }); n++; }
+          if (p.status !== "convicted" && !(rec.judicial || []).some(function (j) { return j && (j.stage === "verdict_eff" || j.stage === "serving"); })) { judicial(p.id, "verdict_eff", { src: "司法机关通报" }); n++; }
+          if (p.status === "released" && !(rec.judicial || []).some(function (j) { return j && j.stage === "released"; })) { judicial(p.id, "released", { src: "司法机关通报" }); n++; }
+        }
+      } catch (e) { }
+    });
+    return n;
   }
   function judicial(id, stage, opt) {
     opt = opt || {};
@@ -155671,6 +155941,7 @@ function meetOrdersCardHtml(){
       if (n0) rec = syncNpc(n0, G);
     }
     if (!rec) return null;
+    if (rec.alive === false) return null;
     var S = ST_J[stage]; if (!S) return null;
     var y = fin(opt.year, ay()), m = fin(opt.month, fin(G.month, 1));
     rec.judicial = rec.judicial || [];
@@ -155678,9 +155949,10 @@ function meetOrdersCardHtml(){
       var jx = rec.judicial[i];
       if (jx.stage === stage && jx.y === y && fin(jx.m, 0) === m) return jx;
     }
-    var years = opt.years ? Math.round(opt.years) : (rec.sentenceYears || (3 + (h32(id + "|yr" + y) % 8)));
+    var years = opt.years ? Math.round(opt.years) : (rec.sentenceYears || sentenceOf(id, y));
     if (stage === "convicted") rec.sentenceYears = years;
-    var crime = opt.crime || ["受贿罪", "滥用职权罪", "贪污罪", "私分国有资产罪"][h32(id + "|crime" + y) % 4];
+    var crime = opt.crime || rec.crimeType || crimeOf(id, y);
+    if (stage === "transfer_justice" || stage === "convicted") rec.crimeType = crime;
     var detail = stageDetail(stage, years, crime);
     var ent = { y: y, m: m, stage: stage, label: S.n, detail: detail, src: opt.src || "官方通报", vis: "public" };
     rec.judicial.push(ent);
@@ -155708,6 +155980,7 @@ function meetOrdersCardHtml(){
       addEvent(rec, { y: y, m: m, type: "acquitted", title: "不予起诉·澄清", detail: "经依法审查，相关指控证据不足，决定不起诉并予以澄清。", src: "司法机关通报" });
     }
     addEvent(rec, { y: y, m: m, type: "judicial", title: S.n, detail: detail, src: ent.src });
+    try { caseNews(G, rec, stage, ent, opt); } catch (e) { }
     return ent;
   }
   function tickDue(G) {
@@ -155720,7 +155993,7 @@ function meetOrdersCardHtml(){
     });
     A.pending = keep;
     due.sort(function (a, b) { return fin(a.due, 0) - fin(b.due, 0); });
-    due.forEach(function (x) { try { judicial(x.id, x.stage, { auto: true, year: ay(), month: fin(G.month, 1), noRelease: !!x.noRelease }); } catch (e) { } });
+    due.forEach(function (x) { try { judicial(x.id, x.stage, { auto: true, year: ay(), month: fin(G.month, 1), noRelease: !!x.noRelease, crime: x.crime || "", years: x.years || 0, silent: !!x.silent }); } catch (e) { } });
     return due.length;
   }
 
@@ -155730,6 +156003,7 @@ function meetOrdersCardHtml(){
     var A = syncAll(G); if (!A) return;
     var y = ay();
     try { tickDue(G); } catch (e) { }
+    try { sweepCases(G); } catch (e) { }
     Object.keys(A.people).forEach(function (id) {
       var rec = A.people[id]; if (!rec) return;
       if (rec.cat === "official" && rec.alive !== false && rec.status === "retire") {
@@ -155988,6 +156262,14 @@ function meetOrdersCardHtml(){
         }).join("") + '</ul>'
         + '<div class="wa-note">判决生效前仅记「涉嫌 / 接受调查 / 被起诉 / 开庭审理 / 一审判决（未生效）」，不作有罪推定；生效后记服刑与出狱，司法记录永久留存。</div></div>';
     }
+    try {
+      var nrecs = (root.HX_NOTICE && root.HX_NOTICE.forSubject) ? root.HX_NOTICE.forSubject(rec.id) : [];
+      if (nrecs && nrecs.length) {
+        h += '<div class="wa-sec"><h3>纪律通报（' + nrecs.length + ' 件）</h3>'
+          + nrecs.map(function (nr) { try { return root.HX_NOTICE.noticeHtml(nr, true); } catch (e) { return ""; } }).join("")
+          + '</div>';
+      }
+    } catch (e) { }
     var evs = (rec.events || []).slice().sort(function (a, b) { return (a.y - b.y) || ((a.m || 0) - (b.m || 0)); });
     h += '<div class="wa-sec"><h3>生平大事记（' + evs.length + ' 条）</h3>';
     if (evs.length) {
@@ -156061,15 +156343,15 @@ function meetOrdersCardHtml(){
     var row = local && G.juris && G.juris[tier] && G.juris[tier].list.find(function (r) { return r.name === place; });
     var chief = row && root.findNpc(row.chiefId);
     var titles = {
-      prov: ["省委书记", "省长", "发展事务负责人", "公共服务负责人"],
-      city: ["市委书记", "市长", "财政负责人", "公共服务负责人"],
-      county: [root.countyBossTitle(place), "县区政府负责人", "财政负责人", "公共服务负责人"],
-      town: ["乡镇主要负责人", "民生事务负责人", "基层服务负责人"]
+      prov: ["省委书记", "省长", "省委副书记", "纪委书记", "组织部长", "宣传部长", "政法委书记", "常务副省长", "财政厅长", "公安厅长"],
+      city: ["市委书记", "市长", "市委副书记", "纪委书记", "组织部长", "宣传部长", "政法委书记", "常务副市长", "财政局长", "公安局长"],
+      county: [root.countyBossTitle(place), "县长", "县委副书记", "纪委书记", "组织部长", "宣传部长", "政法委书记", "常务副县长", "财政局长", "公安局长"],
+      town: ["镇党委书记", "镇长", "副书记", "纪委书记", "副镇长", "组织委员", "宣传委员", "财政所所长", "派出所所长", "便民服务中心主任"]
     }[tier];
     return titles.map(function (title, i) {
       if (i === 0 && chief) return chief;
       var known = local && (G.world && G.world.npcs || []).find(function (n) {
-        return !n.hist && n.status === "active" && n.alive !== false && n.tier === tier && n.title === title && (n.jur === place || n.place === place);
+        return !n.hist && n.alive !== false && n.tier === tier && n.title === title && (n.jur === place || n.place === place);
       });
       if (known) return known;
       var id = "registry:" + path.join("/") + "/" + i;
@@ -156365,8 +156647,11 @@ function meetOrdersCardHtml(){
       var p = args[0]; if (!p || !p.id) return; var G = G_(); if (!G) return;
       try {
         var A = ensure(G); var rec = A.people[p.id] || syncNpc(p, G); if (!rec) return;
-        if (p.status === "removed") judicial(p.id, "removed", { src: "纪检监察机关通报" });
-        else {
+        if (p.status === "removed") {
+          beginAftermath(G, p, rec, false);
+        } else if (rec.judicial && rec.judicial.length) {
+          judicial(p.id, "acquitted", { src: "纪检监察机关通报" });
+        } else {
           if (rec.status === "investigate") rec.status = "active";
           addEvent(rec, { y: ay(), m: fin(G.month, 1), type: "life", title: "组织结论", detail: "接受审查后，有关问题已作结论，恢复正常工作。", src: "组织通报" });
         }
@@ -156378,12 +156663,15 @@ function meetOrdersCardHtml(){
       try {
         var A = ensure(G); syncNpc(p, G);
         if (how === "court") {
-          judicial(p.id, "transfer_justice", { src: "纪检监察机关通报" });
+          var recC = A.people[p.id];
+          var yC = ay(), crimeC = crimeOf(p.id, yC), yrsC = sentenceOf(p.id, yC);
+          if (recC && !(recC.judicial || []).some(function (j) { return j && j.stage === "removed"; })) judicial(p.id, "removed", { src: "纪检监察机关通报", silent: true });
+          judicial(p.id, "transfer_justice", { src: "纪检监察机关通报", crime: crimeC, years: yrsC });
           var now = ms();
-          schedule(G, p.id, "sue", now + 2, {});
-          schedule(G, p.id, "trial", now + 3, {});
-          schedule(G, p.id, "convicted", now + 5, {});
-          schedule(G, p.id, "verdict_eff", now + 7, {});
+          schedule(G, p.id, "sue", now + 2, { crime: crimeC, years: yrsC, silent: true });
+          schedule(G, p.id, "trial", now + 3, { crime: crimeC, years: yrsC, silent: true });
+          schedule(G, p.id, "convicted", now + 5, { crime: crimeC, years: yrsC });
+          schedule(G, p.id, "verdict_eff", now + 17, { crime: crimeC, years: yrsC, silent: true });
         } else if (how === "disc") {
           judicial(p.id, "discipline", { src: "纪检监察机关通报" });
         } else if (how === "wrong") {
@@ -156392,6 +156680,7 @@ function meetOrdersCardHtml(){
         }
       } catch (e) { }
     }, "_waCase");
+    wrap("render", function () { var G = G_(); if (G) { try { sweepCases(G); } catch (e) { } } }, "_waRender");
     wrap("startOfMonth", function () { var G = G_(); if (G) { try { tickDue(G); } catch (e) { } } }, "_waStartOfMonth");
     wrapBefore("yearEnd", function () { var G = G_(); if (G) { try { tickDue(G); } catch (e) { } } }, "_waYearTick");
     wrap("yearEnd", function () { var G = G_(); if (G) { try { annualArchive(G); } catch (e) { } } }, "_waYear");
