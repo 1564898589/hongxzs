@@ -5536,7 +5536,7 @@ table.rank tr.me td:first-child{box-shadow:inset 3px 0 0 var(--brand);}
     <div class="hx-boot-bar" aria-hidden="true"><i></i></div>
     <div class="hx-boot-tip">正在展开卷宗…</div>
     <button class="hx-boot-retry" type="button" onclick="location.reload()">加载较慢？点这里刷新</button>
-    <a class="hx-boot-mirror" id="hxBootMirror" href="https://gcore.jsdelivr.net/gh/1564898589/RedLineAbove@v1.0.9/index.html" rel="noopener">换用国内镜像线路</a>
+    <a class="hx-boot-mirror" id="hxBootMirror" href="https://gcore.jsdelivr.net/gh/1564898589/RedLineAbove@v1.1.0/index.html" rel="noopener">换用国内镜像线路</a>
   </div>
 </div></div>
 <script id="hx-boot-guard">
@@ -6583,6 +6583,17 @@ function originBandOf(k){
   var n=originNode(k||(G?G.origin:""));
   if(n&&n.band==="city")return "city";
   return (n&&n.band==="county")?"county":"town";
+}
+/* 玩家现在站的这一级（本级）。职级表按「镇→县→市→省」这条线写，但一级科员
+   报到那一格不在这条线上：人在市直机关就是地市级，在县直就是县市级，在镇大院才是乡镇；
+   之后每次提拔回到职级表。榜、预算、社情、会名、身边人、项目与发文的「本级」都读它。 */
+function postTier(rank){
+  var r=(rank===undefined||rank===null)?((typeof G!=="undefined"&&G&&G.rank)?G.rank:0):rank;
+  if(!r&&typeof G!=="undefined"&&G&&G.origin){
+    var b=originBandOf(G.origin);
+    if(b==="city"||b==="county")return b;
+  }
+  return (typeof ROLES!=="undefined"&&ROLES[r])?ROLES[r].tier:"town";
 }
 /* 出生地（WORLD 字段）变化后，重算所有职务的单位名，
    并把乡镇、县这两级的班子表按实际建制换算（见 _p10.txt 的 rebuildTownTables / rebuildCountyTables） */
@@ -10059,7 +10070,7 @@ function personWord(p,kind,tier){
     if(stranger)return "不曾照面";
     return fin(G.hidden.discipline,0)<=25?"对你没有成见":"在看着你";
   }
-  if(stranger)return tier!==ROLES[G.rank].tier?"隔着一层，不认得你":"不认得你";
+  if(stranger)return tier!==postTier()?"隔着一层，不认得你":"不认得你";
   var mine=(typeof curTrackKey==="function")?curTrackKey():null;
   if(mine&&p.amb&&p.amb.track===mine)return "同一条线上的人";
   return "共过事";
@@ -10349,7 +10360,7 @@ function optionFieldRows(c,target){
      它要回答的是"同样分数的人，谁更可能被想到"。 */
 var PROMO_INPUTS=[
   {k:"office", n:"当前职位",w:0,
-   get:function(){return titleOf(G.rank)+"（"+TIER_NAME[ROLES[G.rank].tier]+"）";},
+   get:function(){return titleOf(G.rank)+"（"+TIER_NAME[postTier()]+"）";},
    d:"下一级有没有你的位子，先看这一级是什么岗位。"},
   {k:"dept",   n:"部门经历",w:1.6,
    d:"只在一条口上干过，和在县里、口上、机关各待过几年，是两种人。",
@@ -10593,7 +10604,7 @@ function promoFallName(k){
 }
 /* 这一次没上去，最可能走向哪一种？判据全部来自真实状态。 */
 function promoFailBranch(d,au){
-  var tier=ROLES[G.rank].tier;
+  var tier=postTier();
   var sev=(G.facts||[]).filter(function(f){return f.kind==="severe";}).length;
   var heat=(fin(G.hidden.discipline,0)+fin(G.hidden.audit,0))/2;
   if(d&&d.action==="demote")return "riskloss";
@@ -10642,7 +10653,7 @@ function promoFallStep(d){
 }
 /* 转入其他部门：同级换一个口，路线与考核口径跟着换（真改状态） */
 function crossDeptTransfer(){
-  if(ROLES[G.rank].tier==="nation"&&G.ministry){
+  if(postTier()==="nation"&&G.ministry){
     var r=new RNG(G.seed+G.year*131+7);
     var pool=DEPTS.filter(function(x){return x.k!==(G.dept||G.ministry.k);});
     if(!pool.length)return;
@@ -10998,7 +11009,7 @@ function ceremonyHistoryLine(){
    所以按层级列出各层才打开的信息渠道（属地台账 / 会议纪要 / 巡视反馈 /
    部委报送 / 内参 / 外交简报）。升上去才看得见的，才算新增。 */
 function visibleInfoAt(rank){
-  var tier=(ROLES[rank]||ROLES[ROLES.length-1]).tier;
+  var tier=ROLES[rank]?postTier(rank):ROLES[ROLES.length-1].tier;
   var i=TIER_ORDER.indexOf(tier);
   var out=[];
   if(i>=0)out.push("本级属地台账（民生 / 环境 / 安全 / 债务 / 信访 / 舆情）");
@@ -13529,7 +13540,7 @@ var MEETINGS={
      deleg：代表团名单池；holdTitle：谁压得住这场会。 */
   parlia:{key:"parlia",name:"地方议会会议",hostName:"议长",size:[9,14],agendaN:[2,3],
     hostTag:"boss",energy:10,quorum:.5,bar:"whole",deleg:"local",
-    desc:"本级的权力机关。预算、重大工程、民生实事要在这里过线；各代表团按团投票。",
+    desc:"本级的权力机关。预算、重大工程、民生实事要在这里过线；各代表团按团投票。换届与出缺时，也在大会上选举正职、补选副职。",
     note:"常委会定下来的事，到这里只是第一道关口。团内意见不一，这一关就难过。"},
   npc:{key:"npc",name:"全国人民议会会议",hostName:"议长",size:[13,18],agendaN:[1,2],
     hostTag:"boss",energy:13,quorum:.67,bar:"twothirds",deleg:"nation",
@@ -17321,7 +17332,7 @@ function focusOkFor(role,cond){
 function condFail(cond){
   if(!cond)return "";
   if(!G)return "no-game";
-  var tier=(typeof ROLES!=="undefined"&&ROLES[G.rank])?ROLES[G.rank].tier:"town";
+  var tier=postTier();
   if(cond.tier&&cond.tier.indexOf(tier)<0)return "tier="+tier;
   if(cond.rankMin!==undefined&&G.rank<cond.rankMin)return "rank<"+cond.rankMin;
   if(cond.rankMax!==undefined&&G.rank>cond.rankMax)return "rank>"+cond.rankMax;
@@ -18181,7 +18192,7 @@ function archPickNpc(want,r,fallback){
   return {name:p.name,id:p.id,title:p.title,fallback:false};
 }
 function archCast(a,r){
-  var tier=(typeof ROLES!=="undefined"&&ROLES[G.rank])?ROLES[G.rank].tier:"town";
+  var tier=postTier();
   var near=(typeof findNpc==="function");
   function pick(role,want,fb){
     if(!near)return {name:fb,id:null,fallback:true};
@@ -18261,7 +18272,7 @@ function shortSlug(s){
    不需要第二套判定代码。池子按当下职务筛：乡镇出不了最高权力交接。 */
 function pickArchetype(r,opt){
   opt=opt||{};
-  var tier=(typeof ROLES!=="undefined"&&ROLES[G.rank])?ROLES[G.rank].tier:"town";
+  var tier=postTier();
   var ti=TIER_ORDER.indexOf(tier);
   /* 池子的"解锁阶段"不再是硬闸门，只当节流阀用。
      硬闸门曾同时犯两类错：一是 stage 写成 6/7 而层级刻度只到 5，
@@ -19091,7 +19102,7 @@ archDef({
 function archTrySlot(r){
   if(!G||G.ended)return false;
   /* 经典事件池本来就抽得出东西时不抢它的位置 */
-  var ti=(typeof TIER_ORDER!=="undefined"&&ROLES[G.rank])?TIER_ORDER.indexOf(ROLES[G.rank].tier):0;
+  var ti=(typeof TIER_ORDER!=="undefined")?TIER_ORDER.indexOf(postTier()):0;
   var p=0.05+0.02*ti;                       /* 乡镇 5% → 中枢 33% 上下 */
   if(!r.chance(p))return false;
   return openArchEvent(r);
@@ -19111,7 +19122,7 @@ function archNoteSeen(id){
    表格本身是好的，只有真跑一局才知道县乡这一级三十年最高只到 48。 */
 function simLocalEnv(){
   if(!G||typeof SIM_LOCAL_ENV==="undefined")return;
-  var tier=(ROLES[G.rank]||ROLES[0]).tier;
+  var tier=postTier();
   var bag=function(src,store){
     if(!src)return;
     var e=store[tier]||(store[tier]={});
@@ -28173,7 +28184,12 @@ function affinityOn(focus,c){
 }
 function agendaAffinity(n,opt){
   var focus=(n&&n.focus&&n.focus.length)?n.focus:factionOf(n).focus;
-  return affinityOn(focus,opt);
+  /* 只看自己派系那几项不够：一项方案对财政、口碑、稳定各有亏欠，
+     别的派系的人也会按自己的算盘帮腔或拆台，所以把整体净收益合进来。 */
+  var a=affinityOn(focus,opt),ks=[];
+  if(opt&&opt.fx)Object.keys(opt.fx).forEach(function(k){if(opt.fx[k]!==undefined)ks.push(k);});
+  var g=affinityOn(ks,opt);
+  return clamp(a*0.9+g*0.6,-1,1);
 }
 /* 是否触碰底线 */
 function breachOn(bk,c){
@@ -29059,6 +29075,13 @@ function simMeetDrive(){
   if(!ms){G.screen=null;return;}
   if(ms.phase==="agenda"){
     var ag=ms.agendas[ms.idx];
+    if(ag&&ag.kind==="elect"){
+      if(ag.elect&&ag.elect.mode==="promote"){
+        try{meetElectVisit(0);meetElectSpeech(0);}catch(e){}
+        meetElectVote();return;
+      }
+      meetElectVote(0);return;
+    }
     if(!ag||!ag.options||!ag.options.length){meetingNext();return;}
     var p=simPersona(),bi=0,bv=-1e9;
     ag.options.forEach(function(o,i){
@@ -33244,7 +33267,7 @@ function devJumpYears(years){
 function devSpawnNpc(asClose){
   if(!G)return "先开一局再说";
   if(G.ended)return "这一局已经收了尾，补不了人";
-  var rank=G.rank,tier=ROLES[rank].tier,place=rolePlace(rank);
+  var rank=G.rank,tier=postTier(),place=rolePlace(rank);
   var set=W_TITLES[tier]||W_TITLES.town;
   var r=new RNG((G.seed||1)+G.world.seq*29+G.month*7+G.world.npcs.length);
   dbgUndoPush();
@@ -33389,7 +33412,7 @@ function debugCheckDevTools(){
     if(G.world.seq!==seq0+1)return "编号没跟着走";
     if(!p||!p.name||!p.title)return "这位没名没姓";
     if(!p.place)return "没写单位";
-    if(p.tier!==ROLES[G.rank].tier)return "层级跟你这一格对不上";
+    if(p.tier!==postTier())return "层级跟你这一格对不上";
     if(p.level!==TIER_LEVEL[p.tier])return "级别与层级对不上表";
     if(!isFinite(p.age)||p.age<22||p.age>70)return "年纪离谱（"+p.age+"）";
     if(p.close)return "科室里的人不该一上来就是身边人";
@@ -34151,15 +34174,15 @@ function startGame(originKey,seedInput,homeKey,placeSel,traitKey,secKey,bgOpts,d
         +"现在是"+absYear()+"年，一任十年，发展、民生、平安、家底四项责任状已经摆上案头。\n"
         +"任期考绩在左侧，每年年报里都会记一笔进度；满十年或满两年可申请提前考评。\n"
         +"日子怎么过、头一个月先办哪件事，都写在「应知应会」那一格里，随时可查。")
-      : ("你到"+placeOf(0)+"报到，任"+titleOf(0)+"。\n"
-        +(sec?("这一级分在「"+sec.n+"」，往后给你派活的是"+sec.lead+"。\n"):"")
-        +"现在是"+absYear()+"年，"+WORLD.province+"（"+homeR.tag+"）。\n"
-        +(homeT?("这里的禀赋是「"+homeT.n+"」。"+homeT.d+"\n"):"")
-        +(tr?("档案上那一栏写着「"+tr.name+"」。"+tr.line+"\n"):"")
-        +"同样的政绩在这里折成 "+homeR.achMul.toFixed(2)+" 倍，考核的尺子是全国基准的 "
+      : ("你到"+placeOf(0)+"报到了，岗位是"+titleOf(0)+"。\n"
+        +(sec?("你落在「"+sec.n+"」，这一摊由"+sec.lead+"管，以后的活听他安排。\n"):"")
+        +"现在是"+absYear()+"年，这里是"+WORLD.province+"（"+homeR.tag+"）。\n"
+        +(homeT?("这地方吃的是「"+homeT.n+"」这碗饭。"+homeT.d+"\n"):"")
+        +(tr?("档案里出身那一栏填的是「"+tr.name+"」。"+tr.line+"\n"):"")
+        +"在这儿干出同样的政绩，按 "+homeR.achMul.toFixed(2)+" 倍算；上头的考核标准，是全国基准的 "
         +homeR.expect.toFixed(2)+" 倍。\n"
-        +"日子怎么过、头一个月先办哪件事，都写在「应知应会」那一格里，随时可查。"
-        +(sy>START_YEAR?("\n这一局从 "+sy+" 年入行：此前的年月世界已经走过，省市账本、列国格局与人事更替都接着那一年往下算。"):"")),
+        +"头一个月先干什么、平时怎么过，都写在「应知应会」里，随时能翻。"
+        +(sy>START_YEAR?("\n这一局从 "+sy+" 年入行：从前的年月已经过完，省市账本、列国格局和人事更替都接着那一年往下走。"):"")),
     html:(typeof firstDaySay==="function"?firstDaySay():""),ok:true}});
   triggerFestival();
   if(window.HX&&HX.admin&&HX.admin.boot)HX.admin.boot(G);
@@ -34355,7 +34378,7 @@ function maybeSlotEvent(){
    以前这条分支直接取 EVENTS 里第一条 riskOnly，门控一概不过。 */
 function riskOnlyOk(e){
   if(!e)return false;
-  if(e.tier&&e.tier.indexOf(ROLES[G.rank].tier)<0)return false;
+  if(e.tier&&e.tier.indexOf(postTier())<0)return false;
   if(!cdOk(e.id,e.cd))return false;
   if(!exclOk(e))return false;
   return condOk(e.cond);
@@ -34620,7 +34643,7 @@ function tryRemediate(r){
 
 /* ---------- 事件抽取与结算 ---------- */
 function pickEvent(may,r){
-  var tier=ROLES[G.rank].tier;
+  var tier=postTier();
   var pool=EVENTS.filter(function(e){
     /* ---- 数据层统一过滤（新字段：没写就不生效） ---- */
     if(!cdOk(e.id,e.cd))return false;
@@ -34866,14 +34889,59 @@ function paceSlotPick(){
   var near=cand.filter(function(c){return c.s>=top-2;});
   return near[G.sched.cur%near.length].k;
 }
+/* 授权档把队列里"看一眼就完"的卡自己清掉：提示、纪要、人物反馈、任命仪式、
+   年报、分管方向、三步剧本、月末摘要。走的是它们各自的关闭函数，与玩家亲手点
+   同一段代码。事件卡不归这里 —— 它上不上桌由 paceGate 判，paceMustAsk 那类留给人。 */
+function paceAutoHead(){
+  var h=G.queue&&G.queue[0];
+  if(!h)return false;
+  if(h.endMonthConfirm){confirmEndMonth(true);return true;}
+  if(h.ceremony){closeCeremony();return true;}
+  if(h.pickTrack){
+    var ps=G.pickState;
+    var k=ps?autoPickTrack(ps.target):null;
+    if(k){applyTrackPick(k);}else{G.queue.shift();G.pickState=null;}
+    return true;
+  }
+  if(h.tip){closeTip();return true;}
+  if(h.actRecord){closeActRecord();return true;}
+  if(h.personResult){closePersonResult();return true;}
+  if(h.yearReport){confirmYear();return true;}
+  if(h.flow){
+    var f=h.flow;
+    if(f.done){flowNext();}else{flowPick(simFlowIdx(f));}
+    return true;
+  }
+  return false;
+}
+/* 授权档碰上挡路的屏：换届自己走到出结果。预算屏不代走 ——
+   钱怎么分是玩家自己的一格，提交前后都等他自己点关闭。 */
+function paceAutoScreen(){
+  if(G.screen==="election"&&G.elect&&G.elect.st){simElectDrive();return true;}
+  return false;
+}
 /* 一拍只走一格：月份看得见在走，玩家随时点得动别的。
-   一帧之内把三十年推完是模拟该做的事，不是界面该做的事。 */
+   一帧之内把三十年推完是模拟该做的事，不是界面该做的事。
+   停下来的每一处都得"落地"：从前年初那句 pendingBudget 直接 return，
+   新档与每年一月就静悄悄卡在那里，预算屏永远不弹，三种自动档全部停摆。 */
 function paceStep(){
   _paceTimer=0;
   if(!G||G.ended||paceKey()==="fine"||paceHeld())return;
   if(location.hash!=="#/game")return;
-  if(G.queue&&G.queue.length)return;                 /* 有卡在手，等人点 */
-  if(G.screen||G.pendingBudget||G.meetState||G.flow||G.pickState||!G.sched)return;
+  if(G.queue&&G.queue.length){
+    if(paceAuto()&&paceAutoHead()){paceArm();return;}
+    return;                                          /* 有卡在手，等人点 */
+  }
+  /* 年初预算：该批的屏摆上桌再等，不闷在后台。 */
+  if(G.pendingBudget){
+    if(!G.screen)openBudget();
+    return;
+  }
+  if(G.screen){
+    if(paceAuto()&&paceAutoScreen()){paceArm();return;}
+    return;
+  }
+  if(G.meetState||G.flow||G.pickState||!G.sched)return;
   var key=paceSlotPick();
   var before=G.sched.cur;
   if(key)perform(key);
@@ -35644,6 +35712,8 @@ function confirmYear(el){
     /* 上了台也要说是谁开口的：这一句是下一次你该去跟谁共事的凭据 */
     if(d.voice&&d.voice.forOn&&d.voice.forOn.length)
       pushLog("会上提你名字的是"+d.voice.forOn[0].p.name,"up");
+    /* 镇长/县长/市长/省长这四级正职：不是一纸任命就到手，要过本级大会的选举 */
+    if(d.meetElect&&startPromoteElection(d))return;
     promote(d);
   }
   else if(d.action==="demote"){
@@ -35930,7 +36000,7 @@ function planDecision(appr){
       if(pb)return {action:"stay",rating:rating,audit:au,voice:nf,seat:pb.who,
         why:peerSeatWhy(pb)};
       return {action:"promote",rating:rating,toTitle:next.title,toPlace:rolePlace(G.rank+1),
-        audit:au,voice:nf};
+        audit:au,voice:nf,target:G.rank+1,meetElect:!!MEET_ELECT_RANKS[G.rank+1]};
     }
     return {action:"stay",rating:rating,audit:au,voice:nf,
       why:promoVoiceWhy(nf)};
@@ -35944,7 +36014,7 @@ function planDecision(appr){
 /* 平调：同级交流，换个环境。政绩带不走，包袱也不带走。 */
 function flatTransfer(){
   var r=new RNG(G.seed+G.year*97+31);
-  var tier=ROLES[G.rank].tier,msg;
+  var tier=postTier(),msg;
   if(tier==="nation"&&G.ministry){
     var pool=DEPTS.filter(function(x){return x.k!==G.ministry.k;});
     var m=(pool.length?r.pick(pool):G.ministry);
@@ -35963,9 +36033,9 @@ function flatTransfer(){
   });
   G.tenure=0;
   /* 平调这回是真的换辖区了（0.18.21）：话里说的"另一个同级辖区"要作数 */
-  if((ROLES[G.rank].tier==="county"||ROLES[G.rank].tier==="city"||ROLES[G.rank].tier==="prov")
+  if((postTier()==="county"||postTier()==="city"||postTier()==="prov")
     &&typeof hxMoveJurisdiction==="function"){
-    var _fmv=hxMoveJurisdiction(ROLES[G.rank].tier);
+    var _fmv=hxMoveJurisdiction(postTier());
     if(_fmv)msg+="（任职地变更为"+_fmv+"）";
   }
   try{G.postSnap=postSnapTake();}catch(eLv){G.postSnap=null;}
@@ -36078,7 +36148,7 @@ function promote(d){
       return;
     }
   }
-  var oldRank=G.rank,oldTier=ROLES[G.rank].tier;
+  var oldRank=G.rank,oldTier=postTier();
   /* 破格提拔落笔（0.18.20）：这一步是擦着廉洁线上的。
      风闻板上有人念叨；退场算总账的时候，这一页要翻出来（exitLedger 的 brk 一项）。 */
   if((G.stats.achievement||0)>=75&&G.stats.integrity<BAL.promoIntegFloor(oldRank)){
@@ -36781,7 +36851,7 @@ function isChiefRank(rank){
   return /全面工作|统揽|代表国家/.test(String(r.duty||""));
 }
 function meetingAvailable(){
-  var rank=G.rank,out=[],tier=ROLES[rank].tier;
+  var rank=G.rank,out=[],tier=postTier();
   if(tier==="nation")return ["ministry","special","demo","plenum"];
   if(tier==="state")return ["cabinet","special","demo","npc","cppcc","plenum"];
   /* 解锁看建制，不看数字：名册上在这一级设了那把椅子，玩家才进得了那一间。
@@ -36811,7 +36881,7 @@ function meetingDue(){
   return meetingAvailable().length>0;
 }
 function meetingTitle(key){
-  var m=MEETINGS[key],tier=ROLES[G.rank].tier;
+  var m=MEETINGS[key],tier=postTier();
   /* 会名跟着建制走：落在区上开的不是县委常委会，落在街道上报到的也不是镇长办公会 */
   if(key==="standing"&&tier==="town")return townReword("镇党委会");
   if(key==="standing"&&tier==="county")return countyReword("县委常委会");
@@ -36847,7 +36917,7 @@ function meetPool(mkey,tier){
   });
 }
 function pickAgendas(n,r,mkey,seatIds){
-  var tier=ROLES[G.rank].tier;
+  var tier=postTier();
   var pool=meetPool(mkey,tier);
   var tierOk=function(a){return !a.tier||a.tier.indexOf(tier)>=0;};
   /* 桌上一题都摆不出时退回通用池：宁可开一场议题不够对路的会，
@@ -36877,7 +36947,7 @@ function pickAgendas(n,r,mkey,seatIds){
    名单上有谁，谁才需要回避；事后来找你说谢、或者记恨你的，也得有个名字。
    先从今天到场的人里点 —— 名字点了个没来的，回避就成了一句空话。 */
 function bindNamedSubjects(list,r,seatIds){
-  var tier=ROLES[G.rank].tier;
+  var tier=postTier();
   var onTable={},seat=[];
   (seatIds||[]).forEach(function(id){
     var p=findNpc(id);
@@ -36926,11 +36996,11 @@ function agendaReopen(out,r,mkey,tier){
 
 /* 会议名称之外，屏幕上还要写清在哪儿开 */
 function meetGeoName(){
-  var tier=ROLES[G.rank].tier;
+  var tier=postTier();
   return WORLD[tier==="town"?"town":tier==="county"?"county":tier==="city"?"city":"province"]||"";
 }
 function meetingPlace(key){
-  var tier=ROLES[G.rank].tier;
+  var tier=postTier();
   var m=MEETINGS[key]||{};
   /* 大会不在机关会议室里开：那一屋子代表有自己的场子 */
   if(key==="npc")return "全国人民议会大礼堂";
@@ -36997,7 +37067,7 @@ function meetDecides(ms){
   return def.decides!==false;
 }
 function delegPoolFor(def,r){
-  var tier=ROLES[G.rank].tier;
+  var tier=postTier();
   var base=[];
   if(def.deleg==="local"){
     /* 本级之下的每一块地方自成一团：省长开省议会，团是各个市；市长开市议会，团是各个县 */
@@ -37087,14 +37157,16 @@ function delegVoteSt(id,optIdx,u){
   if(meetRecuse(ms,id))return "recuse";
   return attendeeStance(id,optIdx);
 }
-function openMeeting(typeKey){
-  if(!G||G.ended||G.queue.length)return;
-  if(G.screen)return;
+function openMeeting(typeKey,opts){
+  var OF=opts||{};
+  if(!G||G.ended)return;
+  if(G.queue.length&&!OF.force)return;
+  if(G.screen&&!OF.force)return;
   /* 一个月一场会。这条本来就有 —— meetingDue 拿它判右上角那个「会」字，
      可执行层没管：模拟的权重排序在同一个位子上连开四场，十年 560 场，
      于是台账三个月就胀到四百条，而回告一月只发得出的一张，永远追不上。
      判据只留一份，放在这里：谁要开会都得过这一道。 */
-  if(G.lastMeetMo===G.year*12+G.month){
+  if(G.lastMeetMo===G.year*12+G.month&&!OF.force){
     toast("本月已经开过一场会了，议题排到下个月");return;
   }
   if(!typeKey){
@@ -37105,11 +37177,11 @@ function openMeeting(typeKey){
   var def=MEETINGS[typeKey];
   if(!def)return;
   if(window.HX_AUDIO&&window.HX_AUDIO_ENABLED)HX_AUDIO.meeting("open");
-  if(G.energy<def.energy){toast("开这场会要的精力，眼下不够");return;}
+  if(G.energy<def.energy&&!OF.force){toast("开这场会要的精力，眼下不够");return;}
   var r=new RNG(G.seed+G.year*211+G.month*37+G.sched.cur*13+strHash(typeKey));
   var n=def.agendaN[0]+r.range(0,def.agendaN[1]-def.agendaN[0]);
   var pool=[];
-  var tier=ROLES[G.rank].tier;
+  var tier=postTier();
   /* 与会名单先过一道层级闸。boss/disc/rival/peers 是「你认识的人」，
      不是「这张桌子上的人」：降级、读旧档、自检直接拨 rank 这三条路都不重建 G.npc，
      老班子还停在乡镇，于是镇党委书记坐进了省委常委会。 */
@@ -37165,22 +37237,30 @@ function openMeeting(typeKey){
   var present=meetAttendance(def,roll,hostId,r);
   var body=roll.length+1, presentN=present.length+1;   /* +1 是你自己那一票 */
   var quota=Math.ceil(body*(def.quorum||0.5));
-  if(presentN<quota){
+  if(presentN<quota&&!OF.force){
     G.lastMeetMo=G.year*12+G.month;
     G.sched.cells[G.sched.cur]={key:"meeting",name:"召集"+meetingTitle(typeKey)};
     pushLog(slotLabel(G.sched.cur)+"·"+meetingTitle(typeKey)+"：实到 "+presentN+" 人，不足法定人数（应到 "+body+"），改期","warn");
     toast("实到 "+presentN+" 人，不足法定人数（应到 "+body+" 人）—— 会议改期");
     save();render();return;
   }
-  G.energy=clamp(G.energy-def.energy,0,100);
+  if(!OF.force)G.energy=clamp(G.energy-def.energy,0,100);
   var B=meetBarOf(def,body,presentN);
   /* 大会的名单不是一张桌子的名单，是几排代表团的名单。 */
   var delegs=isMassMeet(def)?buildDelegs(def,roll,r):null;
+  var agList=OF.agendas?OF.agendas:pickAgendas(n,r,typeKey,present);
+  /* 大会不光是表决机器：换届年或平时出缺，议程末尾插一项补选。
+     永远放在末尾，不动议程第 0 项，表决、纪要、台账走的是同一套流程。 */
+  if(!OF.agendas&&(typeKey==="parlia"||typeKey==="npc"||typeKey==="plenum")){
+    var beAg=null;
+    try{beAg=buildByElectAgenda(typeKey,tier,r,roll,present);}catch(eBe){}
+    if(beAg)agList=agList.concat([beAg]);
+  }
   G.meetState={
-    key:typeKey,name:meetingTitle(typeKey),def:def,
+    key:typeKey,name:OF.name||meetingTitle(typeKey),def:def,
     attendees:present,roll:roll,body:body,delegs:delegs,
     place:meetingPlace(typeKey),need:B.need,barLabel:B.label,
-    agendas:pickAgendas(n,r,typeKey,present),
+    agendas:agList,
     idx:0,phase:"agenda",lastVote:null,history:[],lobbyCount:0,
     lobbyQuota:0,leakCount:0,briefed:false,
     deferCount:0,shiftCount:0,amended:false,traded:false,shifted:false,lastAct:null,
@@ -37188,6 +37268,13 @@ function openMeeting(typeKey){
     seed:r.range(1,1e9)
   };
   G.meetState.lobbyQuota=lobbyQuotaFor();
+  G.meetState.electMode=OF.electMode||null;
+  if(OF.electDec)G.meetState.electDec=OF.electDec;
+  if(OF.force){
+    G.screen="meeting";
+    save();render();
+    return;
+  }
   /* 会前不止你一个人在打电话：政敌也沟通，而且他比你更早知道谁拿不定主意 */
   pullBeforeMeet(G.meetState,r);
   /* 把哪张桌子摆出来本身就是一次表态：常委会定盘、民主生活会揭短、
@@ -37206,7 +37293,7 @@ function openMeeting(typeKey){
    两样的权重按层级变化：乡镇人情重、派系轻；中央反过来。
    另有一条不可交易的线：底线（bottom）。碰了，无论交情多深都是反对票。 */
 function meetWeights(){
-  var tier=ROLES[G.rank].tier;
+  var tier=postTier();
   return {
     fac:(BAL.meetFactionW&&BAL.meetFactionW[tier])||0.6,
     rel:(BAL.meetRelW&&BAL.meetRelW[tier])||0.5
@@ -37462,6 +37549,7 @@ function lobbyBrief(){
 function meetingVote(optIdx){
   var ms=G.meetState;if(!ms||ms.phase!=="agenda")return;
   var ag=ms.agendas[ms.idx];
+  if(ag&&ag.kind==="elect"){meetElectVote(optIdx);return;}
   var r=new RNG(ms.seed+G.year*13+ms.idx*7+optIdx*3);
   var inf=playerInfluence();
   /* 人情在投票里值多少，按层级算：乡镇私交顶用，中央私交几乎不值钱 */
@@ -38128,6 +38216,7 @@ function meetActShift(){
 }
 function meetingNext(){
   var ms=G.meetState;if(!ms)return;
+  if(ms.electMode==="promote"){meetPromoElectFinish(ms);return;}
   if(ms.phase==="result"){
     ms.history.push(meetHistoryItem(ms));
     ms.idx++;
@@ -38141,6 +38230,10 @@ function meetingNext(){
 }
 function closeMeeting(){
   var ms=G.meetState;
+  if(ms&&ms.electMode==="promote"){
+    ms.electForfeit=(ms.phase!=="result");
+    meetPromoElectFinish(ms);return;
+  }
   /* 刚表完决断就点离席：这一笔已经结算进台账了，不补进记录的话
      散会页会报"共议 0 项"，玩家会以为自己那一下没算。 */
   if(ms&&ms.phase==="result"&&ms.lastVote&&ms.agendas[ms.idx]){
@@ -38158,6 +38251,498 @@ function closeMeeting(){
     :("散会：共议 "+(all||0)+" 项，通过 "+pass+" 项，这一场不作决议"));
   if(window.HX_AUDIO&&window.HX_AUDIO_ENABLED)HX_AUDIO.meeting("close");
   advanceSlot();
+}
+/* ============================================================
+   大会选举：镇长 / 县长 / 市长 / 省长（被选举）与大会补选（选举别人）
+   - 被选举：考核拟晋升正职时不再一纸任命，confirmYear 召开本级人民议会会议，
+     把「选举某某」作为唯一议程。玩家与一名同层级对手参选，可走访代表团、
+     公开陈述、当众许诺；代表团逐团投票，到会实到代表过半数者当选。
+   - 选举别人：parlia / npc / plenum 的大会议程末尾，换届年（年份 % 5 === 0）
+     或平时有概率追加一项补选，2~3 名同层级人物参选，玩家投一票或弃权。
+   ============================================================ */
+var MEET_ELECT_RANKS={2:1,4:1,6:1,8:1};
+var ELECT_OFFICE={town:"副镇长",county:"副县长",city:"副市长",prov:"副省长",nation:"全国议会副主席",state:"副总理"};
+
+function electVisitQuota(ms,ag){
+  var E=ag&&ag.elect;if(!E)return 0;
+  var c=ms.delegs?ms.delegs.length:3;
+  return Math.min(c,2+Math.floor(G.rank/2));
+}
+function meetElectDelegateOf(ms,id){
+  if(!ms.delegs)return -1;
+  for(var i=0;i<ms.delegs.length;i++)if(ms.delegs[i].members.indexOf(id)>=0)return i;
+  return -1;
+}
+function meetElectScore(id,cand,ms,ag){
+  var n=findNpc(id);if(!n)return 0;
+  ensureMeetProfile(n);
+  var E=ag.elect,sc=0;
+  if(cand.key==="you"){
+    var rel=getRel(id);
+    sc=44+(G.stats.trust-50)*0.22+(G.stats.peers-50)*0.16+(G.stats.popularity-50)*0.22
+      +(G.stats.achievement-50)*0.16+(G.stats.competence-50)*0.10;
+    sc+=(fin(rel.like,40)-40)*0.16+(fin(rel.trust,30)-30)*0.10+fin(rel.favor,0)*2.5;
+    sc+=bondStanceShift(n)*26;
+    var gi=meetElectDelegateOf(ms,id);
+    if(gi>=0&&ms.delegs[gi].electBoost)sc+=ms.delegs[gi].electBoost;
+    if(n.follow)sc+=14;
+    if(n.pulled)sc-=10;
+    if(E.platform!==null&&E.platform!==undefined)sc+=clamp((n.toneBias||0)*E.platform,-1,1)*12;
+    if(E.promise)sc+=9;
+  }else{
+    sc=cand.base||44;
+    var f=factionOf(n);
+    if(cand.fac&&cand.fac===f.k)sc+=9;
+    else{
+      var nf=(n.focus&&n.focus.length)?n.focus:f.focus, ov=0;
+      (cand.focus||[]).forEach(function(k){if(nf.indexOf(k)>=0)ov++;});
+      sc+=ov*3;
+    }
+    sc+=clamp((n.toneBias||0)*(cand.tone||0),-1,1)*7;
+  }
+  return sc;
+}
+function meetElectNoise(ms,id,key){
+  var r=new RNG((((ms.seed||1)*31)>>>0)+strHash(String(id)+"|"+key+"|"+G.year));
+  return r.range(-5,5);
+}
+function meetElectCast(ms,ag){
+  var E=ag.elect;
+  var roll=(ms.roll&&ms.roll.length)?ms.roll:ms.attendees;
+  var here={};ms.attendees.forEach(function(id){here[id]=1;});
+  var votes={};E.cands.forEach(function(c){votes[c.key]=0;});
+  var abst=0,gone=0,totalPresent=0,detail=[];
+  var delegs=null,dmap={};
+  if(ms.delegs){
+    delegs=ms.delegs.map(function(u){
+      return {n:u.n,need:u.members.length,present:0,abst:0,votes:{}};
+    });
+    ms.delegs.forEach(function(u,i){u.members.forEach(function(id){dmap[id]=i;});});
+  }
+  roll.forEach(function(id){
+    if(!here[id]){gone++;detail.push({id:id,vote:"absent"});return;}
+    var n=findNpc(id);if(!n){gone++;detail.push({id:id,vote:"absent"});return;}
+    totalPresent++;
+    var best=null,bv=-1e9;
+    E.cands.forEach(function(c){
+      var s=meetElectScore(id,c,ms,ag)+meetElectNoise(ms,id,c.key);
+      if(s>bv){bv=s;best=c;}
+    });
+    var vk=(best&&bv>=26)?best.key:"abstain";
+    if(vk==="abstain"){abst++;}else{votes[vk]++;}
+    detail.push({id:id,vote:vk});
+    var gi=dmap[id];
+    if(gi!==undefined&&delegs&&delegs[gi]){
+      delegs[gi].present++;
+      if(vk==="abstain")delegs[gi].abst++;
+      else delegs[gi].votes[vk]=(delegs[gi].votes[vk]||0)+1;
+    }
+  });
+  return {votes:votes,abst:abst,gone:gone,totalPresent:totalPresent,detail:detail,delegs:delegs};
+}
+function meetElectVote(candIdx){
+  var ms=G.meetState;if(!ms||ms.phase!=="agenda")return;
+  var ag=ms.agendas[ms.idx];
+  if(!ag||ag.kind!=="elect"||!ag.elect)return;
+  var E=ag.elect;
+  var res=meetElectCast(ms,ag);
+  var votes=res.votes,cands=E.cands;
+  var myVoteKey=null;
+  if(E.mode==="byelection"){
+    if(typeof candIdx==="number"&&candIdx>=0&&candIdx<cands.length){
+      myVoteKey=cands[candIdx].key;votes[myVoteKey]++;
+    }else res.abst++;
+  }
+  var totalPresent=res.totalPresent+(E.mode==="byelection"?1:0);
+  var need=Math.floor(totalPresent/2)+1;
+  var winner=null,bv=-1;
+  cands.forEach(function(c){if(votes[c.key]>bv){bv=votes[c.key];winner=c;}});
+  var tie=false;
+  cands.forEach(function(c){if(c!==winner&&votes[c.key]===bv)tie=true;});
+  var pass=!!winner&&!tie&&bv>=need;
+  var winnerKey=pass?winner.key:null;
+  var second=0;
+  cands.forEach(function(c){if(c!==winner&&votes[c.key]>second)second=votes[c.key];});
+  var candRows=cands.map(function(c){
+    return {key:c.key,id:c.id||null,name:c.name,title:c.title,place:c.place||"",fac:c.fac||null,
+      votes:votes[c.key],pct:totalPresent?Math.round(votes[c.key]/totalPresent*100):0};
+  });
+  var otherVotes=0;cands.forEach(function(c){if(c!==winner)otherVotes+=votes[c.key];});
+  var lv={elect:true,mode:E.mode,mine:!!E.mine,candRows:candRows,winnerKey:winnerKey,pass:pass,
+    need:need,total:totalPresent,abst:res.abst,gone:res.gone,detail:res.detail,delegs:res.delegs,
+    myVoteKey:myVoteKey,seat:E.seat,seatPlace:E.seatPlace,targetRank:E.targetRank,
+    sup:winner?bv:0,opp:otherVotes,abs:res.abst,rec:0,margin:bv-second,
+    barLabel:"到会代表过半数",body:ms.body||(totalPresent+res.gone+1),present:totalPresent};
+  ms.lastVote=lv;ag.result=lv;ms.phase="result";
+  if(E.mode==="byelection"){
+    try{meetElectSettleByl(ms,ag,lv);}catch(eByl){}
+  }
+  if(window.HX_AUDIO&&window.HX_AUDIO_ENABLED)HX_AUDIO.vote("confirm");
+  save();render();
+}
+function meetElectSettleByl(ms,ag,lv){
+  var E=ag.elect;
+  if(!lv.pass||!lv.winnerKey){
+    pushLog("大会补选"+E.seat+"：无人在到会代表中过半数，这次没有选出","warn");
+    ag.outcome="未选出";return;
+  }
+  var row=null;lv.candRows.forEach(function(c){if(c.key===lv.winnerKey)row=c;});
+  var n=row&&row.id?findNpc(row.id):null;
+  if(!n)return;
+  var oldT=n.title;
+  n.title=E.seat;
+  if(!Array.isArray(n.terms))n.terms=[];
+  n.terms.push({y:absYear(),title:E.seat,place:E.seatPlace||""});
+  pushLog("大会补选："+n.name+"当选"+E.seat+"（原任"+oldT+"）","up");
+  try{pushRumor("insider",n.name+"在大会上补选当选"+E.seat+"，原任是"+oldT+"。",0,[n.id],"大会");}catch(eR){}
+  try{gazettePersonnel([{kind:"transfer",depth:0,related:[n.id],text:n.name+"当选"+E.seat+"。"}]);}catch(eG){}
+  if(lv.mine){
+    if(lv.myVoteKey===lv.winnerKey){
+      var rl=getRel(n.id);rl.like=clamp(rl.like+8,0,100);rl.favor=clamp((rl.favor||0)+1,0,10);
+      remember(n,"大会补选"+E.seat+"，你投了他一票。","up");
+    }else{
+      var rlw=getRel(n.id);
+      if(lv.myVoteKey){
+        rlw.like=clamp(rlw.like-2,0,100);
+        var lrow=null;lv.candRows.forEach(function(c){if(c.key===lv.myVoteKey)lrow=c;});
+        var ln=lrow&&lrow.id?findNpc(lrow.id):null;
+        if(ln){
+          var rl2=getRel(ln.id);rl2.like=clamp(rl2.like+4,0,100);
+          remember(ln,"大会补选"+E.seat+"，你投了他一票，虽然没选上。","");
+        }
+      }
+    }
+  }
+  ag.outcome=n.name;
+}
+function meetElectVisit(gi){
+  var ms=G.meetState;if(!ms||ms.phase!=="agenda")return;
+  var ag=ms.agendas[ms.idx];if(!ag||ag.kind!=="elect"||!ag.elect||!ag.elect.mine)return;
+  var E=ag.elect;if(E.mode!=="promote")return;
+  var u=ms.delegs&&ms.delegs[gi];if(!u)return;
+  if(E.visited&&E.visited[gi]){toast("这个代表团已经去过了，再去就显得刻意");return;}
+  var quota=electVisitQuota(ms,ag);
+  if((E.visitUsed||0)>=quota){toast("竞选班子只排得开 "+quota+" 次走访，剩下的团要看公开陈述");return;}
+  E.visited=E.visited||{};E.visited[gi]=1;E.visitUsed=(E.visitUsed||0)+1;
+  var r=new RNG((((ms.seed||1)*53)>>>0)+strHash(ag.id+"|v"+gi));
+  var lead=u.leadId?getRel(u.leadId):null;
+  var rate=clamp(0.42+(lead?(fin(lead.like,40)-40)*0.008+(fin(lead.trust,30)-30)*0.004:0)+(G.stats.competence-50)*0.004,0.2,0.9);
+  var ok=r.chance(rate);
+  u.electBoost=ok?8:3;
+  pushLog("选举·走访"+u.n+"："+(ok?"团长把话带了下去":"客客气气，没人接话"),ok?"up":"warn");
+  G.energy=clamp(G.energy-2,0,100);
+  save();render();
+}
+function meetElectSpeech(tone){
+  var ms=G.meetState;if(!ms||ms.phase!=="agenda")return;
+  var ag=ms.agendas[ms.idx];if(!ag||ag.kind!=="elect"||!ag.elect||!ag.elect.mine)return;
+  var E=ag.elect;if(E.mode!=="promote")return;
+  if(E.platform!==null&&E.platform!==undefined){toast("公开陈述只有一次，话已经讲出去了");return;}
+  tone=Number(tone);if(tone!==-1&&tone!==0&&tone!==1)return;
+  E.platform=tone;
+  G.energy=clamp(G.energy-3,0,100);
+  pushLog("选举·公开陈述："+({"-1":"讲稳定、讲民生兜底","0":"讲程序、讲家底","1":"讲发展、讲项目"}[tone]),"");
+  save();render();
+}
+function meetElectPromise(){
+  var ms=G.meetState;if(!ms||ms.phase!=="agenda")return;
+  var ag=ms.agendas[ms.idx];if(!ag||ag.kind!=="elect"||!ag.elect||!ag.elect.mine)return;
+  var E=ag.elect;if(E.mode!=="promote")return;
+  if(E.promise){toast("许诺只能许一次，许多了就不值钱了");return;}
+  E.promise=true;
+  G.stats.integrity=clamp(G.stats.integrity-4,0,100);
+  pushLog("选举·当众许诺：几个代表团要的项目一口应下（廉洁 -4）","warn");
+  save();render();
+}
+function meetElectLean(ms,ag,u,here){
+  var E=ag.elect,sum={},n=0;
+  E.cands.forEach(function(c){sum[c.key]=0;});
+  u.members.forEach(function(id){
+    if(!here[id])return;
+    var best=null,bv=-1e9;
+    E.cands.forEach(function(c){var s=meetElectScore(id,c,ms,ag);if(s>bv){bv=s;best=c;}});
+    if(best){sum[best.key]++;n++;}
+  });
+  var top=null,tv=0;
+  E.cands.forEach(function(c){if(sum[c.key]>tv){tv=sum[c.key];top=c;}});
+  if(!n||!top)return "无人在场";
+  if(tv===n)return "全团倾向 "+(top.key==="you"?"你":top.name);
+  if(tv>n/2)return "多数倾向 "+(top.key==="you"?"你":top.name);
+  return "意见不一";
+}
+function meetElectCandCard(ms,ag,c,i){
+  var E=ag.elect,isYou=c.key==="you";
+  var n=isYou?null:(c.id?findNpc(c.id):null);
+  var por=isYou
+    ?(typeof officialPortraitHtml==="function"?officialPortraitHtml(G.rank,{age:G.age,raw:true,label:false,w:42}):"")
+    :(n&&typeof npcPortraitHtml==="function"?npcPortraitHtml(n,{raw:true,w:42}):"");
+  var f=n?(typeof factionOf==="function"?factionOf(n):null):null;
+  return '<div class="att" style="--sc:'+(isYou?"var(--pine)":"var(--gold)")+'">'
+    +'<div class="att-top"><div class="att-por" style="--sc:'+(isYou?"#4A6B3A":"#8C6423")+'">'+por+'</div>'
+    +'<div class="att-top-txt"><div class="att-name">'+esc(c.name)+'</div>'
+    +'<div class="att-role">'+esc(c.title)+(c.place?' · '+esc(c.place):'')+'</div>'
+    +'<span class="att-stance-mini">'+esc(isYou?"候选人（你）":"候选人")+'</span></div></div>'
+    +(f?'<div class="att-fac"><span class="fac-chip fac-'+esc(f.k)+'">'+esc(f.n)+'</span><span class="att-focus">关注 '+esc((c.focus||[]).map(statName).join("、"))+'</span></div>':"")
+    +(E.mode==="byelection"?'<div class="ibtn-row" style="margin-top:8px"><button class="ibtn" onclick="meetElectVote('+i+')">投给他</button></div>':"")
+    +'</div>';
+}
+function meetElectAgendaHtml(ms,ag){
+  var E=ag.elect,here={};ms.attendees.forEach(function(id){here[id]=1;});
+  var roll=(ms.roll&&ms.roll.length)?ms.roll:ms.attendees;
+  var bodyN=ms.body||roll.length+1;
+  var presentN=ms.attendees.length+1;
+  var place=ms.place||"";
+  var candsHtml=E.cands.map(function(c,i){return meetElectCandCard(ms,ag,c,i);}).join("");
+  var dlHtml="";
+  if(ms.delegs&&ms.delegs.length){
+    var quota=E.mode==="promote"?electVisitQuota(ms,ag):0,used=E.visitUsed||0;
+    dlHtml='<div class="sec-t" style="margin-top:16px">代表团 <span class="pill">'
+      +(E.mode==="promote"?('能安排 '+quota+' 次走访 · 已走 '+used+' 次'):'逐团投票 · 团内一人一票')
+      +'</span></div><div class="tally">'
+      +ms.delegs.map(function(u,i){
+        var lead=u.leadId?findNpc(u.leadId):null;
+        var lean=meetElectLean(ms,ag,u,here);
+        var btn="";
+        if(E.mode==="promote"){
+          if(E.visited&&E.visited[i])btn='<span class="tagline">已走访</span>';
+          else if(used<quota)btn='<button class="mini-btn" onclick="meetElectVisit('+i+')">走访（2 精力）</button>';
+          else btn='<span class="tagline">走访排满了</span>';
+        }
+        return '<div class="trow"><span class="tn">'+esc(u.n)+'</span>'
+          +'<span class="td">'+u.members.length+' 位代表'+(lead?' · 团长 '+esc(lead.name):'')+' · '+esc(lean)+'</span>'+btn+'</div>';
+      }).join("")+'</div>';
+  }
+  var camp="";
+  if(E.mine&&E.mode==="promote"){
+    var PL={"-1":["务实稳健","讲稳定、讲民生兜底"],"0":["四平八稳","讲程序、讲家底"],"1":["锐意进取","讲发展、讲项目"]};
+    var pl=E.platform;
+    camp+='<div class="sec-t" style="margin-top:16px">公开陈述 <span class="pill">全团都听得到 · 只讲一次</span></div>'
+      +((pl===null||pl===undefined)
+        ?'<div class="meet-acts">'+[-1,0,1].map(function(t){
+            return '<button class="mact" onclick="meetElectSpeech('+t+')"><span class="mact-h"><span class="mact-n">'+esc(PL[t][0])+'</span><span class="mact-l">3 精力</span></span><span class="mact-d">'+esc(PL[t][1])+'</span></button>';
+          }).join("")+'</div>'
+        :'<div class="stat-help">你的陈述：<b>'+esc(PL[pl][0])+'</b>——'+esc(PL[pl][1])+'。代表们已经听进去了。</div>');
+    camp+='<div class="sec-t" style="margin-top:12px">当众许诺 <span class="pill">只许一次 · 廉洁 -4</span></div>'
+      +(E.promise
+        ?'<div class="stat-help">已经当众应下几个代表团要的项目，代表那边记着这笔账。</div>'
+        :'<div class="ibtn-row"><button class="ibtn" onclick="meetElectPromise()">把代表团要的项目一口应下（各团好感 +）</button></div>');
+  }
+  var actHtml;
+  if(E.mode==="promote"){
+    actHtml='<div class="sec-t" style="margin-top:18px">提交表决 <span class="pill">到会实到代表过半数者当选</span></div>'
+      +'<button class="pact" onclick="meetElectVote()" style="margin-bottom:8px">'
+      +'<div class="pact-top"><span class="pact-name">提交选举表决</span><span class="pact-rate">一票定去留</span></div>'
+      +'<div class="pact-desc">代表团逐团投票、逐团唱票。票没过线，就留在现在的位子上；半途退出，名字直接撤下来。</div></button>';
+  }else{
+    actHtml='<div class="sec-t" style="margin-top:18px">你的票 <span class="pill">一票也是一笔人情</span></div>'
+      +'<div class="ibtn-row"><button class="ibtn" onclick="meetElectVote(-1)">投弃权票</button></div>';
+  }
+  return '<div class="agenda"><div class="agenda-h"><div class="no">议题 '+(ms.idx+1)+' / '+ms.agendas.length+'</div>'
+    +'<h3>'+esc(ag.t)+'</h3><div class="meta">'+esc(ms.name)+(place?' · '+esc(place):'')
+    +' · 应到 '+bodyN+' 人，实到 '+presentN+' 人 · 到会实到代表过半数当选</div></div>'
+    +'<div class="agenda-b">'
+    +'<div class="scene-text">'+esc(ag.d)+'</div>'
+    +'<div class="stake">'+esc(ag.stake)+'</div>'
+    +'<div class="sec-t" style="margin-top:14px">候选人</div><div class="attend">'+candsHtml+'</div>'
+    +dlHtml+camp+actHtml+'</div></div>';
+}
+function meetElectResultHtml(ms){
+  var v=ms.lastVote,ag=ms.agendas[ms.idx]||{},E=ag.elect||{};
+  var total=Math.max(1,v.total||1);
+  var win=null;v.candRows.forEach(function(c){if(c.key===v.winnerKey)win=c;});
+  var title,cls;
+  if(E.mode==="promote"){
+    cls=v.pass?"ok":"no";
+    title=v.pass?("当选"+v.seat):("未当选"+v.seat);
+  }else{
+    cls=v.pass?"ok":"no";
+    title=v.pass?((win?win.name:"")+" 当选"+v.seat):("补选"+v.seat+"未选出");
+  }
+  var selfRow=null;v.candRows.forEach(function(c){if(c.key==="you")selfRow=c;});
+  var rows=v.candRows.map(function(c){
+    var isW=c.key===v.winnerKey;
+    var col=isW?"var(--pine)":"#CFC5AC";
+    return '<div class="att" style="--sc:'+col+'"><div class="att-top">'
+      +'<div class="att-top-txt"><div class="att-name">'+esc(c.name)+(isW?' <span class="pill">当选</span>':'')+'</div>'
+      +'<div class="att-role">'+esc(c.title)+(c.place?' · '+esc(c.place):'')+'</div></div></div>'
+      +'<div class="vote" style="margin:6px 0"><i style="width:'+(c.votes/total*100)+'%;background:'+col+'"></i>'
+      +'<u style="left:'+(v.need/total*100)+'%"></u></div>'
+      +'<div class="att-why">得票 '+c.votes+' 票（'+c.pct+'%）</div></div>';
+  }).join("");
+  var tallyHtml=(v.delegs&&v.delegs.length)?('<div class="sec-t" style="margin-top:16px">逐代表团唱票</div><div class="tally">'
+    +v.delegs.map(function(u){
+      var parts=v.candRows.map(function(c){
+        var k=(u.votes&&u.votes[c.key])||0;
+        return esc(c.name)+' '+k;
+      }).join(' · ');
+      return '<div class="trow"><span class="tn">'+esc(u.n)+'</span>'
+        +'<span class="td">'+parts+' · 弃权 '+(u.abst||0)+'　<span class="tagline">应到 '+u.need+' / 实到 '+u.present+'</span></span></div>';
+    }).join("")+'</div>'):"";
+  var det=(v.detail||[]).map(function(d){
+    var n=findNpc(d.id);if(!n)return "";
+    var c=null;v.candRows.forEach(function(x){if(x.key===d.vote)c=x;});
+    var lbl=c?("投给 "+c.name):(d.vote==="absent"?"缺席":"弃权");
+    var col=c?(c.key===v.winnerKey?"var(--pine)":"var(--gold)"):"var(--ink-3)";
+    return '<div class="att" style="--sc:'+col+'"><div class="att-top">'
+      +'<div class="att-por" style="--sc:'+col+'">'+(typeof npcPortraitHtml==="function"?npcPortraitHtml(n,{raw:true,w:42}):"")+'</div>'
+      +'<div class="att-top-txt"><div class="att-name">'+esc(n.name)+'</div><div class="att-role">'+esc(n.title)+'</div></div></div>'
+      +'<div class="att-st"><span class="dot2" style="background:'+col+'"></span><b style="color:'+col+'">'+esc(lbl)+'</b></div></div>';
+  }).join("");
+  var myLine="";
+  if(E.mode==="promote"){
+    myLine=v.pass
+      ?("到会实到代表共 "+v.total+" 人，你拿到 "+v.sup+" 票，过了 "+v.need+" 票这条线。")
+      :(v.winnerKey&&win?("到会实到代表共 "+v.total+" 人，你拿到 "+(selfRow?selfRow.votes:0)+" 票；"+win.name+"以 "+win.votes+" 票过了 "+v.need+" 票这条线。")
+        :("到会实到代表共 "+v.total+" 人，门槛 "+v.need+" 票，没有人拿到过半数，这次选举没有结果。"));
+  }else{
+    myLine=v.pass?("到会实到共 "+v.total+" 票，"+win.name+"拿到 "+win.votes+" 票，过了 "+v.need+" 票这条线。")
+      :("到会实到共 "+v.total+" 票，门槛 "+v.need+" 票，没有人过半数，这次补选没有结果。");
+  }
+  var myVoteTxt="弃权";
+  if(E.mode==="promote")myVoteTxt="候选人，不投票";
+  else if(v.myVoteKey){
+    var mc=null;v.candRows.forEach(function(x){if(x.key===v.myVoteKey)mc=x;});
+    if(mc)myVoteTxt=mc.name;
+  }
+  var legend='<div class="vote-legend"><span>你的票：'+esc(myVoteTxt)+'</span>'
+    +'<span>弃权 '+v.abs+'</span>'+(v.gone?'<span>缺席 '+v.gone+'</span>':'')
+    +'<span>门槛 '+v.need+' 票（到会实到过半数）</span></div>';
+  return '<div class="result"><div class="rt '+cls+'">'+esc(title)+'</div>'
+    +'<div class="scene-text" style="font-size:13px">'+esc(ag.t)+' · '+esc(ms.name)+'</div>'
+    +legend
+    +'<div class="stat-help" style="margin-top:8px">'+esc(myLine)+'</div>'
+    +'<div class="sec-t" style="margin-top:14px">得票</div><div class="attend">'+rows+'</div>'
+    +tallyHtml
+    +'<div class="sec-t" style="margin-top:16px">逐人投票</div><div class="attend">'+det+'</div>'
+    +(E.mode==="promote"?('<div class="stat-help" style="margin-top:10px">'
+      +(v.pass?"选举有效，程序走完你就是新一任"+esc(v.seat)+"。点「公布结果」宣布当选。":"点「公布结果」宣布结果，这一年的收尾按落选办。")+'</div>')
+      :'')
+    +'</div>';
+}
+function startPromoteElection(d){
+  if(!d||d.action!=="promote")return false;
+  var target=(d.target!==undefined&&d.target!==null)?d.target:(G.rank+1);
+  if(target!==G.rank+1)target=G.rank+1;
+  if(!MEET_ELECT_RANKS[target])return false;
+  if(typeof ROLES[target]==="undefined")return false;
+  var r=new RNG((((G.seed>>>0)+absYear()*7919+G.rank*131)>>>0)+strHash("meetElect"));
+  var tier=postTier();
+  var seatT=ROLES[target].title;
+  var pool=G.world.npcs.filter(function(x){
+    return x&&x.tier===tier&&x.alive&&x.status==="active"
+      &&npcGradeRank(x)>=target-1&&x.title!==seatT
+      &&!/书记$/.test(x.title||"")&&!(G.npc.boss&&x.id===G.npc.boss.wid);
+  });
+  pool.sort(function(a,b){return npcGradeRank(b)-npcGradeRank(a);});
+  var rival=null;
+  if(pool.length)rival=pool[r.range(0,Math.min(11,pool.length-1))];
+  if(rival)ensureMeetProfile(rival);
+  var cands=[{key:"you",id:null,name:"你",title:ROLES[G.rank].title,place:(meetGeoName()||""),fac:null,focus:[],tone:0,base:0}];
+  if(rival){
+    var rf=factionOf(rival);
+    cands.push({key:"c_"+rival.id,id:rival.id,name:rival.name,title:rival.title,place:rival.place||"",
+      fac:rf.k,focus:(rival.focus||rf.focus).slice(0,4),tone:clamp(rival.toneBias||0,-1,1),
+      base:44+r.range(0,8)+Math.max(0,npcGradeRank(rival)-4)*0.8});
+  }
+  var seat=ROLES[target].title;
+  var mname=meetingTitle("parlia");
+  var ag={id:"elect_promote_"+absYear()+"_"+target,kind:"elect",topic:"elect",
+    t:"选举"+seat,tier:[tier],w:99,options:[],
+    d:"本届"+mname+"任期届满、人事出缺，今天的大会有一项议程是选举"+seat+"。你的名字在候选名单上"
+      +(rival?("，名单上的另一位是"+rival.name+"。"):"。" ),
+    stake:"代表一人一票，按代表团逐团投票、逐团唱票。到会实到代表过半数赞成才能当选；没过线就留在原来的位子上。",
+    elect:{mode:"promote",targetRank:target,seat:seat,seatPlace:rolePlace(target),
+      cands:cands,platform:null,promise:false,visited:{},visitUsed:0,mine:true}};
+  G.queue=[];
+  G.screen=null;
+  openMeeting("parlia",{force:true,agendas:[ag],electMode:"promote",
+    electDec:{action:"promote",toTitle:d.toTitle||seat,toPlace:d.toPlace||rolePlace(target),
+      target:target,viaElect:true}});
+  var ms=G.meetState;
+  if(!ms)return false;
+  pushLog("大会选举：你被提名为"+ms.electDec.toTitle+"候选人，"+ms.name+"今天表决","up");
+  save();render();
+  return true;
+}
+function buildByElectAgenda(typeKey,tier,r,roll,present){
+  var seat=ELECT_OFFICE[tier]||null;
+  if(!seat)return null;
+  var year=absYear();
+  if(year%5!==0&&!r.chance(0.35))return null;
+  var seatRank=0;
+  ROLES.forEach(function(rl,i){if(rl&&rl.tier===tier&&rl.title===seat&&!seatRank)seatRank=i;});
+  var pool=shuffle(G.world.npcs.filter(function(x){
+    return x&&x.alive&&x.status==="active"&&x.tier===tier&&(!roll||roll.indexOf(x.id)<0)
+      &&npcGradeRank(x)>=seatRank&&!/书记$/.test(x.title||"")&&x.title!==seat
+      &&!(G.npc.boss&&x.id===G.npc.boss.wid);
+  }),r);
+  if(pool.length<2)return null;
+  var cands=[],seen={};
+  pool.forEach(function(x){
+    if(cands.length>=3)return;
+    var fk=factionOf(x).k;
+    if(!seen[fk]){seen[fk]=1;cands.push(x);}
+  });
+  if(cands.length<2){
+    pool.forEach(function(x){if(cands.length<2&&cands.indexOf(x)<0)cands.push(x);});
+  }
+  if(cands.length<2)return null;
+  var candList=cands.map(function(x){
+    ensureMeetProfile(x);
+    var fx=factionOf(x);
+    return {key:"c_"+x.id,id:x.id,name:x.name,title:x.title,place:x.place||"",
+      fac:fx.k,focus:(x.focus||fx.focus).slice(0,4),
+      tone:clamp(x.toneBias||0,-1,1),
+      base:40+r.range(0,10)+Math.max(0,npcGradeRank(x)-2)*0.6};
+  });
+  return {id:"elect_byl_"+year+"_"+tier+"_"+r.range(100,999),kind:"elect",topic:"elect",
+    t:"补选"+seat,tier:[tier],w:99,options:[],
+    d:"大会议程末尾插进一项补选："+seat+"的位子出缺，按程序由本级大会补选。下面这几位各有各的支持，名单上没有你。",
+    stake:"代表一人一票，得票过到会实到代表半数者当选。你这一票投给谁，谁记你的情；也可以投弃权票。",
+    elect:{mode:"byelection",targetRank:null,seat:seat,seatPlace:"",cands:candList,mine:false,
+      platform:null,promise:false,visited:{},visitUsed:0}};
+}
+function meetPromoElectFinish(ms){
+  if(!ms||ms._electFin)return;
+  ms._electFin=true;
+  var lv=ms.lastVote||null;
+  var tgt=Math.min(14,G.rank+1);
+  var d=ms.electDec||{action:"promote",toTitle:ROLES[tgt].title,toPlace:rolePlace(tgt),target:tgt,viaElect:true};
+  var won=!!(lv&&lv.elect&&lv.mode==="promote"&&lv.pass&&lv.winnerKey==="you"&&!ms.electForfeit);
+  try{
+    if(ms.phase==="result"&&ms.lastVote&&!ms.electForfeit){
+      ms.history.push(meetHistoryItem(ms));
+      if(typeof meetDocArchive==="function")meetDocArchive(ms);
+    }
+  }catch(eDoc){}
+  G.meetState=null;G.screen=null;
+  if(won){
+    G.stall=0;
+    pushLog("大会选举：当选"+d.toTitle,"up");
+    promote(d);
+    if(G.pickState)return;
+    var eg=checkEnding();
+    if(eg){save();render();endGame(eg.id,eg.reason,eg.left);return;}
+    startNewYearMonth();
+  }else{
+    G.tenure=Math.max(0,G.tenure-1);
+    G.stats.trust=clamp(G.stats.trust-4,0,100);
+    var why;
+    if(ms.electForfeit)why="计票程序没有走完，你的名字从选票上撤了下来。";
+    else if(lv&&lv.winnerKey&&lv.winnerKey!=="you"){
+      var w=null;(lv.candRows||[]).forEach(function(c){if(c.key===lv.winnerKey)w=c;});
+      why="得票没有过到会实到代表的半数。"+(w?("对手 "+w.name+" 以 "+w.votes+" 票当选。"):"");
+    }else why="得票没有过到会实到代表的半数，这次选举没有结果。";
+    pushLog("大会选举：未当选"+d.toTitle+"——"+why,"warn");
+    enqueueTip("大会选举未当选",
+      why+"\n\n你继续留在"+ROLES[G.rank].title+"的位子上；这一年的考评不受影响，但会上的票数大家都看见了。",false,
+      function(){
+        var eg2=checkEnding();
+        if(eg2){endGame(eg2.id,eg2.reason,eg2.left);return;}
+        startNewYearMonth();
+      });
+    save();render();
+  }
 }
 function openMeetingPicker(){
   if(G.screen)return;
@@ -38267,7 +38852,7 @@ function agendaLedgerRecord(ms,ag,optIdx){
   var host=ms.hostId?findNpc(ms.hostId):null;
   var rec={id:ledgerSeed(),
     aid:ag.id,topic:ag.topic||"policy",t:ag.t,ot:o.t||"",tone:fin(o.tone,0),
-    mkey:ms.key,mt:ms.name,tier:ROLES[G.rank].tier,host:host?host.name:"",
+    mkey:ms.key,mt:ms.name,tier:postTier(),host:host?host.name:"",
     y:G.year,mo:G.month,rank:G.rank,trk:ledgerMyTrack(),plc:ledgerMyPlace(),
     own:ledgerOwns(G.rank),
     outcome:v.pass?"pass":"fail",
@@ -38307,7 +38892,7 @@ function agendaLedgerDefer(ms,ag){
   var host=ms.hostId?findNpc(ms.hostId):null;
   var rec={id:ledgerSeed(),
     aid:ag.id,topic:ag.topic||"policy",t:ag.t,ot:"本次未表决",tone:0,
-    mkey:ms.key,mt:ms.name,tier:ROLES[G.rank].tier,host:host?host.name:"",
+    mkey:ms.key,mt:ms.name,tier:postTier(),host:host?host.name:"",
     y:G.year,mo:G.month,rank:G.rank,trk:ledgerMyTrack(),plc:ledgerMyPlace(),
     own:ledgerOwns(G.rank),
     outcome:"defer",sup:0,opp:0,abs:0,margin:0,yes:[],yi:[],no:[],ni:[],
@@ -38868,7 +39453,7 @@ function ledgerCardHtml(){  if(!G||!G.agendaLedger||!G.agendaLedger.length)retur
    将来谁改了一次系数，屏幕上那几行不会变成假账。
    分项不单独取整 —— 只在最后取一次，保证总额与改造前逐档一致。 */
 function budgetParts(){
-  var t=ROLES[G.rank].tier;
+  var t=postTier();
   var base={town:7,county:11,city:15,prov:20,nation:24,state:26}[t]||9;
   /* 本地挣来的那部分改由本级账本决定：收入撑不撑得住支出、债务压不压得住，
      编盘子的人先看账本，再看成绩单。没有账本时才退回旧口径。 */
@@ -38897,7 +39482,7 @@ function economyBudgetSpend(used){
   var revenue=(led&&led.revenue)||0;
   if(!revenue)return;
   var unit=Math.round(revenue*0.015);
-  try{HX.economy.addBudgetSpend(G.juris,ROLES[G.rank].tier,used*unit);}catch(e){}
+  try{HX.economy.addBudgetSpend(G.juris,postTier(),used*unit);}catch(e){}
 }
 function budgetTotal(){return budgetParts().total;}
 function initBudget(){
@@ -42729,7 +43314,7 @@ function economyYearTick(reports){
 }
 /* 当前任职那一级的 self 行与其账本：预算、市情、经济屏共用同一个口径 */
 function selfJurisRow(){
-  var t=ROLES[G.rank]&&ROLES[G.rank].tier;
+  var t=postTier();
   var b=G.juris&&G.juris[t];
   if(b&&b.list)return b.list.filter(function(e){return e.self;})[0]||null;
   /* 国家/中央岗位没有单列的榜：用全国行当本级账本 */
@@ -43310,7 +43895,7 @@ function hxMoveJurisdiction(tier){
   return to.name;
 }
 function isNational(){
-  var t=ROLES[G.rank].tier;
+  var t=postTier();
   return t==="nation"||t==="state";
 }
 /* 本榜的人均 GDP 均值：追赶效应要按"你和同一个榜上的对手差多少"算 */
@@ -43558,14 +44143,10 @@ function syncNationalTotals(){
 /* 一条梯子：四级属地榜，从上到下都在。你被考核的是其中一级，其余几级翻得动。 */
 var RANK_LADDER=[["town","乡镇"],["county","县区"],["city","地市"],["prov","省级"]];
 function boardKey(){
-  var tier=ROLES[G.rank].tier;
+  var tier=postTier();
   if(tier==="prov"||tier==="nation"||tier==="state")return "prov";
   if(tier==="city")return "city";
   if(tier==="town"){
-    /* 一级科员落在县直那一院：考的是全县这张表，不是本县各乡镇之间的名次。
-       职级没变，变的是"你这处地方属于哪一层" —— 与报到单位同一口径。 */
-    if(!G.rank&&typeof originBandOf==="function"&&originBandOf()==="city")return "city";
-    if(!G.rank&&typeof originBandOf==="function"&&originBandOf()==="county")return "county";
     return (G.juris&&G.juris.town)?"town":"county";
   }
   return "county";
@@ -43726,7 +44307,7 @@ function projSeatShape(rank,tk){
 function projKouHasTpl(rank,tk){
   var sh=projSeatShape(rank,tk);
   if(sh.none)return false;
-  var tier=(ROLES[rank]||ROLES[0]).tier;
+  var tier=postTier(rank);
   var seat={want:1,narrow:sh.narrow,track:tk};
   return (typeof PROJ_TEMPLATES!=="undefined"?PROJ_TEMPLATES:[]).some(function(t){
     if(!(t.tier&&t.tier.indexOf(tier)>=0))return false;
@@ -43766,7 +44347,7 @@ function projOwnOk(tpl,seat){
 }
 function projTierOk(tpl){
   if(!tpl)return false;
-  var tier=(ROLES[G.rank]||ROLES[0]).tier;
+  var tier=postTier();
   return !!(tpl.tier&&tpl.tier.indexOf(tier)>=0);
 }
 /* 这一级、这一条线上接得到的模板（已排除手上在施的那几条） */
@@ -43829,7 +44410,7 @@ function projAvgCost(tier){
 }
 /* 万元 → 盘子点数：除数（1 点）随本级平均概算放大。 */
 function projMoneyDiv(){
-  var t=(ROLES[G.rank]||ROLES[0]).tier;
+  var t=postTier();
   return Math.max(1,projAvgCost(t)/BAL.projAvgCost);
 }
 /* 一笔钱对财政/债务的冲击，折成点数 */
@@ -43838,7 +44419,7 @@ function projWan(v){return v/projMoneyDiv();}
    以前 ensureProjects 与 seedOriginProject 各写一份字段表，
    改一个字段就得记着改两处，这是"已投入"永远是 0 的同款毛病。 */
 function projNew(tpl,source,r,progress){
-  var tier=(ROLES[G.rank]||ROLES[0]).tier;
+  var tier=postTier();
   var p={
     id:"pj"+(++G.world.seq),tpl:tpl.key,name:tpl.n,type:tpl.type,
     progress:progress===undefined?r.range(6,24):progress,
@@ -43956,7 +44537,7 @@ function projOwnerAt(i){
   return n.name+(n.title?"（"+n.title+"）":"");
 }
 function othersProjList(){
-  var tier=(ROLES[G.rank]||ROLES[0]).tier;
+  var tier=postTier();
   var pool=PROJ_TEMPLATES.filter(function(t){return t.tier.indexOf(tier)>=0;});
   var r=new RNG(G.seed+G.year*211+7),bias=talentProjBias();
   var out=[],seen={},guard=0;
@@ -44623,7 +45204,7 @@ function closeJur(rank){
     if(tpl.indexOf("{city")>=0)return W_PLACE.city;
     if(tpl.indexOf("{town")>=0)return W_PLACE.town;
   }
-  return W_PLACE[ROLES[rank].tier];
+  return W_PLACE[postTier()];
 }
 /* ---------- 乡级建制换算：把按「镇」写死的班子表换成乡 / 街道 ----------
    W_TITLES.town、CLOSE_SET 前三格、TIER_GOVTOP 全按「镇」起草。
@@ -44729,7 +45310,7 @@ function closeHasChief(rank){return (rank||0)<13;}
 
 function makeClosePeople(r){
   if(!G.world)G.world={npcs:[],bonds:[],rumors:[],seq:0};
-  var tier=ROLES[G.rank].tier,place=rolePlace(G.rank),set=closeSetFor(G.rank);
+  var tier=postTier(),place=rolePlace(G.rank),set=closeSetFor(G.rank);
   var old=G.npc||{};
   function fresh(tag,title,ar){
     var id="n"+(++G.world.seq);
@@ -44824,7 +45405,7 @@ function buildWorld(r){
     var quota=W_TIER_QUOTA[tier],T=W_TITLES[tier],list=[];
     function take(title){
       if(list.length>=quota)return;
-      if(tier===ROLES[G.rank].tier&&closeTitles[title])return;
+      if(tier===postTier()&&closeTitles[title])return;
       if(list.some(function(x){return x.title===title;}))return;
       var p=makePerson(r,{id:"w"+(++G.world.seq),tier:tier,title:title,place:W_PLACE[tier],level:TIER_LEVEL[tier]});
       p.jur=W_PLACE[tier];   /* 辖区：显示"他是哪个单位的"时用 */
@@ -46857,7 +47438,7 @@ function doTermChange(reports){
      职务名按岗位名册取，不再一律写成"这一层的一把手" ——
      副省长的换届换掉的是书记，科员的换届换掉的也该是书记，
      而部长这一级换届换的是分管他的那位副总理。 */
-  var tier=ROLES[G.rank].tier,place=rolePlace(G.rank),cset=closeSetFor(G.rank);
+  var tier=postTier(),place=rolePlace(G.rank),cset=closeSetFor(G.rank);
   var nb=makePerson(r,{id:"n"+(++G.world.seq),tier:tier,title:cset.boss,place:place,
     level:TIER_LEVEL[tier],age:r.range(45,58),close:true});
   nb.closeTag="boss";nb.jur=closeJur(G.rank);nb.metAt=pcMonthIdx();G.world.npcs.push(nb);
@@ -47313,7 +47894,7 @@ var INTERACT=[
   rate:function(n,rel){return clamp(18+(G.rank-npcRankFine(n))*42+rel.fear*.25+G.stats.peers*.15-(n.probity>0.6?12:0),4,85);},
   need:function(n,rel){if(G.rank<4)return "你现在位子不够，还没有排挤人的本钱";
     if(n.status!=="active")return "他已经不在原来的位子上了，再压也压不出结果";
-    if(npcRankFine(n)>=G.rank&&n.tier===ROLES[G.rank].tier)return "他与你平级或更高，你压不动他";return null;},
+    if(npcRankFine(n)>=G.rank&&n.tier===postTier())return "他与你平级或更高，你压不动他";return null;},
   done:function(n,rel,r,ok){
     if(ok){n.status="transfer";n.note=absYear()+"年被调往闲职";
       rel.fear=clamp(rel.fear+18,0,100);rel.like=clamp(rel.like-25,-100,100);
@@ -49628,7 +50209,7 @@ var REACH_LABEL=["够得着","需引荐","够不着"];
      县委书记（level1）算出来差 3 个层级，连自己的直接上级都"够不着"。
      「隔着几层」说的就是层级，所以两边都换算成层级再比。 */
 function myTierLevel(){
-  return TIER_LEVEL[(ROLES[G.rank]||ROLES[0]).tier]||0;
+  return TIER_LEVEL[postTier()]||0;
 }
 function tierGapTo(n){
   return (n&&n.level!==undefined?n.level:0)-myTierLevel();
@@ -52379,15 +52960,78 @@ function topPowerScreenHtml(){
      ⑤ 带 name 的是大型更新，name 就是这一批的名号；不带的是补丁。
    ============================================================ */
 
-var GAME_VERSION="1.0.9";
-var GAME_BUILD="2026-12-29.139";
+var GAME_VERSION="1.1.0";
+var GAME_BUILD="2026-12-29.140";
 /* 正式版对外版本号：玩家界面、公告、手册与关于页统一读这一格。
    自 1.0.0 起 GAME_VERSION 与玩家可见版本号一致；1.0.0 之前的 0.93.x
    条目保留在 PATCHNOTES 里作为内部开发档案，不再进入任何玩家可见界面。 */
-var GAME_RELEASE="1.0.9";
+var GAME_RELEASE="1.1.0";
 function playerVersion(){ return (typeof GAME_RELEASE!=="undefined"&&GAME_RELEASE)?GAME_RELEASE:GAME_VERSION; }
 /* <ANNOUNCEMENT_DATA_BEGIN> */
 var HX_ANNOUNCEMENTS=[
+  {
+    "id": "RL-1.1.0-20261229",
+    "version": "1.1.0",
+    "title": "《红线之上》1.1.0 版本更新说明",
+    "category": "update",
+    "date": "2026-12-29",
+    "summary": "大会真选真投：换届与出缺时由本级大会选举正职、补选副职，逐代表团唱票过半数才当选；会上表态也有了真实的反对票。",
+    "pinned": false,
+    "published": true,
+    "isNew": true,
+    "important": false,
+    "saveCompat": {
+      "status": "compatible",
+      "label": "存档兼容性说明",
+      "text": "本次更新与 1.0.0 至 1.0.9 正式版存档兼容，可继续读取原有存档。"
+    },
+    "body": [
+      {
+        "quote": "各位玩家：\n感谢大家体验《红线之上》。本次更新把大会的选举功能做完整了：换届与出缺时真选真投，同时重做了会上表态的逻辑，修正了市级开局按层级显示的问题，具体内容如下。"
+      },
+      {
+        "h": "一、新增内容"
+      },
+      {
+        "list": [
+          "大会选举（自己被选举）：镇长、县长、市长、省长换届或出缺时，由本级人民议会会议召开大会选举正职。你的名字在候选名单上，与一位同僚同台竞选：可按代表团走访拉票（每团一次、有次数上限），在会上作公开陈述定基调，当众许诺可涨支持但掉廉洁分；最后逐代表团投票、逐团唱票，到会实到代表过半数赞成才当选。没当选就留在原位，任职年限倒扣一年、信任受挫。",
+          "大会补选（选举别人）：换届年或有位子出缺时，本级大会会议议程末尾会追加一项副职补选（副镇长、副县长、副市长、副省长），名单上没有你。你的一票可投给其中一位或投弃权票；得票过半数者当选，职务随即变动并记你一份人情。",
+          "选举结果有专门的候选人卡片、代表团倾向表、逐代表团唱票与逐人投票明细，结果页标出当选线；会后进入会议纪要与人事记录。"
+        ]
+      },
+      {
+        "h": "二、系统优化"
+      },
+      {
+        "list": [
+          "会上表态逻辑重做：代表赞不赞成不再只看脾气，而看派系诉求与整体得失，再叠加各自的脾性；脾气越硬的人对逆着脾气的选项越会投反对票，稳妥题不再全员赞成。",
+          "同一选项上的支持、反对、摇摆分布随议题真实拉开，反对票与摇摆票在各类会议上都会出现。"
+        ]
+      },
+      {
+        "h": "三、问题修复"
+      },
+      {
+        "list": [
+          "修正市级开局时，社情、财政预算编制等界面按出生地显示成镇、县级字样的问题：现在按当前职务的实际层级显示，财政预算编制说明也随职级折算。"
+        ]
+      },
+      {
+        "h": "四、其他调整"
+      },
+      {
+        "list": [
+          "版本升至 1.1.0。"
+        ]
+      },
+      {
+        "h": "五、存档兼容性说明"
+      },
+      {
+        "p": "本次更新与 1.0.0 至 1.0.9 正式版存档兼容，可继续读取原有存档。"
+      }
+    ]
+  },
   {
     "id": "RL-1.0.9-20261229",
     "version": "1.0.9",
@@ -53472,6 +54116,22 @@ function playerNotes(){ return (window.HX&&HX.announce)?HX.announce.legacyNotes(
 
 /* kind: new 新增 / fix 修复 / tune 调整 */
 var PATCHNOTES=[
+  {v:"1.1.0",date:"2026-12-29",
+   lead: "换届与出缺的大会上真选真投：自己被提名参选、在大会上补选副职，逐代表团唱票、过半数才当选；会上表态也有了真实的反对票。",
+   groups:[
+    {kind:"new",items:[
+      "大会选举（被选举）：镇长、县长、市长、省长换届或出缺时，不再直接任命，由本级人民议会会议召开大会选举正职。你的名字在候选名单上，与一位同僚同台竞选：可以按代表团走访拉票（每团一次、有次数上限）、在会上作公开陈述选基调、当众许诺（涨支持但掉廉洁分），最后逐代表团投票、逐团唱票，到会实到代表过半数赞成才当选。没当选就留在原位，任职年限倒扣一年、信任受挫，但当年考评不受影响。",
+      "大会补选（选举别人）：换届年或有位子出缺时，本级大会会议议程末尾会追加一项副职补选（副镇长/副县长/副市长/副省长），名单上没有你。你的一票可以投给其中一位，也可以投弃权票；得票过半数者当选，他的职务随即变动，并记你一份人情，当选者与落选者对你的观感也不同。",
+      "选举结果与会议纪要：选举议程有专门的候选人卡片、代表团倾向表、逐代表团唱票与逐人投票明细，结果页标出当选线；会后进入会议纪要与人事记录。"
+    ]},
+    {kind:"tune",items:[
+      "会上表态逻辑重做：代表赞不赞成不再看脾气像不像，而看派系诉求与整体得失（某项政策的综合净收益），再叠加各自的脾性；脾气越硬的人，对逆着脾气的选项越会投反对票，稳妥题不再全员赞成。",
+      "同一选项上的支持、反对、摇摆分布会随议题真实拉开，反对票与摇摆票在各类会议上都会出现。"
+    ]},
+    {kind:"fix",items:[
+      "修正市级开局时，社情、财政预算编制等界面按出生地显示成镇/县级字样的问题：现在按当前职务的实际层级显示（如临澜市、地市级），财政预算编制说明也随职级折算。"
+    ]}
+   ]},
   {v:"1.0.9",date:"2026-12-29",
    lead: "镜像线路改走 gcore.jsdelivr.net 节点，国内点开即可用。",
    groups:[
@@ -58265,7 +58925,7 @@ window.addEventListener("popstate",function(ev){
 function schedCardHtml(){
   var curN=Math.max(0,Math.min(12,G.sched.cur||0));
   var h='<div class="card"><div class="card-h"><h2>本月日程</h2>'
-    +'<span class="tagline">'+esc(tierNameOf(ROLES[G.rank].tier))+' · '+absYear()+'年'+G.month+'月 · 已排 '+curN+'/12 段</span></div>'
+    +'<span class="tagline">'+esc(tierNameOf(postTier()))+' · '+absYear()+'年'+G.month+'月 · 已排 '+curN+'/12 段</span></div>'
     +'<div class="card-b"><div class="sched-pg" title="本月已排 '+curN+' / 12 段"><i style="width:'+Math.round(curN/12*100)+'%"></i></div>'
     +'<div class="sched-grid">';
   for(var w=0;w<4;w++){
@@ -59114,7 +59774,7 @@ function localCardHtml(){
     +'<div class="mini-state">'+LOCAL_BARS.map(function(b){return row(b.k);}).join("")+'</div>'
     +'<div class="delta-note">民生、生态、平安、经济每月自然下滑，靠预算和行动补回来。</div>'
     +(function(){
-      var t=(typeof ROLES!=="undefined"&&ROLES[G.rank])?ROLES[G.rank].tier:"";
+      var t=postTier();
       var w=(typeof LOCAL_BACK_W!=="undefined")?LOCAL_BACK_W[t]:0;
       if(!w)return "";
       return '<div class="delta-note">'+(w>=1
@@ -59742,7 +60402,7 @@ function meetPickHtml(){
   var list=avail.map(function(k){
     var m=MEETINGS[k],nm=meetingTitle(k);
     var dis=spent||G.energy<m.energy;
-    var tier=ROLES[G.rank].tier;
+  var tier=postTier();
     var mass=isMassMeet(m);
     var n=meetPool(k,tier).length;
     var kind=k==="standing"?"决策类":k==="exec"?"议事类":k==="cadre"?"人事类":
@@ -59972,7 +60632,9 @@ function meetingHtml(){
     return '<span class="step '+cls+'"><i>'+(i+1)+'</i>'+esc(a.t.length>10?a.t.slice(0,10)+"…":a.t)+'</span>';
   }).join('<span class="step-sep">›</span>');
   var body="";
-  if(ms.phase==="agenda"){
+  if(ms.phase==="agenda"&&ag&&ag.kind==="elect"){
+    body=meetElectAgendaHtml(ms,ag);
+  }else if(ms.phase==="agenda"){
     var _ac=[],_an={good:0,bad:0,mid:0};
     var atts=roll.map(function(id){
       var n=findNpc(id);if(!n)return "";
@@ -60083,6 +60745,8 @@ function meetingHtml(){
           +'<div class="cost-preview">'+fxPreview(o.fx,new RNG(1))+'</div>'+(window.HX&&HX.intGroups?HX.intGroups.optChipsHtml(ag,i):'')+'</button>';
       }).join("")
       +'</div></div>';
+  }else if(ms.phase==="result"&&ms.lastVote&&ms.lastVote.elect){
+    body=meetElectResultHtml(ms);
   }else if(ms.phase==="result"){
     var v=ms.lastVote;
     var total=v.sup+v.opp+v.abs;
@@ -60176,7 +60840,11 @@ function meetingHtml(){
       +(ms.history.length?'<div style="margin-top:12px"><button class="mini-btn" onclick="openMeetDoc(\'__live\')">会议纪要</button></div>':"");
   }
   var right='<button class="icon-btn" onclick="if(confirm(\'离开会议将放弃未审议的议题，确定吗？\'))closeMeeting()">离席</button>';
-  if(ms.phase!=="agenda")right='<button class="icon-btn" onclick="meetingNext()">'+(ms.phase==="done"?"结束会议":"下一项议题")+'</button>'+right;
+  if(ms.electMode==="promote"){
+    right=ms.phase==="result"
+      ?'<button class="icon-btn" onclick="meetingNext()">公布结果</button>'
+      :'<button class="icon-btn" onclick="if(confirm(\'离开会场等于退出选举，选票上不会有你的名字，确定吗？\'))closeMeeting()">退出选举</button>';
+  }else if(ms.phase!=="agenda")right='<button class="icon-btn" onclick="meetingNext()">'+(ms.phase==="done"?"结束会议":"下一项议题")+'</button>'+right;
   return '<div class="screen"><div class="screen-in">'
     +screenTop(ms.name,(place?place+' · ':'')+absYear()+'年'+G.month+'月 · 精力 '+Math.round(G.energy)+' · '+meetStepLine(ms),right)
     +'<div class="screen-body">'
@@ -60315,11 +60983,11 @@ function budgetHtml(){
     +'</div>'
     +'<div class="budx-parts">'
       +'<div class="bh"><div class="k">层级底盘</div><div class="v">'+p.tierBase+'</div>'
-        +'<div class="s">'+esc(tierNameOf(ROLES[G.rank].tier))+'的固定盘子</div></div>'
+        +'<div class="s">'+esc(tierNameOf(postTier()))+'的固定盘子</div></div>'
       +'<div class="bh"><div class="k">本地挣来的</div><div class="v">'+r1(ownShown)+'</div>'
         +'<div class="s">按本级账本结余与债务折算（财政健康系数 '+r1(p.health)+'）</div></div>'
       +'<div class="bh"><div class="k">职级带来的</div><div class="v">'+r1(p.post)+'</div>'
-        +'<div class="s">手上这一级的高低</div></div>'
+        +'<div class="s">'+esc(titleOf(G.rank))+'一职折算</div></div>'
       +'<div class="bh"><div class="k">每档折钱</div><div class="v">'+(sl?fmtWan((sl.revenue||0)*0.015):"—")+'</div>'
         +'<div class="s">本级收入的 1.5% 记一档</div></div>'
     +'</div>'
@@ -60341,7 +61009,7 @@ function budgetHtml(){
       +'<button class="btn seal" onclick="confirmBudget()">提交本年度预算</button></div></div>';
   }
   return '<div class="screen"><div class="screen-in">'
-    +screenTop("财政预算编制",absYear()+'年 · '+esc(tierNameOf(ROLES[G.rank].tier))+' · '+esc(placeOf(G.rank)),
+    +screenTop("财政预算编制",absYear()+'年 · '+esc(tierNameOf(postTier()))+' · '+esc(placeOf(G.rank)),
       '<button class="icon-btn" onclick="closeBudget()">返回</button>')
     +'<div class="screen-body">'+body+'</div></div></div>';
 }
@@ -60613,7 +61281,7 @@ function hxFacUnitOfSel(s){
 /* 你任职的这一格：只在 city/county/town 三级可建；省级以上由地市自己排。 */
 function hxFacMyUnit(){
   if(!G)return null;
-  var t=(ROLES[G.rank]||ROLES[0]).tier;
+  var t=postTier();
   if(t==="prov"||t==="nation"||t==="state")return null;
   var u={k:playerRegionKey(),city:WORLD.city,county:null,town:null};
   if(t==="city")return u;
@@ -60727,7 +61395,7 @@ function facBuild(k){
 /* 当年的追加支出记进本级账本（与预算同一本账、同一套年末结算）。 */
 function economyFacSpend(amount){
   if(!window.HX||!HX.economy||!G||!G.juris||!(amount>0))return;
-  var tier=(ROLES[G.rank]||ROLES[0]).tier;
+  var tier=postTier();
   try{HX.economy.addBudgetSpend(G.juris,tier,amount);}catch(e){}
 }
 function hxFacComplete(f){
@@ -61289,7 +61957,7 @@ function hxFacTick(){
     var cost = tiltCost(G, t), b0 = led ? fin(led.queueSpend, 0) : 0;
     G.energy = clamp(G.energy - t.energy, 0, 100);
     try {
-      if (HX.economy && HX.economy.addBudgetSpend) HX.economy.addBudgetSpend(G.juris, (root.ROLES && ROLES[G.rank] && ROLES[G.rank].tier) || "county", cost);
+      if (HX.economy && HX.economy.addBudgetSpend) HX.economy.addBudgetSpend(G.juris, (root.ROLES && ROLES[G.rank] && postTier()) || "county", cost);
       else if (led) led.queueSpend = b0 + cost;
     } catch (eB) { if (led) led.queueSpend = fin(led.queueSpend, 0) + cost; }
     if (led && led.revenue > 0 && fin(led.queueSpend, 0) < b0 + cost) led.queueSpend = b0 + cost;
@@ -75722,8 +76390,8 @@ function firstDaySay(){
       +'</div>';
   }).join("");
   var note=traitUsed
-    ? "报到头一天，就有人当面提了你档案上那一栏。往后这样的话还会有人提，只是未必都这么直白。"
-    : "报到那天几个人跟你照了面，客套了一通，没人提你档案上怎么写。";
+    ? "头一天报到，就有人把话挑明了。往后这种话少不了，只是不一定都摆在脸上。"
+    : "头一天见面，大家都客客气气的，没人提你档案里那些事。";
   return originDayOne()+'<div class="fd-box"><div class="fd-cap">报到这一天</div>'+out
     +'<div class="fd-note">'+esc(note)+'</div></div>';
 }
@@ -76632,7 +77300,7 @@ function pvGateOK(g,n){
   if(g.rival)return n.closeTag==="rival";
   if(g.peer)return n.closeTag==="peer"||n.villain===true||!!n.fixed;
   if(g.staff)return n.closeTag==="staff";
-  if(g.above)return pvTierIdx(n.tier)>pvTierIdx((ROLES[G.rank]||ROLES[0]).tier)
+  if(g.above)return pvTierIdx(n.tier)>pvTierIdx(postTier())
                     ||his>mine+1;
   if(g.below)return his<mine;
   return true;
@@ -77507,13 +78175,15 @@ var NPC_VOICE={
     historicalMemoryStyle:{k:"total",n:"通例",cols:[0,3,4],
       g:"他说这话的时候没看你，看的是窗外那排树——那年头种下的。"},
     open:[
-      {s:"新来的吧？坐。我这屋好久没人来了，桌上的药别动，暖壶里有水自己倒。",tp:"旧人"},
-      {s:"那年我也带过两个年轻人，一个调市里去了，一个前年退了，逢年过节还打个电话。",tp:"旧人"},
-      {s:"你坐。药刚吃过，棋摆着也没人下，那位走了以后，这屋就空下来了。",tp:"身体"},
-      {s:"我现在也管不了什么事，天天就是吃药看报，院里的事来问我的人少了。",tp:"名分"},
-      {s:"坐近点说。那年修水渠的事，现在的年轻人不爱听了，我讲两句你别嫌烦。",tp:"规矩"},
-      {s:"棋摆好了，说好来的人没来。你不忙就坐下陪我走两步。",tp:"身体"},
-      {s:"那位走的时候，单位里没人提他从前干过什么。如今谁还记得。",tp:"旧人"}],
+      {s:"来啦？暖瓶里有热水，自己倒。桌上那瓶药别碰，我一会儿还得吃。",tp:"身体"},
+      {s:"坐吧。药刚吃过，脑子还有点迷糊，你多担待。",tp:"身体"},
+      {s:"你今年多大了？跟我家老二差不多。那年我下队的时候，比你还小。",tp:"旧人"},
+      {s:"我退下来这些年，名分上的事早看淡了。院里的事，你得去问在位的那位。",tp:"名分"},
+      {s:"会下棋不？不会也没事，我天天摆着，就等个人来陪我走两步。",tp:"身体"},
+      {s:"那位老伙计走得早，现在能说上话的人越来越少了。",tp:"旧人"},
+      {s:"你们现在条件好。那年我们骑自行车跑一天，回来鞋上全是泥。",tp:"旧人"},
+      {s:"那年头讲规矩，进门先敲门。现在年轻人都不讲究这些了。",tp:"规矩"},
+      {s:"人老了就爱念叨那年的事，你别嫌烦。",tp:"旧人"}],
     say:{
       cover:[
         {s:"按老规矩这事得有个名分，我如今退了，说不上话，你要办就去办公室找负责人。",tp:"名分"},
@@ -77538,15 +78208,16 @@ var NPC_VOICE={
     historicalMemoryStyle:{k:"count",n:"报数",cols:[0,5,2],
       g:"他说这几句的时候在裤子上擦了手，手心里全是汗。"},
     open:[
-      {s:"新来的吧？先坐，喝口水。回头我带你认认门，以后办事就知道找谁了。",tp:"人头"},
-      {s:"你刚来，先别急着上手。这几天跟着我转转，看看大家怎么干活。",tp:"人头"},
-      {s:"咱们这儿的事看着杂，其实就那几样，做顺了就好。",tp:"地上"},
-      {s:"手头这些活儿一件接一件，你先挑要紧的办，拿不准的就问我。",tp:"时限"},
-      {s:"以后少不了跟各个部门打交道，先把人认熟，事情就好办多了。",tp:"人头"},
-      {s:"明天我带你到几个科室走一趟，认认门，往后找人方便。",tp:"人头"},
-      {s:"这份材料你先翻一遍，有不明白的地方圈出来，下午咱俩对一下。",tp:"数目"},
-      {s:"别紧张，刚来都这样。先站稳脚跟，慢慢就熟了。",tp:"地上"},
-      {s:"有什么不懂的就问，别自己闷头琢磨，容易走弯路。",tp:"钱"}],
+      {s:"哎哟来了？快坐，我这表填了一半，先搁着。",tp:"数目"},
+      {s:"明天我下村，你跟我一块儿去吧，顺便认认这几户的门。",tp:"人头"},
+      {s:"你们这批来的人，宿舍都安排好了没？缺啥跟我说。",tp:"人头"},
+      {s:"这一天到晚就是填表，填完这个填那个。你以后就知道了。",tp:"数目"},
+      {s:"车不好派，咱俩骑电动车去吧。地里那几户离得也不远。",tp:"地上"},
+      {s:"那笔钱怎么报，会计让我先填张表。你帮我看看。",tp:"钱"},
+      {s:"这事儿不难，就是得靠人跑。你腿脚勤快点，比啥都强。",tp:"人头"},
+      {s:"明天中午食堂有红烧肉，去晚了就没了，记着点。",tp:"时限"},
+      {s:"上回这几户来反映情况，嘴皮子都磨破了。你有空跟我去听听？",tp:"人头"},
+      {s:"你放心，地里的事有老同志带着你，出不了岔子。",tp:"地上"}],
     say:{
       sting:[
         {s:"这话你在会上讲讲就行了，真拿到这几户人跟前去说，人家不认。",tp:"人头",dir:1},
@@ -77571,13 +78242,15 @@ var NPC_VOICE={
     historicalMemoryStyle:{k:"cause",n:"归因",cols:[2,5,1],
       g:"他说完把那页图摊平，用指头顺着其中一条线划到底。"},
     open:[
-      {s:"你先坐会儿，我把手里这个数核完。有个地方对不上，我再算一遍。",tp:"工艺"},
-      {s:"你学什么的？没干过也没事，先跟着我看看材料，慢慢就熟了。",tp:"工艺"},
-      {s:"你翻到第三页，那块去年改过，旁边写着为什么改，你先看看。",tp:"工艺"},
-      {s:"你以前在哪个单位我不管，我就问一句，这个数你算过没有？",tp:"数目"},
-      {s:"这个数我算过，照现在这么干，过不了几年还得返工。",tp:"数目"},
-      {s:"这方案前前后后改了三回，每改一次，下面就得跟着返一次工。",tp:"工艺"},
-      {s:"有几处跟报上来的不一样，下面按自己的意思做了，你去看一眼就知道了。",tp:"地上"}],
+      {s:"稍等，我把这一格算完。你先坐。",tp:"工艺"},
+      {s:"图纸翻到第三页，那几处改过，旁边写着为什么改。",tp:"工艺"},
+      {s:"这个数我算过两遍，还是对不上。你过来帮我看看。",tp:"数目"},
+      {s:"你学什么的？学什么的都行，先跟着看图纸，看两个月就入门了。",tp:"工艺"},
+      {s:"按现在这个做法，过不了几年还得返修。图上标得明明白白。",tp:"时限"},
+      {s:"那几个压力值是谁报的？数不对，我得重新算。",tp:"数目"},
+      {s:"先别急着签字。这一格没算过，签了字就是给自己找麻烦。",tp:"数目"},
+      {s:"方案我看了，大方向没问题，就是这一格尺寸对不上。",tp:"工艺"},
+      {s:"干活得照图纸来，图上标多少就是多少。",tp:"工艺"}],
     say:{
       probe:[
         {s:"方案我看过了，大体没意见。就是那根管子的压力算得偏小，用不了几年。",tp:"工艺"},
@@ -77602,14 +78275,17 @@ var NPC_VOICE={
     historicalMemoryStyle:{k:"owed",n:"记好",cols:[3,4,0],
       g:"他说这话时先把茶给你满上，自己那杯一口没动。"},
     open:[
-      {s:"先坐先坐，茶刚泡的，别客气。院里的事急不来，慢慢说。",tp:"分寸"},
-      {s:"听说你分到这边来了。往后两头跑的事多，时间长了就熟了。",tp:"两边"},
-      {s:"这话你先别往外说。院里的事，多听少说没坏处。",tp:"分寸"},
-      {s:"你刚来，有些事我先给你透个底，你听听就行，别往外说。",tp:"体面"},
-      {s:"不是我不肯说，是有些话得看场合。今天先喝茶，改天再聊。",tp:"分寸"},
-      {s:"不管哪边传什么话，你先别急着站队，心里有数就行。",tp:"两边"},
-      {s:"听说院里最近要动一动，具体怎么动还没定。这话你听听就行，别往外传。",tp:"分寸"},
-      {s:"有些话今天不能说死。时候不到，我说多了反而帮倒忙。",tp:"分寸"}],
+      {s:"哎呀你来啦，快坐。我听说你分到我们这儿了，茶刚泡的。",tp:"体面"},
+      {s:"我听说你之前在别处干过？那好啊，熟门熟路。",tp:"两边"},
+      {s:"这事儿吧，两头都得顾着，不是我不肯帮忙，实在是有些事急不得。",tp:"两边"},
+      {s:"这话搁在咱俩之间说：你刚来，先少开口，多看看。",tp:"分寸"},
+      {s:"你以后写材料得拿捏好分寸，什么该写、什么不该写，心里得有本账。",tp:"分寸"},
+      {s:"两头的话我都听过一耳朵，你就当参考，别全信。",tp:"两边"},
+      {s:"不是我不肯说，有些事现在还没定，等定了我头一个告诉你。",tp:"分寸"},
+      {s:"你说话口气别那么冲。这话我提前跟你说，院里老同志多，面子上得过得去。",tp:"口气"},
+      {s:"会上什么时候开口，这里头有分寸，回头我慢慢跟你讲。",tp:"分寸"},
+      {s:"我听说最近上头查得紧，你手头的事稳着点。",tp:"两边"},
+      {s:"体面这东西是相互的。这话你记住：你给别人留脸，别人才给你留脸。",tp:"体面"}],
     say:{
       cover:[
         {s:"这话说到我这儿就打住。出了这扇门，我不认得你，你也别认得我。",tp:"两边"},
@@ -77634,14 +78310,16 @@ var NPC_VOICE={
     historicalMemoryStyle:{k:"name",n:"记名",cols:[3,4,0],
       g:"他记住的是那天坐在哪一边的人，这句话他说得很平。"},
     open:[
-      {s:"新来的？坐，别站着。往后你跟着我，先把手上的事摸熟。",tp:"责任"},
-      {s:"我这儿不讲虚的，有事说事，说完就去办。",tp:"结果"},
-      {s:"坐吧。过程我不管，什么时候能办完，你给我个准话。",tp:"时限"},
-      {s:"表决心的话就别说了，东西拿出来我看。",tp:"结果"},
-      {s:"到底哪天能弄好，你跟我说个日子。到那天我只看结果。",tp:"时限"},
-      {s:"谁办的我不问，办成了算你的。办不成，咱开会再说。",tp:"责任"},
-      {s:"人我先给你两个，不够再来找我。怎么用，你自己定。",tp:"人头"},
-      {s:"事情有进展了提前跟我说一声，别等上面问起来，我这边还什么都不知道。",tp:"时限"}],
+      {s:"新来的？坐。这一摊以后交给你跟，桌上那摞材料先翻一遍。",tp:"责任"},
+      {s:"我不要听弯弯绕，有事直接说。",tp:"结果"},
+      {s:"缺人你来找我，人怎么用你定。",tp:"人头"},
+      {s:"这一摊你自己拿主意，拿不准再来问我。",tp:"责任"},
+      {s:"以后交东西别拖。哪一天能办完，你提前给我个准数。",tp:"时限"},
+      {s:"你办的事，好坏我认。出了岔子提前讲，别瞒着。",tp:"责任"},
+      {s:"我不要过程写得多漂亮，事情办没办成，给我一句实话。",tp:"结果"},
+      {s:"人手不够就讲，我来协调。活儿哪一天交得齐，你心里要有数。",tp:"时限"},
+      {s:"头一个月多看少说，我不要你急着表态。",tp:"结果"},
+      {s:"事是你定的，出了问题你得兜着，这规矩先说在前头。",tp:"责任"}],
     say:{
       sting:[
         {s:"道理回头再讲。我就问一个日期，哪一天能办成，你当面说。",tp:"时限",dir:1},
@@ -77666,13 +78344,15 @@ var NPC_VOICE={
     historicalMemoryStyle:{k:"wait",n:"记等",cols:[4,0,2],
       g:"他说完自己笑了一下，那种笑不像是给这张桌子看的。"},
     open:[
-      {s:"你刚来，我也才来两年。这一摊干完成绩算谁的，你想过没有？",tp:"成绩"},
-      {s:"往后咱们一块干。有不懂的就问我，我比你早来几天。",tp:"机会"},
-      {s:"你来得正好，这会儿正缺人手。怎么干，咱俩慢慢商量。",tp:"机会"},
-      {s:"这个位子我等了两年多，这回总算轮上了。你来了，往后路能宽点。",tp:"位子"},
-      {s:"咱们这儿缺人，你来了就不算外人。往后的事一起商量着办。",tp:"机会"},
-      {s:"年底考核谁排前面，现在谁也不敢说，干着看吧。",tp:"成绩"},
-      {s:"有个位子我等了三年，这话不瞒你。你还年轻，机会比我多。",tp:"位子"}],
+      {s:"我等这一天等挺久了，可算来了个能一块儿干活的人。",tp:"机会"},
+      {s:"往前看这层楼，谁不是一步一步熬出来的。",tp:"机会"},
+      {s:"往前数几年，咱们这批人里能提上去的没几个。",tp:"成绩"},
+      {s:"你年轻，机会比我多。真熬不下去了，换路也不丢人。",tp:"机会"},
+      {s:"这个位子我盯了两年，再轮不上，我就得想想换路的事了。",tp:"位子"},
+      {s:"我等得起，岁数可不等人。",tp:"机会"},
+      {s:"往前干吧。眼下这点成绩不算什么，风口来了才轮得到咱们。",tp:"成绩"},
+      {s:"有机会往前挪一步，我肯定争。争不上也不怨谁。",tp:"机会"},
+      {s:"谁先谁后不好说，先把成绩做出来。我等得起。",tp:"成绩"}],
     say:{
       probe:[
         {s:"我想听句实话，这一局到底算不算我。不算的话你早点讲，我好换条路。",tp:"机会",dir:1},
@@ -77697,13 +78377,15 @@ var NPC_VOICE={
     historicalMemoryStyle:{k:"wrong",n:"记屈",cols:[4,0,3],
       g:"他说这些的时候声音很平，平得不像是在讲自己的事。"},
     open:[
-      {s:"不用特意来看我。我这儿一天到晚也没个电话，你来了倒稀罕。",tp:"名分"},
-      {s:"你分到哪个科室了？现在开会都不叫我了，我消息慢，只听得到半截。",tp:"风气"},
-      {s:"我这儿平时没人来。那纸调令还在抽屉里压着，来的人也不提。",tp:"旧人"},
-      {s:"家里让我搬去清静点的地方住，说对身体好，其实就是嫌我天天在家晃。",tp:"风气"},
-      {s:"坐吧，椅子有点旧。这把椅子我坐了二十年，现在也没人想着给我换。",tp:"名分"},
-      {s:"家里吃的用的还是我买，别的我也插不上手，单位的事更不问。",tp:"名分"},
-      {s:"那张调令我看了好几遍，字都认得了，还是想不明白自己错在哪儿。",tp:"旧人"}],
+      {s:"来了？坐吧。我这儿平时没人来，你倒有心。",tp:"旧人"},
+      {s:"会议室在楼上，现在开会不叫我了，通知我也收不到。",tp:"风气"},
+      {s:"这把椅子跟了我十多年，如今屋里就我一个人坐着。",tp:"名分"},
+      {s:"那一纸东西压在抽屉底下，我懒得再翻。",tp:"旧人"},
+      {s:"家里让我少管单位的事，我也想开了。",tp:"旧人"},
+      {s:"我这儿没人来，你还能坐下说会儿话，也算稀罕。",tp:"旧人"},
+      {s:"开会不叫我了，年底名单也不给我看。算了，落得清静。",tp:"风气"},
+      {s:"那一纸上的字我都能背下来。哪一步走错了，到现在也没想明白。",tp:"名分"},
+      {s:"椅子旧是旧了点，坐着还稳，就是没人来串门。",tp:"名分"}],
     say:{
       apart:[
         {s:"你不用老来看我。这把椅子还在，屋里就我一个人，连个串门的都没有。",tp:"名分",joke:1},
@@ -79187,7 +79869,7 @@ function retireCtx(){
   return {
     sp:sp,kids:kids,grown:grown,stu:stu,pat:pat,L:L,post:post,home:home,style:style,
     marks:marks,spSick:sv,spSickTxt:stxt,
-    tier:(ROLES[G.rank]||ROLES[0]).tier,rank:G.rank,title:titleOf(G.rank),
+    tier:postTier(),rank:G.rank,title:titleOf(G.rank),
     age:G.age||0,appraisal:(typeof computeAppraisal==="function")?(computeAppraisal()||0):0,
     done:(G.projects||[]).filter(function(p){return p&&p.done;}).length,
     posts:(G.history||[]).length,years:G.year||0,
@@ -79934,7 +80616,7 @@ function advisersScan(){
       var yi=ids.filter(function(x,j){return (j+i)%3!==0;});
       var ni=ids.filter(function(x,j){return (j+i)%3===0;});
       return {id:"advchk"+i,aid:"advchk"+i,topic:tp,t:"自检：这一件怎么办",ot:"",tone:0,
-        mkey:"team",mt:"班子会",tier:ROLES[G.rank].tier,host:"会上",y:G.year,mo:G.month,
+        mkey:"team",mt:"班子会",tier:postTier(),host:"会上",y:G.year,mo:G.month,
         rank:G.rank,plc:ledgerMyPlace(),outcome:i===1?"fail":"pass",
         sup:yi.length,opp:ni.length,abs:1,margin:yi.length-ni.length,
         yes:yi,yi:yi,no:ni,ni:ni,amended:false,traded:false,shifted:false,
@@ -86061,7 +86743,7 @@ function crCtx(){
      一条六年前的账会算出"压了二千零五年"，那一格从第一年起就被顶满。
      同类问题被再翻出来时，引擎只往后推 fireYear，年头仍从第一次埋下算起。 */
   var y=fin(G.year,1);
-  if(typeof ROLES!=="undefined"&&ROLES[G.rank])c.tier=ROLES[G.rank].tier;
+  if(typeof ROLES!=="undefined"&&ROLES[G.rank])c.tier=postTier();
   var live=(G.facts||[]).filter(function(f){return f&&f.id;});
   for(var q=0;q<live.length;q++){
     var f2=live[q];
@@ -86742,7 +87424,7 @@ function crDimDetail(k,c,p){
    到国家那一层既没有对应的十六格数据，就不假装看得见全国。 */
 function crisisPlace(tier){
   if(typeof WORLD==="undefined"||!WORLD)return "";
-  var t=tier||((typeof ROLES!=="undefined"&&G&&ROLES[G.rank])?ROLES[G.rank].tier:"county");
+  var t=tier||((typeof postTier==="function")?postTier():"county");
   if(t==="town")return WORLD.town||WORLD.county||WORLD.city||"";
   if(t==="county")return WORLD.county||WORLD.city||"";
   if(t==="city")return WORLD.city||WORLD.province||"";
@@ -96427,7 +97109,7 @@ function apprLocalDim(k){
   return null;
 }
 function apprOrgOf(rank){
-  var t=(ROLES[rank]||ROLES[0]).tier;
+  var t=postTier(rank);
   if(t==="state"||t==="nation")return "中央组织部";
   if(t==="prov")return (WORLD.province||"省")+"委组织部";
   if(t==="city")return (WORLD.city||"市")+"委组织部";
@@ -96670,7 +97352,7 @@ function meetDocTitle(name){
   return name+"会议纪要";
 }
 function meetDocOrg(ms){
-  var tier=ROLES[G.rank].tier, geo=meetGeoName()||"本级";
+  var tier=postTier(), geo=meetGeoName()||"本级";
   if(ms.key==="npc")return "全国人民议会办公厅";
   if(ms.key==="plenum")return "中央委员会办公厅";
   if(ms.key==="cppcc")return (tier==="state"?"全国":geo)+"协商会议秘书处";
@@ -96682,7 +97364,7 @@ function meetDocOrg(ms){
   return geo+"党委办公室";
 }
 function meetDocRecorder(){
-  var tier=ROLES[G.rank].tier;
+  var tier=postTier();
   var cands=((G.npc&&G.npc.staff)||[]).concat((G.npc&&G.npc.peers)||[]);
   for(var i=0;i<cands.length;i++){
     var n=findNpc(cands[i]&&cands[i].wid);
@@ -96695,6 +97377,16 @@ function meetDocRecorder(){
 function meetHistoryItem(ms){
   var ag=ms.agendas[ms.idx]||{};
   var v=ms.lastVote;
+  if(v&&v.elect){
+    var wn="";
+    (v.candRows||[]).forEach(function(c){if(c.key===v.winnerKey)wn=c.name;});
+    return {t:ag.t||"",aid:ag.id||"",topic:"elect",point:ag.d||"",subj:"",
+      opt:v.pass?(wn+"当选"+((ag.elect&&ag.elect.seat)||"")):"未选出",
+      optD:(v.candRows||[]).map(function(c){return c.name+" "+c.votes+" 票";}).join(" · "),
+      vote:{optIdx:-1,sup:v.sup,opp:v.opp,abs:v.abs,gone:v.gone,rec:v.rec||0,pass:!!v.pass,
+        margin:v.margin,need:v.need,barLabel:v.barLabel||"到会代表过半数",body:v.body,present:v.present},
+      deferred:false,amended:false,traded:false,shifted:false,exec:null,act:null};
+  }
   var o=(v&&ag.options&&ag.options[v.optIdx])||null;
   return {t:ag.t||"",aid:ag.id||"",topic:ag.topic||"",
     point:ag.d||"",subj:ag.subjectName||"",
@@ -96711,6 +97403,10 @@ function meetDocDecisions(items,decide){
   (items||[]).forEach(function(it){
     if(it.deferred){out.push("对《"+it.t+"》暂缓表决，提请下次会议再议。");return;}
     if(!it.vote)return;
+    if(it.topic==="elect"){
+      out.push("会议选举："+(it.opt||"未选出")+"。");
+      return;
+    }
     var noTxt=(it.exec&&it.exec.no)?("，出「"+it.exec.no+"」"):"";
     if(it.vote.pass)out.push("同意《"+it.t+"》，按「"+(it.opt||"方案")+"」的意见组织实施"+noTxt+"。");
     else out.push("《"+it.t+"》未获通过"+noTxt+"，该方案暂不实施，会后继续研究论证。");
@@ -96726,7 +97422,7 @@ function meetDocWork(decide,passed){
 function meetDocFor(ms){
   if(!ms)return null;
   var ay=absYear(), m=fin(G.month,1);
-  var tier=ROLES[G.rank].tier;
+  var tier=postTier();
   var hist=(ms.history||[]).slice();
   var roll=(ms.roll&&ms.roll.length)?ms.roll:(ms.attendees||[]);
   var here={};(ms.attendees||[]).forEach(function(id){here[id]=1;});
@@ -96746,7 +97442,7 @@ function meetDocFor(ms){
   var decide=meetDecides(ms);
   var items=hist.map(function(h){
     var v=h.vote||null;
-    return {t:h.t||"",aid:h.aid||"",point:h.point||"",subj:h.subj||"",
+    return {t:h.t||"",aid:h.aid||"",topic:h.topic||"",point:h.point||"",subj:h.subj||"",
       opt:h.opt||"",optD:h.optD||"",deferred:!!h.deferred,
       vote:v?{sup:fin(v.sup,0),opp:fin(v.opp,0),abs:fin(v.abs,0),rec:fin(v.rec,0),gone:fin(v.gone,0),
         pass:!!v.pass,margin:fin(v.margin,0),need:fin(v.need,0),barLabel:v.barLabel||"",
@@ -97485,7 +98181,7 @@ function tkPersonBoss(){
   return null;
 }
 function tkRecorder(){
-  var tier=(ROLES[G.rank]||ROLES[0]).tier;
+  var tier=postTier();
   var staff=(G.npc&&G.npc.staff)||[];
   var cands=staff.concat((G.npc&&G.npc.peers)||[]);
   if(typeof findNpc==="function"){
@@ -97680,7 +98376,7 @@ var APTDOC_MAX=24;
 var APT_KIND_NAME={assign:"任职通知",transfer:"调任通知",promote:"晋升通知"};
 var APT_TITLE_SUF={assign:"任职",transfer:"调任",promote:"晋升职务"};
 function aptOrgOf(rank){
-  var t=(ROLES[rank]||ROLES[0]).tier;
+  var t=postTier(rank);
   if(t==="state"||t==="nation")return "中央组织部";
   var j=(typeof jurisNow==="function")?jurisNow():WORLD;
   if(t==="prov")return (j.prov||"省")+"委组织部";
@@ -97857,7 +98553,7 @@ var DPT_TOWN={
 };
 function dptShortName(nm){return String(nm||"").replace(/(省|市|区|县)$/,"")||String(nm||"");}
 function deptReportInfo(rank){
-  var r=ROLES[rank]||ROLES[0], t=r.tier;
+  var r=ROLES[rank]||ROLES[0], t=postTier(rank);
   var j=(typeof jurisNow==="function")?jurisNow():{town:WORLD.town,county:WORLD.county,city:WORLD.city,prov:WORLD.province};
   var tk=(typeof curTrackKey==="function")?curTrackKey():"party";
   if(!TRACK_MAP[tk])tk="party";
@@ -98053,7 +98749,7 @@ var INVDOC_MAX=24;
 var INV_KIND_NAME={discipline:"初步核实",audit:"审计核查"};
 function invOrgOf(rank,kind){
   var j=(typeof jurisNow==="function")?jurisNow():{town:"",county:"",city:"",prov:""};
-  var t=(ROLES[rank]&&ROLES[rank].tier)||"county";
+  var t=postTier(rank)||"county";
   if(kind==="audit"){
     if(t==="state"||t==="nation")return "审计署";
     if(t==="prov")return (j.prov||"省")+"审计厅";
@@ -98236,7 +98932,7 @@ function invDocStep(delta){
 var SUMDOC_MAX=24;
 function sumUnitInfo(rank){
   var j=(typeof jurisNow==="function")?jurisNow():{town:"",county:"",city:"",prov:""};
-  var t=(ROLES[rank]&&ROLES[rank].tier)||"county";
+  var t=postTier(rank)||"county";
   var shortName=(typeof dptShortName==="function")?dptShortName:function(s){return s;};
   if(t==="town"){
     return {unit:(j.town||"镇")+"人民政府", short:"镇政府", office:(j.town||"镇")+"党政办公室",
@@ -98415,7 +99111,7 @@ function repGovOf(nm,def){if(!nm)return def;return /人民政府$/.test(nm)?nm:(
 /* 报送对象：本级往上送的那一级。正国三职按各自的制度口径送。 */
 function repMetaOf(rank){
   var j=(typeof jurisNow==="function")?jurisNow():{town:"",county:"",city:"",prov:""};
-  var t=(ROLES[rank]&&ROLES[rank].tier)||"county";
+  var t=postTier(rank)||"county";
   var post=(typeof topPost==="function")?topPost(rank):null;
   if(post&&post.key){
     if(post.key==="premier"||post.key==="chair")return {to:"全国议会",toShort:"全国议会"};
@@ -98588,7 +99284,7 @@ function noticeDocFor(opts){
   var ay=absYear();
   var rank=(typeof G.rank==="number")?G.rank:3;
   var info=sumUnitInfo(rank);
-  var tier=(ROLES[rank]&&ROLES[rank].tier)||"county";
+  var tier=postTier(rank)||"county";
   var scopeWord=(tier==="nation")?"部属各单位":(tier==="state"?"全国各单位":(info.scope+"各单位"));
   var scopePlain=(tier==="nation")?"部属单位":(tier==="state"?"全国":info.scope);
   var kind=noticeKindOf(opts);
@@ -98751,7 +99447,7 @@ function askDocFor(opts){
   var ay=absYear(), mm=G.month;
   var rank=(typeof G.rank==="number")?G.rank:3;
   var info=sumUnitInfo(rank);
-  var tier=(ROLES[rank]&&ROLES[rank].tier)||"county";
+  var tier=postTier(rank)||"county";
   var scopePlain=(tier==="nation")?"部属单位":(tier==="state"?"全国":info.scope);
   var meta=repMetaOf(rank);
   var l=G.local||{};
@@ -99039,7 +99735,7 @@ function letterPeerOf(track){
   var tk=(track&&TRACK_MAP[track])?track:"party";
   var j=(typeof jurisNow==="function")?jurisNow():{};
   var rank=(typeof G.rank==="number")?G.rank:3;
-  var tier=(ROLES[rank]&&ROLES[rank].tier)||"county";
+  var tier=postTier(rank)||"county";
   if(tier==="prov"||tier==="state"||tier==="nation"){
     var dk=(typeof curDeptKey==="function")?curDeptKey():null;
     var cand=DEPTS.filter(function(d){return d.track===tk;});
@@ -103533,7 +104229,7 @@ function isProvincialCapital(cityName){
 /* 玩家的属地链条（用于面包屑展示），随职务层级变化 */
 function geoChain(){
   if(!G)return [WORLD.town,WORLD.county,WORLD.city,WORLD.province,GEO_COUNTRY];
-  var t=ROLES[G.rank].tier;
+  var t=postTier();
   if(t==="town")  return [WORLD.town,WORLD.county,WORLD.city,WORLD.province,GEO_COUNTRY];
   if(t==="county")return [WORLD.county,WORLD.city,WORLD.province,GEO_COUNTRY];
   if(t==="city")  return [WORLD.city,WORLD.province,GEO_COUNTRY];
@@ -104308,7 +105004,7 @@ function attachTier(list,tier){
     var natSpend = natRet * ben * 10000;
     var selfRow = null; try { if (typeof root.selfJurisRow === "function") selfRow = root.selfJurisRow(); } catch (e0) { }
     var tier = "county";
-    try { if (root.ROLES && G && root.ROLES[G.rank]) tier = root.ROLES[G.rank].tier || "county"; } catch (eT) { }
+      try { if (typeof root.postTier === "function") tier = root.postTier() || "county"; else if (root.ROLES && G && root.ROLES[G.rank]) tier = root.ROLES[G.rank].tier || "county"; } catch (eT) { }
     var locName = selfRow && selfRow.name ? selfRow.name : "";
     var locPop = selfRow ? fin(selfRow.pop, 0) : 0;
     var locShare = natShare, src = "全国均值折算";
@@ -105068,7 +105764,7 @@ function mpArrowHead(p0,p1,bow,cls,sz){
 }
 /* 履历落在哪一省：从乡镇到主政一省都在本省这一格，进了部委才挪到中枢 */
 function regionKeyOfRank(rank){
-  var t=(ROLES[rank]||ROLES[0]).tier;
+  var t=postTier(rank);
   return (t==="nation"||t==="state")?capK():(WORLD.home||"P06");
 }
 /* 一个区域的落笔点：首都落在那颗星上，其余落在省名上方那一片空地 ——
@@ -105162,7 +105858,7 @@ function mpSealSvg(){
    在地市/县/乡镇，记在对应的那一级。图上只报"在建几条"，不虚构地点。 */
 function projGeoSite(){
   if(!G||!G.juris||typeof WORLD==="undefined")return null;
-  var t=(ROLES[G.rank]||ROLES[0]).tier;
+  var t=postTier();
   var site={k:playerRegionKey(),city:null,county:null,town:null};
   if(t==="prov"||t==="state"||t==="nation")return site;
   site.city=WORLD.city;
@@ -106886,7 +107582,7 @@ function mapNodeHtml(s){
   function zName(z) { return typeof root.hxCityZoneName === "function" ? root.hxCityZoneName(z) : z; }
   function unitName(u) { return typeof root.hxFacUnitName === "function" ? root.hxFacUnitName(u) : (u && u.k) || ""; }
   function tierOf(G) {
-    try { return (root.ROLES && root.ROLES[G.rank] && root.ROLES[G.rank].tier) || "county"; } catch (e) { return "county"; }
+  try { if (typeof root.postTier === "function") return root.postTier() || "county"; return (root.ROLES && root.ROLES[G.rank] && root.ROLES[G.rank].tier) || "county"; } catch (e) { return "county"; }
   }
   function absY(G) { return ((G && G.startYear) || 2000) + (((G && G.year) || 1) - 1); }
   function ymOf(G) { return ((G && G.year) || 1) * 12 + ((G && G.month) || 1); }
@@ -109766,7 +110462,7 @@ var HX_GD = (function () {
     return (root.WORLD && root.WORLD.home) || (G && G.home) || "";
   }
   function rpTier(G) {
-    try { return (root.ROLES && root.ROLES[G.rank] && root.ROLES[G.rank].tier) || "county"; } catch (e) { return "county"; }
+  try { if (typeof root.postTier === "function") return root.postTier() || "county"; return (root.ROLES && root.ROLES[G.rank] && root.ROLES[G.rank].tier) || "county"; } catch (e) { return "county"; }
   }
   function rpSelfRow(G) {
     var t = rpTier(G), J = G.juris || {}, b = J[t], row = null;
@@ -113194,7 +113890,7 @@ var HX_GD = (function () {
     4: "部委级（副部长及以上）", 5: "国家级（政务院副总理及以上）"
   };
   function playerLevel(G) {
-    var tier = (root.ROLES && root.ROLES[G.rank] && root.ROLES[G.rank].tier) || "town";
+    var tier = (typeof root.postTier === "function" && root.postTier()) || (root.ROLES && root.ROLES[G.rank] && root.ROLES[G.rank].tier) || "town";
     if (tier === "town" || tier === "county") return 1;
     if (tier === "city") return 2;
     if (tier === "prov") return 3;
@@ -114503,7 +115199,7 @@ var HX_GD = (function () {
     divest: { lvl: 3, energy: 6, label: "有序撤资" }
   };
   function corpLvl(G) {
-    var tier = (root.ROLES && root.ROLES[G.rank] && root.ROLES[G.rank].tier) || "town";
+    var tier = (typeof root.postTier === "function" && root.postTier()) || (root.ROLES && root.ROLES[G.rank] && root.ROLES[G.rank].tier) || "town";
     if (tier === "town" || tier === "county") return 1;
     if (tier === "city") return 2;
     if (tier === "prov") return 3;
@@ -130432,7 +131128,7 @@ var HX_GD = (function () {
   function actMeta(k) { for (var i = 0; i < ACTS.length; i++) if (ACTS[i].k === k) return ACTS[i]; return null; }
   var LVL_NAME = ["", "乡镇/县区级", "地市级", "省级", "部委级", "国家级"];
   function lvl(G) {
-    var tier = (G && root.ROLES && root.ROLES[G.rank] && root.ROLES[G.rank].tier) || "town";
+    var tier = (typeof root.postTier === "function" && root.postTier()) || (G && root.ROLES && root.ROLES[G.rank] && root.ROLES[G.rank].tier) || "town";
     if (tier === "town" || tier === "county") return 1;
     if (tier === "city") return 2;
     if (tier === "prov") return 3;
@@ -133159,7 +133855,7 @@ var HX_GD = (function () {
       return pn || "";
     }
     function tierOf(G) {
-      try { return (root.ROLES && root.ROLES[G.rank] && root.ROLES[G.rank].tier) || ""; } catch (e) { return ""; }
+  try { if (typeof root.postTier === "function") return root.postTier() || ""; return (root.ROLES && root.ROLES[G.rank] && root.ROLES[G.rank].tier) || ""; } catch (e) { return ""; }
     }
     function provRowsAll(G) {
       try { return (G.juris && G.juris.prov && G.juris.prov.list || []).filter(function (x) { return x && !x.isNation; }); } catch (e) { return []; }
@@ -143791,8 +144487,10 @@ function stanceDetail(n,ag,opt){
   ensureMeetProfile(n);
   var w=meetWeights();
   var aff=agendaAffinity(n,opt);
-  var toneMatch=1-Math.abs((n.toneBias||0)-opt.tone)/2;
-  var s=aff*w.fac*hxGoalConviction(n)+(toneMatch-0.5)*2*w.rel+bondStanceShift(n)+pulledStanceShift(n,w);
+  /* 脾气合不合是乘出来的：进取的人看到进取方案才靠拢，看到保守方案就该皱眉；
+     旧算法把 tone=0 的稳妥方案对所有人都算成正中下怀，稳妥题于是从来没一张反对票。 */
+  var toneFit=clamp((n.toneBias||0)*(opt.tone||0),-1,1);
+  var s=aff*w.fac*hxGoalConviction(n)+toneFit*w.rel+bondStanceShift(n)+pulledStanceShift(n,w);
   if(typeof lineStanceShift==="function")s+=lineStanceShift(n);
   s+=charterStanceShift(n);
   s+=factionWhipShift(n,ag,opt);
@@ -143930,7 +144628,7 @@ function meetExecOnVote(ms,ag,optIdx,pass){
     var revenue=(led&&led.revenue)||0;
     if(revenue>0){
       spend=Math.round(-fin(fx.finance,0)*revenue*0.01);
-      try{HX.economy.addBudgetSpend(G.juris,ROLES[G.rank].tier,spend);}catch(eSp){spend=0;}
+      try{HX.economy.addBudgetSpend(G.juris,postTier(),spend);}catch(eSp){spend=0;}
     }
   }
   var order={id:"mx"+ledgerNow()+"_"+(G.execSeq+1),no:meetExecNo(),lg:lg.id,aid:ag.id,
@@ -148842,7 +149540,7 @@ function meetOrdersCardHtml(){
       try { k = root.regionKeyByName ? root.regionKeyByName(prov) : ""; } catch (e) { k = ""; }
       if (!k) { try { k = root.playerRegionKey ? root.playerRegionKey() : ""; } catch (e) { k = ""; } }
     }
-    var tier = ""; try { tier = (root.ROLES && root.ROLES[G.rank] && root.ROLES[G.rank].tier) || ""; } catch (e) { tier = ""; }
+    var tier = ""; try { tier = (typeof root.postTier === "function" ? root.postTier() : (root.ROLES && root.ROLES[G.rank] && root.ROLES[G.rank].tier)) || ""; } catch (e) { tier = ""; }
     var unit = ""; try { unit = root.rolePlace ? root.rolePlace(G.rank) : ""; } catch (e) { unit = ""; }
     /* 实际落在哪一级，看单位名里写的是镇、区县还是市，不只看职级表：
        同是一级科员，分到区直机关和分到镇大院，脚下这一格不一样 */
