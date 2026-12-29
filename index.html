@@ -5517,13 +5517,16 @@ table.rank tr.me td:first-child{box-shadow:inset 3px 0 0 var(--brand);}
 .ps-py{display:flex;width:110px;height:8px;border-radius:3px;overflow:hidden;background:#e8e0ce}
 .ps-py u{display:block;height:100%;text-decoration:none}
 .ps-rank-tb td{white-space:nowrap}
+.pn-ledger .sec-t{flex-wrap:wrap;row-gap:4px}
+.pn-tbwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.pn-tb{min-width:640px;margin-top:0}
 .pn-ledger{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:11px 13px;background:#FFFDF8}
 .pn-kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0 10px}
 .pn-kpi>div{border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:linear-gradient(180deg,#FFFDF8,#F8F4EA)}
 .pn-kpi span{display:block;font-size:10.5px;letter-spacing:1px;color:var(--ink-3)}
 .pn-kpi b{display:block;font-family:var(--serif);font-size:17px;color:var(--navy);margin-top:2px}
 .pn-kpi i{display:block;font-style:normal;font-size:10.5px;line-height:1.55;color:var(--ink-2);margin-top:3px}
-@media (max-width:760px){.pn-kpi{grid-template-columns:1fr 1fr}}
+@media (max-width:760px){.pn-kpi{grid-template-columns:1fr 1fr}.pn-tb{min-width:600px;font-size:12px}.pn-tb th,.pn-tb td{padding:6px 8px}.pn-ledger{padding:10px}}
 </style>
 </head>
 
@@ -17405,7 +17408,10 @@ function condFail(cond){
   if(cond.track&&cond.track.indexOf(curTrackKey())<0)return "track="+curTrackKey();
   if(cond.notTrack&&cond.notTrack.indexOf(curTrackKey())>=0)return "track-="+curTrackKey();
   if(cond.dept&&cond.dept.indexOf(G.dept||"")<0)return "dept="+(G.dept||"none");
-  if(cond.focus&&!focusOkFor(ROLES[G.rank],cond))return "focus="+(ROLES[G.rank].focus||[]).join("/");
+  if(cond.focus){
+    var _rf=(typeof roleFocus==="function")?{focus:roleFocus(G.rank)}:ROLES[G.rank];
+    if(!focusOkFor(_rf,cond))return "focus="+((_rf&&_rf.focus)||[]).join("/");
+  }
   /* 月份：汛期、年关、换届这些是有季节的事，不该全年均匀出现 */
   if(cond.months&&cond.months.indexOf(G.month)<0)return "month="+G.month;
   if(cond.notMonths&&cond.notMonths.indexOf(G.month)>=0)return "month-="+G.month;
@@ -17828,6 +17834,78 @@ var EVENT_RANK={
   retirement_goodbye:[12,14,"state"],  cold_water_end:[12,14,"state"]
 };
 
+/* ---------- 职权门控：这一摊轮到哪个分管口 ----------
+   同一件事，管农业的碰不上招商谈判，管财政的才会被人追着要钱。
+   只写 ROLES 里真实出现过的分管指标（lint 会核）；每条的指标至少要落在
+   它自己 tier 的分管范围里，否则那条事会从此绝迹。 */
+var EVENT_FOCUS={
+  land_promise:["economy","achievement","popularity"],
+  site_hazard:["safety","livelihood"],
+  petition_land:["petition","livelihood","popularity"],
+  flood:["safety","livelihood","environment"],
+  village_bully:["petition","popularity","safety"],
+  pay_arrears:["livelihood","economy","petition"],
+  aid_disaster:["livelihood","safety"],
+  res_boom_expand:["economy","achievement","livelihood"],
+  res_price_collapse:["economy","livelihood","achievement"],
+  trade_order_shift:["economy","achievement"],
+  trade_forex_headwind:["economy","finance"],
+  market_boss_move:["economy","popularity","livelihood"],
+  capital_pilot_task:["economy","finance","achievement"],
+  capital_eyes_on_you:["economy","finance","achievement"],
+  populous_labor_back:["livelihood","economy","popularity"],
+  industry_plant_reform:["economy","achievement","safety","livelihood"],
+  eco_cross_check:["environment","livelihood","safety"],
+  mountain_road_block:["safety","livelihood"],
+  mountain_talent_gone:["achievement","economy","livelihood"],
+  island_season_load:["economy","safety","livelihood"],
+  island_port_upgrade:["economy","achievement"],
+  tech_spin_off:["economy","achievement"],
+  tech_talent_gap:["achievement","economy","livelihood"],
+  agri_harvest_price:["livelihood","economy","environment"],
+  agri_land_idle:["environment","livelihood","achievement"],
+  tour_peak_capacity:["economy","safety","environment","livelihood"],
+  tour_heritage_repair:["economy","achievement","environment"],
+  outflow_job_return:["economy","livelihood","popularity"],
+  outflow_left_behind:["livelihood","popularity","safety"],
+  rich_fund_pull:["finance","economy","achievement"],
+  rich_upload_task:["finance","economy"],
+  transfer_project_gap:["finance","economy","livelihood"],
+  transfer_acceptance_fail:["achievement","finance","safety"],
+  v_visit_ledger:["popularity","livelihood","petition"],
+  v_visit_canteen:["livelihood","achievement"],
+  v_visit_boss:["economy","achievement","finance"],
+  c_crisis_rumor:["livelihood","popularity","safety"],
+  c_crisis_gate:["safety","economy","livelihood"],
+  c_crisis_chem:["safety","environment","economy"],
+  y_policy_price:["economy","finance","livelihood"],
+  y_policy_cut:["economy","finance","achievement"],
+  i_invest_stamp:["economy","achievement","finance"],
+  ct_city_parking:["finance","economy"],
+  ct_city_water:["finance","economy"],
+  ct_city_borrow:["finance","economy"],
+  nat_trade_war:["economy"],
+  nat_prov_lobby:["economy","achievement"],
+  nat_biz_lobby:["economy"],
+  nat_local_debt:["finance","economy"],
+  nat_reform_push:["achievement","economy"]
+};
+function applyEventFocus(){
+  if(typeof EVENTS==="undefined"||!EVENTS)return 0;
+  var byId={};EVENTS.forEach(function(e){if(e&&e.id)byId[e.id]=e;});
+  var hit=0,miss=[];
+  Object.keys(EVENT_FOCUS).forEach(function(id){
+    var e=byId[id];
+    if(!e){miss.push(id);return;}
+    e.cond=e.cond||{};
+    if(!e.cond.focus)e.cond.focus=EVENT_FOCUS[id].slice();
+    hit++;
+  });
+  GATE_APPLY_FOCUS={hit:hit,miss:miss};
+  return hit;
+}
+var GATE_APPLY_FOCUS=null;
+
 /* 把职级窗口并进 EVENTS。必须在门控表合并之后跑：
    EVENT_GATES 是整条替换 cond 的，先写窗口会被它冲掉。 */
 function applyEventRanks(){
@@ -17869,6 +17947,7 @@ function applyEventGates(){
   /* 职级窗口最后写：门控表是整条替换 cond 的，先写就被冲掉了 */
   var noRank=[];
   applyEventRanks();
+  applyEventFocus();
   EVENTS.forEach(function(e){
     if(e&&e.id&&!EVENT_RANK[e.id])noRank.push(e.id);
   });
@@ -18021,6 +18100,7 @@ function lintEventGates(){
   var bare=(GATE_APPLY&&GATE_APPLY.bare)?GATE_APPLY.bare:[];
   if(bare.length)issues.push("未写门控 "+bare.length+" 条："+bare.join("、"));
   if(GATE_APPLY&&GATE_APPLY.miss.length)issues.push("门控表里有多余 id："+GATE_APPLY.miss.join("、"));
+  if(typeof GATE_APPLY_FOCUS!=="undefined"&&GATE_APPLY_FOCUS&&GATE_APPLY_FOCUS.miss&&GATE_APPLY_FOCUS.miss.length)issues.push("职权门控表里有多余 id："+GATE_APPLY_FOCUS.miss.join("、"));
   /* ---------- 时代层：年份必须年年有着落，内容不能引用不存在的调子 ----------
      调子写错一个字母不会报错，只会让那份文件永远发不下来 —— 所以在这里查。
      从前这里查的是"最后一个时代要覆盖到 +120 年"，而它确实覆盖到了：
@@ -18055,7 +18135,7 @@ function lintEventGates(){
 var GATE_KEYS=["tier","rankMin","rankMax","yearMin","yearMax","era","ageMin","ageMax","talent","origin","gender",
   "trait","notTrait",
   "married","kidMin","kidMax","bondMin","bondMax","alive","kidNode","spSick","spSickMin",
-  "court","apart","kidsUnder",
+  "court","apart","kidsUnder","spAlive",
   "track","notTrack","dept","focus","months","notMonths","tenureMin","tenureMax","projects",
   "stats","local","hidden","feng","rule","noRule","flags","notFlags","facts","anyFacts","noFacts","rel","chance","fn",
   "fac","notFac","line"];
@@ -52956,15 +53036,72 @@ function topPowerScreenHtml(){
      ⑤ 带 name 的是大型更新，name 就是这一批的名号；不带的是补丁。
    ============================================================ */
 
-var GAME_VERSION="1.1.2";
-var GAME_BUILD="2026-12-29.142";
+var GAME_VERSION="1.1.3";
+var GAME_BUILD="2026-12-29.143";
 /* 正式版对外版本号：玩家界面、公告、手册与关于页统一读这一格。
    自 1.0.0 起 GAME_VERSION 与玩家可见版本号一致；1.0.0 之前的 0.93.x
    条目保留在 PATCHNOTES 里作为内部开发档案，不再进入任何玩家可见界面。 */
-var GAME_RELEASE="1.1.2";
+var GAME_RELEASE="1.1.3";
 function playerVersion(){ return (typeof GAME_RELEASE!=="undefined"&&GAME_RELEASE)?GAME_RELEASE:GAME_VERSION; }
 /* <ANNOUNCEMENT_DATA_BEGIN> */
 var HX_ANNOUNCEMENTS=[
+  {
+    "id": "RL-1.1.3-20261229",
+    "version": "1.1.3",
+    "title": "《红线之上》1.1.3 版本更新说明",
+    "category": "update",
+    "date": "2026-12-29",
+    "summary": "按职位和分管口把台词、事件、账面说对：高级别不再听到新人寒暄，事件按分管口筛选，养老金账面本级与全国一致，手机表格可左右滑动。",
+    "pinned": false,
+    "published": true,
+    "isNew": true,
+    "important": false,
+    "saveCompat": {
+      "status": "compatible",
+      "label": "存档兼容性说明",
+      "text": "本次更新与 1.0.0 至 1.1.2 正式版存档兼容，可继续读取原有存档。"
+    },
+    "body": [
+      {
+        "quote": "各位玩家：\n感谢大家体验《红线之上》。本次更新按职位与分管口修正了台词、事件和养老金账面，并修好了手机上的账目表格，具体内容如下。"
+      },
+      {
+        "h": "一、系统优化"
+      },
+      {
+        "list": [
+          "副省长及以上，报到第一天不再看到乡镇摸底表与新人寒暄：按当前层级（地市、省、部委、中枢）给出到任头一天的场景与说法。",
+          "副省长及以上，同僚与下属的初次开口换成对应这一级的说法，不再出现「先跟着看图纸」「拿不准再来问我」这类对新人说的话。",
+          "中央部委与中枢任职时，部委级事件也按分管口分流：外部市场收紧、地方来跑项目、行业拜访、地方债务预警、改革推向全国各自找对应分管的岗位。",
+          "事件按实际分管口筛选：管经济的遇招商与产业、管民生的遇民生与灾害、管安全的遇安全与隐患、管环保的遇生态与检查。"
+        ]
+      },
+      {
+        "h": "二、问题修复"
+      },
+      {
+        "list": [
+          "养老金支出账面：中央与省级任职时，本级支出、领取人数、人口口径与全国完全一致，不再出现全国支出 8577 亿、本级支出 8503 亿对不上的情况；年内换了岗位层级后账面按新层级重算，不再沿用旧岗位的数；占本级财政收入缺基数时按各省账本加总补齐，首年同比显示「首年」，本年尚未拨付时如实写明。",
+          "手机上养老金支出账面表格不再被挤成一竖列：改为可左右滑动的七列表格，标题与指标卡自动换行，页面不横向溢出。",
+          "修复事件门控自检把「配偶在世」谓词误报为不支持的问题。"
+        ]
+      },
+      {
+        "h": "三、其他调整"
+      },
+      {
+        "list": [
+          "版本升至 1.1.3。"
+        ]
+      },
+      {
+        "h": "四、存档兼容性说明"
+      },
+      {
+        "p": "本次更新与 1.0.0 至 1.1.2 正式版存档兼容，可继续读取原有存档。"
+      }
+    ]
+  },
   {
     "id": "RL-1.1.2-20261229",
     "version": "1.1.2",
@@ -54227,6 +54364,21 @@ function playerNotes(){ return (window.HX&&HX.announce)?HX.announce.legacyNotes(
 
 /* kind: new 新增 / fix 修复 / tune 调整 */
 var PATCHNOTES=[
+  {v:"1.1.3",date:"2026-12-29",
+   lead: "按职位和分管口把台词、事件、账面说对：正国级以上不再听到新人的寒暄，事件按你分管的那一摊筛，养老金账面本级与全国对得上，手机上表格不再挤成一竖列。",
+   groups:[
+    {kind:"fix",items:[
+      "养老金支出账面：中央与省级任职时，本级支出、领取人数、人口口径与全国完全一致，不再出现全国支出 8577 亿、本级支出 8503 亿对不上的情况；年内换了岗位层级后账面按新层级重算，不再沿用旧岗位的数；占本级财政收入缺基数时按各省账本加总补齐，首年同比显示「首年」，本年尚未拨付时如实写明。",
+      "手机上养老金支出账面表格不再被挤成一竖列：改为可左右滑动的七列表格，标题与指标卡自动换行，页面不横向溢出。",
+      "事件按实际分管口筛选：管经济的遇招商与产业、管民生的遇民生与灾害、管安全的遇安全与隐患、管环保的遇生态与检查；同一件事不再不管谁坐在这个位子都轮得到。",
+      "修复事件门控自检把「配偶在世」谓词误报为不支持的问题。"
+    ]},
+    {kind:"tune",items:[
+      "副省长及以上，报到第一天不再看到乡镇摸底表与新人寒暄：按当前层级（地市、省、部委、中枢）给出到任头一天的场景与说法。",
+      "副省长及以上，同僚与下属的初次开口换成对应这一级的说法，不再出现「先跟着看图纸」「拿不准再来问我」这类对新人说的话。",
+      "中央部委与中枢任职时，部委级事件也按分管口分流：外部市场收紧、地方来跑项目、行业拜访、地方债务预警、改革推向全国各自找对应分管的岗位。"
+    ]}
+   ]},
   {v:"1.1.2",date:"2026-12-29",
    lead: "撤掉失效的国内镜像线路入口：网上没有能直接渲染网页的稳定镜像，手机点它只会看到源码或打不开；启动屏改为只走正式线路并保留刷新按钮。",
    groups:[
@@ -76256,6 +76408,30 @@ var TRAIT_FIRST={
     {s:"来了。头几天别急着表态，先听。",addr:1},
     {s:"这层楼哪儿打水、找谁领东西，问隔壁办公室的人。你坐我对面那间。",addr:1}]
 };
+/* 到了副省长以上，没人再跟你讲"先跟着看图纸"。
+   通用寒暄按你现在坐的位子换一套说法，科员那一套只在下面几级用。 */
+var TRAIT_FIRST_SR={
+  lift:[
+    {s:"往后这一段，我们一起过。有难处，直接来找我。",addr:1},
+    {s:"坐。先把手头这几件事的底摸清，其余的我替你挡着。",addr:1}],
+  probe:[
+    {s:"你上一步是在哪儿？……好，这一步的规矩不太一样，得重新熟。",g:"他把你的履历翻到最后一页，停了一下。",addr:1},
+    {s:"先说说你最担心哪一块。政策落下去，哪一处最可能卡住。",addr:1}],
+  apart:[
+    {s:"位子换了，说话的分寸也得换。这一点你慢慢会明白。"},
+    {s:"到这一层，少表态，多听。听清楚了再说话。"}],
+  sting:[
+    {s:"这一步不好走。前面几任，都没走到头。",g:"他把茶杯往你那边推了推，没再说话。"},
+    {s:"风头正劲的时候，话最好少说。"}],
+  cover:[
+    {s:"来了就好。这一摊的分量，你心里有数就行，不必挂在嘴上。",addr:1},
+    {s:"上面盯着这边，下面也盯着。稳住，别急着点火。",addr:1}]
+};
+function firstDaySenior(){ return !!(typeof G!=="undefined"&&G&&(G.rank|0)>=3); }
+function firstPool(st){
+  if(firstDaySenior())return TRAIT_FIRST_SR[st]||TRAIT_FIRST_SR.lift;
+  return TRAIT_FIRST[st]||TRAIT_FIRST.lift;
+}
 
 /* 取一句。返回 {s,g,addr,st,trait} 或 null。
    salt 让同一个人在不同场合说不同的话，但同一个场合永远说同一句。
@@ -76301,7 +76477,7 @@ function traitRemarkFor(n,ctx,salt,commit){
     /* 通用那一句垫在最后：这个人既没有自己的话，也没有这一类人的话可说。
        那四场戏里连这一句也不给——没有平话就闭着。 */
     if(ctx!=="first"||grave)return null;
-    pool=TRAIT_FIRST[st]||TRAIT_FIRST.lift;
+    pool=(typeof firstPool==="function")?firstPool(st):(TRAIT_FIRST[st]||TRAIT_FIRST.lift);
   }
   if(!pool||!pool.length)return null;
   var it=pool[Math.floor(r.next()*pool.length)%pool.length];
@@ -76441,7 +76617,7 @@ function plainFirstSay(n,rel,i,skip){
       }
     }
   }
-  var pool=TRAIT_FIRST[st]||TRAIT_FIRST.lift;
+  var pool=(typeof firstPool==="function")?firstPool(st):(TRAIT_FIRST[st]||TRAIT_FIRST.lift);
   var it2=pool[Math.abs(i||0)%pool.length];
   return {s:it2.s,g:it2.g||"",addr:!!it2.addr,st:st,trait:null};
 }
@@ -76459,9 +76635,22 @@ var ORIGIN_D1={
   tech:      "业务口开会没人叫你。散会后有人抱来一摞检测台账，搁在你桌角。",
   veteran:   "报到表上年龄那栏写着三十三。经办的人看了一眼，又看了看职级，把表压在了一摞底下。"
 };
+/* 到了副省长以上，报到那天不再是"桌上搁着摸底表"。
+   按你现在所在的层级，说那一级上任头一天撞见的事。 */
+var TIER_D1={
+  city:    "市府大楼的电梯到十二层停，秘书在走廊尽头等着，手里是今天要签的一摞文件。",
+  prov:    "到省里报到那天，办公厅把各市的情况汇成一册，第一页就是今年要保的几件大事。",
+  nation:  "部里的走廊比下面安静，报到时几位司长在门口站成一排，没人多说一句。",
+  state:   "车开进中枢大院，警卫核过证件。秘书把今天的日程递过来，第一项是政务院常务会议。"
+};
 function originDayOne(){
   if(!G)return "";
-  var s=ORIGIN_D1[G.origin||""];
+  var s="";
+  if(typeof firstDaySenior==="function"&&firstDaySenior()){
+    var t=(typeof postTier==="function")?postTier():"";
+    s=TIER_D1[t]||"";
+  }
+  if(!s)s=ORIGIN_D1[G.origin||""];
   return s?('<div class="fd-d1">'+esc(s)+'</div>'):"";
 }
 function firstDaySay(){
@@ -76515,10 +76704,13 @@ function firstDaySay(){
       +'<div class="fd-s">'+esc(traitRemarkText(p.n,p.rk))+'</div>'
       +'</div>';
   }).join("");
+  var sr=(typeof firstDaySenior==="function")&&firstDaySenior();
   var note=traitUsed
-    ? "头一天报到，就有人把话挑明了。往后这种话少不了，只是不一定都摆在脸上。"
-    : "头一天见面，大家都客客气气的，没人提你档案里那些事。";
-  return originDayOne()+'<div class="fd-box"><div class="fd-cap">报到这一天</div>'+out
+    ? (sr?"头一天到任，就有人把话挑明了——往上的这一层，话都说得直。"
+         :"头一天报到，就有人把话挑明了。往后这种话少不了，只是不一定都摆在脸上。")
+    : (sr?"头一天到任，见的人不少，话都说得客气，客气里头各有各的意思。"
+         :"头一天见面，大家都客客气气的，没人提你档案里那些事。");
+  return originDayOne()+'<div class="fd-box"><div class="fd-cap">'+(sr?"到任这一天":"报到这一天")+'</div>'+out
     +'<div class="fd-note">'+esc(note)+'</div></div>';
 }
 
@@ -78710,6 +78902,59 @@ function pvFilter(list,v,rd,grave,used,r){
   return ok[Math.floor(r.next()*ok.length)%ok.length]||null;
 }
 
+/* 到了副省长以上，同僚和下属开口也不再是"快坐，我这表填了一半"。
+   按人归类给出那一级的头一句；下面的层级仍用 NPC_VOICE 里的 open。 */
+var PV_OPEN_SR={
+  vet:[
+    {s:"你如今坐到这个位子，我这把老骨头就不站起来迎了。坐。",tp:"名分"},
+    {s:"药我按时吃着。你忙你的，不用为我绕过这趟。",tp:"身体"},
+    {s:"那年跟我一块儿下队的人，如今没剩几个了。你肯来，我多说两句。",tp:"旧人"},
+    {s:"名分上的事我早看淡了，倒是你这一路，别走岔了。",tp:"名分"},
+    {s:"上了岁数，话就多。你听着不顺耳的，就当我没说。",tp:"规矩"}
+  ],
+  grass:[
+    {s:"你肯下来一趟，底下几个村的人心里就有底了。",tp:"人头"},
+    {s:"这几张表上的数，报上去之前我都核过一遍，你还是得自己看一眼。",tp:"数目"},
+    {s:"地里的事急不得，可钱什么时候到，大伙儿都盯着。",tp:"钱"},
+    {s:"你在上面一句话，我们下面得跑半个月。有个准数，我才好安排。",tp:"时限"},
+    {s:"这几户的情况我最清楚，你要听真话，别叫别人代我讲。",tp:"人头"}
+  ],
+  tech:[
+    {s:"这一版的图改到第七稿了，你要看哪一处，我翻给你。",tp:"工艺"},
+    {s:"这格数我核了三遍才敢往上送。出了偏差，我担不起。",tp:"数目"},
+    {s:"图纸我不改了，就按这一版走。再改，底下就不知道听谁的了。",tp:"工艺"},
+    {s:"工期卡在这儿，不是人手不够，是上一道工序返了工。",tp:"时限"},
+    {s:"方案你定了就行，我这边只认签过字的那一版。",tp:"工艺"}
+  ],
+  smooth:[
+    {s:"这个事两头都盯着，话我不好说得太满，你心里有数就行。",tp:"两边"},
+    {s:"你站得高，看的是全局；我这儿能做的，是把话递到。",tp:"分寸"},
+    {s:"有些话在会上不好讲，散会以后我单独跟你说。",tp:"分寸"},
+    {s:"体面上的事我替你挡着，里子上的账，得你自己算。",tp:"体面"},
+    {s:"两边我都听过一耳朵，这回我站在你这一边，话也是这么说。",tp:"两边"}
+  ],
+  boss:[
+    {s:"坐。这个位子上，下面报上来的每一句，你都得自己再掂一遍。",tp:"责任"},
+    {s:"这一摊交给你，不是让你事事来问我。拿不准的，先自己拿准两遍。",tp:"责任"},
+    {s:"我只看结果。过程怎么走，你定。",tp:"结果"},
+    {s:"要人给人，要钱你打报告。哪一天交得齐，你给我个准数。",tp:"时限"},
+    {s:"出了岔子，头一个来找我，别等事情发酵了再让人带话。",tp:"责任"}
+  ],
+  rising:[
+    {s:"你在前面走，我们这些人跟着。你的步子，我一直看着。",tp:"机会"},
+    {s:"到你这个位子，我这点心思也不必瞒你：往前挪，我肯定争。",tp:"机会"},
+    {s:"往前数这几年，能走到这一步的没几个。你算一个。",tp:"成绩"},
+    {s:"这个位子不好坐，可坐得上，就是机会。",tp:"位子"},
+    {s:"岁数不等人，我也不想等。该递的话，我递到。",tp:"机会"}
+  ],
+  shelved:[
+    {s:"到你这个位子，还记得来坐一会儿，不容易。",tp:"旧人"},
+    {s:"退下来以后，门就冷了。我早想开了，你也别往心里去。",tp:"风气"},
+    {s:"名分上的事，我如今一句话也不掺和。说多了，给你添麻烦。",tp:"名分"},
+    {s:"我这屋里没人来，你来了，就说几句实在的。",tp:"旧人"},
+    {s:"位子越高，听真话越难。我今天就替你把这句话说了。",tp:"风气"}
+  ]
+};
 /* ---------- 这一类人的一句 ---------- */
 function classVoiceLine(n,st,rel,r,ctx,commit){
   var v=npcVoice(n);
@@ -78722,8 +78967,13 @@ function classVoiceLine(n,st,rel,r,ctx,commit){
   for(j=0;j<TRAIT_STANCE_ORDER.length;j++)if(TRAIT_STANCE_ORDER[j]!==st)order.push(TRAIT_STANCE_ORDER[j]);
   /* 初次照面先从他这一类"开得了头"的那几句里取。
      档里那些半截话是留给有过前情的往来的。 */
-  if(ctx==="first"&&!grave&&v.open&&v.open.length){
-    var op=v.open.filter(function(x){
+  var opens=null;
+  if(ctx==="first"&&!grave){
+    var srOp=(typeof firstDaySenior==="function"&&firstDaySenior()&&PV_OPEN_SR[n.vk])?PV_OPEN_SR[n.vk]:null;
+    opens=(srOp&&srOp.length)?srOp:(v.open||null);
+  }
+  if(opens&&opens.length){
+    var op=opens.filter(function(x){
       return used.indexOf(x.s)<0&&pvTagPass(x,rd,false);
     });
     if(op.length){
@@ -105122,15 +105372,21 @@ function attachTier(list,tier){
     var PS = G.popStruct;
     if (!PS || !PS.nat || !PS.nat.c) return P.last;
     var year = Math.floor(fin(G.year, 1));
-    if (P.y === year && P.last) return P.last;
+    var tier = "county";
+    try { if (typeof root.postTier === "function") tier = root.postTier() || "county"; else if (root.ROLES && G && root.ROLES[G.rank]) tier = root.ROLES[G.rank].tier || "county"; } catch (eT) { }
+    if (P.y === year && P.last) {
+      if ((P.last.locTier || "") === tier) return P.last;
+      /* 年内换了岗位层级：旧行是上一级的账，作废重算，不能拿镇里的账顶着全国的抬头 */
+      if (P.rows.length && P.rows[P.rows.length - 1] === P.last) P.rows.pop();
+      P.last = null;
+      P.acc = { y: year, due: 0, funded: 0, gap: 0 };
+    }
     var ben = benefitOf(G);
     var natPop = fin(PS.nat.pop, 0);
     var natShare = share60(PS.nat.c, PS.nat.old65);
     var natRet = natPop * natShare / 100;
     var natSpend = natRet * ben * 10000;
     var selfRow = null; try { if (typeof root.selfJurisRow === "function") selfRow = root.selfJurisRow(); } catch (e0) { }
-    var tier = "county";
-      try { if (typeof root.postTier === "function") tier = root.postTier() || "county"; else if (root.ROLES && G && root.ROLES[G.rank]) tier = root.ROLES[G.rank].tier || "county"; } catch (eT) { }
     var locName = selfRow && selfRow.name ? selfRow.name : "";
     var locPop = selfRow ? fin(selfRow.pop, 0) : 0;
     var locShare = natShare, src = "全国均值折算";
@@ -105139,7 +105395,7 @@ function attachTier(list,tier){
       var cityN = (G.place2 && G.place2.city) || (root.WORLD && root.WORLD.city) || "";
       var ctyN = (G.place2 && G.place2.county) || (root.WORLD && root.WORLD.county) || "";
       if (tier === "nation" || tier === "state") {
-        locShare = natShare; src = "全国队列";
+        locName = "全国"; locPop = natPop; locShare = natShare; src = "全国队列";
       } else if (tier === "town" || tier === "county") {
         var ks = (HX.popStruct && HX.popStruct.countyStruct) ? HX.popStruct.countyStruct(k, cityN, ctyN) : null;
         if (ks && ks.c) { locShare = share60(ks.c, locShare); src = ks.src === "county" ? "县区独立队列" : "县区折算队列"; }
@@ -105154,12 +105410,25 @@ function attachTier(list,tier){
     } catch (e1) { }
     var locRet = locPop * locShare / 100;
     var locSpend = locRet * ben * 10000;
+    if (tier === "nation" || tier === "state") { locRet = natRet; locSpend = natSpend; }
     var rev = 0;
     try { var led = (typeof root.selfJurisLedger === "function") ? root.selfJurisLedger() : null; rev = led ? fin(led.revenue, 0) : 0; } catch (e2) { }
+    if (!(rev > 0)) {
+      /* 本级账本还没立起来时，退回各省账本加总，不让占比空成一个破折号 */
+      try {
+        var plist = G.juris && G.juris.prov && G.juris.prov.list;
+        if (plist) {
+          var srev = 0;
+          plist.forEach(function (x) { if (x && x.ledger) srev += fin(x.ledger.revenue, 0); });
+          if (srev > 0) rev = srev;
+        }
+      } catch (e3b) { }
+    }
     var ratio = rev > 0 ? r2(locSpend / rev * 100) : null;
     var prev = P.rows.length ? P.rows[P.rows.length - 1] : null;
     var grow = (prev && prev.natSpend > 0) ? r2((natSpend / prev.natSpend - 1) * 100) : null;
     var row = {
+      first: !prev,
       y: year, absY: (typeof root.absYearOf === "function") ? root.absYearOf(year) : year, ben: ben,
       natPop: r1(natPop), natRet: r1(natRet), natSpend: Math.round(natSpend), natShare: r2(natShare),
       locName: locName, locTier: tier, locPop: r1(locPop), locRet: r1(locRet), locSpend: Math.round(locSpend), locShare: r2(locShare), src: src,
@@ -105228,18 +105497,18 @@ function attachTier(list,tier){
     if (!row) { try { row = yearTick(G); } catch (e) { row = null; } }
     if (!row) return "";
     var hist = P.rows.slice(-6).reverse();
-    var h = '<div class="pn-ledger"><div class="sec-t">养老金支出账面 <span class="pill">领取人数 × 人均标准 · 绝对额</span><span class="pill">' + esc(row.absY) + ' 年</span></div>';
+    var h = '<div class="pn-ledger"><div class="sec-t">养老金支出账面 <span class="pill">领取人数 × 人均标准</span><span class="pill">' + esc(row.absY) + ' 年</span></div>';
     h += '<div class="pn-kpi">'
       + '<div><span>全国养老金支出</span><b>' + fmtYi(row.natSpend) + '</b><i>领取 ' + row.natRet.toFixed(1) + ' 万人 · 人均 ' + row.ben.toFixed(2) + ' 万元/年</i></div>'
       + '<div><span>本级养老金支出</span><b>' + fmtYi(row.locSpend) + '</b><i>' + esc(row.locName || "本级") + ' · 领取 ' + row.locRet.toFixed(1) + ' 万人（' + esc(row.src) + '）</i></div>'
-      + '<div><span>占本级财政收入</span><b>' + (row.ratio != null ? row.ratio.toFixed(1) + '%' : '—') + '</b><i>本年已拨 ' + fmtYi(row.paid || 0) + ' · 缺口 ' + fmtYi(row.gap || 0) + '</i></div>'
-      + '<div><span>支出同比</span><b>' + (row.grow != null ? (row.grow >= 0 ? '+' : '') + row.grow.toFixed(1) + '%' : '—') + '</b><i>随领取人数与标准逐年抬升</i></div>'
+      + '<div><span>占本级财政收入</span><b>' + (row.ratio != null ? row.ratio.toFixed(1) + '%' : '—') + '</b><i>' + ((row.paid || row.gap) ? ('本年已拨 ' + fmtYi(row.paid || 0) + ' · 缺口 ' + fmtYi(row.gap || 0)) : '本年尚未拨付') + '</i></div>'
+      + '<div><span>支出同比</span><b>' + (row.grow != null ? (row.grow >= 0 ? '+' : '') + row.grow.toFixed(1) + '%' : (row.first ? '首年' : '—')) + '</b><i>' + (row.first ? '首年无上年基数' : '随领取人数与标准逐年抬升') + '</i></div>'
       + '</div>';
-    h += '<div class="result"><table class="popst-tb pn-tb"><thead><tr><th>年度</th><th>全国支出</th><th>本级支出</th><th>本级领取（万人）</th><th>人均标准（万元/年）</th><th>占本级收入</th><th>同比</th></tr></thead><tbody>';
+    h += '<div class="result"><div class="pn-tbwrap"><table class="rank-tbl pn-tb"><thead><tr><th>年度</th><th>全国支出</th><th>本级支出</th><th>本级领取（万人）</th><th>人均标准（万元/年）</th><th>占本级收入</th><th>同比</th></tr></thead><tbody>';
     hist.forEach(function (r) {
-      h += '<tr><td>' + r.absY + '</td><td>' + fmtYi(r.natSpend) + '</td><td>' + fmtYi(r.locSpend) + '</td><td>' + r.locRet.toFixed(1) + '</td><td>' + r.ben.toFixed(2) + '</td><td>' + (r.ratio != null ? r.ratio.toFixed(1) + '%' : '—') + '</td><td>' + (r.grow != null ? ((r.grow >= 0 ? '+' : '') + r.grow.toFixed(1) + '%') : '—') + '</td></tr>';
+      h += '<tr><td>' + r.absY + '</td><td>' + fmtYi(r.natSpend) + '</td><td>' + fmtYi(r.locSpend) + '</td><td>' + r.locRet.toFixed(1) + '</td><td>' + r.ben.toFixed(2) + '</td><td>' + (r.ratio != null ? r.ratio.toFixed(1) + '%' : '—') + '</td><td>' + (r.grow != null ? ((r.grow >= 0 ? '+' : '') + r.grow.toFixed(1) + '%') : (r.first ? '首年' : '—')) + '</td></tr>';
     });
-    h += '</tbody></table><div class="stat-help" style="margin-top:6px">养老金按「60 岁及以上领取人数 × 人均年标准」逐年算绝对额，领取人数取人口队列真实结果（市/县按独立队列，省级按本省队列，中央按全国）；医疗养老账约 56% 用于养老发放，实际拨款低于当月应发额时形成缺口，季末转为财政、信访与退休群体满意度压力。</div></div></div>';
+    h += '</tbody></table></div><div class="stat-help" style="margin-top:6px">养老金按「60 岁及以上领取人数 × 人均年标准」逐年算绝对额，领取人数取人口队列真实结果（市/县按独立队列，省级按本省队列，中央按全国）；医疗养老账约 56% 用于养老发放，实际拨款低于当月应发额时形成缺口，季末转为财政、信访与退休群体满意度压力。表较宽，窄屏可左右滑动看全。</div></div></div>';
     return h;
   }
   HX.pension = { ensure: ensure, yearTick: yearTick, tickMonth: tickMonth, panelHtml: panelHtml, benefitOf: benefitOf };
