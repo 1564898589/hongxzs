@@ -5536,7 +5536,7 @@ table.rank tr.me td:first-child{box-shadow:inset 3px 0 0 var(--brand);}
     <div class="hx-boot-bar" aria-hidden="true"><i></i></div>
     <div class="hx-boot-tip">正在展开卷宗…</div>
     <button class="hx-boot-retry" type="button" onclick="location.reload()">加载较慢？点这里刷新</button>
-    <a class="hx-boot-mirror" id="hxBootMirror" href="https://gcore.jsdelivr.net/gh/1564898589/RedLineAbove@v1.1.0/index.html" rel="noopener">换用国内镜像线路</a>
+    <a class="hx-boot-mirror" id="hxBootMirror" href="https://raw.githack.com/1564898589/RedLineAbove/v1.1.1/index.html" rel="noopener">换用国内镜像线路</a>
   </div>
 </div></div>
 <script id="hx-boot-guard">
@@ -5548,7 +5548,7 @@ table.rank tr.me td:first-child{box-shadow:inset 3px 0 0 var(--brand);}
   function showMirror(){ try{ var m=document.getElementById("hxBootMirror"); if(m)m.className="hx-boot-mirror show"; }catch(e){} }
   try{
     var m0=document.getElementById("hxBootMirror");
-    if(m0 && /(^|\.)jsdelivr\.net$/.test(location.hostname)) m0.href="https://1564898589.github.io/RedLineAbove/index.html";
+    if(m0 && /(^|\.)(jsdelivr\.net|githack\.com)$/.test(location.hostname)) m0.href="https://1564898589.github.io/RedLineAbove/index.html";
   }catch(e){}
   try{
     window.addEventListener("error",function(ev){
@@ -52960,15 +52960,70 @@ function topPowerScreenHtml(){
      ⑤ 带 name 的是大型更新，name 就是这一批的名号；不带的是补丁。
    ============================================================ */
 
-var GAME_VERSION="1.1.0";
-var GAME_BUILD="2026-12-29.140";
+var GAME_VERSION="1.1.1";
+var GAME_BUILD="2026-12-29.141";
 /* 正式版对外版本号：玩家界面、公告、手册与关于页统一读这一格。
    自 1.0.0 起 GAME_VERSION 与玩家可见版本号一致；1.0.0 之前的 0.93.x
    条目保留在 PATCHNOTES 里作为内部开发档案，不再进入任何玩家可见界面。 */
-var GAME_RELEASE="1.1.0";
+var GAME_RELEASE="1.1.1";
 function playerVersion(){ return (typeof GAME_RELEASE!=="undefined"&&GAME_RELEASE)?GAME_RELEASE:GAME_VERSION; }
 /* <ANNOUNCEMENT_DATA_BEGIN> */
 var HX_ANNOUNCEMENTS=[
+  {
+    "id": "RL-1.1.1-20261229",
+    "version": "1.1.1",
+    "title": "《红线之上》1.1.1 版本更新说明",
+    "category": "update",
+    "date": "2026-12-29",
+    "summary": "修正国内镜像线路：改走 raw.githack.com，手机点开镜像可正常进入游戏，不再显示源码。",
+    "pinned": false,
+    "published": true,
+    "isNew": true,
+    "important": false,
+    "saveCompat": {
+      "status": "compatible",
+      "label": "存档兼容性说明",
+      "text": "本次更新与 1.0.0 至 1.1.0 正式版存档兼容，可继续读取原有存档。"
+    },
+    "body": [
+      {
+        "quote": "各位玩家：\n感谢大家体验《红线之上》。本次更新修正启动屏的国内镜像线路，手机点开镜像即可正常进入游戏，具体内容如下。"
+      },
+      {
+        "h": "一、新增内容"
+      },
+      {
+        "h": "二、系统优化"
+      },
+      {
+        "list": [
+          "国内镜像线路改走 raw.githack.com 镜像节点，手机打开镜像可正常渲染进入游戏。"
+        ]
+      },
+      {
+        "h": "三、问题修复"
+      },
+      {
+        "list": [
+          "修正 1.0.8 起的镜像线路：jsDelivr 对 HTML 文件只返回纯文本，浏览器直接显示网页源码，手机端换线路后也打不开游戏；现改为 raw.githack.com 节点。镜像页上的「换回正式线路」现在也能识别 githack 域名回到 GitHub Pages。"
+        ]
+      },
+      {
+        "h": "四、其他调整"
+      },
+      {
+        "list": [
+          "版本升至 1.1.1。"
+        ]
+      },
+      {
+        "h": "五、存档兼容性说明"
+      },
+      {
+        "p": "本次更新与 1.0.0 至 1.1.0 正式版存档兼容，可继续读取原有存档。"
+      }
+    ]
+  },
   {
     "id": "RL-1.1.0-20261229",
     "version": "1.1.0",
@@ -54116,6 +54171,13 @@ function playerNotes(){ return (window.HX&&HX.announce)?HX.announce.legacyNotes(
 
 /* kind: new 新增 / fix 修复 / tune 调整 */
 var PATCHNOTES=[
+  {v:"1.1.1",date:"2026-12-29",
+   lead: "修正国内镜像线路：改走 raw.githack.com，手机点开镜像能正常进入游戏，不再显示一堆源码。",
+   groups:[
+    {kind:"fix",items:[
+      "修正 1.0.8 起的镜像线路：jsDelivr 对 HTML 文件只返回纯文本，浏览器会直接显示网页源码，手机端换线路后也打不开游戏；现改为 raw.githack.com 镜像节点，可正常渲染进入游戏，镜像页上的「换回正式线路」也会回到 GitHub Pages。"
+    ]}
+   ]},
   {v:"1.1.0",date:"2026-12-29",
    lead: "换届与出缺的大会上真选真投：自己被提名参选、在大会上补选副职，逐代表团唱票、过半数才当选；会上表态也有了真实的反对票。",
    groups:[
