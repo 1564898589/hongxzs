@@ -53036,15 +53036,69 @@ function topPowerScreenHtml(){
      ⑤ 带 name 的是大型更新，name 就是这一批的名号；不带的是补丁。
    ============================================================ */
 
-var GAME_VERSION="1.1.3";
-var GAME_BUILD="2026-12-29.143";
+var GAME_VERSION="1.1.4";
+var GAME_BUILD="2026-12-29.144";
 /* 正式版对外版本号：玩家界面、公告、手册与关于页统一读这一格。
    自 1.0.0 起 GAME_VERSION 与玩家可见版本号一致；1.0.0 之前的 0.93.x
    条目保留在 PATCHNOTES 里作为内部开发档案，不再进入任何玩家可见界面。 */
-var GAME_RELEASE="1.1.3";
+var GAME_RELEASE="1.1.4";
 function playerVersion(){ return (typeof GAME_RELEASE!=="undefined"&&GAME_RELEASE)?GAME_RELEASE:GAME_VERSION; }
 /* <ANNOUNCEMENT_DATA_BEGIN> */
 var HX_ANNOUNCEMENTS=[
+  {
+    "id": "RL-1.1.4-20261229",
+    "version": "1.1.4",
+    "title": "《红线之上》1.1.4 版本更新说明",
+    "category": "update",
+    "date": "2026-12-29",
+    "summary": "把几处对不上的地方收口：县级报到头一天按县里说，高级别的老面孔不再用新人的开场，报到当天见过的人点开档案有话，养老金换岗当年的「首年」不再误标。",
+    "pinned": false,
+    "published": true,
+    "isNew": true,
+    "important": false,
+    "saveCompat": {
+      "status": "compatible",
+      "label": "存档兼容性说明",
+      "text": "本次更新与 1.0.0 至 1.1.3 正式版存档兼容，可继续读取原有存档。"
+    },
+    "body": [
+      {
+        "quote": "各位玩家：\n感谢大家体验《红线之上》。本次更新修正了县级报到首日说法、高级别首次照面的开场白、人物卡首次点开的空白，以及养老金换岗当年的年度标记，具体内容如下。"
+      },
+      {
+        "h": "一、系统优化"
+      },
+      {
+        "list": [
+          "副县长、县长报到第一天：按县里到任的场景说话，不再沿用乡镇的征地摸底表那一句。",
+          "高级别首次到任时，具名同僚与领导不再说「你是新来的？」「你也是今年分来的？」这类新人开场，改按当前这一级的口气开口。",
+          "人物卡：报到当天当面开过口的人（直属领导、同僚），第一次点开档案读到的是当天那一句，不再是一片空白；过了那个月照旧收起。"
+        ]
+      },
+      {
+        "h": "二、问题修复"
+      },
+      {
+        "list": [
+          "养老金账面：年内换了岗位层级、旧行重算时，「首年」只标账本第一年，不再把换岗当年误标成首年。"
+        ]
+      },
+      {
+        "h": "三、其他调整"
+      },
+      {
+        "list": [
+          "版本升至 1.1.4。"
+        ]
+      },
+      {
+        "h": "四、存档兼容性说明"
+      },
+      {
+        "p": "本次更新与 1.0.0 至 1.1.3 正式版存档兼容，可继续读取原有存档。"
+      }
+    ]
+  },
   {
     "id": "RL-1.1.3-20261229",
     "version": "1.1.3",
@@ -54364,6 +54418,16 @@ function playerNotes(){ return (window.HX&&HX.announce)?HX.announce.legacyNotes(
 
 /* kind: new 新增 / fix 修复 / tune 调整 */
 var PATCHNOTES=[
+  {v:"1.1.4",date:"2026-12-29",
+   lead: "把几处对不上的地方收口：县级报到头一天按县里说，高级别的老面孔不再用新人的开场，报到当天见过的人点开档案有话，养老金换岗当年的「首年」不再误标。",
+   groups:[
+    {kind:"fix",items:[
+      "副县长、县长报到第一天：按县里到任的场景说话，不再沿用乡镇的征地摸底表那一句。",
+      "高级别首次到任时，具名同僚与领导不再说「你是新来的？」「你也是今年分来的？」这类新人开场，改按当前这一级的口气开口。",
+      "人物卡：报到当天当面开过口的人（直属领导、同僚），第一次点开档案读到的是当天那一句，不再是一片空白；过了那个月照旧收起。",
+      "养老金账面：年内换了岗位层级、旧行重算时，「首年」只标账本第一年，不再把换岗当年误标成首年。"
+    ]}
+   ]},
   {v:"1.1.3",date:"2026-12-29",
    lead: "按职位和分管口把台词、事件、账面说对：正国级以上不再听到新人的寒暄，事件按你分管的那一摊筛，养老金账面本级与全国对得上，手机上表格不再挤成一竖列。",
    groups:[
@@ -76499,7 +76563,10 @@ function traitRemarkText(n,rk){
 function personVoiceOk(n){
   if(!n||n.alive===false||n.status==="dead")return false;
   if(n.status==="convicted"||n.status==="jailed"||n.status==="released"||n.status==="removed"||n.status==="investigate")return false;
-  return (typeof intelLevel==="function")?intelLevel(n)>=1:false;
+  if((typeof intelLevel==="function")&&intelLevel(n)>=1)return true;
+  /* 打过照面的人（直属领导、同僚、有过往来的）就算交情还没攒够，也算打过交道：
+     报到那天他都当面开过口了，点开档案不该反而一句话没有。 */
+  return (typeof personMetOk==="function")&&personMetOk(n);
 }
 function personFirstSay(n){
   if(!n||!G||!G.rel)return null;
@@ -76638,6 +76705,7 @@ var ORIGIN_D1={
 /* 到了副省长以上，报到那天不再是"桌上搁着摸底表"。
    按你现在所在的层级，说那一级上任头一天撞见的事。 */
 var TIER_D1={
+  county:  "到县里报到那天，政府办把今年要办的事排成一页纸，头几件都压在你名下。",
   city:    "市府大楼的电梯到十二层停，秘书在走廊尽头等着，手里是今天要签的一摞文件。",
   prov:    "到省里报到那天，办公厅把各市的情况汇成一册，第一页就是今年要保的几件大事。",
   nation:  "部里的走廊比下面安静，报到时几位司长在门口站成一排，没人多说一句。",
@@ -77980,7 +78048,10 @@ function personVoiceLine(n,st,rel,r,ctx,commit){
     if(!bag)return null;
     /* 初次照面是"他先开口"，说出来的得是一句开得了头的话。
        半截话——"这个数""那页纸"——留给上门、办事那些真有过前情的场合。 */
-    if(ctx==="first"&&bag.first&&bag.first.length){
+    /* 到了一定级别，'新来的''你也是今年分来的'这类开场不合身：'
+       不再用他给新人备的那几句，退到他自己这一档的口气里。 */
+    var srFirst=(ctx==="first"&&typeof firstDaySenior==="function"&&firstDaySenior());
+    if(ctx==="first"&&!srFirst&&bag.first&&bag.first.length){
       var fp=[],fq;
       for(fq=0;fq<bag.first.length;fq++){
         var fi=bag.first[fq];
@@ -105428,7 +105499,7 @@ function attachTier(list,tier){
     var prev = P.rows.length ? P.rows[P.rows.length - 1] : null;
     var grow = (prev && prev.natSpend > 0) ? r2((natSpend / prev.natSpend - 1) * 100) : null;
     var row = {
-      first: !prev,
+      first: (!prev) && (P.y < year),
       y: year, absY: (typeof root.absYearOf === "function") ? root.absYearOf(year) : year, ben: ben,
       natPop: r1(natPop), natRet: r1(natRet), natSpend: Math.round(natSpend), natShare: r2(natShare),
       locName: locName, locTier: tier, locPop: r1(locPop), locRet: r1(locRet), locSpend: Math.round(locSpend), locShare: r2(locShare), src: src,
