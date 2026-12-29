@@ -5536,7 +5536,6 @@ table.rank tr.me td:first-child{box-shadow:inset 3px 0 0 var(--brand);}
     <div class="hx-boot-bar" aria-hidden="true"><i></i></div>
     <div class="hx-boot-tip">正在展开卷宗…</div>
     <button class="hx-boot-retry" type="button" onclick="location.reload()">加载较慢？点这里刷新</button>
-    <a class="hx-boot-mirror" id="hxBootMirror" href="https://raw.githack.com/1564898589/RedLineAbove/v1.1.1/index.html" rel="noopener">换用国内镜像线路</a>
   </div>
 </div></div>
 <script id="hx-boot-guard">
@@ -5545,10 +5544,7 @@ table.rank tr.me td:first-child{box-shadow:inset 3px 0 0 var(--brand);}
   try{ if(typeof globalThis==="undefined") window.globalThis=window; }catch(e){}
   function booting(){ try{ return !!document.getElementById("hxBootLoad"); }catch(e){ return false; } }
   function setTip(s){ try{ if(!booting())return; var el=document.querySelector("#hxBootLoad .hx-boot-tip"); if(el)el.textContent=s; }catch(e){} }
-  function showMirror(){ try{ var m=document.getElementById("hxBootMirror"); if(m)m.className="hx-boot-mirror show"; }catch(e){} }
   try{
-    var m0=document.getElementById("hxBootMirror");
-    if(m0 && /(^|\.)(jsdelivr\.net|githack\.com)$/.test(location.hostname)) m0.href="https://1564898589.github.io/RedLineAbove/index.html";
   }catch(e){}
   try{
     window.addEventListener("error",function(ev){
@@ -5558,15 +5554,15 @@ table.rank tr.me td:first-child{box-shadow:inset 3px 0 0 var(--brand);}
         if(tg&&tg!==window&&tg.tagName&&tg.tagName!=="SCRIPT")return;
         var msg=(ev&&ev.message)||"脚本加载失败";
         if(!/^[\x20-\x7e\u4e00-\u9fa5，。：（）「」…]+$/.test(msg)||msg.length>80)msg="脚本加载失败";
-        setTip("启动出错："+msg+"（可刷新或换线路）");
-        showMirror();
+        setTip("启动出错："+msg+"（可点上方按钮刷新）");
+       
       }catch(e){}
     },true);
     window.addEventListener("unhandledrejection",function(){
-      try{ if(!booting())return; setTip("启动出错，请刷新或换线路重试"); showMirror(); }catch(e){}
+      try{ if(!booting())return; setTip("启动出错，请点上方按钮刷新重试"); }catch(e){}
     });
     setTimeout(function(){ if(booting())setTip("网络较慢，仍在展开卷宗…"); },8000);
-    setTimeout(function(){ if(!booting())return; setTip("网络较慢，可点下方刷新或换用镜像线路"); showMirror(); },18000);
+    setTimeout(function(){ if(!booting())return; setTip("网络较慢，可点上方刷新按钮重试"); },18000);
   }catch(e){}
 })();
 </script>
@@ -52960,15 +52956,75 @@ function topPowerScreenHtml(){
      ⑤ 带 name 的是大型更新，name 就是这一批的名号；不带的是补丁。
    ============================================================ */
 
-var GAME_VERSION="1.1.1";
-var GAME_BUILD="2026-12-29.141";
+var GAME_VERSION="1.1.2";
+var GAME_BUILD="2026-12-29.142";
 /* 正式版对外版本号：玩家界面、公告、手册与关于页统一读这一格。
    自 1.0.0 起 GAME_VERSION 与玩家可见版本号一致；1.0.0 之前的 0.93.x
    条目保留在 PATCHNOTES 里作为内部开发档案，不再进入任何玩家可见界面。 */
-var GAME_RELEASE="1.1.1";
+var GAME_RELEASE="1.1.2";
 function playerVersion(){ return (typeof GAME_RELEASE!=="undefined"&&GAME_RELEASE)?GAME_RELEASE:GAME_VERSION; }
 /* <ANNOUNCEMENT_DATA_BEGIN> */
 var HX_ANNOUNCEMENTS=[
+  {
+    "id": "RL-1.1.2-20261229",
+    "version": "1.1.2",
+    "title": "《红线之上》1.1.2 版本更新说明",
+    "category": "update",
+    "date": "2026-12-29",
+    "summary": "撤掉失效的国内镜像线路入口，统一从 GitHub Pages 正式线路打开，慢时点刷新即可。",
+    "pinned": false,
+    "published": true,
+    "isNew": true,
+    "important": false,
+    "saveCompat": {
+      "status": "compatible",
+      "label": "存档兼容性说明",
+      "text": "本次更新与 1.0.0 至 1.1.1 正式版存档兼容，可继续读取原有存档。"
+    },
+    "body": [
+      {
+        "quote": "各位玩家：\n感谢大家体验《红线之上》。本次更新撤掉了失效的镜像线路入口，统一从正式线路打开，具体内容如下。"
+      },
+      {
+        "h": "一、新增内容"
+      },
+      {
+        "h": "二、系统优化"
+      },
+      {
+        "list": [
+          "启动慢或出错时改为提示点刷新按钮重试。"
+        ]
+      },
+      {
+        "h": "三、问题修复"
+      },
+      {
+        "list": [
+          "撤掉启动屏「换用国内镜像线路」入口：jsDelivr 对网页只返回纯文本、其他免费镜像国内不稳定，手机点了只会看到源码或打不开；现统一从 GitHub Pages 正式线路打开。"
+        ]
+      },
+      {
+        "h": "四、其他调整"
+      },
+      {
+        "list": [
+          "版本升至 1.1.2。"
+        ]
+      },
+      {
+        "h": "五、存档兼容性说明"
+      },
+      {
+        "p": "本次更新与 1.0.0 至 1.1.1 正式版存档兼容，可继续读取原有存档。"
+      },
+      {
+        "list": [
+          "f4558b3 · docs: README 镜像说明改为 raw.githack.com"
+        ]
+      }
+    ]
+  },
   {
     "id": "RL-1.1.1-20261229",
     "version": "1.1.1",
@@ -54171,6 +54227,14 @@ function playerNotes(){ return (window.HX&&HX.announce)?HX.announce.legacyNotes(
 
 /* kind: new 新增 / fix 修复 / tune 调整 */
 var PATCHNOTES=[
+  {v:"1.1.2",date:"2026-12-29",
+   lead: "撤掉失效的国内镜像线路入口：网上没有能直接渲染网页的稳定镜像，手机点它只会看到源码或打不开；启动屏改为只走正式线路并保留刷新按钮。",
+   groups:[
+    {kind:"fix",items:[
+      "撤掉启动屏「换用国内镜像线路」入口：jsDelivr 对网页只返回纯文本、其他免费镜像国内不稳定，点了要么显示源码要么打不开；现统一从 GitHub Pages 正式线路打开，慢时点刷新按钮即可。",
+      "启动慢或出错提示改为只引导点刷新重试。"
+    ]}
+   ]},
   {v:"1.1.1",date:"2026-12-29",
    lead: "修正国内镜像线路：改走 raw.githack.com，手机点开镜像能正常进入游戏，不再显示一堆源码。",
    groups:[

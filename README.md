@@ -21,7 +21,7 @@
 ### 在线打开
 
 - 主站（GitHub Pages）：<https://1564898589.github.io/RedLineAbove/>
-- 国内镜像（raw.githack.com，内容与主站一致）：<https://raw.githack.com/1564898589/RedLineAbove/v1.1.1/index.html>
+- 镜像线路：1.1.2 起已撤掉（jsDelivr 对网页只返回纯文本，其他免费镜像国内不稳定），统一走上面的 GitHub Pages 正式线路。
 - 国内网络打开慢或白屏时优先走镜像；页面首次打开后会由浏览器离线缓存，之后再次打开会快很多。
 - 苹果手机建议用 Safari 直接打开链接；若长时间停在「正在展开卷宗…」，点启动屏上的「换用国内镜像线路」或刷新重试。
 
