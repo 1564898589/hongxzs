@@ -1,4 +1,4 @@
-/* 《红线之上》离线缓存 Service Worker（build 2026-12-30.153）
+/* 《红线之上》离线缓存 Service Worker（build 2026-12-30.154）
    · 页面（index.html）：联网优先（绕过 HTTP 缓存），断网才回退本地缓存
    · 同源静态素材（图片/字体/样式/脚本）：缓存优先，首次用到时自动入缓存
    · 音频（music/ audio/）与 Range 请求不拦截，交给浏览器直连，兼容 iOS Safari 的分段播放
@@ -61,16 +61,31 @@ self.addEventListener("fetch", function (event) {
   if (isNav) {
     var cacheP = caches.open(VER);
     var putP = null;
-    var netP = fetch(req.url, { cache: "no-store", credentials: "same-origin" }).then(function (res) {
+    var servedCache = false;
+    var oldEtag = "";
+    var freshEtag = "";
+    var oldP = cacheP.then(function (cache) { return cache.match(NAV); }).then(function (c) {
+      if (c) oldEtag = c.headers.get("etag") || "";
+    }).catch(function () { });
+    var netP = oldP.then(function () {
+      return fetch(req.url, { cache: "no-store", credentials: "same-origin" });
+    }).then(function (res) {
       if (res && res.ok) {
         try {
+          freshEtag = res.headers.get("etag") || "";
           var copy = res.clone();
           putP = cacheP.then(function (cache) { return cache.put(NAV, copy); });
         } catch (eC) { }
       }
       return res;
     });
-    event.waitUntil(netP.then(function () { return putP; }).catch(function () { }));
+    event.waitUntil(netP.then(function () { return putP; }).then(function () {
+      if (servedCache && oldEtag && freshEtag && oldEtag !== freshEtag) {
+        return self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (cs) {
+          cs.forEach(function (c) { try { c.postMessage({ type: "HX_SW_UPDATE" }); } catch (e) { } });
+        });
+      }
+    }).catch(function () { }));
     event.respondWith(new Promise(function (resolve) {
       var done = false;
       function finish(res) {
@@ -88,7 +103,7 @@ self.addEventListener("fetch", function (event) {
       function fromCache() {
         if (done) return;
         cacheP.then(function (cache) { return cache.match(NAV); }).then(function (cached) {
-          if (cached) return finish(cached);
+          if (cached) { servedCache = true; return finish(cached); }
           return netP.catch(function () { return null; }).then(function () {
             if (!done) finish(offlinePage());
           });
