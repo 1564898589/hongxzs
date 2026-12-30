@@ -31,7 +31,7 @@ export default async function (page) {
       stages:AL.STAGE_KEYS.join(','), names:names, actNames:actNames, n:ids.length, allOk:allOk, rid:rid, hasRival:!!(rid && A.people[rid])};
   }catch(e){return {err:String(e),st:(e&&e.stack||'').slice(0,300)};}})()`);
   ok("A1 版本≥0.93.53、公告含 0.93.53「弧光」且头条为当前版本、SAVE_DEFAULTS.arcLight===null 已登记",
-    !A.err && /^0\.93\.\d+$/.test(A.ver) && A.pnV === A.ver && A.pnName.length >= 2 &&
+    !A.err && /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(A.ver) && A.pnV === A.ver && A.pnName.length >= 2 &&
     A.has053 && A.new053 >= 3 && A.tune053 >= 1 && A.sd === null, A);
   ok("A2 五段齐备（敌对/戒备/有限合作/盟友/变质）、四类互动（宽恕/让利/联手/背刺）；ensure 已按真实名册纳入核心人物且含宿敌，字段齐全",
     !A.err && A.stages === "hostile,wary,coop,ally,rotten" && A.names === "敌对,戒备,有限合作,盟友,变质" && A.actNames === "宽恕,让利,联手,背刺" &&

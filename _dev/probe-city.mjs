@@ -145,7 +145,7 @@ export default async function (page) {
     return {ver:GAME_VERSION, build:GAME_BUILD, v:p.v, name:p.name, txt:JSON.stringify(p)};
   })()`);
   ok("G1 版本 0.93.16，公告「城图」写明六类分区、企业落区与建成区扩张",
-    /^0\.93\.\d+$/.test(Gx.ver) && Gx.v === "0.93.16" && Gx.name === "城图"
+    /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(Gx.ver) && Gx.v === "0.93.16" && Gx.name === "城图"
     && /居住区/.test(Gx.txt) && /工业区/.test(Gx.txt) && /落区/.test(Gx.txt) && /建成区/.test(Gx.txt), { ver: Gx.ver, v: Gx.v, name: Gx.name });
 
   const errs = page.errors.filter((e) => !/favicon|Failed to load resource/.test(e));

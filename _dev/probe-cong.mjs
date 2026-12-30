@@ -111,7 +111,7 @@ export default async function (page) {
     return {ver:GAME_VERSION, build:GAME_BUILD, v:p.v, name:p.name, txt:JSON.stringify(p)};
   })()`);
   ok("F1 版本 0.93.18，公告「堵车」写明拥堵指数、物流成本传导与交通屏一栏",
-    /^0\.93\.\d+$/.test(F.ver) && F.v === "0.93.18" && F.name === "堵车"
+    /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(F.ver) && F.v === "0.93.18" && F.name === "堵车"
     && /拥堵指数/.test(F.txt) && /物流成本/.test(F.txt) && /0\.72/.test(F.txt) && /道路拥堵指数/.test(F.txt), { ver: F.ver, v: F.v, name: F.name });
 
   const errs = page.errors.filter((e) => !/favicon|Failed to load resource/.test(e));

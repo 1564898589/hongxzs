@@ -20,7 +20,7 @@ export default async function (page) {
       hasTick: typeof TS.tickMonth === 'function', hasOld: typeof TS.isOldCard === 'function'};
   }catch(e){return {err:String(e),st:(e&&e.stack||'').slice(0,300)};}})()`);
   ok("A1 版本≥0.93.60、公告头条 0.93.60「归档」（new≥3、tune≥1）、导出 tickMonth/isOldCard",
-    !A.err && /^0\.93\.\d+$/.test(A.ver) && A.pnV === A.ver && A.pnName === "归档" &&
+    !A.err && /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(A.ver) && A.pnV === A.ver && A.pnName === "归档" &&
     A.has060 && A.new060 >= 3 && A.tune060 >= 1 && A.hasTick && A.hasOld, A);
 
   /* B. 月结归档 + 接话窗口 */

@@ -23,7 +23,7 @@ export default async function (page) {
     return {ver:GAME_VERSION, pnV:pn.v, pnN:pn.name, kinds:Object.keys(kinds), items:items, missing:missing, sd:SAVE_DEFAULTS.extPol};
   }catch(e){return {err:String(e)};}})()`);
   ok("A1 版本 0.93.50「内外」公告头部含 new/tune 条目且 HX.extPol 接口齐全、SAVE_DEFAULTS 登记 extPol:null",
-    !A.err && /^0\.93\.\d+$/.test(A.ver) && A.pnV === A.ver && A.items >= 1 && A.missing.length === 0 && A.sd === null, A);
+    !A.err && /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(A.ver) && A.pnV === A.ver && A.items >= 1 && A.missing.length === 0 && A.sd === null, A);
 
   /* B. 外部三项真实读取：基线平静 vs 高压 */
   const B = await page.eval(`(function(){try{

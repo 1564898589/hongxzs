@@ -219,7 +219,7 @@ export default async function (page) {
       full:/呈报/.test(txt)&&/暗访/.test(txt)&&/军令状/.test(txt)||/密级/.test(txt), bad:bad};
   }catch(e){return {err:String(e)};}})()`);
   ok("G1 存读档保留核实记录与承诺列表；版本 0.93.28 公告「虚实」口径完整且无现实专名",
-    !Gp.err && Gp.nOrd >= 1 && Gp.hasVer && /^0\.93\.\d+$/.test(Gp.ver) && Gp.v === "0.93.28" && Gp.name === "虚实" &&
+    !Gp.err && Gp.nOrd >= 1 && Gp.hasVer && /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(Gp.ver) && Gp.v === "0.93.28" && Gp.name === "虚实" &&
     Gp.kinds.indexOf("new") >= 0 && Gp.full && Gp.bad.length === 0, Gp);
 
   const errs = page.errors.filter((e) => !/favicon|Failed to load resource/.test(e));

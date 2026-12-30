@@ -114,7 +114,7 @@ export default async function (page) {
     return {ver:GAME_VERSION, build:GAME_BUILD, v:p.v, name:p.name, txt:JSON.stringify(p)};
   })()`);
   ok("E1 版本 0.93.19，公告「聚散」写明城市人口动态分配、年报与地图屏一栏",
-    /^0\.93\.\d+$/.test(E.ver) && E.v === "0.93.19" && E.name === "聚散"
+    /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(E.ver) && E.v === "0.93.19" && E.name === "聚散"
     && /人随业走/.test(E.txt) && /净迁移/.test(E.txt) && /城市人口流向/.test(E.txt), { ver: E.ver, v: E.v, name: E.name });
 
   const errs = page.errors.filter((e) => !/favicon|Failed to load resource/.test(e));

@@ -19,7 +19,7 @@ export default async function (page) {
     return {v:GAME_VERSION, pnV:pn.v, has:!!p && p.name==='减负', lead:pn.lead.slice(-1), nw:k.new||0, tn:k.tune||0};
   }catch(e){return {err:String(e)};}})()`);
   ok("A1 版本 0.93.90「减负」公告置顶且版本无关、含 new 与 tune 项",
-    !A.err && /^0\.93\.\d+$/.test(A.v) && A.pnV === A.v && A.has && A.lead === "。" && A.nw >= 1 && A.tn >= 1, A);
+    !A.err && /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(A.v) && A.pnV === A.v && A.has && A.lead === "。" && A.nw >= 1 && A.tn >= 1, A);
 
   /* B. 桌面槽位几何保持一致 */
   const B = await page.eval(`(function(){try{

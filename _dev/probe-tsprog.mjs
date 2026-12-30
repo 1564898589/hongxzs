@@ -79,7 +79,7 @@ export default async function (page) {
     D.sw <= D.iw && D.progW > 200 && D.progW <= D.barW + 1 && D.progBelow && D.btn, D);
 
   const E = await page.eval("(function(){var p=PATCHNOTES.filter(function(x){return x&&x.v==='0.93.78';})[0]; return {v:GAME_VERSION, pnV:PATCHNOTES[0].v, has078:!!p&&p.name==='回响', lead:PATCHNOTES[0].lead.slice(-1)};})()");
-  ok("E1 公告含 0.93.78「回响」且头条为当前版本", /^0\.93\.\d+$/.test(E.v) && E.pnV === E.v && E.has078 && E.lead === "。", E);
+  ok("E1 公告含 0.93.78「回响」且头条为当前版本", /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(E.v) && E.pnV === E.v && E.has078 && E.lead === "。", E);
 
   console.log("SUMMARY " + pass + "/" + (pass + fail));
 }

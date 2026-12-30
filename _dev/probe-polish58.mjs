@@ -24,7 +24,7 @@ export default async function (page) {
     return {ver:GAME_VERSION, pnV:pn.v, pnName:pn.name, has058:!!p058 && p058.name==='齐整', fix058:k058.fix||0, tune058:k058.tune||0, hasNowrap:hasNowrap, hasCol:hasCol};
   }catch(e){return {err:String(e),st:(e&&e.stack||'').slice(0,300)};}})()`);
   ok("A1 版本≥0.93.58、公告含 0.93.58「齐整」（fix≥1、tune≥1）且为头条",
-    !A.err && /^0\.93\.\d+$/.test(A.ver) && A.pnV === A.ver && A.pnName === "齐整" &&
+    !A.err && /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(A.ver) && A.pnV === A.ver && A.pnName === "齐整" &&
     A.has058 && A.fix058 >= 1 && A.tune058 >= 1, A);
   ok("A2 样式生效：.dz-k 不换行（white-space:nowrap）且 .dz-row 栏位含 60px",
     !A.err && A.hasNowrap === true && A.hasCol === true, A);

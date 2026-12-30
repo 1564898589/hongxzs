@@ -23,7 +23,7 @@ export default async function (page) {
       names: ['ally','coop','wary','hostile','rotten'].map(function(k){ return (F[k]||{}).n; }).join('/')};
   }catch(e){return {err:String(e),st:(e&&e.stack||'').slice(0,300)};}})()`);
   ok("A1 版本≥0.93.62、公告头条 0.93.62「看人」（new≥2、tune≥1）、ARCFX 五阶段四动作倍率齐备",
-    !A.err && /^0\.93\.\d+$/.test(A.ver) && A.pnV === A.ver && A.pnName === "看人" &&
+    !A.err && /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(A.ver) && A.pnV === A.ver && A.pnName === "看人" &&
     A.has062 && A.new062 >= 2 && A.tune062 >= 1 &&
     A.rows === "ally:1.5/0.5/1.3/0.8|coop:1.2/0.8/1.1/0.9|wary:1/1/1/1|hostile:0.5/1.4/0.6/1.2|rotten:0.4/1.5/0.5/1.3" &&
     A.names === "盟友/有限合作/戒备/敌对/变质", A);

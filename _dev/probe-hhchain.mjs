@@ -244,7 +244,7 @@ export default async function (page) {
   ok("H1 存档→读回后 hhChain 事件与跟踪状态保留",
     !Hsave.err && Hsave.sameN && Hsave.hasId, Hsave);
   ok("H2 版本升到 0.93.24，PATCHNOTES 含「落家」与事件到户/遭遇链/到位率/回写说明",
-    /^0\.93\.\d+$/.test(Hsave.ver || "") && /落家/.test(Hsave.pn || "") && /物资到位率/.test(Hsave.pn || "") && /信访压力/.test(Hsave.pn || ""), Hsave);
+    /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(Hsave.ver || "") && /落家/.test(Hsave.pn || "") && /物资到位率/.test(Hsave.pn || "") && /信访压力/.test(Hsave.pn || ""), Hsave);
 
   console.log("SUMMARY probe-hhchain " + pass + "/" + (pass + fail));
   return fail === 0;

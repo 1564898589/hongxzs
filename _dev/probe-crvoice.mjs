@@ -54,7 +54,7 @@ export default async function (page) {
 
   /* E. 版本与公告 */
   const E = await page.eval(`(function(){ var p=PATCHNOTES.filter(function(x){return x.v==="0.93.7";})[0]||{}; return {ver:GAME_VERSION, v:p.v, name:p.name, txt:JSON.stringify(p)}; })()`);
-  ok("E1 版本 0.93.7，更新公告含 0.93.7「谁在喊」写明群体诉求", /^0\.93\.\d+$/.test(E.ver) && E.v === "0.93.7" && E.name === "谁在喊" && /群体在喊什么/.test(E.txt) && /诉求/.test(E.txt), { ver: E.ver, v: E.v, name: E.name });
+  ok("E1 版本 0.93.7，更新公告含 0.93.7「谁在喊」写明群体诉求", /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(E.ver) && E.v === "0.93.7" && E.name === "谁在喊" && /群体在喊什么/.test(E.txt) && /诉求/.test(E.txt), { ver: E.ver, v: E.v, name: E.name });
 
   console.log("SUMMARY probe-crvoice " + pass + "/" + (pass + fail));
   return fail === 0;

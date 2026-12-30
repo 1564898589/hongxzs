@@ -87,7 +87,7 @@ export default async function (page) {
 
   /* H. 版本与公告 */
   const H = await page.eval(`(function(){ var p=PATCHNOTES.filter(function(x){return x.v==="0.93.3";})[0]||{}; return {ver:GAME_VERSION, v:p.v, name:p.name, txt:JSON.stringify(p)}; })()`);
-  ok("H1 版本 ≥0.93.3，更新公告含 0.93.3「压担子」写明培养动作", /^0\.93\.\d+$/.test(H.ver) && H.v === "0.93.3" && H.name === "压担子" && /培养/.test(H.txt) && /进修/.test(H.txt), { ver: H.ver, v: H.v, name: H.name });
+  ok("H1 版本 ≥0.93.3，更新公告含 0.93.3「压担子」写明培养动作", /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(H.ver) && H.v === "0.93.3" && H.name === "压担子" && /培养/.test(H.txt) && /进修/.test(H.txt), { ver: H.ver, v: H.v, name: H.name });
 
   console.log("SUMMARY probe-train " + pass + "/" + (pass + fail));
   return fail === 0;

@@ -22,7 +22,7 @@ export default async function (page) {
     var pn=(typeof PATCHNOTES!=='undefined'&&PATCHNOTES.filter(function(x){return x&&x.v==='0.93.104';})[0])||null;
     return {v:GAME_VERSION, pnV:pn&&pn.v, name:pn&&pn.name, lead:pn&&pn.lead||'', fn:typeof window.openMeetingHub==='function'};
   })()`);
-  ok("A1 0.93.104 盛会版本、公告与入口导出", /^0\.93\.\d+$/.test(A.v) && A.pnV === "0.93.104" && A.name === "盛会" && A.lead.endsWith("。") && A.fn, A);
+  ok("A1 0.93.104 盛会版本、公告与入口导出", /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(A.v) && A.pnV === "0.93.104" && A.name === "盛会" && A.lead.endsWith("。") && A.fn, A);
 
   // B1 侧边栏真实 DOM：三行 mtg-row 唯一计数自检不破、点击与键盘触发弹层、localCardHtml 有地图入口
   const B = await page.eval(`(function(){

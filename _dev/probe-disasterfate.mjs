@@ -75,7 +75,7 @@ export default async function (page) {
 
   /* F. 版本与公告 */
   const F = await page.eval(`(function(){ var p=PATCHNOTES.filter(function(x){return x.v==="0.93.4";})[0]||{}; return {ver:GAME_VERSION, v:p.v, name:p.name, txt:JSON.stringify(p)}; })()`);
-  ok("F1 版本 0.93.4，更新公告含 0.93.4「人祸天灾」写明抢险与老家受灾", /^0\.93\.\d+$/.test(F.ver) && F.v === "0.93.4" && F.name === "人祸天灾" && /抢险/.test(F.txt) && /老家/.test(F.txt), { ver: F.ver, v: F.v, name: F.name });
+  ok("F1 版本 0.93.4，更新公告含 0.93.4「人祸天灾」写明抢险与老家受灾", /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(F.ver) && F.v === "0.93.4" && F.name === "人祸天灾" && /抢险/.test(F.txt) && /老家/.test(F.txt), { ver: F.ver, v: F.v, name: F.name });
 
   console.log("SUMMARY probe-disasterfate " + pass + "/" + (pass + fail));
   return fail === 0;

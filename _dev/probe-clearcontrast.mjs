@@ -24,7 +24,7 @@ export default async function (page) {
     var pn=(typeof PATCHNOTES!=='undefined'&&PATCHNOTES.filter(function(x){return x&&x.v==='0.93.98';})[0])||null;
     return {v:GAME_VERSION, pnV:pn&&pn.v, name:pn&&pn.name, lead:pn&&pn.lead||''};
   })()`);
-  ok("A1 版本与清读公告", /^0\.93\.\d+$/.test(A.v) && A.pnV === "0.93.98" && A.name === "清读" && A.lead.endsWith("。"), A);
+  ok("A1 版本与清读公告", /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(A.v) && A.pnV === "0.93.98" && A.name === "清读" && A.lead.endsWith("。"), A);
 
   const B = await page.eval(`(function(){
     G.screen='budget'; render();

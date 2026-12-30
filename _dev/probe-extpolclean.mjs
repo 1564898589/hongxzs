@@ -18,7 +18,7 @@ export default async function (page) {
     var pn=(typeof PATCHNOTES!=='undefined'&&PATCHNOTES.filter(function(x){return x&&x.v==='0.93.96';})[0])||null;
     return {v:GAME_VERSION, pnV:pn&&pn.v, name:pn&&pn.name, lead:pn&&pn.lead||'', st:!!document.getElementById('hx-extpol-09396')};
   })()`);
-  ok("A1 版本与顺文公告", /^0\.93\.\d+$/.test(A.v) && A.pnV === "0.93.96" && A.name === "顺文" && A.lead.endsWith("。") && A.st, A);
+  ok("A1 版本与顺文公告", /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(A.v) && A.pnV === "0.93.96" && A.name === "顺文" && A.lead.endsWith("。") && A.st, A);
 
   // B1 玩家可见文案不含内部代号，且不拆「高层信任」、标题不溢出
   const B = await page.eval(`(function(){

@@ -27,7 +27,7 @@ export default async function (page) {
       sd: Object.prototype.hasOwnProperty.call(SAVE_DEFAULTS, 'multiVoice') ? SAVE_DEFAULTS.multiVoice : 'MISSING'};
   }catch(e){return {err:String(e),st:(e&&e.stack||'').slice(0,300)};}})()`);
   ok("A1 版本≥0.93.54、公告含 0.93.54「回声」且头条为当前版本、三处置键与导出函数齐备",
-    !A.err && /^0\.93\.\d+$/.test(A.ver) && A.pnV === A.ver && A.pnName.length >= 2 &&
+    !A.err && /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(A.ver) && A.pnV === A.ver && A.pnName.length >= 2 &&
     A.has054 && A.new054 >= 2 && A.tune054 >= 1 &&
     A.keys === "handle,check,hush" && A.hasRespond && A.hasRespHtml && A.hasBrief && A.sd === null, A);
   ok("A2 三处置名称/精力成本正确（照单处置 2 / 交办核查 1 / 冷处理 0），各有说明",

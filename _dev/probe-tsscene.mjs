@@ -20,7 +20,7 @@ export default async function (page) {
       hasShift: typeof AL.shiftBy === 'function'};
   }catch(e){return {err:String(e),st:(e&&e.stack||'').slice(0,300)};}})()`);
   ok("A1 版本≥0.93.63、公告头条 0.93.63「场面账」（new≥2、tune≥1）、导出 shiftBy",
-    !A.err && /^0\.93\.\d+$/.test(A.ver) && A.pnV === A.ver && A.pnName === "场面账" &&
+    !A.err && /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(A.ver) && A.pnV === A.ver && A.pnName === "场面账" &&
     A.has063 && A.new063 >= 2 && A.tune063 >= 1 && A.hasShift, A);
 
   /* B. shiftBy 单元：改分、跨阶段写历史/流水/日志/编年史，无效入参返回 null */

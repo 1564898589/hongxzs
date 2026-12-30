@@ -188,7 +188,7 @@ export default async function (page) {
   const f1 = await page.eval(`(function(){var p=PATCHNOTES.filter(function(x){return x.v==="0.93.31";})[0]||{}, txt=JSON.stringify(p);
     var bad=(txt.match(/中国|美国|苏联|日本|英国|法国|德国|俄罗斯|共产党|中共|北京|上海|广东|深圳|毛泽东|邓小平|马克思|列宁/g)||[]);
     return {ver:GAME_VERSION, v:p.v, name:p.name, full:txt.indexOf('跟访')>=0&&txt.indexOf('回放')>=0&&txt.indexOf('主意')>=0, bad:bad.length};})()`);
-  ok("F1 版本 >=0.93.31、PATCHNOTES「选路」条目口径完整且无现实专名", /^0\.93\.\d+$/.test(f1.ver) && f1.v === "0.93.31" && f1.name === "选路" && f1.full && f1.bad === 0, f1);
+  ok("F1 版本 >=0.93.31、PATCHNOTES「选路」条目口径完整且无现实专名", /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(f1.ver) && f1.v === "0.93.31" && f1.name === "选路" && f1.full && f1.bad === 0, f1);
   const errs = (page.errors || []).filter((e) => !/favicon|Failed to load resource/.test(e));
   ok("F2 全程无脚本异常", errs.length === 0, errs.slice(0, 3));
   console.log("SUMMARY probe-followlife " + pass + "/" + (pass + fail));

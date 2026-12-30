@@ -34,7 +34,7 @@ export default async function (page) {
       actNames:Object.keys(MV.ACT_NAME).map(function(k){return MV.ACT_NAME[k];}).join(','), cl:cl};
   }catch(e){return {err:String(e),st:(e&&e.stack||'').slice(0,300)};}})()`);
   ok("A1 版本≥0.93.52、公告含 0.93.52「各说」且头条为当前版本、SAVE_DEFAULTS.multiVoice===null 已登记",
-    !A.err && /^0\.93\.\d+$/.test(A.ver) && A.pnV === A.ver && A.pnName.length >= 2 &&
+    !A.err && /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(A.ver) && A.pnV === A.ver && A.pnName.length >= 2 &&
     A.has052 && A.new052 >= 3 && A.tune052 >= 1 && A.sd === null, A);
   ok("A2 三类事件（政策/事故/人事）与四角色（直接当事人/受损群体/对手派系/上级组织者）、四动作（上访/拥护/借力发难/护短压事）齐备；分类器判对且中性新闻不落",
     !A.err && A.kinds === "policy,accident,personnel" && A.roles === "direct,hurt,rival,superior" &&

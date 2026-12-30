@@ -15,7 +15,7 @@ export default async function (page) {
     var pn=(typeof PATCHNOTES!=='undefined'&&PATCHNOTES.filter(function(x){return x&&x.v==='0.93.97';})[0])||null;
     return {v:GAME_VERSION, pnV:pn&&pn.v, name:pn&&pn.name, lead:pn&&pn.lead||''};
   })()`);
-  ok("A1 版本与疾检公告", /^0\.93\.\d+$/.test(A.v) && A.pnV === "0.93.97" && A.name === "疾检" && A.lead.endsWith("。"), A);
+  ok("A1 版本与疾检公告", /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(A.v) && A.pnV === "0.93.97" && A.name === "疾检" && A.lead.endsWith("。"), A);
 
   // B1 newsN 暴力重算逐条一致 + 过滤/排序/limit 不变量 + 默认 search 与 noSync 一致
   const B = await page.eval(`(function(){

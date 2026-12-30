@@ -79,7 +79,7 @@ export default async function (page) {
 
   /* G. 版本与更新公告 */
   const Gv = await page.eval(`(function(){ var p=PATCHNOTES.filter(function(x){return x.v==="0.93.2";})[0]||{}; return {ver:GAME_VERSION, v:p.v, name:p.name, date:p.date, txt:JSON.stringify(p), top:PATCHNOTES[0]&&PATCHNOTES[0].v}; })()`);
-  ok("G1 版本 ≥0.93.2，更新公告含 0.93.2「性情」并写明改性子与近期打磨", /^0\.93\.\d+$/.test(Gv.ver) && Gv.v === "0.93.2" && Gv.name === "性情" && /改性子/.test(Gv.txt) && /回顶|滚动/.test(Gv.txt), { ver: Gv.ver, v: Gv.v, name: Gv.name, top: Gv.top });
+  ok("G1 版本 ≥0.93.2，更新公告含 0.93.2「性情」并写明改性子与近期打磨", /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(Gv.ver) && Gv.v === "0.93.2" && Gv.name === "性情" && /改性子/.test(Gv.txt) && /回顶|滚动/.test(Gv.txt), { ver: Gv.ver, v: Gv.v, name: Gv.name, top: Gv.top });
 
   console.log("SUMMARY probe-personadrift " + pass + "/" + (pass + fail));
   return fail === 0;

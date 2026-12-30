@@ -18,7 +18,7 @@ export default async function (page) {
     var pn=(PATCHNOTES||[]).filter(function(x){return x&&x.v==='0.93.107';})[0];
     return {v:GAME_VERSION, pnV:pn&&pn.v, name:pn&&pn.name, lead:pn&&pn.lead||''};
   })()`);
-  ok("A1 0.93.107 结缘版本与公告", /^0\.93\.\d+$/.test(A.v) && A.pnV === "0.93.107" && A.name === "结缘" && A.lead.endsWith("。"), A);
+  ok("A1 0.93.107 结缘版本与公告", /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(A.v) && A.pnV === "0.93.107" && A.name === "结缘" && A.lead.endsWith("。"), A);
 
   // B1 未婚页：底牌卡、相性、三笔账展开、排序切换、在筛胶囊与旧探针计数约束
   const B = await page.eval(`(function(){

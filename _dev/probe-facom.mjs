@@ -166,7 +166,7 @@ export default async function (page) {
       ver:GAME_VERSION, v:p.v, name:p.name, kinds:(p.groups||[]).map(function(g){return g.kind;}), full:/35%/.test(txt)&&/限负荷/.test(txt)&&/压报/.test(txt), bad:bad};
   }catch(e){return {err:String(e)};}})()`);
   ok("E1 存读档保留工况与限负荷隐患状态；版本 0.93.26 公告「养患」口径完整且无现实专名",
-    !E.err && E.cond !== null && E.hasHz && E.st === "strained" && /^0\.93\.\d+$/.test(E.ver) && E.v === "0.93.26" && E.name === "养患" && E.kinds.indexOf("new") >= 0 && E.kinds.indexOf("tune") >= 0 && E.full && E.bad.length === 0, E);
+    !E.err && E.cond !== null && E.hasHz && E.st === "strained" && /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(E.ver) && E.v === "0.93.26" && E.name === "养患" && E.kinds.indexOf("new") >= 0 && E.kinds.indexOf("tune") >= 0 && E.full && E.bad.length === 0, E);
 
   const errs = page.errors.filter((e) => !/favicon|Failed to load resource/.test(e));
   ok("全程无脚本异常", errs.length === 0, errs.slice(0, 2));

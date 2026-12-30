@@ -19,7 +19,7 @@ export default async function (page) {
       tot:(TS.STAND_TOTAL||[]).map(function(t){return t.at + ':' + t.name;}).join(','), fn: typeof TS.standTotal === 'function'};
   }catch(e){return {err:String(e)};}})()`);
   ok("A1 版本 0.93.88「总望」公告置顶且版本无关、STAND_TOTAL 三档 12/24/36 与 standTotal 导出",
-    !A.err && /^0\.93\.\d+$/.test(A.v) && A.pnV === A.v && A.has && A.lead === "。" && A.nw >= 2 && A.tn >= 1 &&
+    !A.err && /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(A.v) && A.pnV === A.v && A.has && A.lead === "。" && A.nw >= 2 && A.tn >= 1 &&
     A.tot === "12:小有名气,24:左右逢源,36:八面玲珑" && A.fn === true, A);
 
   const B = await page.eval(`(function(){try{

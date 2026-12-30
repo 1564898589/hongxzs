@@ -115,7 +115,7 @@ export default async function (page) {
     return {ver:GAME_VERSION, build:GAME_BUILD, v:p.v, name:p.name, txt:JSON.stringify(p)};
   })()`);
   ok("D1 版本 0.93.20，公告「换轨」写明三档发展方式、门槛缓冲与档位修正",
-    /^0\.93\.\d+$/.test(D.ver) && D.v === "0.93.20" && D.name === "换轨"
+    /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(D.ver) && D.v === "0.93.20" && D.name === "换轨"
     && /要素驱动/.test(D.txt) && /投资驱动/.test(D.txt) && /创新驱动/.test(D.txt) && /发展方式阶段/.test(D.txt), { ver: D.ver, v: D.v, name: D.name });
 
   const errs = page.errors.filter((e) => !/favicon|Failed to load resource/.test(e));

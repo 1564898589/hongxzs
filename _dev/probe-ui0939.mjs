@@ -84,7 +84,7 @@ export default async function (page) {
 
   /* E. 版本与公告 */
   const e = await page.eval(`(function(){var p=PATCHNOTES.filter(function(x){return x.v==="0.93.9";})[0]||{};return {ver:GAME_VERSION,pv:p.v,name:p.name,build:GAME_BUILD};})()`);
-  ok("版本不低于 0.93.9，公告里「门面」在册", /^0\.93\.\d+$/.test(e.ver) && e.pv === "0.93.9" && e.name === "门面", e);
+  ok("版本不低于 0.93.9，公告里「门面」在册", /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(e.ver) && e.pv === "0.93.9" && e.name === "门面", e);
 
   const errs = page.errors.filter((x) => String(x).indexOf("favicon") < 0);
   ok("无控制台/运行时错误", errs.length === 0, errs.slice(0, 3));

@@ -203,7 +203,7 @@ export default async function (page) {
       full:/产业工人/.test(txt)&&/灵活零工/.test(txt)&&/递话/.test(txt), bad:bad};
   }catch(e){return {err:String(e)};}})()`);
   ok("G1 存读档保留生效倾斜政策与群体快照；版本 0.93.29 公告「众声」口径完整且无现实专名",
-    !Gp.err && Gp.actN >= 1 && Gp.hasGrp && /^0\.93\.\d+$/.test(Gp.ver) && Gp.v === "0.93.29" && Gp.name === "众声" &&
+    !Gp.err && Gp.actN >= 1 && Gp.hasGrp && /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(Gp.ver) && Gp.v === "0.93.29" && Gp.name === "众声" &&
     Gp.kinds.indexOf("new") >= 0 && Gp.full && Gp.bad.length === 0, Gp);
 
   const errs = page.errors.filter((e) => !/favicon|Failed to load resource/.test(e));

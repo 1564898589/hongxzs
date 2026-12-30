@@ -184,7 +184,7 @@ export default async function (page) {
     return {acts:(G.labFactor.acts||[]).length, nInfo:nInfo, ver:GAME_VERSION, v:p.v, name:p.name, bad:bad};
   })()`);
   ok("H1 存读档保留劳动力台账与企业要素参数；版本 0.93.35 公告「抢工」合规无现实专名",
-    H.acts >= 1 && H.nInfo > 0 && /^0\.93\.\d+$/.test(H.ver) && H.v === "0.93.35" && H.name === "抢工" && H.bad.length === 0, H);
+    H.acts >= 1 && H.nInfo > 0 && /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(H.ver) && H.v === "0.93.35" && H.name === "抢工" && H.bad.length === 0, H);
 
   const errs = page.errors.filter((e) => !/favicon|Failed to load resource/.test(e));
   ok("全程无脚本异常", errs.length === 0, errs.slice(0, 2));

@@ -20,7 +20,7 @@ export default async function (page) {
       roleN: Object.keys(AL.ROLE_N || {}).map(function(k){ return k + ':' + AL.ROLE_N[k]; }).join(',')};
   }catch(e){return {err:String(e),st:(e&&e.stack||'').slice(0,300)};}})()`);
   ok("A1 版本≥0.93.57、公告含 0.93.57「体面」（fix+tune）、ROLE_N 六项映射齐备（领导/同僚/下属/纪委/宿敌/亲信）",
-    !A.err && /^0\.93\.\d+$/.test(A.ver) && A.pnV === A.ver && A.pnName.length >= 2 &&
+    !A.err && /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(A.ver) && A.pnV === A.ver && A.pnName.length >= 2 &&
     A.has057 && A.fix057 >= 2 && A.tune057 >= 1 &&
     A.roleN === "boss:领导,peer:同僚,staff:下属,disc:纪委,rival:宿敌,appointee:亲信", A);
 

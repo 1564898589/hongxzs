@@ -181,7 +181,7 @@ export default async function (page) {
     return {ver:GAME_VERSION, build:GAME_BUILD, v:p.v, name:p.name, txt:JSON.stringify(p)};
   })()`);
   ok("E1 版本 0.93.17，公告「市场」写明五类单品供需出清、价格指数、通胀传导、贸易改行业构成与面板一栏",
-    /^0\.93\.\d+$/.test(E.ver) && E.v === "0.93.17" && E.name === "市场"
+    /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(E.ver) && E.v === "0.93.17" && E.name === "市场"
     && /粮食/.test(E.txt) && /供需/.test(E.txt) && /价格指数/.test(E.txt) && /行业构成/.test(E.txt)
     && /通胀/.test(E.txt) && /单品市场/.test(E.txt), { ver: E.ver, v: E.v, name: E.name });
 

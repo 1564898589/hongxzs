@@ -23,7 +23,7 @@ export default async function (page) {
       sd: Object.prototype.hasOwnProperty.call(SAVE_DEFAULTS, 'toneShow') ? SAVE_DEFAULTS.toneShow : 'MISSING'};
   }catch(e){return {err:String(e),st:(e&&e.stack||'').slice(0,300)};}})()`);
   ok("A1 版本≥0.93.56、公告含 0.93.56「接话」且头条为当前版本、导出 reactCard/reactHtml/reactBriefHtml 齐备",
-    !A.err && /^0\.93\.\d+$/.test(A.ver) && A.pnV === A.ver && A.pnName.length >= 2 &&
+    !A.err && /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(A.ver) && A.pnV === A.ver && A.pnName.length >= 2 &&
     A.has056 && A.new056 >= 2 && A.tune056 >= 1 && A.hasReact && A.hasHtml && A.hasBrief && A.sd === null, A);
   ok("A2 三接法与精力成本（顺着官话接 0 / 当众点破 0 / 私下打听 1）",
     !A.err && A.keys === "follow,callout,dig" && A.names === "顺着官话接:0|当众点破:0|私下打听:1", A);

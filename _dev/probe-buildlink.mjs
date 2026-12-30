@@ -148,7 +148,7 @@ export default async function (page) {
     return {ver:GAME_VERSION, v:p.v, name:p.name, kinds:(p.groups||[]).map(function(g){return g.kind;}), bad:bad, full:full};
   }catch(e){return {err:String(e)};}})()`);
   ok("F1 版本 0.93.23，公告「交付」含 new/fix，写明编年史、招工、招商、记忆与 8 上限；无现实专名",
-    !F.err && /^0\.93\.\d+$/.test(F.ver) && F.v === "0.93.23" && F.name === "交付" && F.kinds.indexOf("new") >= 0 && F.kinds.indexOf("fix") >= 0 && F.full && F.bad.length === 0, F);
+    !F.err && /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(F.ver) && F.v === "0.93.23" && F.name === "交付" && F.kinds.indexOf("new") >= 0 && F.kinds.indexOf("fix") >= 0 && F.full && F.bad.length === 0, F);
 
   const errs = page.errors.filter((e) => !/favicon|Failed to load resource/.test(e));
   ok("全程无脚本异常", errs.length === 0, errs.slice(0, 2));

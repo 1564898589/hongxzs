@@ -72,7 +72,7 @@ export default async function (page) {
     E.bar && E.perk && /私下打听把握 91%/.test(E.txt) && /接话关系分 \+1/.test(E.txt) && /接话关系分 \+1/.test(E.barTxt) && !E.perk1, E);
 
   const F = await page.eval("(function(){var p=PATCHNOTES.filter(function(x){return x&&x.v==='0.93.77';})[0]; return {v:GAME_VERSION, pnV:PATCHNOTES[0].v, has077:!!p&&p.name==='分量', lead:PATCHNOTES[0].lead.slice(-1)};})()");
-  ok("F1 公告含 0.93.77「分量」且头条为当前版本", /^0\.93\.\d+$/.test(F.v) && F.pnV === F.v && F.has077 && F.lead === "。", F);
+  ok("F1 公告含 0.93.77「分量」且头条为当前版本", /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(F.v) && F.pnV === F.v && F.has077 && F.lead === "。", F);
 
   console.log("SUMMARY " + pass + "/" + (pass + fail));
 }

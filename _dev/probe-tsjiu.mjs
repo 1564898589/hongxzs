@@ -68,7 +68,7 @@ export default async function (page) {
   ok("C1 旧卡缺 gateSt 按 88 兜底，带 gateSt=93 的卡回执显示 93% 与加成", F.old88 && F.new93, F);
 
   const D = await page.eval("(function(){var p=PATCHNOTES.filter(function(x){return x&&x.v==='0.93.82'})[0]; return {v:GAME_VERSION, pnV:PATCHNOTES[0].v, has:!!p&&p.name==='九鼎', lead:PATCHNOTES[0].lead.slice(-1)};})()");
-  ok("D1 公告含 0.93.82「九鼎」且头条为当前版本", /^0\.93\.\d+$/.test(D.v) && D.pnV === D.v && D.has && D.lead === "。", D);
+  ok("D1 公告含 0.93.82「九鼎」且头条为当前版本", /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(D.v) && D.pnV === D.v && D.has && D.lead === "。", D);
 
   console.log("SUMMARY " + pass + "/" + (pass + fail));
 }

@@ -174,7 +174,7 @@ export default async function (page) {
     return {nOrd:nOrd, ver:GAME_VERSION, v:p.v, name:p.name, kinds:(p.groups||[]).map(function(g){return g.kind;}), full:/订单明细|买家/.test(txt)&&/纾困/.test(txt)&&/经贸团/.test(txt), bad:bad};
   }catch(e){return {err:String(e)};}})()`);
   ok("F1 存读档保留企业订单簿；版本 0.93.27 公告「订单」口径完整且无现实专名",
-    !F1.err && F1.nOrd >= 5 && /^0\.93\.\d+$/.test(F1.ver) && F1.v === "0.93.27" && F1.name === "订单" && F1.kinds.indexOf("new") >= 0 && F1.kinds.indexOf("tune") >= 0 && F1.full && F1.bad.length === 0, F1);
+    !F1.err && F1.nOrd >= 5 && /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(F1.ver) && F1.v === "0.93.27" && F1.name === "订单" && F1.kinds.indexOf("new") >= 0 && F1.kinds.indexOf("tune") >= 0 && F1.full && F1.bad.length === 0, F1);
 
   const errs = page.errors.filter((e) => !/favicon|Failed to load resource/.test(e));
   ok("全程无脚本异常", errs.length === 0, errs.slice(0, 2));

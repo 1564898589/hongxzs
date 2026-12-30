@@ -84,7 +84,7 @@ export default async function (page) {
 
   /* G. 版本与公告 */
   const Gv = await page.eval(`(function(){ var p=PATCHNOTES.filter(function(x){return x.v==="0.93.5";})[0]||{}; return {ver:GAME_VERSION, v:p.v, name:p.name, txt:JSON.stringify(p)}; })()`);
-  ok("版本不低于 0.93.5，更新公告含 0.93.5「饭碗」写明职业收入系数与户主饭碗", /^0\.93\.\d+$/.test(Gv.ver) && Gv.v === "0.93.5" && Gv.name === "饭碗" && /户主饭碗/.test(Gv.txt) && /系数/.test(Gv.txt), { ver: Gv.ver, v: Gv.v, name: Gv.name });
+  ok("版本不低于 0.93.5，更新公告含 0.93.5「饭碗」写明职业收入系数与户主饭碗", /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(Gv.ver) && Gv.v === "0.93.5" && Gv.name === "饭碗" && /户主饭碗/.test(Gv.txt) && /系数/.test(Gv.txt), { ver: Gv.ver, v: Gv.v, name: Gv.name });
 
   console.log("SUMMARY probe-hhjob " + pass + "/" + (pass + fail));
   return fail === 0;

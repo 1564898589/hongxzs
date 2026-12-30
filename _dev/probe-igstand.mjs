@@ -18,7 +18,7 @@ export default async function (page) {
     return {v:GAME_VERSION, pnV:pn.v, has:!!p && p.name==='门路', lead:pn.lead.slice(-1), nw:k.new||0, tn:k.tune||0, fn: typeof IG.standCosts === 'function'};
   }catch(e){return {err:String(e)};}})()`);
   ok("A1 版本 0.93.92「门路」公告置顶且版本无关、standCosts 导出",
-    !A.err && /^0\.93\.\d+$/.test(A.v) && A.pnV === A.v && A.has && A.lead === "。" && A.nw >= 2 && A.tn >= 2 && A.fn, A);
+    !A.err && /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(A.v) && A.pnV === A.v && A.has && A.lead === "。" && A.nw >= 2 && A.tn >= 2 && A.fn, A);
 
   /* B. 零声望：原成本与原按钮文案不变、无门路条 */
   const B = await page.eval(`(function(){try{

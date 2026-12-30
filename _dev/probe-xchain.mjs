@@ -232,7 +232,7 @@ export default async function (page) {
       ver:GAME_VERSION, v:p.v, name:p.name, kinds:(p.groups||[]).map(function(g){return g.kind;}), bad:bad};
   })()`);
   ok("H1 存读档保留协调台账、省际信任与企业货源明细；版本 0.93.34 公告「链脉」合规且无现实专名",
-    H.hasActs >= 1 && H.hasSup > 100 && /^0\.93\.\d+$/.test(H.ver) && H.v === "0.93.34" && H.name === "链脉" &&
+    H.hasActs >= 1 && H.hasSup > 100 && /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(H.ver) && H.v === "0.93.34" && H.name === "链脉" &&
     H.kinds.indexOf("new") >= 0 && H.bad.length === 0, H);
 
   const errs = page.errors.filter((e) => !/favicon|Failed to load resource/.test(e));

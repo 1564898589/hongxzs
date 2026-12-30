@@ -241,7 +241,7 @@ export default async function (page) {
     return {ver:GAME_VERSION, v:p.v, name:p.name, kinds:(p.groups||[]).map(function(g){return g.kind;}), bad:bad, full:full, n:n, ms:ms};
   }catch(e){return {err:String(e)};}})()`);
   ok("H1 版本 0.93.22，公告「宜居」含 new/tune，写明退工还绿、疏堵微循环、35% 上限、到任基准的月度反馈与家庭两成并入；无现实专名",
-    !H.err && /^0\.93\.\d+$/.test(H.ver) && H.v === "0.93.22" && H.name === "宜居" && H.kinds.indexOf("new") >= 0 && H.kinds.indexOf("tune") >= 0
+    !H.err && /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(H.ver) && H.v === "0.93.22" && H.name === "宜居" && H.kinds.indexOf("new") >= 0 && H.kinds.indexOf("tune") >= 0
     && H.full && H.bad.length === 0, H);
   ok("J1 全省省级片区各算一遍合计 < 200ms（年度家庭结算走这条路）",
     !H.err && H.n >= 30 && H.ms < 200, H);

@@ -142,10 +142,10 @@ export default async function (page) {
     var r=HX.succession.succeedWith(G,idx);
     var sr=selfJurisRow();
     return {prevProv:prevProv, cardHas:/家族传承/.test(cardHtml)&&/更底层/.test(cardHtml), q:q, r:r, rank:G.rank, ended:G.ended, provNow:G.place2.prov,
-      srName:sr?sr.name:null, expectTown:G.place2.town, peers:G.stats.peers, pop:G.stats.popularity, memoN:r?r.memoN:0, likeAfter:act?getRel(act.id).like:null};
+      srName:sr?sr.name:null, chainTown:(r.placeChain||{}).town||null, expectTown:G.place2.town, peers:G.stats.peers, pop:G.stats.popularity, memoN:r?r.memoN:0, likeAfter:act?getRel(act.id).like:null};
   }catch(e){return {err:String(e), st:(e&&e.stack||"").slice(0,300)};}})()`);
   ok("D2 落马家族接棒：人脉只传 12%、学历资历满档也清零门荫只能任一级科员（rank 0）、外省乡镇落点、同僚与口碑折价",
-    !D2.err && D2.cardHas && D2.q && D2.q.ok && D2.q.disgraced && D2.q.relScale === 0.12 && D2.q.startRank === 0 && D2.r && D2.r.ok && D2.rank === 0 && D2.ended === null && D2.provNow !== D2.prevProv && D2.srName === D2.expectTown && D2.likeAfter === (Math.round(80 * 0.12) + (D2.memoN > 0 ? 8 : 0)), D2);
+    !D2.err && D2.cardHas && D2.q && D2.q.ok && D2.q.disgraced && D2.q.relScale === 0.12 && D2.q.startRank === 0 && D2.r && D2.r.ok && D2.rank === 0 && D2.ended === null && D2.provNow !== D2.prevProv && D2.chainTown === D2.expectTown && D2.likeAfter === (Math.round(80 * 0.12) + (D2.memoN > 0 ? 8 : 0)), D2);
 
   /* E. 族中立嗣：无成年子女档提供 22 岁接棒人，限 2 次 */
   const E = await page.eval(`(function(){try{
@@ -160,6 +160,24 @@ export default async function (page) {
   }catch(e){return {err:String(e)};}})()`);
   ok("E1 族中立嗣：22 岁入嗣可接棒，花费 3000 元从家产扣除，最多两次（第三次被拒）",
     !E.err && E.a1.ok && E.a2Ok && !E.a3Ok && E.spent === 6000 && E.clanN === 2 && E.qOk && E.qAge === 22, E);
+
+  /* E2. 1.3.6 立嗣年龄与辈分门控：40 岁以下拒立；立进来的嗣子至少比立嗣人小 22 岁、在 18~22 岁之间 */
+  const E2 = await page.eval(`(function(){try{
+    G.ended=null;
+    var y=absYear(), out=[];
+    G.fam.kids=[];
+    [24,35,39,40,44,48,55,62].forEach(function(a){
+      G.age=a; G.dynasty.clanN=0;
+      var W=HX.wealth.ensure(G); W.demand=500000; W.cash=0;
+      var q=HX.succession.adoptQuote(G), r=HX.succession.adoptClan(G);
+      var kid=G.fam.kids[G.fam.kids.length-1];
+      out.push({age:a, qOk:q.ok, rOk:r.ok, kAge:q.kidAge, realAge: y-(kid?kid.birth:y), err:q.err||""});
+    });
+    return {rows:out};
+  }catch(e){return {err:String(e)};}})()`);
+  ok("E2 立嗣须年满 40 岁，过继嗣子年龄在 18~22 岁之间且永远比立嗣人小至少 22 岁",
+    !E2.err && E2.rows[0].qOk===false && E2.rows[1].qOk===false && E2.rows[2].qOk===false
+    && E2.rows.slice(3).every(function(r){return r.qOk && r.rOk && r.realAge===r.kAge && r.kAge>=18 && r.kAge<=22 && r.age-r.kAge>=22;}), E2);
 
   /* F. DOM 端到端：结局页按钮打开弹层 → 点培养 → 点接棒 → 关闭弹层回 #/game；390 弹层不溢出 */
   await page.eval(`(function(){try{
@@ -214,7 +232,7 @@ export default async function (page) {
       ver:GAME_VERSION, v:p.v, name:p.name, kinds:(p.groups||[]).map(function(g){return g.kind;}), full:/培养/.test(txt)&&/落马/.test(txt)&&/异地/.test(txt), bad:bad};
   }catch(e){return {err:String(e)};}})()`);
   ok("G1 存读档往返保留接棒后新人身份、代次与历代归档；版本 0.93.25 公告「接棒」口径完整且无现实专名",
-    !G1.err && G1.nameOk && G1.genOk && G1.ancOk && /^0\.93\.\d+$/.test(G1.ver) && G1.v === "0.93.25" && G1.name === "接棒" && G1.kinds.indexOf("new") >= 0 && G1.full && G1.bad.length === 0, G1);
+    !G1.err && G1.nameOk && G1.genOk && G1.ancOk && /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(G1.ver) && G1.v === "0.93.25" && G1.name === "接棒" && G1.kinds.indexOf("new") >= 0 && G1.full && G1.bad.length === 0, G1);
 
   const errs = page.errors.filter((e) => !/favicon|Failed to load resource/.test(e));
   ok("全程无脚本异常", errs.length === 0, errs.slice(0, 2));

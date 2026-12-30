@@ -35,7 +35,7 @@ export default async function (page) {
     return {n:L.length,allRe:allRe,allUrl:allUrl,roots:HX.portraits.ROOTS.length,namedNonOil:HX.portraits.url('intl-beiyuan'),
       ver:GAME_VERSION,pn:PATCHNOTES[0]&&PATCHNOTES[0].v+':'+PATCHNOTES[0].name};
   })()`);
-  ok("选脸库 120 个立绘项全部命中 OIL_RE 并指向 portraits/oil/*.jpg?v=4，非选脸库头像保持原路径，当前版本号与首条公告一致", pool.n === 120 && pool.allRe && pool.allUrl && pool.namedNonOil === "portraits/intl-beiyuan.jpg" && pool.ver && /^0\.93\.\d+$/.test(pool.ver) && pool.pn && pool.pn.indexOf(pool.ver + ":") === 0, pool);
+  ok("选脸库 120 个立绘项全部命中 OIL_RE 并指向 portraits/oil/*.jpg?v=4，非选脸库头像保持原路径，当前版本号与首条公告一致", pool.n === 120 && pool.allRe && pool.allUrl && pool.namedNonOil === "portraits/intl-beiyuan.jpg" && pool.ver && /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(pool.ver) && pool.pn && pool.pn.indexOf(pool.ver + ":") === 0, pool);
 
   const decode = await page.eval(`(async function(){
     var ids=HX.portraits.LIB.map(function(x){return x.id;});

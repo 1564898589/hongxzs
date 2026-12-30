@@ -20,7 +20,7 @@ export default async function (page) {
       noteKeys: Object.keys(AL.MONTH_NOTE || {}).sort().join(','), evk: ['back','leak','snipe','rot'].map(function(k){ return AL.EVK && AL.EVK[k]; }).join('/')};
   }catch(e){return {err:String(e),st:(e&&e.stack||'').slice(0,300)};}})()`);
   ok("A1 版本≥0.93.61、公告头条 0.93.61「余波」（new≥3、tune≥1）、MONTH_NOTE 五阶段齐备、EVK 四类事件名齐备",
-    !A.err && /^0\.93\.\d+$/.test(A.ver) && A.pnV === A.ver && A.pnName === "余波" &&
+    !A.err && /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(A.ver) && A.pnV === A.ver && A.pnName === "余波" &&
     A.has061 && A.new061 >= 3 && A.tune061 >= 1 && A.noteKeys === "ally,coop,hostile,rotten,wary" &&
     A.evk === "盟友站台/变质反水/敌对拆台/变质拖累", A);
 

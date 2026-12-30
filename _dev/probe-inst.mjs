@@ -108,7 +108,7 @@ export default async function (page) {
     return {ver:GAME_VERSION, build:GAME_BUILD, v:p.v, name:p.name, txt:JSON.stringify(p)};
   })()`);
   ok("D1 版本 0.93.14，公告「制度」写明增长/物价/科技/稳定/赤字五项修正与面板一栏",
-    /^0\.93\.\d+$/.test(D.ver) && D.v === "0.93.14" && D.name === "制度"
+    /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(D.ver) && D.v === "0.93.14" && D.name === "制度"
     && /开放度/.test(D.txt) && /计划度/.test(D.txt) && /稳定/.test(D.txt) && /进推演/.test(D.txt), { ver: D.ver, v: D.v, name: D.name });
 
   const errs = page.errors.filter((e) => !/favicon|Failed to load resource/.test(e));

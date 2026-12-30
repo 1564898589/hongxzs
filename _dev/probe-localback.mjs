@@ -133,7 +133,7 @@ export default async function (page) {
     return {ver:GAME_VERSION, build:GAME_BUILD, v:p.v, name:p.name, txt:JSON.stringify(p)};
   })()`);
   ok("F1 版本 0.93.11，公告「回账」写明层级折算与债务写回",
-    /^0\.93\.\d+$/.test(F.ver) && F.v === "0.93.11" && F.name === "回账" && /回写/.test(F.txt) && /省账本/.test(F.txt) && /4%/.test(F.txt) && /16%/.test(F.txt), { ver: F.ver, v: F.v, name: F.name });
+    /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(F.ver) && F.v === "0.93.11" && F.name === "回账" && /回写/.test(F.txt) && /省账本/.test(F.txt) && /4%/.test(F.txt) && /16%/.test(F.txt), { ver: F.ver, v: F.v, name: F.name });
 
   const errs = page.errors.filter((e) => !/favicon|Failed to load resource/.test(e));
   ok("全程无脚本异常", errs.length === 0, errs.slice(0, 2));

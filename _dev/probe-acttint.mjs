@@ -64,7 +64,7 @@ export default async function (page) {
   ok("D1 手机 390 行动卡图标保持可见与分色且无横向溢出", D.sw <= D.iw && D.n >= 8 && D.colored >= 2 && D.ok, D);
 
   const E = await page.eval("(function(){var p=PATCHNOTES.filter(function(x){return x&&x.v==='0.93.80';})[0]; return {v:GAME_VERSION, pnV:PATCHNOTES[0].v, has080:!!p&&p.name==='分色', lead:PATCHNOTES[0].lead.slice(-1)};})()");
-  ok("E1 公告含 0.93.80「分色」且头条为当前版本", /^0\.93\.\d+$/.test(E.v) && E.pnV === E.v && E.has080 && E.lead === "。", E);
+  ok("E1 公告含 0.93.80「分色」且头条为当前版本", /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(E.v) && E.pnV === E.v && E.has080 && E.lead === "。", E);
 
   console.log("SUMMARY " + pass + "/" + (pass + fail));
 }

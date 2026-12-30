@@ -21,7 +21,7 @@ export default async function (page) {
       hasTick: typeof MV.tickMonth === 'function', hasFollow: typeof MV.followHtml === 'function'};
   }catch(e){return {err:String(e),st:(e&&e.stack||'').slice(0,300)};}})()`);
   ok("A1 版本≥0.93.59、公告头条 0.93.59「后账」（new≥2、tune≥1）、导出 tickMonth/followHtml、三处置到期月 1/2/1",
-    !A.err && /^0\.93\.\d+$/.test(A.ver) && A.pnV === A.ver && A.pnName.length >= 2 &&
+    !A.err && /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(A.ver) && A.pnV === A.ver && A.pnName.length >= 2 &&
     A.has059 && A.new059 >= 2 && A.tune059 >= 1 && A.due === "1/2/1" && A.hasTick && A.hasFollow, A);
 
   /* B. 三种处置的后账：到期月、真改数、真值文本、日志/风闻/流水、只回一次 */

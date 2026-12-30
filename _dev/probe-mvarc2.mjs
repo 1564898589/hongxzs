@@ -23,7 +23,7 @@ export default async function (page) {
       hasTxt: typeof MV.arcFxTxt === 'function'};
   }catch(e){return {err:String(e),st:(e&&e.stack||'').slice(0,300)};}})()`);
   ok("A1 版本≥0.93.64、公告头条 0.93.64「记账」（new≥3、tune≥1）、RESP_ARC/FOLLOW_ARC 表齐备、导出 arcFxTxt",
-    !A.err && /^0\.93\.\d+$/.test(A.ver) && A.pnV === A.ver && A.pnName === "记账" &&
+    !A.err && /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(A.ver) && A.pnV === A.ver && A.pnName === "记账" &&
     A.has064 && A.new064 >= 3 && A.tune064 >= 1 && A.hasTxt &&
     A.resp === "handle:4/1|-2/0,check:-3/-1|1/0,hush:-4/-2|1/0" &&
     A.fol === "handle:2/0|-,check:-2/0|1/0,hush:-2/0|-", A);

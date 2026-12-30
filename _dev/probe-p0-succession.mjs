@@ -73,11 +73,12 @@ export default async function (page) {
     var D = HX.succession.ensure(G);
     var clanAfterSucc = D.clanN;
     W.demand = 500000;
+    G.age = 24; var youngBlocked = !HX.succession.adoptQuote(G).ok; G.age = 52; // 1.3.6：立嗣须年满 40
     var a1 = HX.succession.adoptQuote(G); // clanTotal=0 -> 3000
     HX.succession.adoptClan(G);           // clanTotal->1
     var a2 = HX.succession.adoptQuote(G); // clanTotal=1 -> 3000
     HX.succession.adoptClan(G);           // clanTotal->2
-    D.clanN = 0; // 模拟下一代
+    D.clanN = 0; // 模拟下一代（费率单测把新主政者年龄设到可立嗣的 52 岁）
     var aNextGen = HX.succession.adoptQuote(G); // clanTotal=2 -> 6000
     HX.succession.adoptClan(G);           // clanTotal->3
     D.clanN = 0;
@@ -86,12 +87,12 @@ export default async function (page) {
     return {
       tierRev: tierRev, relScale: qRev.relScale, disgraced: qRev.disgraced,
       capRank: qRevMax.startRank, srOk: sr.ok, srTier: sr.disgraceTier,
-      clanAfterSucc: clanAfterSucc, cost1: a1.cost, cost3: aNextGen.cost, cost4: aFourth.cost,
+      youngBlocked: youngBlocked, clanAfterSucc: clanAfterSucc, cost1: a1.cost, cost3: aNextGen.cost, cost4: aFourth.cost,
       clanTotal: D.clanTotal
     };
   })()`);
   ok("P0-2.3 retire_invest 单列问责受限档（relScale=0.22, capRank=1）、接棒重置当代 clanN 且跨代立嗣费率递增",
-    r3.tierRev === "review" && r3.disgraced && r3.relScale === 0.22 && r3.capRank === 1 && r3.srOk && r3.srTier === "review" && r3.clanAfterSucc === 0 && r3.cost1 === 3000 && r3.cost3 === 6000 && r3.cost4 === 12000 && r3.clanTotal === 4, r3);
+    r3.tierRev === "review" && r3.disgraced && r3.relScale === 0.22 && r3.capRank === 1 && r3.srOk && r3.srTier === "review" && r3.clanAfterSucc === 0 && r3.cost1 === 3000 && r3.cost3 === 6000 && r3.cost4 === 12000 && r3.clanTotal === 4 && r3.youngBlocked === true, r3);
 
   // 4. 百年纯自然血脉多代实测（禁立嗣 noAdopt=true，直测原 0.93.133 第 1 代即绝嗣的 ch0 township/82001 与 ch3 student/82004）
   const r4 = await page.eval(`(function(){

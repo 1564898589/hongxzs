@@ -18,7 +18,7 @@ export default async function (page) {
     if (p69) (p69.groups||[]).forEach(function(g){ k[g.kind] = (g.items||[]).length; });
     return {ver:GAME_VERSION, pnV:pn.v, pnName:pn.name, nw:k.new||0, tn:k.tune||0, hasMV: typeof IG.markVerified==='function'};
   }catch(e){return {err:String(e)};}})()`);
-  ok("A1 版本 0.93.69「对账」、公告版本一致、markVerified 导出", !A.err && /^0\.93\.\d+$/.test(A.ver) && A.pnV === A.ver && A.hasMV);
+  ok("A1 版本 0.93.69「对账」、公告版本一致、markVerified 导出", !A.err && /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(A.ver) && A.pnV === A.ver && A.hasMV);
 
   /* B1. markVerified 精度保护 */
   const B1 = await page.eval(`(function(){try{

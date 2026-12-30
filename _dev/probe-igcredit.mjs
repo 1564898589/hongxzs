@@ -17,7 +17,7 @@ export default async function (page) {
     var pn=(typeof PATCHNOTES!=='undefined'&&PATCHNOTES.filter(function(x){return x&&x.v==='0.93.99';})[0])||null;
     return {v:GAME_VERSION, pnV:pn&&pn.v, name:pn&&pn.name, lead:pn&&pn.lead||'', api:typeof HX.infoGate.creditTerms==='function' && typeof HX.infoGate.currentCreditTier==='function'};
   })()`);
-  ok("A1 版本与立信公告、导出接口", /^0\.93\.\d+$/.test(A.v) && A.pnV === "0.93.99" && A.name === "立信" && A.lead.endsWith("。") && A.api, A);
+  ok("A1 版本与立信公告、导出接口", /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(A.v) && A.pnV === "0.93.99" && A.name === "立信" && A.lead.endsWith("。") && A.api, A);
 
   // B1 creditTerms 档位表
   const B = await page.eval(`(function(){

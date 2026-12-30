@@ -30,7 +30,7 @@ export default async function (page) {
       hasEvField: Array.isArray(A0.events), hasEvAfterEnsure: hasEvAfterEnsure && evCap === 0};
   }catch(e){return {err:String(e),st:(e&&e.stack||'').slice(0,300)};}})()`);
   ok("A1 版本≥0.93.55、公告含 0.93.55「站台」且头条为当前版本、导出 MANUAL/manualAct/personBadgeHtml/eventsHtml 齐备",
-    !A.err && /^0\.93\.\d+$/.test(A.ver) && A.pnV === A.ver && A.pnName.length >= 2 &&
+    !A.err && /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(A.ver) && A.pnV === A.ver && A.pnName.length >= 2 &&
     A.has055 && A.new055 >= 3 && A.tune055 >= 1 && A.hasManual && A.hasBadge && A.hasEvHtml && A.hasEvField, A);
   ok("A2 三档当面动作与精力成本（让利 1 / 宽恕 2 / 联手 3）；旧档缺 events 时 ensure 自动补空数组",
     !A.err && A.keys === "concede,forgive,ally" &&

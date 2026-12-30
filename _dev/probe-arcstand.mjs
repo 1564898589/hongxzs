@@ -20,7 +20,7 @@ export default async function (page) {
       saves:AL.MEDIATE && AL.MEDIATE.standSaves, cost:AL.MEDIATE && AL.MEDIATE.medScoreCost};
   }catch(e){return {err:String(e)};}})()`);
   ok("A1 版本 0.93.87「借势」公告置顶且版本无关、分组数量、MEDIATE.standSaves=[0,0,1,2] 且 medScoreCost=4",
-    !A.err && /^0\.93\.\d+$/.test(A.v) && A.pnV === A.v && A.has && A.lead === "。" && A.nw >= 2 && A.tn >= 1 &&
+    !A.err && /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(A.v) && A.pnV === A.v && A.has && A.lead === "。" && A.nw >= 2 && A.tn >= 1 &&
     Array.isArray(A.saves) && A.saves.join(",") === "0,0,1,2" && A.cost === 4, A);
 
   /* B. 档位 0 / 1 不减免：扣分仍为 -4 */

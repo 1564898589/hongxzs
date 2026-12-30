@@ -199,7 +199,7 @@ export default async function (page) {
   ok("F1 存档往返后道路规划档案完整保留、已竣工线仍在交通网、SAVE_DEFAULTS 登记",
     !F.err && F.same && F.lineIn && F.defs, F);
   ok("F2 版本 0.93.21，公告「修路」含 new/tune 与里程单价、财政上限、通行与物流联动说明",
-    !F.err && /^0\.93\.\d+$/.test(F.ver) && F.v === "0.93.21" && F.name === "修路"
+    !F.err && /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(F.ver) && F.v === "0.93.21" && F.name === "修路"
     && F.kinds.indexOf("new") >= 0 && F.kinds.indexOf("tune") >= 0
     && /35%/.test(F.txt) && /物流成本/.test(F.txt) && /Dijkstra|最短路|路网/.test(F.txt), { ver: F.ver, v: F.v, name: F.name });
 

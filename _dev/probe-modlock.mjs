@@ -18,7 +18,7 @@ export default async function (page) {
     return {v:GAME_VERSION, pnV:pn.v, has:!!p && p.name==='不串', lead:pn.lead.slice(-1), nw:k.new||0, tn:k.tune||0, st:!!document.getElementById('hx-modals-09394')};
   }catch(e){return {err:String(e)};}})()`);
   ok("A1 版本 0.93.94「不串」公告置顶且版本无关、new/tune 分组与样式块齐备",
-    !A.err && /^0\.93\.\d+$/.test(A.v) && A.pnV === A.v && A.has && A.lead === "。" && A.nw >= 2 && A.tn >= 1 && A.st, A);
+    !A.err && /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(A.v) && A.pnV === A.v && A.has && A.lead === "。" && A.nw >= 2 && A.tn >= 1 && A.st, A);
 
   /* B. 打开场面弹层：背景 modal-lock、body overflow hidden、dialog 语义与 overscroll contain */
   const B = await page.eval(`(async function(){try{

@@ -82,7 +82,7 @@ export default async function (page) {
     D.b1 === 0 && D.b2 === 4 && /场合声望加成：主收益 \+1/.test(D.txt) && D.ok && D.done && /场合声望加成/.test(D.doneTxt) && D.boostsAfter === 3, D);
 
   const E = await page.eval("(function(){var p=PATCHNOTES.filter(function(x){return x&&x.v==='0.93.81';})[0]; return {v:GAME_VERSION, pnV:PATCHNOTES[0].v, has081:!!p&&p.name==='有面', lead:PATCHNOTES[0].lead.slice(-1)};})()");
-  ok("E1 公告含 0.93.81「有面」且头条为当前版本", /^0\.93\.\d+$/.test(E.v) && E.pnV === E.v && E.has081 && E.lead === "。", E);
+  ok("E1 公告含 0.93.81「有面」且头条为当前版本", /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(E.v) && E.pnV === E.v && E.has081 && E.lead === "。", E);
 
   console.log("SUMMARY " + pass + "/" + (pass + fail));
 }

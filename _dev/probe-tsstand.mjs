@@ -130,7 +130,7 @@ export default async function (page) {
       v:GAME_VERSION, pnV:PATCHNOTES[0].v, has075:!!p075&&p075.name==='镇场', lead:PATCHNOTES[0].lead.slice(-1)};
   })()`);
   ok("F1 声望与领取账随 toneShow 存档往返保留，公告含 0.93.75「镇场」且头条为当前版本",
-    F.stand === 4 && F.got && /^0\.93\.\d+$/.test(F.v) && F.pnV === F.v && F.has075 && F.lead === "。", F);
+    F.stand === 4 && F.got && /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(F.v) && F.pnV === F.v && F.has075 && F.lead === "。", F);
 
   console.log("SUMMARY " + pass + "/" + (pass + fail));
 }

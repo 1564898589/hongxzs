@@ -166,7 +166,7 @@ export default async function (page) {
     return {ver:GAME_VERSION, build:GAME_BUILD, v:p.v, name:p.name, txt:JSON.stringify(p)};
   })()`);
   ok("I1 版本 0.93.13，公告「升格」写明等级倍率、升格造价工期与封顶",
-    /^0\.93\.\d+$/.test(I.ver) && I.v === "0.93.13" && I.name === "升格"
+    /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(I.ver) && I.v === "0.93.13" && I.name === "升格"
     && /1\.6 倍/.test(I.txt) && /2\.4 倍/.test(I.txt) && /60%/.test(I.txt) && /已到顶/.test(I.txt), { ver: I.ver, v: I.v, name: I.name });
 
   const errs = page.errors.filter((e) => !/favicon|Failed to load resource/.test(e));

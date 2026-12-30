@@ -244,7 +244,7 @@ export default async function (page) {
     return {ver:GAME_VERSION, name:p.name, full:txt.indexOf('五本账')>=0&&txt.indexOf('100%')>=0&&txt.indexOf('常务会')>=0&&txt.indexOf('强行拍板')>=0, bad:bad.length};
   })()`);
   ok("F1 版本 >=0.93.33，PATCHNOTES「统筹」口径完整且无现实专名",
-    f1 && /^0\.93\.\d+$/.test(f1.ver) && f1.name === "统筹" && f1.full && f1.bad === 0, f1);
+    f1 && /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(f1.ver) && f1.name === "统筹" && f1.full && f1.bad === 0, f1);
 
   const errs = (page.errors || []).filter((e) => !/favicon|Failed to load resource/.test(String(e)));
   ok("F2 全程无脚本异常", errs.length === 0, errs.slice(0, 3));

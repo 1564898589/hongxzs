@@ -130,7 +130,7 @@ export default async function (page) {
     return {ver:GAME_VERSION, build:GAME_BUILD, v:p.v, name:p.name, txt:JSON.stringify(p)};
   })()`);
   ok("E1 版本 0.93.10，公告「上路」写明每省 6 户与分层抽样",
-    /^0\.93\.\d+$/.test(E.ver) && E.v === "0.93.10" && E.name === "上路" && /6 户/.test(E.txt) && /灵活就业/.test(E.txt), { ver: E.ver, v: E.v, name: E.name });
+    /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(E.ver) && E.v === "0.93.10" && E.name === "上路" && /6 户/.test(E.txt) && /灵活就业/.test(E.txt), { ver: E.ver, v: E.v, name: E.name });
 
   const errs = page.errors.filter((e) => !/favicon|Failed to load resource/.test(e));
   ok("全程无脚本异常", errs.length === 0, errs.slice(0, 2));

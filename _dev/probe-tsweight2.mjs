@@ -57,7 +57,7 @@ export default async function (page) {
     /私下打听把握 93% · 接话关系分 \+2/.test(U.p3) && /私下打听把握 91% · 接话关系分 \+1/.test(U.p2) && !/\+2/.test(U.p2), U);
 
   const D = await page.eval("({v:GAME_VERSION, b:GAME_BUILD, pn:PATCHNOTES[0].name, pv:PATCHNOTES[0].v, lead:PATCHNOTES[0].lead.slice(-1), has84:(function(){var p=PATCHNOTES.filter(function(x){return x&&x.v==='0.93.84';})[0]; return !!p&&p.name==='压秤';})()})");
-  ok("D1 版本号与更新公告头部正确", /^0\.93\.\d+$/.test(D.v) && D.pv === D.v && D.lead === "。" && /^2026-12-25\.\d+$/.test(D.b) && D.has84, D);
+  ok("D1 版本号与更新公告头部正确", /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(D.v) && D.pv === D.v && D.lead === "。" && /^2026-12-25\.\d+$/.test(D.b) && D.has84, D);
 
   console.log("SUMMARY " + pass + "/" + (pass + fail));
 }

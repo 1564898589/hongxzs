@@ -19,7 +19,7 @@ export default async function (page) {
     var pn=(PATCHNOTES||[]).filter(function(x){return x&&x.v==='0.93.103';})[0];
     return {v:GAME_VERSION, pnV:pn&&pn.v, name:pn&&pn.name, lead:pn&&pn.lead||''};
   })()`);
-  ok("A1 0.93.103「补短」版本与公告", /^0\.93\.\d+$/.test(A.v) && A.pnV === "0.93.103" && A.name === "补短" && A.lead.slice(-1) === "。", A);
+  ok("A1 0.93.103「补短」版本与公告", /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(A.v) && A.pnV === "0.93.103" && A.name === "补短" && A.lead.slice(-1) === "。", A);
 
   // B: gates, spending, road pool separation
   const B = await page.eval(`(function(){try{

@@ -21,7 +21,7 @@ export default async function (page) {
       fns: [typeof AL.soothe, typeof AL.giveInfo].join('/')};
   }catch(e){return {err:String(e),st:(e&&e.stack||'').slice(0,300)};}})()`);
   ok("A1 版本≥0.93.65、公告头条 0.93.65「收心」（new≥3、tune≥1）、SOOTHE 参数（给台阶 · 收心 / 精力 2 / 门槛 8 / 24 / 50）与导出齐备",
-    !A.err && /^0\.93\.\d+$/.test(A.ver) && A.pnV === A.ver &&
+    !A.err && /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(A.ver) && A.pnV === A.ver &&
     A.has065 && A.new065 >= 3 && A.tune065 >= 1 && A.s === "给台阶 · 收心|2|8|24|50" && A.fns === "function/function", A);
 
   /* B. 好处累计 + 收心限制与效果 */

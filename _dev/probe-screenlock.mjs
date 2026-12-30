@@ -17,7 +17,7 @@ export default async function (page) {
     var pn=(typeof PATCHNOTES!=='undefined'&&PATCHNOTES.filter(function(x){return x&&x.v==='0.93.95';})[0])||null;
     return {v:GAME_VERSION, build:GAME_BUILD, pnV:pn&&pn.v, name:pn&&pn.name, lead:pn&&pn.lead||'', hasStyle:!!document.getElementById('hx-modals-09395'), hasWrap:!!document.querySelector('.hs-wrap'), hasBody:!!document.querySelector('.hs-wrap > .hs-body')};
   })()`);
-  ok("A1 版本/公告/样式挂载", /^0\.93\.\d+$/.test(A.v) && A.pnV === "0.93.95" && A.name === "锁底" && A.lead.endsWith("。") && A.hasStyle && A.hasWrap && A.hasBody, A);
+  ok("A1 版本/公告/样式挂载", /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(A.v) && A.pnV === "0.93.95" && A.name === "锁底" && A.lead.endsWith("。") && A.hasStyle && A.hasWrap && A.hasBody, A);
 
   // B1 .screen 背景真实滚动锁（合成事件 + CDP 真实滚轮）
   const bPre = await page.eval(`(function(){

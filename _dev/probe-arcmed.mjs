@@ -20,7 +20,7 @@ export default async function (page) {
       cost:AL.MEDIATE && AL.MEDIATE.cost, evkMed:AL.EVK && AL.EVK.med, fns:['mediate','meditorsFor','mediateHtml','medDom'].every(function(f){return typeof AL[f]==='function';})};
   }catch(e){return {err:String(e)};}})()`);
   ok("A1 版本 0.93.66「斡旋」、公告置顶与分组数量、MEDIATE.cost=1、EVK.med 与导出函数齐备",
-    !A.err && /^0\.93\.\d+$/.test(A.ver) && A.pnV === A.ver && A.has66 && A.nw >= 3 && A.tn >= 1 && A.cost === 1 && A.evkMed === "托人说和" && A.fns, A);
+    !A.err && /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(A.ver) && A.pnV === A.ver && A.has66 && A.nw >= 3 && A.tn >= 1 && A.cost === 1 && A.evkMed === "托人说和" && A.fns, A);
 
   /* B1. 前置拒绝条件 */
   const B1 = await page.eval(`(function(){try{

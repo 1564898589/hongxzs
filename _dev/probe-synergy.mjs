@@ -120,7 +120,7 @@ export default async function (page) {
     return {ver:GAME_VERSION, build:GAME_BUILD, v:p.v, name:p.name, txt:JSON.stringify(p)};
   })()`);
   ok("F1 版本 0.93.12，公告「共推」写明协同系数与线路喂科技",
-    /^0\.93\.\d+$/.test(F.ver) && F.v === "0.93.12" && F.name === "共推" && /协同/.test(F.txt) && /科技指数/.test(F.txt) && /0\.02/.test(F.txt), { ver: F.ver, v: F.v, name: F.name });
+    /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(F.ver) && F.v === "0.93.12" && F.name === "共推" && /协同/.test(F.txt) && /科技指数/.test(F.txt) && /0\.02/.test(F.txt), { ver: F.ver, v: F.v, name: F.name });
 
   const errs = page.errors.filter((e) => !/favicon|Failed to load resource/.test(e));
   ok("全程无脚本异常", errs.length === 0, errs.slice(0, 2));
