@@ -30,6 +30,8 @@ export default async function (page) {
     if(!G.dicePrefs)G.dicePrefs={speed:1,sound:true,anim:true};
     var n=G.world.npcs.filter(function(x){return x.alive!==false&&x.close;})[0]||G.world.npcs[0];
     openPerson(n.id);render();
+    /* 人物卡改成页签之后，动作都在「接触」那一栏里，先切过去再找按钮 */
+    try{if(typeof window.dzTab==="function")window.dzTab("talk");}catch(e){}
     var bs=Array.prototype.slice.call(document.querySelectorAll('button.pact'));
     var t=bs.filter(function(b){return (b.querySelector('.pact-name')||{}).textContent==='暗中查访';})[0];
     if(!t)return {found:false};
@@ -90,8 +92,14 @@ export default async function (page) {
   })()`);
   ok("点演出层继续后：层关、result 卡揭晓（含 D20 明细与继续）", !d1.ov && d1.rev === true && d1.card === 1 && d1.cont >= 1, d1);
   const cur0 = await page.eval("G.sched.cur");
-  const cb = await center(page, "Array.prototype.slice.call(document.querySelectorAll('button')).filter(function(b){return b.textContent.trim()==='继续';})[0]");
-  if (cb) await clickAt(page, cb.x, cb.y);
+  /* 弹窗入场带缩放/滑入动画：等按钮落稳、且中心点确实命中它本身，再发真实点击 */
+  let cb = null;
+  for (let i = 0; i < 20; i++) {
+    await sleep(150);
+    cb = await page.eval(`(function(){var b=Array.prototype.slice.call(document.querySelectorAll('button')).filter(function(x){var r=x.getBoundingClientRect();return x.textContent.trim()==='继续'&&r.width>0&&r.height>0;})[0];if(!b)return null;try{b.scrollIntoView({block:'center'});}catch(e){}var r=b.getBoundingClientRect();var x=r.left+r.width/2,y=r.top+r.height/2;var el=document.elementFromPoint(x,y);return {x:x,y:y,hit:!!(el===b||(el&&b.contains(el)))};})()`);
+    if (cb && cb.hit) break;
+  }
+  if (cb && cb.hit) await clickAt(page, cb.x, cb.y);
   await sleep(500);
   const d2 = await page.eval(`(function(){return {cur:G.sched.cur,q:G.queue.length,ov:document.querySelectorAll('.overlay').length,card:document.querySelectorAll('.d20-card').length};})()`);
   ok("点 result 卡「继续」：弹窗关闭、时段恰好走一格、不重复结算", d2.q === 0 && d2.card === 0 && (d2.cur === cur0 + 1 || (cur0 === 11 && d2.cur === 0)), { cur0: cur0, d2: d2 });

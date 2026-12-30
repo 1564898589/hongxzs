@@ -53,8 +53,10 @@ export default async function (page) {
     return {id:lo.id,name:lo.name,level:lo.level,met:rel.metAt,idx:(typeof pcMonthIdx==="function"?pcMonthIdx():-1),
       first:(first?String(first.s||"").slice(0,20):null),say:!!document.querySelector('.person-modal .ph-say')};
   })()`);
-  ok("同层陌生人：推开卡片记下照面（metAt 落在本月），但素不相识不出开场",
-    !b.err && b.met === b.idx && b.first === null && b.say === false, b);
+  /* 1.1.4 起口径改为：够得着的人推开卡片就是头一回见面，报到那天当面开过口的同僚，
+     点开档案不该反而一句话没有（见 personVoiceOk 的注释）；这里按现行口径验。 */
+  ok("同层陌生人：推开卡片即算照面（metAt 落在本月），并听到一句开场",
+    !b.err && b.met === b.idx && b.first !== null && b.say === true, b);
 
   /* C. 六档接触：当面 / 汇报 / 引荐 / 逐级 / 安排 / 不可 */
   const c = await page.eval(`(function(){
@@ -110,7 +112,9 @@ export default async function (page) {
     }
     if(!p)return {err:"no kin"};
     var fb=G.world.bonds.filter(function(x){return (x.a===p.id||x.b===p.id)&&(x.type==="kin"||x.type==="inlaw");});
-    var spB=fb.filter(function(x){return x.type==="inlaw";})[0];
+    /* 一个人可能同时有「两家结亲」的姻亲边与配偶边，按配偶成员 id 认那一条 */
+    var spSid=k.spouse?k.spouse.sid:null;
+    var spB=fb.filter(function(x){return x.type==="inlaw"&&spSid&&(x.a===spSid||x.b===spSid);})[0];
     var kidNames=(k.children||[]).map(function(c){return c.nid;});
     var kidB=fb.filter(function(x){return x.type==="kin";});
     return {pid:p.id,hasSpouse:!!k.spouse,spSid:k.spouse?k.spouse.sid:null,

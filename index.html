@@ -34510,6 +34510,9 @@ function startGame(originKey,seedInput,homeKey,placeSel,traitKey,secKey,bgOpts,d
   try{if(window.HX&&HX.macro&&HX.macro.ensure)HX.macro.ensure(G);}catch(eM){}
   try{if(window.HX&&HX.histsim&&HX.histsim.install)HX.histsim.install(G);}catch(eHs){}
   try{if(window.HX&&HX.policy&&HX.policy.boot)HX.policy.boot(G);}catch(eP){}
+  /* 人口队列开局补齐：此前二十二年的孩子先站在队里，往后每年都有人出列、
+     分流、进候补名册。只在新开一局时补，旧档不补往年。 */
+  try{if(typeof cohortSeedStart==="function")cohortSeedStart();}catch(eCs){}
   checkSaveShape();
   save(); go("#/game");
 }
@@ -47606,6 +47609,29 @@ function cohortTick(){
   }
   W.cohorts=keep;
 }
+/* 开局先把世上已经有过的那二十二年孩子补进队列：从今年往回数二十二届，
+   一年一种籽（与 cohortTick 里「今年出生」同一个式子），只补还没出列的人。
+   不补去向账，也不替往年补毕业的人 —— 头一年起每年都有人到岁数出列，
+   候补名册与乡镇补员才不是一潭死水。 */
+function cohortSeedStart(){
+  var W=cohortEnsure(); if(!W||!Array.isArray(W.cohorts))return 0;
+  if(W.cohorts.length)return 0;
+  var ay=absYear(), added=0, regs=cohortRegions();
+  if(!regs.length)return 0;
+  for(var back=COHORT_KEEP;back>=1;back--){
+    var y=ay-back;
+    var r=new RNG(strHash("cohort|"+fin(G.seed,0)+"|"+y));
+    regs.forEach(function(x){
+      var perCap=clamp((x.gdp>0?x.gdp/x.pop:9)/9,0.45,1.8);
+      var fam=cohortFamPick(r,perCap);
+      var pot=clamp(Math.round(30+fam.pot+(perCap-1)*9+r.range(-12,12)),5,96);
+      W.cohorts.push({id:"k"+(++W.cohortSeq),y:y,p:x.k,sex:r.chance(.515)?"男":"女",
+        fam:fam.n,pot:pot,trait:r.pick(TRAITS),w:+(x.pop*COHORT_RATE/1000).toFixed(1)});
+      W.cohortStat.born++; added++;
+    });
+  }
+  return added;
+}
 /* 周均谕早年炒股：头几年跟着行情感知下场，赚下一笔钱，只在档案与风闻里留痕。 */
 function villainStockTick(G,p){
   if(!p||p.stockWin||G.year>4)return;
@@ -53612,15 +53638,61 @@ function topPowerScreenHtml(){
      ⑤ 带 name 的是大型更新，name 就是这一批的名号；不带的是补丁。
    ============================================================ */
 
-var GAME_VERSION="1.3.4";
-var GAME_BUILD="2026-12-30.155";
+var GAME_VERSION="1.3.5";
+var GAME_BUILD="2026-12-30.156";
 /* 正式版对外版本号：玩家界面、公告、手册与关于页统一读这一格。
    自 1.0.0 起 GAME_VERSION 与玩家可见版本号一致；1.0.0 之前的 0.93.x
    条目保留在 PATCHNOTES 里作为内部开发档案，不再进入任何玩家可见界面。 */
-var GAME_RELEASE="1.3.4";
+var GAME_RELEASE="1.3.5";
 function playerVersion(){ return (typeof GAME_RELEASE!=="undefined"&&GAME_RELEASE)?GAME_RELEASE:GAME_VERSION; }
 /* <ANNOUNCEMENT_DATA_BEGIN> */
 var HX_ANNOUNCEMENTS=[
+  {
+    "id": "RL-1.3.5-20261230",
+    "version": "1.3.5",
+    "title": "《红线之上》1.3.5 版本更新说明",
+    "category": "update",
+    "date": "2026-12-30",
+    "summary": "修复三处世界运转问题：人口队列开局补上此前二十二年的孩子，候补名册不再空转；「今年走了人」的闸只认身边与有往来的人过世；会上逐人表态的句子换种子能挑到不同的话。",
+    "pinned": false,
+    "published": true,
+    "isNew": true,
+    "important": false,
+    "saveCompat": {
+      "status": "compatible",
+      "label": "存档兼容性说明",
+      "text": "本次更新与 1.0.0 至 1.3.4 正式版存档兼容，可继续读取原有存档，无需重新开局；旧档不补往年的孩子，从读档后的第一个年结起照常记新生代。"
+    },
+    "body": [
+      {
+        "quote": "各位玩家：\n感谢大家体验《红线之上》。本次更新主要针对实际发现的问题进行调整，具体内容如下。"
+      },
+      {
+        "h": "一、问题修复"
+      },
+      {
+        "list": [
+          "人口队列开局补上此前二十二年的孩子：今年起每年都有人到岁数出列，公务一路进候补名册，乡镇、县区、地市空出科室时才会真有人考录进来（此前开局二十二年里候补名册一直是空的）。",
+          "「今年走了人，场上不说俏皮话」那道闸只认你身边的人、同一处共事的人与有往来的人过世，不再因为名册上随便哪位外省干部去世就整年按住旧事重提与各人的话。",
+          "会上逐人表态的句子按人物与种子重新拌过：同一个会换一个种子能挑到不同的话，不再十次里十次都是同一句。"
+        ]
+      },
+      {
+        "h": "二、其他调整"
+      },
+      {
+        "list": [
+          "本次更新只涉及世界运转的三处口径与一处随机取句，不改变玩法规则与存档结构。"
+        ]
+      },
+      {
+        "h": "三、存档兼容性说明"
+      },
+      {
+        "p": "本次更新与 1.0.0 至 1.3.4 正式版存档兼容，可继续读取原有存档，无需重新开局；旧档不补往年的孩子，从读档后的第一个年结起照常记新生代。"
+      }
+    ]
+  },
   {
     "id": "RL-1.3.4-20261230",
     "version": "1.3.4",
@@ -55595,6 +55667,18 @@ function playerNotes(){ return (window.HX&&HX.announce)?HX.announce.legacyNotes(
 
 /* kind: new 新增 / fix 修复 / tune 调整 */
 var PATCHNOTES=[
+  {v:"1.3.5",date:"2026-12-30",
+   lead:"修三处与世界运转有关的暗病：新生代入仕的候补名册前二十二年一直是空的、会场上旧事重提被不相干的人过世年年按住、换个人说话却总挑到同一句。",
+   groups:[
+    {kind:"fix",items:[
+      "人口队列开局补上此前二十二年的孩子：今年起每年都有人到岁数出列，公务一路进候补名册，乡镇、县区、地市空出科室时才会真有人考录进来。",
+      "「今年走了人，场上不说俏皮话」那道闸只认你身边的人、同一处共事的人与有往来的人过世，不再因为名册上随便哪位外省干部去世就整年按住旧事重提与各人的话。",
+      "会上逐人表态的句子按人物与种子重新拌过：同一个会换一个种子能挑到不同的话，不再十次里十次都是同一句。"
+    ]},
+    {kind:"tune",items:[
+      "版本升至 1.3.5。"
+    ]}
+   ]},
   {v:"1.3.4",date:"2026-12-30",
    lead:"派系剧情线只找该找的人：科员、副镇长、镇长不再接到「全市通报等你拍板」这一类的剧情；顺带把对外版本号与内部版本号对齐。",
    groups:[
@@ -80433,9 +80517,19 @@ function pvGrave(){
   if(r&&String(r.stage||"")!==""&&fin(r.stageS,0)>=1
     &&Math.max(0,fin(G.year,1)-fin(r.stageYear,0))<=2)return true;
   var ay=absYear(),np=(G.world&&G.world.npcs)||[],i,p;
+  var myTier=(typeof postTier==="function")?postTier(G.rank):"";
+  var myPlace=(typeof placeOf==="function")?placeOf(G.rank):"";
   for(i=0;i<np.length;i++){
     p=np[i];if(!p)continue;
-    if(fin(p.deadYear,0)===ay)return true;
+    if(fin(p.deadYear,0)!==ay)continue;
+    /* 今年走了人，说的是你身边的人、同一处共事的人、与你有过往来的人 ——
+       不是名册上随便哪位外省干部过世。三百多号人里年年都有人走，
+       照旧口径这一条年年都成立，「场面」与旧事重提就全成了摆设。 */
+    if(p.close||p.fixed||p.villain)return true;
+    if(myTier&&p.tier===myTier)return true;
+    if(myPlace&&(p.place===myPlace||p.jur===myPlace))return true;
+    if(typeof bondBetween==="function"&&bondBetween(PC_ID,p.id))return true;
+    if(G.rel&&G.rel[p.id]&&(Math.abs(fin(G.rel[p.id].like,0))>=20||fin(G.rel[p.id].interact,0)>0))return true;
   }
   if(typeof warnLevel==="function"){
     if(warnLevel("discipline",G.hidden?G.hidden.discipline:0)>=2)return true;
@@ -149367,7 +149461,10 @@ function meetOrdersCardHtml(){
     var arr = g[st];
     if (!arr || !arr.length) return "";
     var idk = (n.id != null ? n.id : (n.name || "-"));
-    var rnd = rngOf(((seed >>> 0) ^ hash32(String(idk) + "|m|" + st)) >>> 0);
+    /* 种子与人物、立场一起过一遍 FNV 再进线性同余：只把 seed 异或进去的话，
+       线性同余头一个数对种子是线性的，相邻的种子落进同一个桶 ——
+       换了个种子，挑出来的还是同一句。 */
+    var rnd = rngOf(hash32(String(idk) + "|m|" + st + "|" + (seed >>> 0)));
     return draw(rnd, arr);
   }
 

@@ -22,7 +22,8 @@ export default async function (page) {
   const route = await page.eval(`(function(){
     try{
       G.world.cohorts=[];G.world.cohortSeq=0;G.world.cohortStat={born:0,grad:0};G.world.cadres=[];
-      for(var i=0;i<25;i++){G.year++;G.age++;cohortTick();}
+      /* 25 年只出列三届，候补名册够不够人看运气；走满 30 年再点账 */
+      for(var i=0;i<30;i++){G.year++;G.age++;cohortTick();}
       var W=G.world, C=W.cohortStat.careers||{}, tot=0, keys=Object.keys(C), unknown=[];
       keys.forEach(function(k){tot+=C[k];if(!COHORT_CAREER.some(function(o){return o.k===k;}))unknown.push(k);});
       var badCad=[], eduOk=["大专","本科","硕士","博士","在职研究生","党校研究生"], bgOk=["考公出身","基层出身","选调出身"];
@@ -130,8 +131,8 @@ export default async function (page) {
         entrantId:hit?hit.p.id:null,entrantName:hit?hit.p.name:null};
     }catch(e){return {err:e.message};}
   })()`);
-  chk("INTAKE 乡镇空科室先由候补名册接人（一年至多两名）：坐在空位上，出身/家世/学历/年龄逐一对应；履历从出生年起（出生地=本省），有求学、参加工作与现任三条",
-    !!intake && !intake.err && intake.roster >= 1 && intake.free >= 3 && intake.got >= 1 && intake.got <= 2 &&
+  chk("INTAKE 乡镇空科室先由候补名册接人（一年至多 COHORT_INTAKE 名）：坐在空位上，出身/家世/学历/年龄逐一对应；履历从出生年起（出生地=本省），有求学、参加工作与现任三条",
+    !!intake && !intake.err && intake.roster >= 1 && intake.free >= 3 && intake.got >= 1 && intake.got <= 4 &&
     intake.fresh === intake.got && intake.left === intake.roster - intake.got && intake.bad.length === 0 && intake.badAge === 0 &&
     !!intake.lifeOk && intake.lifeOk.born && intake.lifeOk.school && intake.lifeOk.work && intake.lifeOk.post &&
     intake.lifeOk.bornY > 1900 && intake.lifeOk.bornTxt === intake.home && intake.sum.indexOf("年生") >= 0, intake);

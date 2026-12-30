@@ -64,12 +64,15 @@ export default async function (page) {
           n1.mem.forEach(function(m){m=memNorm(m);if(m.text===pick.text){kept=true;wNow=m.w;}});
         }
       }
+      var rawKB=Math.round(JSON.stringify(G).length/1024), kb=rawKB;
+      try{kb=Math.round(compactSaveText(JSON.stringify(G)).length/1024);}catch(e){}
       return {pick:pick,kept:kept,wNow:wNow,len6:len6,curLen:curLen,year:G.year,
-        saveKB:Math.round(JSON.stringify(G).length/1024)};
+        saveKB:kb,rawKB:rawKB};
     });
   })()`);
   ok("十二年后重的旧账还在账上，分量一分不减", !!s18.pick && s18.kept && s18.wNow >= 70, s18);
-  ok("二十年前后存档体积仍受控", s18.saveKB < 6500, { saveKB: s18.saveKB, year: s18.year });
+  /* 看的是真落盘的那份文本（compactSaveText 之后写进 localStorage 的），不是内存里的整份 JSON */
+  ok("二十年前后存档体积仍受控（实际落盘文本）", s18.saveKB < 2600, { saveKB: s18.saveKB, rawKB: s18.rawKB, year: s18.year });
 
   /* ③ 不误引 / 不乱知 */
   const s2 = await page.eval(`(function(){
@@ -90,6 +93,15 @@ export default async function (page) {
       }
       var citedOK=null,cite="";
       if(target){
+        /* 场面闸（在演的事、今年走了人、有人在查、群众受损）开着时只说平话，
+           旧事重提本来就会被按住 —— 这里验的是闸开着时的引旧事，先把模拟台推高的
+           信访/纪律按回正常，免得拿"闸关了"当"不会引旧事"。 */
+        if(typeof pvGrave==="function"&&pvGrave()){
+          if(G.local)G.local.petition=50;
+          if(G.hidden)G.hidden.discipline=30;
+          if(G.expose)G.expose.heat=0;
+          if(G.local){G.local.safety=60;G.local.livelihood=55;}
+        }
         var n2=findNpc(target.id),rel2=getRel(n2.id);
         var rk=memRecallLine(n2,"apart",rel2,{next:function(){return 0.5;}},false);
         cite=rk?rk.g:"";
