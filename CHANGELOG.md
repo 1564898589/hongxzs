@@ -2,6 +2,21 @@
 
 本文件记录《红线之上》面向玩家的正式版本更新；完整公告正文可在游戏内「官方公告」中心查看。
 
+## [1.3.7] - 2026-12-30
+
+### 修复
+- 登门同槽死种子：`HX.visit.meet` 的见面与门房判定哈希只含年月时段，失败不重摇导致同槽连敲必得同一拒绝、每次白扣精力。现首次种子照旧（保持首访兼容），同槽重敲掺尝试次数换结果、最多同槽敲 3 次（第 4 次返回 `cap:true` 不扣精力），重敲有约 45% 机会让秘书再通报进去。
+- 携礼与薄礼去重：`HX.items.visIid` 有有效实物时，登门走 `visApply` 消耗实物、不再扣 ¥120 薄礼、不重复加好感；现金薄礼的 ¥120 改在见面成功后才扣（以前被门房挡驾也扣钱）。
+
+### 联动
+- 财政预算 ↔ 事件触发权重闭环：新增 `BUDGET_DOMAIN_IDS`、`budgetDomainOf`、`budgetEventWeight`、`budgetSafetyRiskMul`，接入 `pickEvent` 与 `maybeSlotEvent`。预算提交（`applied`）后，科目 ≥3 档对应领域麻烦事件权重 ×0.55、风险概率 ×0.8；≤1 档分别 ×1.65 / ×1.25；未提交预算保持 1 倍不变。
+
+### 配图精修
+- `mountain_talent_gone`：hospital → meet-report（院长校长当面谈留人）；`t_compound_call`：v9-ev-office → canteen（食堂排队）；`feng_train`：meet-gov → prov-tourism-a（风景区培训）。其余 197 条 EVENT_SCENE 逐组核对贴题。
+
+### 存档兼容性
+与 1.0.0–1.3.6 正式版存档兼容（`G.visit` 内新增 `tk`/`tries` 运行计次字段，`ensure` 自动初始化）。
+
 ## [1.3.6] - 2026-12-30
 
 ### 修复
