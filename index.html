@@ -787,6 +787,11 @@ button.mini-btn:active{transform:scale(.96);}
 .screen-top .st-t{font-family:var(--serif); font-weight:700; font-size:17px; letter-spacing:1.5px; color:#F6F1E4;}
 .screen-top .st-s{font-size:11.5px; color:#B9C2CC;}
 .screen-top .spacer{flex:1;}
+.st-help{flex:none;cursor:pointer;font-size:12px;line-height:1;padding:6px 11px;border-radius:999px;
+  border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#EDE7D8;
+  font-family:inherit;white-space:nowrap;transition:background .15s,border-color .15s;}
+.st-help:hover{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.5);}
+.st-help:focus-visible{outline:2px solid #F0D9A8;outline-offset:2px;}
 .screen-body{padding-top:16px; display:flex; flex-direction:column; gap:14px;}
 
 /* 步骤条 */
@@ -30207,10 +30212,12 @@ function boundsScan(){
      vSeen/mSeen/cSeen 是同一句话对他说过哪几句 —— 都是话和名单，别拿上下限去量。 */
   if(G.rel)Object.keys(G.rel).forEach(function(id){
     var one=G.rel[id];if(!one)return;
-    var held={},ks=["d1","vSeen","mSeen","cSeen"];
+    var held={},ks=["d1","vSeen","mSeen","cSeen","hxPol"];
     ks.forEach(function(k){held[k]=one[k];one[k]=null;});
     scan(one,"rel."+id,NUM_BOUNDS.rel);
     ks.forEach(function(k){one[k]=held[k];});
+    /* hxPol 是承诺/人情往来对象（promisesBroken/promisesKept/leverageUsed），数值项单查有限即可 */
+    if(one.hxPol&&typeof one.hxPol==="object")scan(one.hxPol,"rel."+id+".hxPol",{});
   });
   var sc={};SCALAR_KEYS.forEach(function(k){if(typeof G[k]==="number")sc[k]=G[k];});
   scan(sc,"scalar",NUM_BOUNDS.scalar);
@@ -53222,15 +53229,78 @@ function topPowerScreenHtml(){
      ⑤ 带 name 的是大型更新，name 就是这一批的名号；不带的是补丁。
    ============================================================ */
 
-var GAME_VERSION="1.1.7";
-var GAME_BUILD="2026-12-30.147";
+var GAME_VERSION="1.1.8";
+var GAME_BUILD="2026-12-30.148";
 /* 正式版对外版本号：玩家界面、公告、手册与关于页统一读这一格。
    自 1.0.0 起 GAME_VERSION 与玩家可见版本号一致；1.0.0 之前的 0.93.x
    条目保留在 PATCHNOTES 里作为内部开发档案，不再进入任何玩家可见界面。 */
-var GAME_RELEASE="1.1.7";
+var GAME_RELEASE="1.1.8";
 function playerVersion(){ return (typeof GAME_RELEASE!=="undefined"&&GAME_RELEASE)?GAME_RELEASE:GAME_VERSION; }
 /* <ANNOUNCEMENT_DATA_BEGIN> */
 var HX_ANNOUNCEMENTS=[
+  {
+    "id": "RL-1.1.8-20261230",
+    "version": "1.1.8",
+    "title": "《红线之上》1.1.8 版本更新说明",
+    "category": "update",
+    "date": "2026-12-30",
+    "summary": "房与车、物件商城改为图文卡片，补齐区位、车型与全部商品配图；新增房与车、物件、证券账户三篇内置攻略，每个对应界面右上角可一键打开玩法说明。",
+    "pinned": false,
+    "published": true,
+    "isNew": true,
+    "important": false,
+    "saveCompat": {
+      "status": "compatible",
+      "label": "存档兼容性说明",
+      "text": "本次更新与 1.0.0 至 1.1.7 正式版存档兼容，可继续读取原有存档。"
+    },
+    "body": [
+      {
+        "quote": "各位玩家：\n感谢大家体验《红线之上》。本次更新把房与车和物件商城改成看得见图的卡片，并补上对应玩法说明，具体内容如下。"
+      },
+      {
+        "h": "一、新增内容"
+      },
+      {
+        "list": [
+          "「房与车」全屏图文改版：老城中心、滨河近郊、新城片区、城郊乡镇四个区位各配实景图与通勤说明，四款车型各配车型图与养护开销；总览新增当前居处主视觉。",
+          "买房、租房、车市三页的区位和车型都改为图文卡片，点「选这个区位」可把表单直接带到对应区位；每个区位直接标出单价、90 平方米总价与 70 平方米月租。",
+          "「物件」商城改为图文商品卡：27 件商品全部配图，每张卡标出品牌、品类、价格和本月余量；保留近十二个月行情线与涨跌标记。",
+          "内置攻略新增「房与车」「物件」「证券账户」三格，写明入口、页签、每一步点哪里和费用怎么扣。",
+          "每个有对应攻略的界面右上角新增「玩法」按钮，一键跳到这一屏的说明，返回时回到原界面；「头一个月」补上顶部导航五组入口的说明。"
+        ]
+      },
+      {
+        "h": "二、系统优化"
+      },
+      {
+        "list": [
+          "房与车、物件的操作提示收敛为短句，去掉大段说明文字，把关键操作和代价放在按钮与卡片上。",
+          "商城与房车卡片在手机窄屏下改为两列或单列重排，图片、价格与按钮不再挤压。",
+          "证券账户页头也加入「玩法」入口，看盘页同样可随时打开说明。"
+        ]
+      },
+      {
+        "list": [
+          "（待补充）"
+        ]
+      },
+      {
+        "h": "三、其他调整"
+      },
+      {
+        "list": [
+          "版本升至 1.1.8。"
+        ]
+      },
+      {
+        "h": "四、存档兼容性说明"
+      },
+      {
+        "p": "本次更新与 1.0.0 至 1.1.7 正式版存档兼容，可继续读取原有存档。"
+      }
+    ]
+  },
   {
     "id": "RL-1.1.7-20261230",
     "version": "1.1.7",
@@ -54798,6 +54868,21 @@ function playerNotes(){ return (window.HX&&HX.announce)?HX.announce.legacyNotes(
 
 /* kind: new 新增 / fix 修复 / tune 调整 */
 var PATCHNOTES=[
+  {v:"1.1.8",date:"2026-12-30",
+   lead: "房与车和物件商城都改成了带图的卡片；内置攻略补上房与车、物件、证券账户三篇，每个对应界面右上角都能直接点「玩法」看怎么用。",
+   groups:[
+    {kind:"new",items:[
+      "「房与车」全屏图文改版：四个区位各配实景图与通勤说明，四款车型各配车型图与养护开销；总览新增当前居处主视觉。",
+      "买房、租房、车市三页的区位和车型改为图文卡片，点「选这个区位」把表单直接带到对应区位；每个区位标出单价、90 平方米总价与 70 平方米月租。",
+      "「物件」商城改为图文商品卡：27 件商品全部配图，每张卡标出品牌、品类、价格和本月余量；保留近十二个月行情线与涨跌标记。",
+      "内置攻略新增「房与车」「物件」「证券账户」三格；每个有对应攻略的界面右上角新增「玩法」按钮，一键跳到说明，返回时回到原界面。"
+    ]},
+    {kind:"tune",items:[
+      "房与车、物件的操作提示收敛为短句，关键操作和代价放在按钮与卡片上。",
+      "商城与房车卡片在手机窄屏下改为两列或单列重排；证券账户页头与看盘页也加入「玩法」入口。",
+      "版本升至 1.1.8。"
+    ]}
+   ]},
   {v:"1.1.7",date:"2026-12-30",
    lead: "物件行情不再是每月一个随机数：六类货各有自己的周期、季节性、趋势与突发波动，售价跟着全国物价走，背包里的东西按买入时的行情与物价算涨跌。",
    groups:[
@@ -57511,13 +57596,13 @@ function attachQueueOverlay(){
     if(host.innerHTML!==html)host.innerHTML=html;
   }catch(e){}
 }
-function renderInto(){
+function renderIntoBody(){
   var h=location.hash||"#/start";
   var app=document.getElementById("app");
   if(!app)return;
   if(h==="#/game"&&G){
     if(G.ended){app.innerHTML=endScreenHtml();return;}
-    if(G.screen==="meeting"&&G.meetState){app.innerHTML=meetingHtml()+((typeof _meetDoc!=="undefined"&&_meetDoc)?meetDocHtml(_meetDoc):"");return;}
+    if(G.screen==="meeting"&&G.meetState){_bodyHasModalHtml=true;app.innerHTML=meetingHtml()+((typeof _meetDoc!=="undefined"&&_meetDoc)?meetDocHtml(_meetDoc):"");return;}
     if(G.screen==="crisis"){app.innerHTML=crisisScreenHtml();return;}
     if(G.screen==="crforce"){app.innerHTML=crForceScreenHtml();return;}
     if(G.screen==="meetpick"){app.innerHTML=meetPickHtml();return;}
@@ -57563,13 +57648,34 @@ function renderInto(){
     if(G.screen==="warhome"&&window.HX&&HX.warHome){app.innerHTML=HX.warHome.screenHtml();return;}
     if(G.screen==="talk"&&window.HX&&HX.talk){app.innerHTML=HX.talk.screenHtml();return;}
     if(G.screen==="items"&&window.HX&&HX.items){app.innerHTML=HX.items.screenHtml();return;}
-    app.innerHTML=gameHtml();
+    _bodyHasModalHtml=true;app.innerHTML=gameHtml();
     syncSideChrome();
   }
   else if(h==="#/finale"&&G&&G.ended==="people"){app.innerHTML=(typeof finaleHtml==="function")?finaleHtml():endingHtml();}
   else if(h==="#/scene"&&G&&G.ended){app.innerHTML=endScreenHtml();}
   else if(h==="#/ending"&&G&&G.ended){app.innerHTML=endScreenHtml();}
   else{app.innerHTML=startHtml();}
+}
+/* 非主屏各分支原本只画本屏 HTML 就 return，13 类文书 open*Doc 在非主屏只改了变量却不渲染。
+   这里在 renderIntoBody 之后统一补一层文书挂载：主屏仍由 gameHtml 内的 modalHtml 负责（不重复挂），
+   meeting 屏自带 _meetDoc，所以 docModalHtml(true) 跳过 _meetDoc 只补其余 12 类。 */
+var _bodyHasModalHtml=false;
+function renderInto(){
+  _bodyHasModalHtml=false;
+  renderIntoBody();
+  syncScreenDocHost();
+}
+function syncScreenDocHost(){
+  try{
+    var app=document.getElementById("app");
+    if(!app)return;
+    var host=app.querySelector(":scope > .doc-ov-host");
+    if(!G||G.ended||!G.screen||_bodyHasModalHtml||location.hash!=="#/game"){if(host&&host.parentNode)host.parentNode.removeChild(host);return;}
+    var mh=docModalHtml(false);
+    if(!mh){if(host&&host.parentNode)host.parentNode.removeChild(host);return;}
+    if(!host){host=document.createElement("div");host.className="doc-ov-host";app.appendChild(host);}
+    if(host.innerHTML!==mh)host.innerHTML=mh;
+  }catch(e){}
 }
 function hxLazyImgs(root){
   if(!root||!root.querySelectorAll)return;
@@ -59682,9 +59788,9 @@ window.addEventListener("resize",function(){syncSideChrome();syncToTop();});
   document.addEventListener("scroll",_onScrollChrome,{capture:true,passive:true});
   window.addEventListener("scroll",_onScrollChrome,{passive:true});
 })();
-var _hxBackTimer=0;
+var _hxBackTimer=0,_helpBack=null,_helpOpening=false;
 function hxHistoryArmBack(){if(_hxBackTimer)return;_hxBackTimer=setTimeout(function(){_hxBackTimer=0;try{if(history.state&&(history.state.hxScreen||history.state.hxPerson)&&!(G&&(G.screen||G.personView)))history.back();}catch(e){}},80);}
-function openScreen(name){if(!G||G.ended)return;_sideOpen=false;var same=(G.screen===name);G.screen=name;try{clearTimeout(_hxBackTimer);_hxBackTimer=0;var st=history.state||{};if(st.hxScreen||st.hxPerson){history.replaceState({hxScreen:name},"",location.href);}else if(!same){history.pushState({hxScreen:name},"",location.href);}}catch(e){}render();}
+function openScreen(name){if(!G||G.ended)return;if(name==="handbook"&&!_helpOpening)_helpBack=null;_sideOpen=false;var same=(G.screen===name);G.screen=name;try{clearTimeout(_hxBackTimer);_hxBackTimer=0;var st=history.state||{};if(st.hxScreen||st.hxPerson){history.replaceState({hxScreen:name},"",location.href);}else if(!same){history.pushState({hxScreen:name},"",location.href);}}catch(e){}render();}
 function closeScreen(){G.screen=null;G.flow=null;try{if(history.state&&history.state.hxScreen)hxHistoryArmBack();}catch(e){}render();}
 window.addEventListener("popstate",function(ev){
   try{
@@ -61168,10 +61274,40 @@ function sowPickBlock(n){
 /* ============================================================
    二十六、渲染 · 会议全屏视图
    ============================================================ */
+var SCREEN_HELP={
+  admin:"actions",policy:"era",economy:"money",top:"top",exit:"end",memoir:"end",
+  meetpick:"meet",meeting:"meet",schemepick:"cpg",slots:"meta",
+  crisis:"crisis",crforce:"crisis",warhome:"crisis",budget:"money",bank:"money",
+  rank:"appr",dossier:"people",charter:"top",election:"top",leadership:"top",
+  talk:"people",visit:"people",family:"family",familyBiz:"family",
+  factions:"faction",stock:"stock",estate:"estate",items:"items",
+  history:"echo",timeline:"echo",annals:"echo",worldarc:"echo"
+};
+function screenHelpBtn(){
+  var scr=(typeof G!=="undefined"&&G)?G.screen:"";
+  if(!scr||!SCREEN_HELP[scr])return "";
+  return '<button class="st-help" type="button" onclick="openScreenHelp()" title="看这一屏怎么点">玩法</button>';
+}
+function openScreenHelp(){
+  var scr=(typeof G!=="undefined"&&G)?G.screen:"";
+  var k=SCREEN_HELP[scr]||"first";
+  _helpBack=(scr&&scr!=="handbook")?scr:null;
+  _hbCur=k;_hbNav=false;_hbQ="";
+  _helpOpening=true;
+  if(typeof openScreen==="function")openScreen("handbook");
+  else render();
+  _helpOpening=false;
+  setTimeout(function(){try{hbSettle();}catch(e){}},0);
+}
+function closeHandbook(){
+  var b=_helpBack;_helpBack=null;
+  if(b&&typeof openScreen==="function")openScreen(b);
+  else closeScreen();
+}
 function screenTop(title,sub,right){
   return '<div class="screen-top"><div><div class="st-t">'+esc(title)+'</div>'
     +(sub?'<div class="st-s">'+esc(sub)+'</div>':"")+'</div><span class="spacer"></span>'
-    +(right||"")+'</div>';
+    +screenHelpBtn()+(right||"")+'</div>';
 }
 function meetPickHtml(){
   var avail=meetingAvailable();
@@ -71650,6 +71786,7 @@ function hbFirstBody(){
     +hbGo("查一查身边这些人","openScreen('dossier')","项目 · 隐患 · 把柄")
     +hbGo("本届班子谁在哪个位子","openScreen('leadership')","每 "+BAL.termEvery+" 年一换")
     +'</div>'
+    +hbRow("其余入口","顶部导航按「会务与日常 / 治理与调度 / 人与格局 / 世界与史料 / 案头与制度」五组排好：「人与格局」里有干部档案、个人财务、证券账户、房与车、物件、家与婚姻。进任何一屏后，右上角「玩法」直接跳回对应说明。")
     +hbNote("会开完不等于事办完。作了决议的那一条才记进台账，过几个月有人回告，几年后还可能翻出来。");
 }
 
@@ -72209,6 +72346,42 @@ function hbFamilyBody(){
     +hbRow("陪伴","「陪伴家人」那一格占晚上。它不给你政绩，但它是那条线的唯一供给。");
 }
 
+/* 房与车：四个页签、买租装修、月结与卖车 */
+function hbEstateBody(){
+  return hbRow("在哪儿进","顶部导航「人与格局」里的「房与车」，或主屏案头那一栏点进去。屏顶四个页签：总览、买房、租房、车市；右上角「玩法」随时回这一格。")
+    +hbRow("先看总览","最上面五格是现居、房产、车辆、每月安家、欠费。下面一整张图就是现在住的这一圈；再往下是各区位行情、租约与欠费、名下房产、名下车辆。买卖都在这里看得到结果。")
+    +hbRow("四个区位","老城中心最贵，走路上班但同事都看得见；滨河近郊次之，通勤一刻钟；新城片区便宜些，路上半个钟头；城郊乡镇最便宜，每天多耗一个小时。点区位卡上的「选这个区位」可把买房或租房表单直接带过去。")
+    +hbRow("买房","在「买房」页选区位、面积、装修、付款方式，点「签约买下」。一次付清要活期加现金够全款；三成首付走二十年按揭，得先过银行额度审查。点「去银行看按揭额度与月供」能直接跳到贷款那一页试算。")
+    +hbRow("装修与自住","总览的名下房产里，每套房可点「装修」升一档（毛坯简装→普通装修→精装修），装修会加到房屋估值里；空置房可「搬去自住」，也可以「挂出租」每月收租。自己住着的那套不能同时出租。")
+    +hbRow("卖房","名下房产点「卖掉」，按当天行情九八折成交，先还按揭尾款；卖房款不够还尾款时卖不掉。租约在「总览」里点「退租」，押金原样退回活期。")
+    +hbRow("租房","在「租房」页选区位和面积，点「签约租下」。押一付一，先交一个月押金加首月房租；退租时押金回来。租金只算每月开销，不算你的房产。")
+    +hbRow("车市","「车市」页四款车都带图：两厢代步车最便宜、省油好停；紧凑三厢车适合接送和下乡；中型轿车适合接待；七座商务车适合一家老小。点「买下」付款后，在总览里可「开这一辆」「保养」「卖掉」。")
+    +hbRow("每月怎么扣","房租、物业、通勤、油修每月从活期扣，不够再取现金，算进「每月安家」；车险每年一月扣。真扣不动会记欠费并留一条风闻，补缴要多付三分罚息。")
+    +hbRow("住得远的代价","城郊住得远，没车通勤每月多花时间；有了车通勤会松一些。车落地八五折，之后每年再跌一成，保养能把车况拉回来，别等车况见底才想起来。");
+}
+
+/* 物件：商城图文卡、背包三件事、行情线 */
+function hbItemsBody(){
+  return hbRow("在哪儿进","顶部导航「人与格局」里的「物件」；屏内三个页签：背包、商城、流水与往来。屏顶「玩法」回到这一格。")
+    +hbRow("商城怎么买","先看最上面六类行情线：每条是近十二个月走势，虚线是基准 100，红涨绿跌，右边是涨跌幅。往下五家店按品类摆成图文卡，卡上写品牌、品类、价格和本月余量；点「买一件」直接进背包，售罄的卡会变灰。货架每月补一次。")
+    +hbRow("背包里能做什么","点任意一张物件卡展开详情，底下三件事：「送人」从名单里挑一个人送出；「寄卖 ×1」按当下行情折价换成钱，着急用钱就卖，不急可以等行情；带陈设的物件可点「陈设出来」摆在家里或车里，再点一次收进柜子。")
+    +hbRow("送礼送得动不动","收不收看交情、看对方性子、也看这份礼值多少；关系没到那一层，贵东西也未必收。送出去的人情会记在往来里，未必当场兑现。")
+    +hbRow("价格怎么变","每类物件有自己的周期、季节性和突发波动；牌价会跟着全国居民消费价格和当地行情走。买入时会记下当时的行情与物价基准，背包估值按这个基准算涨跌。")
+    +hbRow("行情线怎么看","站在商城最上面，六类并排各一条。线往上走而且涨跌幅是红的，说明这一类最近在涨；想捡便宜就看绿的那一类，但别只看一个月，先把整条线看一遍。")
+    +hbRow("流水与往来","「流水与往来」记着你自己买卖、赠送、使用的每一笔金额，也记着别人之间的人情往来；对不上账或想看礼送到了谁手里，翻这一页。");
+}
+
+/* 证券账户：开市、整手成交、看盘与风险 */
+function hbStockBody(){
+  return hbRow("在哪儿进","顶部导航「人与格局」里的「证券账户」。进去先看到东澜综指、总市值、涨跌家数、领涨领跌板块；再往下是综指月线与月度涨跌幅，以及可筛选板块、按涨跌排序的股票名录。")
+    +hbRow("看一只股票","点股票名字打开看盘页：上面是月 K 线，可切半年、一年、两年、全部四档；旁边是这一只的财务、公告与持仓成本。退出看盘点页内「返回」。")
+    +hbRow("怎么买怎么卖","交易台按整手成交，一手 100 股。可点「100 股」「500 股」「半仓」「全仓」或直接填股数，看清预估金额后点「买入」；卖出可点「卖一半」「全部」或填股数再点「卖出」。钱从活期账户走，不够会提示。")
+    +hbRow("费用","买入收一笔佣金，卖出除佣金外另收印花税；每一笔都单独记账，持仓成本含买入费用。")
+    +hbRow("行情怎么动","按月开市，股价受全国物价、行情周期、公司业绩和资金流影响逐月变动。每年一月披露上一年的业绩与分红方案，持仓的股息自动进活期账户。")
+    +hbRow("停牌、ST 与退市","出了重大事项会停牌核查，停牌期间买卖不了，复牌往往补跌；股价长期走低会戴 ST，再撑不住就退市，退市时持仓按最后价格的九成清算到活期。")
+    +hbRow("别把买菜钱压进去","证券波动大，仓位和现金都要留余地；股灾或连续下跌时，账面浮动会很快吃掉几个月工资。");
+}
+
 /* 贰贰 结局有哪些形状（不点名，不剧透） */
 function hbEndBody(){
   var out=hbRow("四类","登顶、转弯、下场、善终。走到哪一格，看的是你每一次怎么办，不是最后一个月那几个数字。")
@@ -72293,6 +72466,9 @@ var HB_TOC=[
   ["notice","一纸通报","立案、撤职、复核、落马卷宗、一次机会",hbNoticeBody,3,4],
   ["top","最后几级",hbCn(Object.keys(TOP_POWERS).length)+"顶职、职权警戒、"+hbCn(Object.keys(ELECTIONS).length)+"场大会、这一场怎么选",hbTopBody,3,8],
   ["family","家与身体","后方、家里的人、陪伴、透支",hbFamilyBody,1],
+  ["estate","房与车","四个区位、四款车型、买房租房装修与出租",hbEstateBody,1],
+  ["items","物件","背包、商城、送礼、寄卖与陈设",hbItemsBody,1],
+  ["stock","证券账户","整手买卖、看盘、分红、停牌与退市",hbStockBody,2],
   ["end","结局有哪些形状","四类、册子外那一格、退下来那几栏",hbEndBody,2],
   ["meta","这一局之外","三档存档、导入导出、窄屏",hbMetaBody,1],
   ["ver","这一版","公告读首页那一份",hbVerBody,1]
@@ -72403,7 +72579,7 @@ function handbookScreenHtml(){
   _hbHay={};
   return '<div class="screen"><div class="screen-in">'
     +screenTop("应知应会",absYear()+'年 · '+esc(gradeOf(G.rank)),
-      '<button class="icon-btn" onclick="closeScreen()">返回</button>')
+      '<button class="icon-btn" onclick="closeHandbook()">返回</button>')
     +'<div class="screen-body"><div class="hb">'+hbBarHtml()
       +'<div class="hb-2">'+hbRailHtml()+hbMainHtml()+'</div>'
     +'</div></div></div></div>';
@@ -72412,11 +72588,29 @@ function handbookScreenHtml(){
 /* ============================================================
    三十、渲染 · 模态（事件 / 提示 / 人物结果 / 年度 / 剧本）
    ============================================================ */
-function modalHtml(){
+var DOC_VARS=["_apDoc","_meetDoc","_leaveDoc","_dutyDoc","_talkDoc","_aptDoc","_deptDoc","_invDoc","_sumDoc","_repDoc","_noticeDoc","_askDoc","_letterDoc"];
+/* 打开一份新文书前收掉其余已开文书：避免优先级排前面的旧文书挡住新文书，或关掉一层又冒出早前的另一份。
+   _xxxDoc 都是全局顶层 var（运行期状态、不进存档），直接赋值即清全局绑定。 */
+function clearOtherDocs(keep){
+  if(keep!="_apDoc"&&typeof _apDoc!=="undefined")_apDoc=null;
+  if(keep!="_meetDoc"&&typeof _meetDoc!=="undefined")_meetDoc=null;
+  if(keep!="_leaveDoc"&&typeof _leaveDoc!=="undefined")_leaveDoc=null;
+  if(keep!="_dutyDoc"&&typeof _dutyDoc!=="undefined")_dutyDoc=null;
+  if(keep!="_talkDoc"&&typeof _talkDoc!=="undefined")_talkDoc=null;
+  if(keep!="_aptDoc"&&typeof _aptDoc!=="undefined")_aptDoc=null;
+  if(keep!="_deptDoc"&&typeof _deptDoc!=="undefined")_deptDoc=null;
+  if(keep!="_invDoc"&&typeof _invDoc!=="undefined")_invDoc=null;
+  if(keep!="_sumDoc"&&typeof _sumDoc!=="undefined")_sumDoc=null;
+  if(keep!="_repDoc"&&typeof _repDoc!=="undefined")_repDoc=null;
+  if(keep!="_noticeDoc"&&typeof _noticeDoc!=="undefined")_noticeDoc=null;
+  if(keep!="_askDoc"&&typeof _askDoc!=="undefined")_askDoc=null;
+  if(keep!="_letterDoc"&&typeof _letterDoc!=="undefined")_letterDoc=null;
+}
+function docModalHtml(excludeMeet){
   /* 考核登记表压在最上：关闭后回到原来那一屏（年报/近况） */
   if(typeof _apDoc!=="undefined"&&_apDoc)return appDocHtml(_apDoc);
   /* 会议纪要同一层：散会页或近况栏打开，关闭回到原屏（0.37.0） */
-  if(typeof _meetDoc!=="undefined"&&_meetDoc)return meetDocHtml(_meetDoc);
+  if(!excludeMeet&&typeof _meetDoc!=="undefined"&&_meetDoc)return meetDocHtml(_meetDoc);
   /* 离任评价（0.38.0）：任命仪式第一段或近况栏打开，关闭回到原屏 */
   if(typeof _leaveDoc!=="undefined"&&_leaveDoc)return leaveDocHtml(_leaveDoc);
   /* 述职报告（0.39.0）：年报或近况栏打开，关闭回到原屏 */
@@ -72439,6 +72633,10 @@ function modalHtml(){
   if(typeof _askDoc!=="undefined"&&_askDoc)return askDocHtml(_askDoc);
   /* 往来函（0.48.0）：近况栏打开，关闭回到原屏 */
   if(typeof _letterDoc!=="undefined"&&_letterDoc)return letterDocHtml(_letterDoc);
+  return "";
+}
+function modalHtml(){
+  var _dm=docModalHtml(false);if(_dm)return _dm;
   if(!G.queue.length){
     /* ★ 批次 4：行动预览卡不占事件队列 —— 它是"看"，不是"遭遇"。
        走队列会把随机事件序列顶掉（前面"关口不占队列"的同一课）。 */
@@ -98212,6 +98410,7 @@ function appDocHtml(doc){
 }
 var _apDoc=null;
 function openAppDoc(y){
+  clearOtherDocs("_apDoc");
   var d=null;
   if(y!==undefined&&y!==null&&G&&G.apprDocs&&G.apprDocs[y])d=G.apprDocs[y];
   if(!d&&G&&G.queue&&G.queue[0]&&G.queue[0].apDoc)d=G.queue[0].apDoc;
@@ -98435,6 +98634,7 @@ function meetDocHtml(doc){
 }
 var _meetDoc=null;
 function openMeetDoc(id){
+  clearOtherDocs("_meetDoc");
   if(id==="__live"&&G&&G.meetState){_meetDoc=meetDocFor(G.meetState);if(!docModalLocal())render();return true;}
   var list=(G&&Array.isArray(G.meetDocs))?G.meetDocs:[];
   var d=null;
@@ -98723,6 +98923,7 @@ function leaveDocHtml(doc){
 }
 var _leaveDoc=null;
 function openLeaveDoc(id){
+  clearOtherDocs("_leaveDoc");
   var list=(G&&Array.isArray(G.leaveDocs))?G.leaveDocs:[];
   var d=null;
   if(id!==undefined&&id!==null&&id!=="__last"){
@@ -99004,6 +99205,7 @@ function dutyDocHtml(doc){
 }
 var _dutyDoc=null;
 function openDutyDoc(y){
+  clearOtherDocs("_dutyDoc");
   var list=(G&&Array.isArray(G.dutyDocs))?G.dutyDocs:[];
   var d=null;
   if(y!==undefined&&y!==null&&y!=="__live"&&y!=="__last"){
@@ -99232,6 +99434,7 @@ function talkDocHtml(doc){
 }
 var _talkDoc=null;
 function openTalkDoc(id){
+  clearOtherDocs("_talkDoc");
   var list=(G&&Array.isArray(G.talkDocs))?G.talkDocs:[];
   var d=null;
   if(id!==undefined&&id!==null&&id!=="__live"&&id!=="__last"){
@@ -99399,6 +99602,7 @@ function aptDocHtml(doc){
 }
 var _aptDoc=null;
 function openAptDoc(id){
+  clearOtherDocs("_aptDoc");
   var list=(G&&Array.isArray(G.aptDocs))?G.aptDocs:[];
   var d=null;
   if(id!==undefined&&id!==null&&id!=="__last"){
@@ -99605,6 +99809,7 @@ function deptDocHtml(doc){
 }
 var _deptDoc=null;
 function openDeptDoc(y){
+  clearOtherDocs("_deptDoc");
   var list=(G&&Array.isArray(G.deptDocs))?G.deptDocs:[];
   var d=null;
   if(y!==undefined&&y!==null&&y!=="__live"&&y!=="__last"){
@@ -99788,6 +99993,7 @@ function invDocHtml(doc){
 }
 var _invDoc=null;
 function openInvDoc(y){
+  clearOtherDocs("_invDoc");
   var list=(G&&Array.isArray(G.invDocs))?G.invDocs:[];
   var d=null;
   if(y!==undefined&&y!==null&&y!=="__live"&&y!=="__last"){
@@ -99963,6 +100169,7 @@ function sumDocHtml(doc){
 }
 var _sumDoc=null;
 function openSumDoc(y){
+  clearOtherDocs("_sumDoc");
   var list=(G&&Array.isArray(G.sumDocs))?G.sumDocs:[];
   var d=null;
   if(y!==undefined&&y!==null&&y!=="__live"&&y!=="__last"){
@@ -100108,6 +100315,7 @@ function repDocHtml(doc){
 }
 var _repDoc=null;
 function openRepDoc(y){
+  clearOtherDocs("_repDoc");
   var list=(G&&Array.isArray(G.repDocs))?G.repDocs:[];
   var d=null;
   if(y!==undefined&&y!==null&&y!=="__live"&&y!=="__last"){
@@ -100275,6 +100483,7 @@ function noticeDocHtml(doc){
 }
 var _noticeDoc=null;
 function openNoticeDoc(y){
+  clearOtherDocs("_noticeDoc");
   var list=(G&&Array.isArray(G.noticeDocs))?G.noticeDocs:[];
   var d=null;
   if(y!==undefined&&y!==null&&y!=="__live"&&y!=="__last"){
@@ -100571,6 +100780,7 @@ function askDocHtml(rec){
 }
 var _askDoc=null;
 function openAskDoc(y){
+  clearOtherDocs("_askDoc");
   var list=(G&&Array.isArray(G.askDocs))?G.askDocs:[];
   var d=null;
   if(y!==undefined&&y!==null&&y!=="__live"&&y!=="__last"){
@@ -100816,6 +101026,7 @@ function letterDocHtml(rec){
 }
 var _letterDoc=null;
 function openLetterDoc(y){
+  clearOtherDocs("_letterDoc");
   var list=(G&&Array.isArray(G.letterDocs))?G.letterDocs:[];
   var d=null;
   if(y!==undefined&&y!==null&&y!=="__live"&&y!=="__last"){
@@ -143025,25 +143236,29 @@ var HX_GD = (function () {
     W.loans.forEach(function (L) {
       if (L.status !== "active") return;
       var guard = 0;
-      while (now >= L.nextAbs && L.status === "active" && guard++ < 60) {
+      /* remain 是尚未到期的本金排期，arrears 是从 remain 划出的逾期未收部分：
+         每过一期把本期排期 pay 从 remain 划出，实扣 got 进账，未收齐的差额 pay-got 进 arrears。
+         于是 remain+arrears 恰好只减实扣的 got，部分扣款也不会既扣了钱又按全额记欠缴。 */
+      while (now >= L.nextAbs && L.status === "active" && L.remain > 0.01 && guard++ < 60) {
         var key = "lp|" + L.id + "|" + L.nextAbs;
         var pay = r2(Math.min(L.monthly, L.remain));
         var got = payFrom(G, W, pay, key, L.name + "月供");
-        if (got + 0.005 < pay) {
+        L.remain = r2(Math.max(0, L.remain - pay));
+        var shortPay = r2(pay - got);
+        if (shortPay > 0.004) {
           L.missed = (L.missed || 0) + 1;
-          L.arrears = r2((L.arrears || 0) + pay);
+          L.arrears = r2((L.arrears || 0) + shortPay);
           W.credit.score = clamp(W.credit.score - 60, 350, 900);
-          try { root.pushRumor("money", "银行的催收电话打到了办公室：「" + L.name + "」这一期月供没扣到，先记了逾期。", 1); } catch (e) { }
+          try { root.pushRumor("money", "银行的催收电话打到了办公室：「" + L.name + "」这一期月供没扣齐，先记了逾期。", 1); } catch (e) { }
         } else {
-          L.remain = r2(L.remain - got);
           L.paidMo++;
-          if (L.remain <= 0.01) {
-            L.remain = 0; L.status = "paid";
-            W.credit.score = clamp(W.credit.score + 20, 350, 900);
-            try { root.pushLog("「" + L.name + "」结清了，一笔贷款从此不挂在名下。", "up"); } catch (e) { }
-          }
         }
         L.nextAbs++;
+      }
+      if (L.status === "active" && L.remain <= 0.01 && (L.arrears || 0) <= 0.01) {
+        L.remain = 0; L.arrears = 0; L.status = "paid";
+        W.credit.score = clamp(W.credit.score + 20, 350, 900);
+        try { root.pushLog("「" + L.name + "」结清了，一笔贷款从此不挂在名下。", "up"); } catch (e) { }
       }
     });
   }
@@ -143052,7 +143267,11 @@ var HX_GD = (function () {
     W.loans.forEach(function (x) { if (x.id === id) L = x; });
     if (!L || L.status !== "active") return { ok: false, err: "这笔贷款已经结清" };
     var due = r2((L.remain + (L.arrears || 0)) * 1.01);
-    var got = payFrom(G, W, due, "pp|" + L.id, L.name + "提前结清");
+    /* 先验余额再动账：钱不够一分不扣直接返回（旧写法 payFrom 先扣走活期与现金再报失败）。 */
+    if (r2(W.demand + W.cash) + 0.005 < due) return { ok: false, err: "活期加现金也不够一次结清（需 " + yuan(due) + "）" };
+    /* 每次结清/补缴用递增 seq 作台账键，避免旧失败留下的固定键把重试判成 dup。 */
+    var key = "pp|" + L.id + "|" + (W.seq = (W.seq || 0) + 1);
+    var got = payFrom(G, W, due, key, L.name + "提前结清");
     if (got + 0.005 < due) return { ok: false, err: "活期加现金也不够一次结清（需 " + yuan(due) + "）" };
     L.remain = 0; L.arrears = 0; L.status = "paid";
     W.credit.score = clamp(W.credit.score + 10, 350, 900);
@@ -143064,9 +143283,17 @@ var HX_GD = (function () {
     W.loans.forEach(function (x) { if (x.id === id) L = x; });
     if (!L || !(L.arrears > 0)) return { ok: false, err: "没有欠缴的期供" };
     var due = r2(L.arrears * 1.05);
-    var got = payFrom(G, W, due, "ar|" + L.id + "|" + curAbs(G), L.name + "补缴欠款（含罚息）");
+    if (r2(W.demand + W.cash) + 0.005 < due) return { ok: false, err: "活期加现金都不够补缴（需 " + yuan(due) + "）" };
+    var key = "ar|" + L.id + "|" + (W.seq = (W.seq || 0) + 1);
+    var got = payFrom(G, W, due, key, L.name + "补缴欠款（含罚息）");
     if (got + 0.005 < due) return { ok: false, err: "活期加现金都不够补缴（需 " + yuan(due) + "）" };
+    /* 这笔欠缴本金在逾期当月已从 remain 划走，这里只清 arrears，不再二次扣 remain。 */
     L.arrears = 0;
+    if (L.remain <= 0.01) {
+      L.remain = 0; L.status = "paid";
+      W.credit.score = clamp(W.credit.score + 20, 350, 900);
+      try { root.pushLog("「" + L.name + "」结清了，一笔贷款从此不挂在名下。", "up"); } catch (e) { }
+    }
     return { ok: true };
   }
   function creditTick(G) {
@@ -143086,7 +143313,7 @@ var HX_GD = (function () {
     W.plans.forEach(function (x) { v += x.units * navOf(W.market, "plan", x.pid).nav; });
     W.funds.forEach(function (h) { v += h.units * navOf(W.market, "fund", h.fid).nav; });
     W.bonds.forEach(function (b) { v += b.face; });
-    W.loans.forEach(function (L) { if (L.status === "active") v -= L.remain; });
+    W.loans.forEach(function (L) { if (L.status === "active") v -= (L.remain + fin(L.arrears, 0)); });
     /* 证券交易所的持仓按市值并进这一本账（world/stock.js） */
     try { if (root.HX && root.HX.stock && root.HX.stock.value) v += root.HX.stock.value(G); } catch (eS) { }
     try { if (root.HX && root.HX.estate && root.HX.estate.value) v += root.HX.estate.value(G); } catch (eE) { }
@@ -144344,7 +144571,8 @@ var HX_GD = (function () {
 
     var out = '<div class="stk-head"><div class="stk-hl">'
       + '<button class="stk-back" onclick="closeScreen()">返回</button>'
-      + '<div class="stk-title">东澜证券交易所<em>' + dateTxt(lastAbs) + ' · 按月开市</em></div></div>'
+      + '<div class="stk-title">东澜证券交易所<em>' + dateTxt(lastAbs) + ' · 按月开市</em></div>'
+      + '<span style="margin-left:auto;display:flex">' + ((typeof screenHelpBtn === "function") ? screenHelpBtn() : "") + '</span></div>'
       + '<div class="stk-kpi">持仓 <b>' + money(hv) + '</b> · 成本 ' + money(hc) + ' · 浮动 <b class="' + clsOf(hv - hc) + '">' + (hv - hc >= 0 ? "+" : "") + money(hv - hc) + '</b><br>活期可用 <b>' + money(avail) + '</b></div></div>'
       + (S.ui ? '<div class="stk-rcpt ' + esc(S.ui.cls) + '">' + esc(S.ui.t) + '</div>' : "")
       + '<div class="stk-hero"><div class="stk-hero-l">'
@@ -144460,7 +144688,8 @@ var HX_GD = (function () {
       + '</div></aside>';
     var out = '<div class="stk-head"><div class="stk-hl">'
       + '<button class="stk-back" onclick="HX.stock.closeDetail()">返回</button>'
-      + '<div class="stk-title">' + esc(c.name) + ' <em>' + esc(c.code) + " · " + esc(c.sector) + "</em></div></div>"
+      + '<div class="stk-title">' + esc(c.name) + ' <em>' + esc(c.code) + " · " + esc(c.sector) + "</em></div>"
+      + '<span style="margin-left:auto;display:flex">' + ((typeof screenHelpBtn === "function") ? screenHelpBtn() : "") + '</span></div>'
       + '<div class="stk-kpi">上市 ' + c.listed + ' 年' + (c.prov ? ' · ' + esc(c.prov) + "改制" : "") + ' · 股本 ' + c.sh + " 亿股<br>总市值 " + (c.sh * px >= 10000 ? (c.sh * px / 10000).toFixed(2) + ' 万亿' : Math.round(c.sh * px) + ' 亿') + '</div></div>'
       + (S.ui ? '<div class="stk-rcpt ' + esc(S.ui.cls) + '">' + esc(S.ui.t) + '</div>' : "")
       + '<div class="stk-dwrap"><div class="stk-dmain">'
@@ -144625,10 +144854,10 @@ var HX_GD = (function () {
   }
 
   var DISTRICTS = [
-    { n: "老城中心", mul: 1.62, com: 0, d: "机关、医院、学校都在这一圈：走路上班，也躲不开同事的眼睛。" },
-    { n: "滨河近郊", mul: 1.18, com: 1, d: "过一条河就到机关，房子新一些，通勤一刻钟。" },
-    { n: "新城片区", mul: 0.94, com: 2, d: "新区刚起来，楼新路宽，路上要花半个钟头。" },
-    { n: "城郊乡镇", mul: 0.72, com: 3, d: "出了城还有一段路，房价低，每天多耗一个小时。" }
+    { n: "老城中心", mul: 1.62, com: 0, img: "assets/scenes/city-district.jpg", d: "机关、医院、学校都在这一圈：走路上班，也躲不开同事的眼睛。" },
+    { n: "滨河近郊", mul: 1.18, com: 1, img: "assets/scenes/city-park.jpg", d: "过一条河就到机关，房子新一些，通勤一刻钟。" },
+    { n: "新城片区", mul: 0.94, com: 2, img: "assets/scenes/new-town.jpg", d: "新区刚起来，楼新路宽，路上要花半个钟头。" },
+    { n: "城郊乡镇", mul: 0.72, com: 3, img: "assets/scenes/village-houses.jpg", d: "出了城还有一段路，房价低，每天多耗一个小时。" }
   ];
   var AREAS = [50, 70, 90, 120, 150, 180];
   var DECO = [
@@ -144637,10 +144866,10 @@ var HX_GD = (function () {
     { n: "精装修", mul: 2200, bonus: 0.13, d: "拎包入住，卖的时候也认这份钱。" }
   ];
   var CAR_MODELS = [
-    { id: "m1", name: "两厢代步车", price: 76000, use: 360, ins: 1050, d: "省油好停，县里跑跑足够；后排坐两个人都挤。" },
-    { id: "m2", name: "紧凑三厢车", price: 132000, use: 460, ins: 1350, d: "接送人、下乡镇都拿得出手，保养便宜。" },
-    { id: "m3", name: "中型轿车", price: 238000, use: 620, ins: 1850, d: "接待与家用两头兼顾，油耗和保养都上一档。" },
-    { id: "m4", name: "七座商务车", price: 328000, use: 760, ins: 2350, d: "一家老小加行李，出远门不求人；平时开着费油。" }
+    { id: "m1", name: "两厢代步车", price: 76000, use: 360, ins: 1050, img: "assets/scenes/car-m1.jpg", d: "省油好停，县里跑跑足够；后排坐两个人都挤。" },
+    { id: "m2", name: "紧凑三厢车", price: 132000, use: 460, ins: 1350, img: "assets/scenes/car-m2.jpg", d: "接送人、下乡镇都拿得出手，保养便宜。" },
+    { id: "m3", name: "中型轿车", price: 238000, use: 620, ins: 1850, img: "assets/scenes/car-m3.jpg", d: "接待与家用两头兼顾，油耗和保养都上一档。" },
+    { id: "m4", name: "七座商务车", price: 328000, use: 760, ins: 2350, img: "assets/scenes/car-m4.jpg", d: "一家老小加行李，出远门不求人；平时开着费油。" }
   ];
 
   /* ---------- 状态 ---------- */
@@ -145085,7 +145314,22 @@ var HX_GD = (function () {
       ".es-tag.on{color:var(--pine);border-color:var(--pine)}",
       ".es-tag.warn{color:var(--seal);border-color:var(--seal)}",
       ".es-empty{font-size:12.5px;color:var(--ink-3);padding:10px 0}",
-      "@media(max-width:560px){.es-row .g{min-width:100%}.es-kpi .v{font-size:16px}}"
+      ".es-pcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;margin-top:8px}",
+      ".es-pcard{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0;align-items:flex-start}",
+      ".es-pcard .g{min-width:150px}",
+      ".es-thumb{width:118px;height:80px;flex:0 0 auto;border-radius:9px;overflow:hidden;position:relative;background:linear-gradient(150deg,#efe7d8,#e2d7c2)}",
+      ".es-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}",
+      ".es-thumb .fb{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600;color:#9c8a6b;letter-spacing:.08em}",
+      ".es-hero{display:flex;gap:12px;align-items:stretch;background:var(--paper-2);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;margin-top:10px;overflow:hidden}",
+      ".es-hero>img{width:42%;max-width:280px;min-height:112px;object-fit:cover;border-radius:9px;display:block}",
+      ".es-hero .tx{flex:1;min-width:0;align-self:center}",
+      ".es-hero .tx .k{font-size:11.5px;color:var(--ink-3)}",
+      ".es-hero .tx .n{font-size:15px;font-weight:600;margin-top:2px}",
+      ".es-hero .tx .d{font-size:12px;color:var(--ink-2);line-height:1.6;margin-top:4px}",
+      ".es-pickbtn{white-space:nowrap}",
+      ".es-tip{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-radius:9px;background:rgba(47,107,82,.06);border:1px solid rgba(47,107,82,.22);font-size:12px;color:var(--ink-2);line-height:1.6;margin-top:8px}",
+      ".es-tip b{font-weight:600;color:var(--pine);flex:none}",
+      "@media(max-width:560px){.es-row .g{min-width:100%}.es-kpi .v{font-size:16px}.es-pcards{grid-template-columns:1fr}.es-pcard .g{min-width:120px}.es-thumb{width:84px;height:64px;border-radius:8px}.es-hero>img{width:38%;min-height:88px}.es-hero .tx .n{font-size:14px}}"
     ].join("\n");
     document.head.appendChild(st);
   }
@@ -145096,19 +145340,35 @@ var HX_GD = (function () {
   function commLabel(n) { return ["走路上班", "通勤一刻钟", "通勤半小时", "通勤一小时"][clampInt(n, 0, 3)]; }
   /* 0.93.9：总览不再只有几个数字。把这一城四个区位的单价、总价、月租摆出来，
      再拿滨河近郊 90 平米试算一笔按揭，买不买、养不养得起心里先有数。 */
+  function distCardHtml(G, i, actHtml, mode) {
+    var d = DISTRICTS[i], unit = unitAt(G, i);
+    var meta = mode === "rent"
+      ? "70 平月租 " + yuan(rentOf(G, i, 70)) + " · 押一付一"
+      : yuan(unit) + "/平米 · 90 平 " + money(unit * 90) + " · 月租 70 平 " + yuan(rentOf(G, i, 70));
+    return '<div class="es-row es-pcard" data-dist="' + i + '">'
+      + '<div class="es-thumb"><span class="fb">' + esc(d.n.slice(0, 2)) + '</span>'
+      + '<img src="' + d.img + '" alt="' + esc(d.n) + '" loading="lazy" onerror="this.style.display=\'none\'"></div>'
+      + '<div class="g"><div class="n">' + esc(d.n) + '<span class="es-tag">' + commLabel(d.com) + '</span></div>'
+      + '<div class="d">' + esc(d.d) + '</div>'
+      + '<div class="d" style="color:var(--ink-2)">' + meta + '</div></div>'
+      + (actHtml || "") + '</div>';
+  }
+  function carCardHtml(m, actHtml) {
+    return '<div class="es-row es-pcard" data-car="' + m.id + '">'
+      + '<div class="es-thumb"><span class="fb">' + esc(m.name.slice(0, 2)) + '</span>'
+      + '<img src="' + m.img + '" alt="' + esc(m.name) + '" loading="lazy" onerror="this.style.display=\'none\'"></div>'
+      + '<div class="g"><div class="n">' + esc(m.name) + '</div><div class="d">' + esc(m.d) + '</div>'
+      + '<div class="d" style="color:var(--ink-2)">' + money(m.price) + ' · 每月油修约 ' + yuan(m.use) + ' · 年险约 ' + yuan(m.price * 0.018 + m.ins) + '</div></div>'
+      + (actHtml || "") + '</div>';
+  }
+  function pickDist(i, mode) {
+    var el = document.getElementById(mode === 1 ? "esRDist" : "esDist");
+    if (el) el.value = String(clampInt(i, 0, 3));
+    calcPreview();
+  }
   function marketHtml(G, S) {
-    var rows = DISTRICTS.map(function (d, i) {
-      var unit = unitAt(G, i);
-      return '<div class="es-row"><div class="g"><div class="n">' + d.n + '<span class="es-tag">' + commLabel(d.com) + '</span></div><div class="d">' + d.d + '</div></div>'
-        + '<span class="es-num">' + yuan(unit) + '/平米</span>'
-        + '<span class="es-num" style="min-width:92px">90 平 ' + money(unit * 90) + '</span>'
-        + '<span class="es-num" style="font-weight:400;color:var(--ink-2);min-width:96px">月租 70 平 ' + yuan(rentOf(G, i, 70)) + '</span></div>';
-    }).join("");
-    var cars = CAR_MODELS.slice(0, 3).map(function (m) {
-      return '<div class="es-row"><div class="g"><div class="n">' + esc(m.name) + '</div><div class="d">' + esc(m.d) + '</div></div>'
-        + '<span class="es-num">' + money(m.price) + '</span>'
-        + '<span class="es-num" style="font-weight:400;color:var(--ink-2)">月耗约 ' + yuan(m.use) + ' · 年险约 ' + yuan(m.price * 0.018 + m.ins) + '</span></div>';
-    }).join("");
+    var rows = DISTRICTS.map(function (d, i) { return distCardHtml(G, i, "", "all"); }).join("");
+    var cars = CAR_MODELS.map(function (m) { return carCardHtml(m, '<span class="es-num" style="align-self:center;white-space:nowrap">' + money(m.price) + '</span>'); }).join("");
     var mtxt = "";
     try {
       var total = r2(unitAt(G, 1) * 90), loan = r2(total * 0.7);
@@ -145121,9 +145381,9 @@ var HX_GD = (function () {
       + '<button class="mini-btn" onclick="HX.estate.setTab(\'buy\')">去买房</button>'
       + '<button class="mini-btn" onclick="HX.estate.setTab(\'rent\')">去租房</button>'
       + '<button class="mini-btn" onclick="HX.estate.setTab(\'car\')">去车市</button></span></div>'
-      + rows
+      + '<div class="es-pcards">' + rows + '</div>'
       + '<div class="es-note">' + (mtxt ? esc(mtxt) + " " : "") + '<button class="mini-btn" onclick="HX.estate.goBankLoan()">去银行看按揭额度与月供 →</button></div></div>'
-      + '<div class="es-card"><div class="es-h">车行行情 <span class="s">共 ' + CAR_MODELS.length + ' 款 · 落地八五折，之后每年再跌一成</span></div>' + cars + "</div>";
+      + '<div class="es-card"><div class="es-h">车行行情 <span class="s">共 ' + CAR_MODELS.length + ' 款 · 落地八五折，之后每年再跌一成</span></div><div class="es-pcards">' + cars + "</div></div>";
   }
   function tabHome(G, S) {
     var res = residence(G), fixed = monthlyFixed(G);
@@ -145138,6 +145398,10 @@ var HX_GD = (function () {
     ].map(function (k) {
       return '<div class="es-kpi"><div class="k">' + k[0] + '</div><div class="v' + (k[0] === "欠费" && k[1] > 0 ? " es-neg" : "") + '">' + (typeof k[1] === "number" ? yuan(k[1]) : esc(k[1])) + '</div><div class="s">' + esc(k[2]) + "</div></div>";
     }).join("");
+    var heroDist = DISTRICTS[clampInt(res.district, 0, 3)];
+    var hero = '<div class="es-hero"><img src="' + heroDist.img + '" alt="' + esc(heroDist.n) + '" loading="lazy" onerror="this.style.display=\'none\'">'
+      + '<div class="tx"><div class="k">这一处居处 · ' + esc(commLabel(heroDist.com)) + '</div><div class="n">' + esc(res.label) + '</div>'
+      + '<div class="d">' + esc(heroDist.n) + '：' + esc(heroDist.d) + '</div></div></div>';
     var houses = S.houses.map(function (h) {
       var val = houseValue(G, h), rem = mortgageRemain(G, h.mortId);
       return '<div class="es-row"><div class="g"><div class="n">' + DISTRICTS[h.district].n + " · " + h.area + " 平米 · " + DECO[h.deco].n
@@ -145160,13 +145424,15 @@ var HX_GD = (function () {
         + '<button class="mini-btn" onclick="HX.estate.actSellCar(\'' + c.id + '\')">卖掉</button></div>';
     }).join("") || '<div class="es-empty">还没有车。城郊住得远，没车每月通勤要多花些。</div>';
     return '<div class="es-grid">' + kp + "</div>"
+      + hero
       + marketHtml(G, S)
-      + '<div class="es-card"><div class="es-h">这一处居处 <span class="s">' + esc(res.label) + " · " + esc(DISTRICTS[res.district].d) + "</span></div>"
+      + '<div class="es-card"><div class="es-h">这一处居处 <span class="s">' + esc(res.label) + " · 租约与欠费</span></div>"
       + (S.rent ? '<div class="es-row"><div class="g"><div class="n">租约 · ' + DISTRICTS[S.rent.district].n + " " + S.rent.area + " 平米</div>"
         + '<div class="d">月租 ' + yuan(S.rent.rent) + " · 押金 " + yuan(S.rent.deposit) + " · " + dateTxt(S.rent.startAbs) + " 起租</div></div>"
         + '<button class="mini-btn" onclick="HX.estate.actMoveOut()">退租</button></div>' : "")
       + (S.arrears > 0 ? '<div class="es-row"><div class="g"><div class="n">安家欠费</div><div class="d">补缴需 ' + yuan(S.arrears * 1.03) + "（含三分罚息）</div></div>"
         + '<button class="mini-btn" onclick="HX.estate.actArrears()">补缴</button></div>' : "")
+      + (S.rent || S.arrears > 0 ? "" : '<div class="es-empty">没有租约或欠费。要换住处，点上面「去买房」或「去租房」。</div>')
       + "</div>"
       + '<div class="es-card"><div class="es-h">名下房产 <span class="s">' + S.houses.length + " 套 · 卖房按行情九八折，先还按揭尾款</span></div>" + houses + "</div>"
       + '<div class="es-card"><div class="es-h">名下车辆 <span class="s">落地折旧 · 每年一月扣车险</span></div>' + cars + "</div>";
@@ -145175,25 +145441,26 @@ var HX_GD = (function () {
     var opts = DISTRICTS.map(function (d, i) { return '<option value="' + i + '">' + d.n + "（" + yuan(unitAt(G, i)) + "/平米）</option>"; }).join("");
     var areas = AREAS.map(function (a) { return '<option value="' + a + '"' + (a === 90 ? " selected" : "") + ">" + a + " 平米</option>"; }).join("");
     var decos = DECO.map(function (d, i) { return '<option value="' + i + '">' + d.n + "（" + (d.mul ? yuan(d.mul) + "/平米" : "不算装修钱") + "）</option>"; }).join("");
-    return '<div class="es-card"><div class="es-h">买房 <span class="s">单价按本城基准 × 区位 × 这些年的行情，签约时按当日算</span></div>'
+    var cards = DISTRICTS.map(function (d, i) {
+      return distCardHtml(G, i, '<button class="mini-btn es-pickbtn" onclick="HX.estate.pickDist(' + i + ',0)">选这个区位</button>', "buy");
+    }).join("");
+    return '<div class="es-card"><div class="es-h">买房 <span class="s">先点一张区位卡，再选面积与装修</span></div>'
       + '<div class="es-form"><select id="esDist" aria-label="买房区位" onchange="HX.estate.calcPreview()">' + opts + "</select>"
       + '<select id="esArea" aria-label="买房面积" onchange="HX.estate.calcPreview()">' + areas + "</select>"
       + '<select id="esDeco" aria-label="买房装修" onchange="HX.estate.calcPreview()">' + decos + "</select>"
       + '<select id="esPay" aria-label="买房付款方式" onchange="HX.estate.calcPreview()"><option value="cash">一次付清</option><option value="mort">三成首付 · 二十年按揭</option></select>'
       + '<button class="btn seal sm" onclick="HX.estate.actBuy()">签约买下</button></div>'
       + '<div class="es-preview" id="esPreview"></div>'
-      + '<div class="es-note" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">区位不是越贵越好：老城中心走路上班，但单价最高、物业也贵；城郊便宜，每天路上多耗一个钟头，没车还得添一笔通勤钱。按揭要走银行的贷款额度与月供审查，批不下来就得改全款或换小一点。'
-      + '<button class="mini-btn" onclick="HX.estate.goBankLoan()">去银行看按揭额度与月供 →</button></div></div>'
+      + '<div class="es-tip"><b>怎么选</b><span>老城中心走路上班但最贵；城郊便宜，没车通勤更费时；按揭要先过银行额度审查。点下面卡片可直接代入区位。</span></div>'
+      + '<div class="es-note" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="mini-btn" onclick="HX.estate.goBankLoan()">去银行看按揭额度与月供 →</button></div></div>'
       + '<div class="es-card"><div class="es-h">各区位行情 <span class="s">' + esc(cityOf(G)) + " · 基准 " + yuan(unitPrice(G)) + "/平米</span></div>"
-      + DISTRICTS.map(function (d, i) {
-        return '<div class="es-row"><div class="g"><div class="n">' + d.n + "</div><div class=\"d\">" + d.d + "</div></div><span class=\"es-num\">" + yuan(unitAt(G, i)) + "/平米</span></div>";
-      }).join("") + "</div>";
+      + '<div class="es-pcards">' + cards + "</div></div>";
   }
   function tabRent(G, S) {
     var opts = DISTRICTS.map(function (d, i) { return '<option value="' + i + '">' + d.n + "</option>"; }).join("");
     var areas = AREAS.map(function (a) { return '<option value="' + a + '"' + (a === 90 ? " selected" : "") + ">" + a + " 平米</option>"; }).join("");
-    var rows = DISTRICTS.map(function (d, i) {
-      return '<div class="es-row"><div class="g"><div class="n">' + d.n + " · 70 平米</div><div class=\"d\">" + d.d + "</div></div><span class=\"es-num\">月租约 " + yuan(rentOf(G, i, 70)) + "</span></div>";
+    var cards = DISTRICTS.map(function (d, i) {
+      return distCardHtml(G, i, '<button class="mini-btn es-pickbtn" onclick="HX.estate.pickDist(' + i + ',1)">选这个区位</button>', "rent");
     }).join("");
     return '<div class="es-card"><div class="es-h">租房 <span class="s">押一付一 · 退租押金原样退回</span></div>'
       + (S.rent ? '<div class="es-empty">眼下租在' + DISTRICTS[S.rent.district].n + "，要换先在「总览」里退租。</div>" : "")
@@ -145201,21 +145468,21 @@ var HX_GD = (function () {
       + '<select id="esRArea" aria-label="租房面积" onchange="HX.estate.calcPreview()">' + areas + "</select>"
       + '<button class="btn seal sm" onclick="HX.estate.actRent()">签约租下</button></div>'
       + '<div class="es-preview" id="esRPreview"></div>'
-      + '<div class="es-note">租来的房子不算净资产，只算每月开销；住宿舍不花钱，但来人、成家以后总得有个自己的落脚处。</div></div>'
-      + '<div class="es-card"><div class="es-h">这一圈的租价 <span class="s">随房价指数走</span></div>' + rows + "</div>";
+      + '<div class="es-tip"><b>提示</b><span>租房只算每月开销、不算净资产；住宿舍不花钱，但成家或来客后总要有自己的落脚处。</span></div></div>'
+      + '<div class="es-card"><div class="es-h">这一圈的租价 <span class="s">70 平米月租 · 随房价指数走</span></div><div class="es-pcards">' + cards + "</div></div>";
   }
   function tabCar(G, S) {
     var rows = CAR_MODELS.map(function (m) {
-      return '<div class="es-row"><div class="g"><div class="n">' + m.name + "</div><div class=\"d\">" + m.d + " · 每月油修约 " + yuan(m.use) + " · 年保险约 " + yuan(m.price * 0.018 + m.ins) + "</div></div>"
-        + '<span class="es-num">' + money(m.price) + "</span>"
-        + '<button class="mini-btn" onclick="HX.estate.actBuyCar(\'' + m.id + '\')">买下</button></div>';
+      return carCardHtml(m, '<button class="mini-btn" style="align-self:center" onclick="HX.estate.actBuyCar(\'' + m.id + '\')">买下</button>');
     }).join("");
     var mine = S.cars.map(function (c) {
       var m = carModel(c.model) || { name: "—" };
       return '<div class="es-row"><div class="g"><div class="n">' + esc(m.name) + (S.carUse === c.id ? '<span class="es-tag on">常用</span>' : "") + '</div><div class="d">' + dateTxt(c.buyAbs) + " 买进 · 现估 " + money(carValue(G, c)) + '</div></div>'
         + '<button class="mini-btn" onclick="HX.estate.actSellCar(\'' + c.id + '\')">卖掉</button></div>';
     }).join("") || '<div class="es-empty">名下没有车。</div>';
-    return '<div class="es-card"><div class="es-h">车行 <span class="s">落地八五折，之后每年再跌一成；保险年缴，油修月结</span></div>' + rows + "</div>"
+    return '<div class="es-card"><div class="es-h">车行 <span class="s">落地八五折，之后每年再跌一成；保险年缴，油修月结</span></div>'
+      + '<div class="es-tip"><b>怎么选</b><span>只跑县里选代步车；要接人下乡镇选三厢；接待多选中型轿车；家里人多选七座商务车。</span></div>'
+      + '<div class="es-pcards">' + rows + "</div></div>"
       + '<div class="es-card"><div class="es-h">名下的车 <span class="s">' + S.cars.length + " 辆</span></div>" + mine + "</div>";
   }
   var ES_TABS = [["home", "总览"], ["buy", "买房"], ["rent", "租房"], ["car", "车市"]];
@@ -145270,7 +145537,7 @@ var HX_GD = (function () {
     buyCar: buyCar, sellCar: sellCar, useCar: useCar, payArrears: payArrears,
     carNow: carNow, serviceCost: serviceCost, serviceCar: serviceCar,
     residence: residence, monthlyFixed: monthlyFixed,
-    screenHtml: screenHtml, navHint: navHint, setTab: setTab, refreshLocal: refreshEstateTab, calcPreview: calcPreview,
+    screenHtml: screenHtml, navHint: navHint, setTab: setTab, refreshLocal: refreshEstateTab, calcPreview: calcPreview, pickDist: pickDist,
     actBuy: actBuy, actRent: actRent, actMoveOut: actMoveOut, actSellHouse: actSellHouse,
     actDecorate: actDecorate, actLive: actLive, actRentOut: actRentOut,
     actBuyCar: actBuyCar, actSellCar: actSellCar, actUseCar: actUseCar, actArrears: actArrears, actService: actService, goBankLoan: goBankLoan,
@@ -150334,7 +150601,13 @@ function meetOrdersCardHtml(){
   function regionByKey(k) { try { return root.regionByKey ? root.regionByKey(k) : null; } catch (e) { return null; } }
   function relOf(id) { try { return root.getRel(id); } catch (e) { return { like: 0, trust: 30, known: 0, favor: 0, fear: 0 }; } }
   function personaOf(n) { try { return HX.persona.of(root.G, n); } catch (e) { return null; } }
-  function doorOf(n) { try { return HX.persona.door(root.G, n); } catch (e) { return { free: true, why: "" }; } }
+  /* 与人物卡 interact 同一口径：服刑中、一审已判刑的不能到单位登门办公拜访（约过了也不行） */
+  function visitBlockWhy(n) {
+    if (n && n.status === "jailed") return "他正在服刑，不在原单位";
+    if (n && n.status === "convicted") return "一审判决已下，判决生效前后不便登门";
+    return "";
+  }
+  function doorOf(n) { var bw = visitBlockWhy(n); if (bw) return { free: false, why: bw }; try { return HX.persona.door(root.G, n); } catch (e) { return { free: true, why: "" }; } }
   function hereLoc(G) { try { return HX.travel.ensure(G).loc; } catch (e) { return null; } }
 
   function ensure(G) {
@@ -150561,6 +150834,7 @@ function meetOrdersCardHtml(){
     var n = root.findNpc(id);
     if (!n) return { ok: false, err: "没有这个人" };
     if (n.alive === false) return { ok: false, err: "这个人已经不在了" };
+    var bw0 = visitBlockWhy(n); if (bw0) return { ok: false, err: bw0 };
     var w = whereOf(n);
     /* 连驻地都查不到时，先看隔着几层：够不着就直说，不拿「驻地不详」搪塞 */
     if (w.unknown && root.reachOf && root.reachOf(n) >= 2 && !(HX.reach && HX.reach.canTouch(n))) {
@@ -150654,6 +150928,7 @@ function meetOrdersCardHtml(){
     var n = root.findNpc(id);
     if (!n) return { ok: false, err: "没有这个人" };
     if (n.alive === false) return { ok: false, err: "这个人已经不在了" };
+    var bw1 = visitBlockWhy(n); if (bw1) return { ok: false, err: bw1 };
     var w = whereOf(n);
     /* 连驻地都查不到时，先看隔着几层：够不着就直说，不拿「驻地不详」搪塞 */
     if (w.unknown && root.reachOf && root.reachOf(n) >= 2 && !(HX.reach && HX.reach.canTouch(n))) {
@@ -151609,6 +151884,9 @@ function meetOrdersCardHtml(){
     if (!G || !id) return { ok: false, err: "没有人可谈" };
     var n = root.findNpc(id);
     if (!n) return { ok: false, err: "没有这个人" };
+    if (n.alive === false || n.status === "dead") return { ok: false, err: "这个人已经不在了" };
+    if (n.status === "jailed") return { ok: false, err: "他正在服刑，不能私下接触" };
+    if (n.status === "convicted") return { ok: false, err: "一审判决已下，判决生效前不能私下接触" };
     opts = opts || {};
     var rel = relOf(id), d = HX.persona.of(G, n), band = bandOf(n);
     var _m0 = HX.persona.moodOf(G, n);
@@ -152141,8 +152419,9 @@ function meetOrdersCardHtml(){
       return "<div class='screen'><div class='screen-in'><div class='screen-body'><div style='padding:20px'>没有正在进行的谈话。<button class='mini-btn' onclick=\"closeScreen()\">返回</button></div></div></div></div>";
     }
     var n = root.findNpc(S.id);
-    if (!n) {
-      return "<div class='screen'><div class='screen-in'><div class='screen-body'><div style='padding:20px'>人已经不在了。</div></div></div></div>";
+    if (!n || n.alive === false || n.status === "dead" || n.status === "jailed" || n.status === "convicted") {
+      var whyGone = (!n || n.alive === false || n.status === "dead") ? "人已经不在了。" : "他眼下不便再接着谈，只能先到这儿。";
+      return "<div class='screen'><div class='screen-in'><div class='screen-body'><div style='padding:20px'>" + whyGone + "<br><button class='mini-btn' onclick='HX.talk.end()' style='margin-top:12px'>告辞返回</button></div></div></div>";
     }
     var rel = relOf(S.id), band = bandOf(n), d = HX.persona.of(G, n);
     var where = "";
@@ -153499,29 +153778,29 @@ function meetOrdersCardHtml(){
     { sku: "hz-qc", b: "hz", n: "华章 · 青瓷小坛", p: 268, u: "坛", rar: 2, use: "drink", img: 1 },
     { sku: "hz-gy", b: "hz", n: "华章 · 国宴礼盒（双瓶）", p: 2880, u: "盒", rar: 4, use: "drink", img: 1 },
     { sku: "yp-lj", b: "yp", n: "御品 · 明前龙井", p: 1680, u: "罐", rar: 3, use: "drink", img: 1 },
-    { sku: "yp-dhp", b: "yp", n: "御品 · 大红袍礼盒", p: 960, u: "盒", rar: 2, use: "drink", img: 0 },
-    { sku: "yp-yan", b: "yp", n: "御品 · 烟茶双礼", p: 560, u: "盒", rar: 2, use: "gift", img: 0 },
+    { sku: "yp-dhp", b: "yp", n: "御品 · 大红袍礼盒", p: 960, u: "盒", rar: 2, use: "drink", img: 1 },
+    { sku: "yp-yan", b: "yp", n: "御品 · 烟茶双礼", p: 560, u: "盒", rar: 2, use: "gift", img: 1 },
     { sku: "yt-pu", b: "yt", n: "云台 · 古树普洱饼", p: 2200, u: "饼", rar: 4, use: "drink", age: 1, img: 1 },
-    { sku: "yt-by", b: "yt", n: "云台 · 白毫银针", p: 880, u: "罐", rar: 2, use: "drink", img: 0 },
-    { sku: "yf-tg", b: "yf", n: "云峰 · 特供烟（两条）", p: 880, u: "条", rar: 3, use: "gift", img: 0 },
+    { sku: "yt-by", b: "yt", n: "云台 · 白毫银针", p: 880, u: "罐", rar: 2, use: "drink", img: 1 },
+    { sku: "yf-tg", b: "yf", n: "云峰 · 特供烟（两条）", p: 880, u: "条", rar: 3, use: "gift", img: 1 },
     { sku: "sx-rili", b: "sx", n: "时序 · 机械日历表", p: 12800, u: "只", rar: 3, use: "wear", img: 1 },
     { sku: "sx-sanwen", b: "sx", n: "时序 · 金壳三问表", p: 88000, u: "只", rar: 5, use: "wear", img: 1 },
     { sku: "yc-yuzhuo", b: "yc", n: "曜辰 · 和田玉镯", p: 26000, u: "只", rar: 4, use: "wear", img: 1 },
-    { sku: "yc-er", b: "yc", n: "曜辰 · 碎钻耳坠", p: 18600, u: "对", rar: 4, use: "wear", img: 0 },
+    { sku: "yc-er", b: "yc", n: "曜辰 · 碎钻耳坠", p: 18600, u: "对", rar: 4, use: "wear", img: 1 },
     { sku: "js-huotui", b: "js", n: "金穗 · 金华火腿（整只）", p: 688, u: "只", rar: 2, use: "eat", keep: 18, img: 1 },
-    { sku: "js-shanzhen", b: "js", n: "金穗 · 山珍八味礼盒", p: 428, u: "盒", rar: 1, use: "eat", keep: 10, img: 0 },
-    { sku: "js-yuebing", b: "js", n: "金穗 · 苏式月饼匣", p: 198, u: "匣", rar: 1, use: "eat", keep: 2, img: 0 },
-    { sku: "yl-sichou", b: "yl", n: "云岚 · 真丝围巾", p: 780, u: "条", rar: 2, use: "wear", img: 0 },
+    { sku: "js-shanzhen", b: "js", n: "金穗 · 山珍八味礼盒", p: 428, u: "盒", rar: 1, use: "eat", keep: 10, img: 1 },
+    { sku: "js-yuebing", b: "js", n: "金穗 · 苏式月饼匣", p: 198, u: "匣", rar: 1, use: "eat", keep: 2, img: 1 },
+    { sku: "yl-sichou", b: "yl", n: "云岚 · 真丝围巾", p: 780, u: "条", rar: 2, use: "wear", img: 1 },
     { sku: "yl-yangrong", b: "yl", n: "云岚 · 羊绒大衣", p: 3600, u: "件", rar: 3, use: "wear", img: 1 },
-    { sku: "yl-mian", b: "yl", n: "云岚 · 纯棉四件套", p: 560, u: "套", rar: 1, use: "use", img: 0 },
-    { sku: "xl-suishen", b: "xl", n: "星澜 · 随身听", p: 680, u: "台", rar: 1, use: "use", img: 0 },
-    { sku: "xl-luyin", b: "xl", n: "星澜 · 双卡收录机", p: 1980, u: "台", rar: 2, use: "use", img: 0 },
-    { sku: "xl-dianshi", b: "xl", n: "星澜 · 十八吋彩电", p: 3200, u: "台", rar: 2, use: "use", img: 0 },
+    { sku: "yl-mian", b: "yl", n: "云岚 · 纯棉四件套", p: 560, u: "套", rar: 1, use: "use", img: 1 },
+    { sku: "xl-suishen", b: "xl", n: "星澜 · 随身听", p: 680, u: "台", rar: 1, use: "use", img: 1 },
+    { sku: "xl-luyin", b: "xl", n: "星澜 · 双卡收录机", p: 1980, u: "台", rar: 2, use: "use", img: 1 },
+    { sku: "xl-dianshi", b: "xl", n: "星澜 · 十八吋彩电", p: 3200, u: "台", rar: 2, use: "use", img: 1 },
     { sku: "jh-qinghua", b: "jh", n: "璟华 · 青花缠枝瓶", p: 36000, u: "只", rar: 4, use: "display", img: 1 },
     { sku: "jh-baizi", b: "jh", n: "璟华 · 粉彩百子罐", p: 68000, u: "只", rar: 5, use: "display", img: 1 },
     { sku: "qy-duanyan", b: "qy", n: "青岳 · 老坑端砚", p: 9800, u: "方", rar: 3, use: "display", img: 1 },
-    { sku: "qy-bimo", b: "qy", n: "青岳 · 文房四宝匣", p: 4200, u: "匣", rar: 2, use: "display", img: 0 },
-    { sku: "qy-gangbi", b: "qy", n: "青岳 · 金尖钢笔", p: 1600, u: "支", rar: 2, use: "use", img: 0 }
+    { sku: "qy-bimo", b: "qy", n: "青岳 · 文房四宝匣", p: 4200, u: "匣", rar: 2, use: "display", img: 1 },
+    { sku: "qy-gangbi", b: "qy", n: "青岳 · 金尖钢笔", p: 1600, u: "支", rar: 2, use: "use", img: 1 }
   ];
   var SKU = {};
   GOODS.forEach(function (g) {
@@ -154084,7 +154363,24 @@ function meetOrdersCardHtml(){
     ".iy-store .sd{font-size:12px;opacity:.65;margin-top:2px}",
     ".iy-spark{display:inline-block;vertical-align:middle}",
     ".iy-vis{margin-top:9px;display:flex;gap:8px;align-items:center;font-size:12.5px;background:var(--paper-2);border:1px solid var(--line);border-radius:var(--r);padding:7px 10px}",
-    "@media(max-width:640px){.iy-grid{grid-template-columns:repeat(2,1fr)}.iy-ph{height:92px}.iy-det .kv{gap:4px 12px}.iy-store .iy-tbl th:nth-child(2),.iy-store .iy-tbl td:nth-child(2){display:none}.iy-store .iy-tbl td{padding:5px 4px}.iy-store .iy-btn{white-space:nowrap;padding:4px 8px;font-size:12px}.iy-det .iy-btn{white-space:nowrap}}"
+    ".iy-gwrap{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:10px;margin-top:8px}",
+    ".iy-gcard{border:1px solid var(--line);border-radius:var(--r);background:var(--paper);overflow:hidden;display:flex;flex-direction:column;min-width:0}",
+    ".iy-gcard.off{opacity:.5}",
+    ".iy-gph{position:relative;height:116px;background:linear-gradient(150deg,#efe7d8,#e2d7c2);overflow:hidden}",
+    ".iy-gph .tile{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:32px;color:#9c8a6b;font-weight:600}",
+    ".iy-gph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}",
+    ".iy-gi{padding:8px 10px 10px;display:flex;flex-direction:column;flex:1}",
+    ".iy-gn{font-size:12.5px;font-weight:600;line-height:1.35}",
+    ".iy-gb{font-size:11px;opacity:.62;margin-top:2px;line-height:1.4}",
+    ".iy-gf{margin-top:auto;padding-top:6px;display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px}",
+    ".iy-gf b{font-size:13px;font-variant-numeric:tabular-nums}",
+    ".iy-gstock{font-size:10.5px;opacity:.62;white-space:nowrap}",
+    ".iy-gstock.bad{color:#a33;opacity:1}",
+    ".iy-gbuy{margin-top:7px;width:100%;text-align:center}",
+    ".iy-guide{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}",
+    ".iy-guide span{font-size:11.5px;padding:4px 9px;border-radius:999px;background:var(--paper-2);border:1px solid var(--line);color:var(--ink-2)}",
+    ".iy-guide b{color:var(--ink);font-weight:600}",
+    "@media(max-width:640px){.iy-grid{grid-template-columns:repeat(2,1fr)}.iy-ph{height:92px}.iy-det .kv{gap:4px 12px}.iy-store .iy-tbl th:nth-child(2),.iy-store .iy-tbl td:nth-child(2){display:none}.iy-store .iy-tbl td{padding:5px 4px}.iy-store .iy-btn{white-space:nowrap;padding:4px 8px;font-size:12px}.iy-det .iy-btn{white-space:nowrap}.iy-gwrap{grid-template-columns:repeat(2,1fr);gap:8px}.iy-gph{height:96px}.iy-gi{padding:7px 8px 9px}.iy-gbuy{padding:4px 6px}}"
   ].join("");
 
   function sparkline(G, cat) {
@@ -154248,16 +154544,21 @@ function meetOrdersCardHtml(){
           + "<b style='font-size:10.5px;margin-left:2px;color:" + (pc >= 0 ? "#B03A2E" : "#2F6B52") + "'>"
           + (pc >= 0 ? "+" : "") + pc.toFixed(1) + "%</b></span>";
       }).join("") + "</div>";
+    h += "<div class='iy-guide'><span><b>怎么买</b> 点「买一件」放进背包</span><span><b>怎么用</b> 背包里点卡片可送礼 / 寄卖 / 陈设</span><span><b>行情线</b> 虚线为基准 100，红涨绿跌</span></div>";
     STORES.forEach(function (st) {
       var goods = GOODS.filter(function (g) { return st.cats.indexOf(g.cat) >= 0; });
       h += "<div class='iy-store'><div class='sh'><b>" + esc(st.n) + "</b><span style='font-size:11.5px;opacity:.55'>" + esc(st.t) + "</span></div>"
-        + "<table class='iy-tbl'><tr><th>货</th><th>品类</th><th>价</th><th>柜上</th><th></th></tr>"
-        + goods.map(function (g) {
+        + "<div class='iy-gwrap'>" + goods.map(function (g) {
           var left = stockLeft(G, st.id, g), pr = priceOf(G, st.id, g);
-          return "<tr" + (left <= 0 ? " class='off'" : "") + "><td>" + esc(g.n) + "<div style='font-size:10.5px;opacity:.55'>" + esc(BRANDS[g.b].n) + "</div></td>"
-            + "<td>" + esc(CATN[g.cat].n) + "</td><td>" + money(pr) + "</td><td>" + (left <= 0 ? "售罄" : left + " " + esc(g.u)) + "</td>"
-            + "<td>" + (left > 0 ? "<button class='iy-btn' onclick=\"HX.items.actBuy('" + st.id + "','" + g.sku + "')\">买一件</button>" : "") + "</td></tr>";
-        }).join("") + "</table></div>";
+          return "<div class='iy-gcard" + (left <= 0 ? " off" : "") + "'>"
+            + "<div class='iy-gph'><span class='tile'>" + esc(CATN[g.cat].n.slice(0, 1)) + "</span>"
+            + (g.img ? "<img src='assets/items/" + g.sku + ".jpg' alt='" + esc(g.n) + "' loading='lazy' onerror=\"this.style.display='none'\">" : "")
+            + "</div><div class='iy-gi'><div class='iy-gn'>" + esc(g.n) + "</div>"
+            + "<div class='iy-gb'>" + esc(BRANDS[g.b].n) + " · " + esc(CATN[g.cat].n) + "</div>"
+            + "<div class='iy-gf'><b>" + money(pr) + "</b><span class='iy-gstock" + (left <= 0 ? " bad" : "") + "'>" + (left <= 0 ? "售罄" : left + " " + esc(g.u)) + "</span></div>"
+            + (left > 0 ? "<button class='iy-btn iy-gbuy' onclick=\"HX.items.actBuy('" + st.id + "','" + g.sku + "')\">买一件</button>" : "")
+            + "</div></div>";
+        }).join("") + "</div></div>";
     });
     return h;
   }
