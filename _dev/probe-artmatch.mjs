@@ -39,18 +39,24 @@ export default async function (page) {
   ok("A4 策展表指向的每张场景图都在 assets/scenes 且非空", missingFiles.length === 0, missingFiles.slice(0, 5));
   // 抽样核对语义白名单（标题-场景人工策展，防规则回退）
   const spot = {
-    "envelope": "banquet-room", "petition_land": "gov-gate", "v_visit_canteen": "school",
-    "t_humble_kin": "gov-gate", "hc_a2a": "gov-gate", "hc_b2": "banquet-room", "hc_b3": "ev-signing",
-    "fac_st_dev_3": "archive-room", "fac_st_stab_2": "ev-accident", "family_child": "school",
-    "health_check": "medical-care", "child_career": "v9-ev-home", "inspection": "dept-discipline"
+    "envelope": "banquet-room", "petition_land": "gov-gate", "v_visit_canteen": "canteen",
+    "t_humble_kin": "gov-gate", "hc_a2a": "petition-room", "hc_b2": "banquet-room", "hc_b3": "bid-room",
+    "fac_st_dev_3": "audit-office", "fac_st_stab_2": "ev-accident", "family_child": "school",
+    "health_check": "medical-care", "child_career": "v9-ev-home", "inspection": "dept-discipline",
+    "discipline_talk": "discipline-talk-room", "rl_disc_talk": "discipline-talk-room",
+    "old_case": "audit-office", "nat_audit": "audit-office", "ch_land_replay": "audit-office",
+    "fac_st_prag_3": "audit-office", "o_ent_who": "bid-room", "fm_kid_gao": "exam-gate",
+    "tour_heritage_repair": "heritage-house"
   };
   const spotBad = [];
   for (const row of r.rows) if (spot[row.id] && row.got !== spot[row.id]) spotBad.push(row.id + "=" + row.got);
-  ok("A5 抽样 13 条典型事件与现场语义吻合", spotBad.length === 0, spotBad);
+  ok("A5 抽样 22 条典型事件与现场语义吻合", spotBad.length === 0, spotBad);
   ok("A6 非事件卡（回执/动态新闻）仍走规则链并落到有效场景", r.tips.every(x => /^[a-z0-9-]+$/.test(x)), r.tips);
   // 两张新场景登记
   const lib = fs.readFileSync("index.html", "utf8");
-  ok("A7 新场景 banquet-room / gov-gate 已登记进 HX_SCENE_LIB", /id:"banquet-room"[^}]*cat:"event"/.test(lib) && /id:"gov-gate"[^}]*cat:"event"/.test(lib));
+  const newScenes = ["banquet-room", "gov-gate", "petition-room", "discipline-talk-room", "audit-office", "bid-room", "canteen", "exam-gate", "heritage-house"];
+  const libMissing = newScenes.filter(id => !(new RegExp('id:"' + id + '"[^}]*cat:"event"').test(lib)));
+  ok("A7 九张新场景全部登记进 HX_SCENE_LIB", libMissing.length === 0, libMissing);
   // 商品图：52 张新图全部专图、md5 唯一、非空
   const goods = await page.eval(`(function(){
     return (typeof HX!=='undefined'&&HX.items&&HX.items.GOODS)?HX.items.GOODS.map(function(g){return {sku:g.sku,era:g.era,reuse:!!g.reuseImg};}):[];

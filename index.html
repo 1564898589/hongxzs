@@ -53612,15 +53612,80 @@ function topPowerScreenHtml(){
      ⑤ 带 name 的是大型更新，name 就是这一批的名号；不带的是补丁。
    ============================================================ */
 
-var GAME_VERSION="1.3.0";
-var GAME_BUILD="2026-12-30.151";
+var GAME_VERSION="1.3.1";
+var GAME_BUILD="2026-12-30.152";
 /* 正式版对外版本号：玩家界面、公告、手册与关于页统一读这一格。
    自 1.0.0 起 GAME_VERSION 与玩家可见版本号一致；1.0.0 之前的 0.93.x
    条目保留在 PATCHNOTES 里作为内部开发档案，不再进入任何玩家可见界面。 */
-var GAME_RELEASE="1.3.0";
+var GAME_RELEASE="1.3.1";
 function playerVersion(){ return (typeof GAME_RELEASE!=="undefined"&&GAME_RELEASE)?GAME_RELEASE:GAME_VERSION; }
 /* <ANNOUNCEMENT_DATA_BEGIN> */
 var HX_ANNOUNCEMENTS=[
+  {
+    "id": "RL-1.3.1-20261230",
+    "version": "1.3.1",
+    "title": "《红线之上》1.3.1 版本更新说明",
+    "category": "update",
+    "date": "2026-12-30",
+    "summary": "补齐七张事件现场图：信访接待室、纪委谈话室、审计查账、开标室、学校后厨、考场门外、老宅修缮，十三条事件改配到专属现场。",
+    "pinned": false,
+    "published": true,
+    "isNew": true,
+    "important": false,
+    "saveCompat": {
+      "status": "compatible",
+      "label": "存档兼容性说明",
+      "text": "本次更新与 1.0.0 至 1.3.0 正式版存档兼容，可继续读取原有存档，无需重新开局。"
+    },
+    "body": [
+      {
+        "quote": "各位玩家：\n感谢大家体验《红线之上》。上一版有七张事件现场图因为生图额度用尽，只能先借用会议、签约或老城街景；这一版把它们补齐了。"
+      },
+      {
+        "h": "一、新增内容"
+      },
+      {
+        "p": "这一版补的是「画面要对得上事」。"
+      },
+      {
+        "list": [
+          "**七张新现场**：信访接待室（村民到县里反映）、纪委谈话室（请去了解情况、约谈）、审计查账（审计进驻、年底核账、卷宗被调走）、开标室（招标与开标）、学校后厨（营养餐台账）、考场门外（高考那三天）、老宅修缮（挂牌老宅的梁歪了）。",
+          "**十三条事件改配**：反映问题、约谈、审计核账、招标开标、食堂台账、考场外与老宅修缮各归其位，不再借用不相干的会议或签约画面。"
+        ]
+      },
+      {
+        "h": "二、系统优化"
+      },
+      {
+        "list": [
+          "事件配图仍按逐条策展表优先，新图全部登记进场景库；新闻与回执等动态卡照旧走规则链。"
+        ]
+      },
+      {
+        "h": "三、问题修复"
+      },
+      {
+        "list": [
+          "补齐上一版因生图额度不足暂借画面的七处现场。"
+        ]
+      },
+      {
+        "h": "四、其他调整"
+      },
+      {
+        "list": [
+          "本次更新只新增场景图与调整配图映射，不改变玩法与存档结构。",
+          "旧存档读档后自动用上新场景图，无需重新开局。"
+        ]
+      },
+      {
+        "h": "五、存档兼容性说明"
+      },
+      {
+        "p": "本次更新与 1.0.0 至 1.3.0 正式版存档兼容，可继续读取原有存档，无需重新开局。"
+      }
+    ]
+  },
   {
     "id": "RL-1.3.0-20261230",
     "version": "1.3.0",
@@ -55392,6 +55457,20 @@ function playerNotes(){ return (window.HX&&HX.announce)?HX.announce.legacyNotes(
 
 /* kind: new 新增 / fix 修复 / tune 调整 */
 var PATCHNOTES=[
+  {v:"1.3.1",date:"2026-12-30",
+   lead:"补齐上一版欠下的七张现场图：信访接待室、纪委谈话室、审计查账、开标室、学校后厨、考场门外、老宅修缮，相关事件不再借用会议、签约或老城街景。",
+   groups:[
+    {kind:"new",items:[
+      "新增七张事件实景：信访接待室（村民到县里反映）、纪委谈话室（请去了解情况、约谈）、审计查账（审计进驻、年底核账、卷宗被调走）、开标室（招标与开标）、学校后厨（营养餐台账）、考场门外（高考那三天）、老宅修缮（挂牌老宅的梁歪了）。",
+      "对应十三条事件改配到专属现场：反映问题、约谈、审计核账、招标开标、食堂台账、考场外与老宅修缮各归其位。"
+    ]},
+    {kind:"tune",items:[
+      "事件配图策展表继续优先于关键词规则，新图全部登记进场景库，新闻与回执等动态卡仍走原规则链。"
+    ]},
+    {kind:"fix",items:[
+      "版本升至 1.3.1。"
+    ]}
+   ]},
   {v:"1.3.0",date:"2026-12-30",
    lead:"事件卡与专项流程改说人话，看不懂的字段堆砌拿掉；每件事按内容重新配现场图，79 款商品全部用上专属图；主屏收掉多余字和占位，手机首屏直接看到能办的事。",
    groups:[
@@ -105696,6 +105775,13 @@ var HX_SCENE_LIB = [
   { id:"v9-ev-office", cat:"event", use:["event","story"], tags:["机关","楼道","加班"], region:null, industry:null, ptype:null, cond:"v9_office", w:1280, h:720, source:"aigen", license:"project" },
   { id:"banquet-room", cat:"event", use:["event","story"], tags:["饭局","包间","酒桌"], region:null, industry:null, ptype:null, cond:null, w:1920, h:1080, source:"aigen", license:"project" },
   { id:"gov-gate", cat:"event", use:["event","story"], tags:["机关大门","门卫","来访"], region:null, industry:null, ptype:null, cond:null, w:1920, h:1080, source:"aigen", license:"project" },
+  { id:"petition-room", cat:"event", use:["event","story"], tags:["信访接待","来访群众","反映问题"], region:null, industry:null, ptype:null, cond:null, w:1920, h:1080, source:"aigen", license:"project" },
+  { id:"discipline-talk-room", cat:"event", use:["event","story"], tags:["纪委谈话","约谈","了解情况"], region:null, industry:null, ptype:null, cond:null, w:1920, h:1080, source:"aigen", license:"project" },
+  { id:"audit-office", cat:"event", use:["event","story"], tags:["审计","查账","凭证"], region:null, industry:null, ptype:null, cond:null, w:1920, h:1080, source:"aigen", license:"project" },
+  { id:"bid-room", cat:"event", use:["event","story"], tags:["开标","招标","投标"], region:null, industry:null, ptype:null, cond:null, w:1920, h:1080, source:"aigen", license:"project" },
+  { id:"canteen", cat:"event", use:["event","story"], tags:["食堂","后厨","营养餐"], region:null, industry:null, ptype:null, cond:null, w:1920, h:1080, source:"aigen", license:"project" },
+  { id:"exam-gate", cat:"event", use:["event","story"], tags:["考场","高考","家长等候"], region:null, industry:null, ptype:null, cond:null, w:1920, h:1080, source:"aigen", license:"project" },
+  { id:"heritage-house", cat:"event", use:["event","story"], tags:["老宅","古建修缮","木梁"], region:null, industry:null, ptype:null, cond:null, w:1920, h:1080, source:"aigen", license:"project" },
   { id:"v9-ev-meeting", cat:"event", use:["event","story"], tags:["会议","空会议室","长桌"], region:null, industry:null, ptype:null, cond:"v9_meeting", w:1280, h:720, source:"aigen", license:"project" },
   { id:"v9-ev-field", cat:"event", use:["event","story"], tags:["基层","县域","走访"], region:null, industry:null, ptype:null, cond:"v9_field", w:1280, h:720, source:"aigen", license:"project" },
   { id:"v9-ev-village", cat:"event", use:["event","story"], tags:["乡野","院坝","山村"], region:null, industry:null, ptype:null, cond:"v9_village", w:1280, h:720, source:"aigen", license:"project" },
@@ -119941,8 +120027,8 @@ var HX_GD = (function () {
     "land_promise":"office-leader", "envelope":"banquet-room", "petition_land":"gov-gate", "site_hazard":"ent-construction",
     "flood":"ev-flood", "village_bully":"v9-ev-village", "family_parent":"v9-ev-home", "family_child":"school",
     "spouse_transfer":"v9-ev-home", "child_career":"v9-ev-home", "family_business":"v9-ev-home", "health_check":"medical-care",
-    "peer_compete":"office-staff", "faction":"meet-party", "inspection":"dept-discipline", "discipline_talk":"dept-discipline",
-    "accident":"ev-accident", "media":"press-hall", "reform":"meet-gov", "old_case":"archive-room",
+    "peer_compete":"office-staff", "faction":"meet-party", "inspection":"dept-discipline", "discipline_talk":"discipline-talk-room",
+    "accident":"ev-accident", "media":"press-hall", "reform":"meet-gov", "old_case":"audit-office",
     "whistle":"v9-ev-investigation", "invest_burst":"industrial-park", "env_protest":"ev-pollution", "pay_arrears":"dept-fiscal",
     "nepotism_ask":"office-staff", "young_cadre":"office-leader", "press_interview":"press-hall", "biz_lobby":"banquet-room",
     "team_conflict":"meet-party", "aid_disaster":"v9-ev-disaster", "res_boom_expand":"office-leader", "res_price_collapse":"resource-city",
@@ -119950,12 +120036,12 @@ var HX_GD = (function () {
     "capital_eyes_on_you":"press-hall", "populous_labor_back":"rail-station", "industry_plant_reform":"ent-bankrupt", "eco_cross_check":"ev-pollution",
     "mountain_road_block":"highway", "mountain_talent_gone":"hospital", "island_season_load":"prov-tourism-a", "island_port_upgrade":"port-dock",
     "tech_spin_off":"lab", "tech_talent_gap":"residential", "agri_harvest_price":"farmland", "agri_land_idle":"farmland",
-    "tour_peak_capacity":"prov-tourism-a", "tour_heritage_repair":"old-town", "outflow_job_return":"factory-modern", "outflow_left_behind":"rural-school",
+    "tour_peak_capacity":"prov-tourism-a", "tour_heritage_repair":"heritage-house", "outflow_job_return":"factory-modern", "outflow_left_behind":"rural-school",
     "rich_fund_pull":"dept-fiscal", "rich_upload_task":"dept-fiscal", "transfer_project_gap":"dept-fiscal", "transfer_acceptance_fail":"meet-project",
-    "retirement_goodbye":"office-leader", "cold_water_end":"v9-ev-investigation", "nat_prov_lobby":"reception-room", "nat_audit":"dept-fiscal",
+    "retirement_goodbye":"office-leader", "cold_water_end":"v9-ev-investigation", "nat_prov_lobby":"reception-room", "nat_audit":"audit-office",
     "nat_trade_war":"meet-econ", "nat_accident":"ev-accident", "nat_biz_lobby":"reception-room", "nat_local_debt":"dept-fiscal",
     "nat_reform_push":"ev-reform", "nat_cadre_talk":"dept-org", "nat_press":"press-hall", "nat_faction":"banquet-room",
-    "v_visit_ledger":"v9-ev-village", "v_visit_canteen":"school", "v_visit_boss":"v9-ev-factory", "p_probe_minutes":"archive-room",
+    "v_visit_ledger":"v9-ev-village", "v_visit_canteen":"canteen", "v_visit_boss":"v9-ev-factory", "p_probe_minutes":"archive-room",
     "p_probe_names":"office-staff", "c_crisis_rumor":"market", "c_crisis_gate":"ent-bankrupt", "c_crisis_chem":"ev-accident",
     "c_crisis_follow":"press-hall", "y_policy_price":"ev-policy", "y_policy_cut":"ent-bankrupt", "y_policy_merge":"school",
     "b_banquet_card":"banquet-room", "i_invest_stamp":"ev-groundbreaking", "pv_bureau_line":"meet-gov", "pv_sibling_rank":"office-leader",
@@ -119964,10 +120050,10 @@ var HX_GD = (function () {
     "st_press_word":"press-hall", "st_signal_read":"press-hall", "lf_mentor_gone":"v9-ev-funeral", "lf_spouse_account":"v9-ev-home",
     "lf_peer_second_line":"meet-appoint", "lf_first_board":"office-leader", "fm_meet":"office-staff", "fm_wed":"v9-ev-home",
     "fm_kid":"v9-ev-home", "fm_dual":"hospital", "fm_bond_low":"v9-ev-home", "fm_bond_high":"v9-ev-home",
-    "fm_kid_enroll":"school", "fm_kid_up":"school", "fm_kid_zhong":"school", "fm_kid_gao":"school",
+    "fm_kid_enroll":"school", "fm_kid_up":"school", "fm_kid_zhong":"school", "fm_kid_gao":"exam-gate",
     "fm_kid_abroad":"v9-ev-home", "fm_sp_check":"medical-care", "fm_sp_care":"medical-care", "ch_bribe_back":"office-leader",
-    "ch_grievance_up":"office-staff", "ch_kin_table":"office-leader", "ch_land_replay":"archive-room", "rl_boss_look":"office-leader",
-    "rl_rival_fall":"office-leader", "rl_disc_talk":"dept-discipline", "tw_town_second":"township-gov", "tw_town_banner":"township-gov",
+    "ch_grievance_up":"office-staff", "ch_kin_table":"office-leader", "ch_land_replay":"audit-office", "rl_boss_look":"office-leader",
+    "rl_rival_fall":"office-leader", "rl_disc_talk":"discipline-talk-room", "tw_town_second":"township-gov", "tw_town_banner":"township-gov",
     "cn_county_school":"school", "ct_city_parking":"city-traffic", "ct_city_water":"press-hall", "ct_city_borrow":"reception-room",
     "t_top_desk":"office-staff", "t_top_ink":"dept-org", "t_humble_kin":"gov-gate", "t_humble_voice":"meet-party",
     "t_late_paper":"archive-room", "t_flood_dyke":"ev-flood", "t_compound_call":"v9-ev-office", "t_ordinary_clean":"office-staff",
@@ -119976,18 +120062,18 @@ var HX_GD = (function () {
     "o_tech_sign":"meet-project", "o_tech_line":"ent-construction", "o_vet_desk":"office-staff", "o_vet_shelf":"meet-appoint",
     "o_wrk_second":"office-leader", "o_wrk_pay":"hh-life", "o_wrk_call":"v9-ev-home", "o_frm_lamp":"v9-ev-village",
     "o_frm_plot":"farmland", "o_frm_eggs":"v9-ev-home", "o_tch_draft":"office-staff", "o_tch_list":"office-staff",
-    "o_tch_father":"v9-ev-home", "o_ent_book":"hh-life", "o_ent_first":"banquet-room", "o_ent_who":"ev-signing",
+    "o_tch_father":"v9-ev-home", "o_ent_book":"hh-life", "o_ent_first":"banquet-room", "o_ent_who":"bid-room",
     "o_city_num":"dept-drc", "o_city_speech":"office-leader", "o_city_second":"office-staff", "feng_meeting":"meet-gov",
     "feng_ledger":"archive-room", "feng_notice":"office-staff", "feng_window":"service-hall", "feng_sign":"dept-fiscal",
     "feng_storm":"office-staff", "feng_train":"meet-gov", "feng_wait":"meet-gov", "feng_bill":"banquet-room",
     "feng_hall":"ent-construction", "feng_gift":"office-staff", "feng_red":"banquet-room", "hc_a1":"v9-ev-night",
-    "hc_a2a":"gov-gate", "hc_a2b":"v9-ev-night", "hc_a3a":"office-staff", "hc_a3b":"township-gov",
-    "hc_b1":"office-staff", "hc_b2":"banquet-room", "hc_b2n":"reception-room", "hc_b3":"ev-signing",
+    "hc_a2a":"petition-room", "hc_a2b":"v9-ev-night", "hc_a3a":"office-staff", "hc_a3b":"township-gov",
+    "hc_b1":"office-staff", "hc_b2":"banquet-room", "hc_b2n":"reception-room", "hc_b3":"bid-room",
     "hc_c1":"office-staff", "hc_c2":"office-leader", "hc_c3":"dept-discipline", "hc_d1":"office-staff",
-    "hc_d2":"office-staff", "fac_st_dev_1":"office-staff", "fac_st_dev_2":"office-staff", "fac_st_dev_3":"archive-room",
+    "hc_d2":"office-staff", "fac_st_dev_1":"office-staff", "fac_st_dev_2":"office-staff", "fac_st_dev_3":"audit-office",
     "fac_st_stab_1":"ent-construction", "fac_st_stab_2":"ev-accident", "fac_st_stab_3":"meet-report", "fac_st_live_1":"market",
     "fac_st_live_2":"market", "fac_st_live_3":"market", "fac_st_eco_1":"ev-pollution", "fac_st_eco_2":"ent-bankrupt",
-    "fac_st_eco_3":"ev-pollution", "fac_st_prag_1":"dept-fiscal", "fac_st_prag_2":"ent-construction", "fac_st_prag_3":"archive-room"
+    "fac_st_eco_3":"ev-pollution", "fac_st_prag_1":"dept-fiscal", "fac_st_prag_2":"ent-construction", "fac_st_prag_3":"audit-office"
   };
   function forEvent(ev) {
     var st = forEvent._stats;
