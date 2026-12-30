@@ -53222,15 +53222,78 @@ function topPowerScreenHtml(){
      ⑤ 带 name 的是大型更新，name 就是这一批的名号；不带的是补丁。
    ============================================================ */
 
-var GAME_VERSION="1.1.6";
-var GAME_BUILD="2026-12-29.146";
+var GAME_VERSION="1.1.7";
+var GAME_BUILD="2026-12-30.147";
 /* 正式版对外版本号：玩家界面、公告、手册与关于页统一读这一格。
    自 1.0.0 起 GAME_VERSION 与玩家可见版本号一致；1.0.0 之前的 0.93.x
    条目保留在 PATCHNOTES 里作为内部开发档案，不再进入任何玩家可见界面。 */
-var GAME_RELEASE="1.1.6";
+var GAME_RELEASE="1.1.7";
 function playerVersion(){ return (typeof GAME_RELEASE!=="undefined"&&GAME_RELEASE)?GAME_RELEASE:GAME_VERSION; }
 /* <ANNOUNCEMENT_DATA_BEGIN> */
 var HX_ANNOUNCEMENTS=[
+  {
+    "id": "RL-1.1.7-20261230",
+    "version": "1.1.7",
+    "title": "《红线之上》1.1.7 版本更新说明",
+    "category": "update",
+    "date": "2026-12-30",
+    "summary": "物件行情改为六类逐月推演的周期与季节性走势，售价跟着全国 CPI 走，背包估值按买入时的行情与物价计算涨跌，旧存档物件读档不跳变。",
+    "pinned": false,
+    "published": true,
+    "isNew": true,
+    "important": false,
+    "saveCompat": {
+      "status": "compatible",
+      "label": "存档兼容性说明",
+      "text": "本次更新与 1.0.0 至 1.1.6 正式版存档兼容，可继续读取原有存档。"
+    },
+    "body": [
+      {
+        "quote": "各位玩家：\n感谢大家体验《红线之上》。本次更新重做了物件的行情曲线：六类货不再每月随机涨跌，而是按各自的周期、季节性与长期趋势逐月变化，售价随全国物价浮动，背包里旧物按买入时的行情算涨跌，具体内容如下。"
+      },
+      {
+        "h": "一、新增内容"
+      },
+      {
+        "list": [
+          "六类物件行情逐月推演：酒水、茶烟礼、奢侈品、食品、日用、收藏各有周期、季节性、长期趋势与突发波动；开局各类行情从 100 起步，此后逐月连续变化。",
+          "商城行情线改为真实历史轨迹：近十二个月曲线按涨跌着色，标出基准 100 与涨跌幅。"
+        ]
+      },
+      {
+        "h": "二、系统优化"
+      },
+      {
+        "list": [
+          "物件售价叠加全国累计 CPI，长期购买力与游戏内物价同步。",
+          "背包估值按买入时的品类行情与 CPI 基准计算相对涨跌，不再重复乘当前行情；送礼的估价参照线同步随物价浮动。"
+        ]
+      },
+      {
+        "h": "三、问题修复"
+      },
+      {
+        "list": [
+          "物件行情原先每月各自取一个独立随机数、历史曲线由同一随机数拼出的问题。",
+          "旧存档里的物件缺少买入行情与 CPI 基准时按当前基准补齐，读档后估值不跳变。"
+        ]
+      },
+      {
+        "h": "四、其他调整"
+      },
+      {
+        "list": [
+          "版本升至 1.1.7。"
+        ]
+      },
+      {
+        "h": "五、存档兼容性说明"
+      },
+      {
+        "p": "本次更新与 1.0.0 至 1.1.6 正式版存档兼容，可继续读取原有存档。"
+      }
+    ]
+  },
   {
     "id": "RL-1.1.6-20261229",
     "version": "1.1.6",
@@ -54735,6 +54798,23 @@ function playerNotes(){ return (window.HX&&HX.announce)?HX.announce.legacyNotes(
 
 /* kind: new 新增 / fix 修复 / tune 调整 */
 var PATCHNOTES=[
+  {v:"1.1.7",date:"2026-12-30",
+   lead: "物件行情不再是每月一个随机数：六类货各有自己的周期、季节性、趋势与突发波动，售价跟着全国物价走，背包里的东西按买入时的行情与物价算涨跌。",
+   groups:[
+    {kind:"new",items:[
+      "六类物件行情逐月推演：酒水、茶烟礼、奢侈品、食品、日用、收藏各有周期、季节性、长期趋势与突发波动；开局各类行情从 100 起步，此后逐月连续变化。",
+      "商城行情线改为真实历史轨迹：近十二个月曲线按涨跌着色，标出基准 100 与涨跌幅。"
+    ]},
+    {kind:"tune",items:[
+      "物件售价叠加全国累计 CPI，长期购买力与游戏内物价同步。",
+      "背包估值按买入时的品类行情与 CPI 基准计算相对涨跌，不再重复乘当前行情；送礼的估价参照线同步随物价浮动。",
+      "版本升至 1.1.7。"
+    ]},
+    {kind:"fix",items:[
+      "物件行情原先每月各自取一个独立随机数、历史曲线由同一随机数拼出的问题。",
+      "旧存档里的物件缺少买入行情与 CPI 基准时按当前基准补齐，读档后估值不跳变。"
+    ]}
+   ]},
   {v:"1.1.6",date:"2026-12-29",
    lead: "违纪违法的干部不再只有「已查处」一档：从接受调查到判决、服刑、释放，每一步都有真实人物、正式通报与法治报道；旧存档里已经查处的人会接上后续司法流程；全国干部名录地市一屏十个真实岗位。",
    groups:[
@@ -153480,10 +153560,14 @@ function meetOrdersCardHtml(){
       var E = G.estate, hs = {}, cs = {};
       try { if (E && Array.isArray(E.houses)) E.houses.forEach(function (h) { hs[h.id] = 1; }); } catch (eH) { }
       try { if (E && Array.isArray(E.cars)) E.cars.forEach(function (c) { cs[c.id] = 1; }); } catch (eC) { }
+      var cpi0 = cpiFactor(G);
       for (var i = 0; i < S.bag.length; i++) {
         var it = S.bag[i];
         if (it.at && it.at !== "home" && !hs[it.at]) it.at = it.disp ? "home" : "";
         if (it.car && !cs[it.car]) it.car = "";
+        /* 旧物件没有买入时的行情/CPI 基准：按当前基准补齐，保证老档升值曲线不跳变 */
+        if (typeof it.buyIx !== "number") it.buyIx = 1;
+        if (typeof it.buyCpi !== "number") it.buyCpi = cpi0;
       }
     })();
     return S;
@@ -153513,18 +153597,87 @@ function meetOrdersCardHtml(){
     return clamp(0.88 + gdp / 38200 * 0.14, 0.9, 1.16);
   }
   function regionName(G) { var reg = regionOf(G); return (reg && reg.n) || "本地"; }
-  function idxOf(G, cat) {
-    var ym = ymOf(G);
-    return clamp(1 + ((hash32("ix|" + cat + "|" + ym) % 41) - 20) / 220, 0.9, 1.1);
+  /* 行情模型：六类货各有周期、季节性、均值回归、趋势与突发冲击，逐月递推并随种子固定；
+     价格再乘全国累计 CPI 因子，不再用每月独立哈希伪造涨跌。 */
+  function cpiFactor(G) {
+    var c = 100;
+    try { if (G && G.macro && G.macro.nation) c = fin(G.macro.nation.cpi, 100); } catch (e) { c = 100; }
+    if (!(c > 0)) c = 100;
+    return clamp(c / 100, 0.5, 200);
   }
-  function idxHist(G, cat) {
-    var S = ensure(G), ym = ymOf(G), out = [];
-    for (var i = 11; i >= 0; i--) {
-      var y2 = ym - i;
-      out.push({ ym: y2, p: clamp(1 + ((hash32("ix|" + cat + "|" + y2) % 41) - 20) / 220, 0.9, 1.1) });
+  var MKT = {
+    wine: { k: 0.045, sig: 0.008, shock: 0.001, amp: 0.10, drift: 0, cyc: [[120, 0.03, 0.2]], seas: [[12, 0.012, 1]] },
+    tea: { k: 0.11, sig: 0.016, shock: 0.003, amp: 0.09, drift: 0, cyc: [[84, 0.035, 1.1]], seas: [[12, 0.022, 3], [12, 0.007, 4]] },
+    lux: { k: 0.04, sig: 0.024, shock: 0.002, amp: 0.12, drift: 0, cyc: [[72, 0.08, 0.7], [216, 0.03, 2.1]], seas: [[12, 0.01, 1]] },
+    food: { k: 0.2, sig: 0.016, shock: 0.004, amp: 0.09, drift: 0, cyc: [[48, 0.045, 0.5], [156, 0.025, 1.8]], seas: [[12, 0.025, 1], [12, -0.012, 9]] },
+    daily: { k: 0.08, sig: 0.005, shock: 0.0005, amp: 0.04, drift: -0.005, cyc: [[60, 0.02, 2.4]], seas: [[12, 0.006, 11]] },
+    collect: { k: 0.03, sig: 0.032, shock: 0.006, amp: 0.16, drift: 0.00025, cyc: [[120, 0.11, 0.4], [42, 0.04, 1.7]], seas: [[12, 0.012, 5], [12, 0.01, 11]] }
+  };
+  function mktNoise(seed, cat, ym) {
+    var h = hash32("mk|" + seed + "|" + cat + "|" + ym);
+    var a = (h & 1023) / 1023, b = ((h >>> 10) & 1023) / 1023, c = ((h >>> 20) & 1023) / 1023;
+    return (a + b + c - 1.5) * 2;
+  }
+  function mktAnchor(m, ym) {
+    var y = ym / 12, v = 1;
+    if (Array.isArray(m.cyc)) for (var i = 0; i < m.cyc.length; i++) {
+      var c = m.cyc[i];
+      v += c[1] * Math.sin(y * 2 * Math.PI / c[0] + c[2]);
     }
-    S.idx[cat] = { ym: ym };
-    return out;
+    if (m.drift) v += clamp(y * m.drift, -0.2, 0.2);
+    return v;
+  }
+  function mktSeas(m, ym) {
+    var mo = ((Math.round(ym) - 1) % 12 + 12) % 12 + 1, v = 0;
+    if (Array.isArray(m.seas)) for (var i = 0; i < m.seas.length; i++) {
+      var c = m.seas[i];
+      v += c[1] * Math.cos(2 * Math.PI * (mo - c[2]) / c[0]);
+    }
+    return v;
+  }
+  function mktStep(m, seed, cat, prev, ym) {
+    var anchor = mktAnchor(m, ym);
+    var nxt = prev + m.k * (anchor - prev) + m.sig * mktNoise(seed, cat, ym) + mktSeas(m, ym);
+    if (m.shock > 0) {
+      var hs = hash32("mks|" + seed + "|" + cat + "|" + ym);
+      if ((hs % 1000) / 1000 < m.shock) {
+        var dir = ((hs >>> 12) & 1) ? 1 : -1;
+        nxt += dir * m.amp * (0.45 + ((hs >>> 16) % 100) / 180);
+      }
+    }
+    return clamp(nxt, 0.62, 1.85);
+  }
+  function marketOf(G, cat) {
+    var S = ensure(G), ym = ymOf(G), seed = fin(G && G.seed, 0), m = MKT[cat] || MKT.daily;
+    var BASE_YM = 13; /* 第 1 年正月：各品类行情归一为 100，出厂参考价即开局实价 */
+    var st = S.idx[cat];
+    if (!st || typeof st !== "object" || Array.isArray(st) || typeof st.p !== "number" ||
+        !Array.isArray(st.hist) || st.hist.length < 12 || fin(st.ym, 0) > ym) {
+      var p0 = 1, h0 = [];
+      for (var k = 1; k <= BASE_YM; k++) {
+        if (k > 1) p0 = mktStep(m, seed, cat, p0, k);
+        h0.push({ ym: k, p: p0 });
+      }
+      var norm = p0 > 0 ? 1 / p0 : 1;
+      for (var j = 0; j < h0.length; j++) h0[j].p = Math.round(h0[j].p * norm * 1000) / 1000;
+      st = S.idx[cat] = { ym: BASE_YM, p: 1, hist: h0.slice(-24) };
+    }
+    if (ym < BASE_YM) ym = BASE_YM;
+    if (fin(st.ym, 0) === ym) return st;
+    var hist = st.hist.slice(-24);
+    for (var y2 = Math.max(2, Math.round(fin(st.ym, 1)) + 1); y2 <= ym; y2++) {
+      st.p = mktStep(m, seed, cat, fin(st.p, 1), y2);
+      hist.push({ ym: y2, p: Math.round(st.p * 1000) / 1000 });
+    }
+    st.ym = ym;
+    st.hist = hist.slice(-24);
+    return st;
+  }
+  function idxOf(G, cat) { return marketOf(G, cat).p; }
+  function idxHist(G, cat) {
+    var st = marketOf(G, cat), hist = st.hist.slice(-12);
+    while (hist.length < 12) hist.unshift({ ym: (hist[0] ? hist[0].ym : st.ym) - 1, p: st.p });
+    return hist;
   }
 
   /* ---------------- 库存 ---------------- */
@@ -153549,7 +153702,7 @@ function meetOrdersCardHtml(){
     var store = null;
     for (var i = 0; i < STORES.length; i++) if (STORES[i].id === storeId) store = STORES[i];
     if (!store) return 0;
-    var base = g.p * store.mult * regionMult(G) * idxOf(G, g.cat);
+    var base = g.p * store.mult * regionMult(G) * idxOf(G, g.cat) * cpiFactor(G);
     if (stockLeft(G, storeId, g) <= 1) base *= 1.06;
     return Math.max(1, Math.round(base));
   }
@@ -153599,6 +153752,7 @@ function meetOrdersCardHtml(){
     var iid = "I" + seq + "-" + (hash32(g.sku + "|" + seq + "|" + fin(G.seed, 0)) % 1000);
     S.bag.unshift({
       iid: iid, sku: g.sku, qty: qty, buyP: unit, buyY: fin(G.year, 1), buyM: fin(G.month, 1),
+      buyIx: idxOf(G, g.cat), buyCpi: cpiFactor(G),
       uses: 0, cond: 100, disp: 0, worn: 0, src: store.n
     });
     logAdd(S, G, { t: "buy", sku: g.sku, qty: qty, amt: amt, note: "在" + store.n + "买的" });
@@ -153619,7 +153773,9 @@ function meetOrdersCardHtml(){
     else if (g.cat === "food") m = (am > fin(g.keep, 6) * 1.2) ? 0.02 : 0.85;
     else if (g.cat === "daily") m = Math.max(0.12, (g.use === "wear" ? 0.85 : 0.72) - fin(it.uses, 0) * 0.08 - ay * 0.1);
     else if (g.cat === "collect") m = 1 + Math.min(ay, 20) * 0.04 + (fin(g.rar, 3) - 3) * 0.03;
-    return Math.max(1, Math.round(it.buyP * m * idx * (fin(it.qty, 1))));
+    var curCpi = cpiFactor(G), bIx = fin(it.buyIx, 1), bCpi = fin(it.buyCpi, curCpi);
+    var relIx = idx / Math.max(0.05, bIx), relCpi = curCpi / Math.max(0.05, bCpi);
+    return Math.max(1, Math.round(it.buyP * m * relIx * relCpi * (fin(it.qty, 1))));
   }
   function unitVal(G, it) { return Math.max(1, Math.round(valOf(G, it) / Math.max(1, fin(it.qty, 1)))); }
   function sellOffer(G, it) {
@@ -153701,14 +153857,14 @@ function meetOrdersCardHtml(){
   }
 
   /* ---------------- 赠礼 ---------------- */
-  function incomeBar(n) { return 800 + fin(n && n.level, 0) * 2200; }
+  function incomeBar(G, n) { return (800 + fin(n && n.level, 0) * 2200) * cpiFactor(G); }
   function evalGift(G, n, it) {
     var g = SKU[it.sku];
     var rel = null; try { rel = root.getRel(n.id); } catch (e) { rel = { like: 0, trust: 30, known: 0, favor: 0 }; }
     var p = null; try { p = HX.persona.of(G, n); } catch (e) { p = null; }
     p = p || { warm: .5, pride: .5, thrift: .5, family: .5, guile: .5, principle: .5 };
     var val = valOf(G, it);
-    var ratio = val / Math.max(1, incomeBar(n));
+    var ratio = val / Math.max(1, incomeBar(G, n));
     var sc = 34 + fin(rel.known, 0) * 0.45 + fin(rel.like, 0) * 0.4 + fin(rel.favor, 0) * 3;
     var pref = 0;
     if (g.cat === "food" || g.cat === "tea") pref += p.family * 10 + p.warm * 6;
@@ -153719,12 +153875,12 @@ function meetOrdersCardHtml(){
     if (p.principle > .62 && ratio > 3) sc -= 26;
     else if (p.principle > .55 && ratio > 6) sc -= 34;
     if (ratio > 12) sc -= 18;
-    if (p.pride > .7 && val < incomeBar(n) * 0.12) sc -= 8;
+    if (p.pride > .7 && val < incomeBar(G, n) * 0.12) sc -= 8;
     sc += (hash32("gift|" + n.id + "|" + it.iid + "|" + ymOf(G)) % 13) - 6;
     var accept = sc >= 50;
     var why;
     if (accept) {
-      why = val >= incomeBar(n) * 0.8 ? "太客气了，收下记着这份情" : (g.cat === "food" || g.cat === "tea" ? "家里正好用得着" : "收下了，说你有心");
+      why = val >= incomeBar(G, n) * 0.8 ? "太客气了，收下记着这份情" : (g.cat === "food" || g.cat === "tea" ? "家里正好用得着" : "收下了，说你有心");
     } else {
       if (p.principle > .6 && ratio > 3) why = "这份礼重了，他推了回去，说照规矩来";
       else if (fin(rel.known, 0) < 12) why = "交情还浅，他没肯收";
@@ -153749,7 +153905,7 @@ function meetOrdersCardHtml(){
       if (it.qty <= 0) S.bag = S.bag.filter(function (x) { return x.iid !== iid; });
       try {
         var rel = root.getRel(n.id);
-        rel.like = clamp(fin(rel.like, 0) + 1 + (ev.val > incomeBar(n) ? 1 : 0), -100, 100);
+        rel.like = clamp(fin(rel.like, 0) + 1 + (ev.val > incomeBar(G, n) ? 1 : 0), -100, 100);
         rel.favor = fin(rel.favor, 0) + 1;
         rel.known = clamp(fin(rel.known, 0) + 2, 0, 100);
       } catch (eR) { }
@@ -153933,11 +154089,19 @@ function meetOrdersCardHtml(){
 
   function sparkline(G, cat) {
     var hist = idxHist(G, cat), w = 128, h2 = 30, pts = [];
-    var min = 1, max = 1;
+    var min = 1e9, max = -1e9;
     hist.forEach(function (x) { min = Math.min(min, x.p); max = Math.max(max, x.p); });
-    var rg = Math.max(0.02, max - min);
-    hist.forEach(function (x, i) { pts.push((i / (hist.length - 1) * (w - 4) + 2).toFixed(1) + "," + (h2 - 3 - (x.p - min) / rg * (h2 - 8)).toFixed(1)); });
-    return "<svg class='iy-spark' width='" + w + "' height='" + h2 + "' viewBox='0 0 " + w + " " + h2 + "'><polyline fill='none' stroke='#b3762a' stroke-width='1.6' points='" + pts.join(" ") + "'/></svg>";
+    if (!isFinite(min) || !isFinite(max)) { min = 0.98; max = 1.02; }
+    if (max - min < 0.02) { var mid = (max + min) / 2; min = mid - 0.01; max = mid + 0.01; }
+    var pad = (max - min) * 0.12; min -= pad; max += pad;
+    function yOf(v) { return h2 - 3 - (v - min) / (max - min) * (h2 - 8); }
+    hist.forEach(function (x, i) { pts.push((i / Math.max(1, hist.length - 1) * (w - 4) + 2).toFixed(1) + "," + yOf(x.p).toFixed(1)); });
+    var chg = hist.length && hist[0].p ? hist[hist.length - 1].p / hist[0].p - 1 : 0;
+    var col = chg >= 0 ? "#B03A2E" : "#2F6B52";
+    var y1 = (1 >= min && 1 <= max) ? yOf(1).toFixed(1) : "";
+    return "<svg class='iy-spark' width='" + w + "' height='" + h2 + "' viewBox='0 0 " + w + " " + h2 + "' role='img' aria-label='" + esc(CATN[cat] ? CATN[cat].n : cat) + "行情'>"
+      + (y1 ? "<line x1='2' y1='" + y1 + "' x2='" + (w - 2) + "' y2='" + y1 + "' stroke='#b8ab92' stroke-width='.8' stroke-dasharray='2 2'/>" : "")
+      + "<polyline fill='none' stroke='" + col + "' stroke-width='1.6' points='" + pts.join(" ") + "'/></svg>";
   }
 
   function phHtml(g) {
@@ -154077,9 +154241,12 @@ function meetOrdersCardHtml(){
   }
   function shopTab(G) {
     var h = "<div class='iy-sum'><span>在 <b>" + esc(regionName(G)) + "</b> 地面上的店</span><span>价格随当地行情与月份上下浮</span><span>货架每月补一次</span></div>";
-    h += "<div style='margin-top:6px;font-size:12px;color:#4E5A64'>行情线（近十二个月，按品类）</div>"
+    h += "<div style='margin-top:6px;font-size:12px;color:#4E5A64'>行情线（近十二个月，按品类；虚线为基准 100）</div>"
       + "<div class='iy-tabs' style='margin-top:4px'>" + CATS.map(function (c) {
-        return "<span class='iy-chip' style='cursor:default'>" + esc(c.n) + " " + sparkline(G, c.k) + "</span>";
+        var hh = idxHist(G, c.k), pc = hh.length && hh[0].p ? (hh[hh.length - 1].p / hh[0].p - 1) * 100 : 0;
+        return "<span class='iy-chip' style='cursor:default'>" + esc(c.n) + " " + sparkline(G, c.k)
+          + "<b style='font-size:10.5px;margin-left:2px;color:" + (pc >= 0 ? "#B03A2E" : "#2F6B52") + "'>"
+          + (pc >= 0 ? "+" : "") + pc.toFixed(1) + "%</b></span>";
       }).join("") + "</div>";
     STORES.forEach(function (st) {
       var goods = GOODS.filter(function (g) { return st.cats.indexOf(g.cat) >= 0; });
