@@ -4307,6 +4307,43 @@ button{font-family:inherit;}
 }
 .icon-btn:hover{background:rgba(255,255,255,.14); border-color:rgba(255,255,255,.24);}
 .topbar .pace-chip{height:30px; display:inline-flex; align-items:center; padding:0 10px; border-radius:8px; font-size:11.5px;}
+.topbar .hx-pace-top,.topbar .hx-pace-state{display:inline-flex!important;align-items:center;white-space:nowrap;cursor:pointer;}
+.topbar .hx-pace-top{color:#F3D9A4;border-color:rgba(243,217,164,.65);background:rgba(176,58,46,.35);font-weight:600;}
+.topbar .hx-pace-state.manual{color:#CFE6D6;border-color:rgba(207,230,214,.45);background:rgba(47,107,82,.28);font-weight:600;}
+.topbar .hx-pace-state.held{color:#E8C88A;}
+button.pace-chip.hx-pace-btn{font-family:inherit;border:1px solid rgba(232,200,138,.55);background:rgba(232,200,138,.14);color:#F3D9A4;display:inline-flex!important;align-items:center;}
+.hx-pace-banner{border:1px solid var(--line,#d8cfbb);border-radius:10px;padding:10px 12px;margin-bottom:12px;background:var(--paper-2,#f4efe4);max-width:100%;min-width:0;}
+.hx-pace-banner.is-manual{border-left:4px solid #2F6B52;background:rgba(47,107,82,.06);}
+.hx-pace-banner.is-auto{border-left:4px solid #B03A2E;background:rgba(176,58,46,.06);}
+.hx-pace-banner.is-held{border-left:4px solid #B88A2E;}
+.hx-pace-topline{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;min-width:0;}
+.hx-pace-badge{font-size:14px;color:var(--ink,#2b2620);}
+.hx-pace-pos{font-size:12px;opacity:.8;}
+.hx-pace-toggle{padding:3px 11px;font-size:12px;margin-left:auto;}
+.hx-pace-last{font-size:12px;margin-top:5px;color:var(--ink-2,#5a5248);overflow-wrap:anywhere;line-height:1.45;}
+.hx-pace-gears{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+.hx-pace-gbtn{border:1px solid var(--line,#d8cfbb);background:var(--paper,#faf6ee);color:var(--ink,#2b2620);border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer;white-space:nowrap;}
+.hx-pace-gbtn.on{background:#2b2620;color:#faf6ee;border-color:#2b2620;font-weight:600;}
+.hx-pace-dock{position:fixed;left:12px;bottom:12px;z-index:60;max-width:min(620px,calc(100vw - 24px));box-sizing:border-box;background:rgba(36,31,26,.94);color:#F6F0E4;border:1px solid rgba(243,217,164,.35);border-radius:12px;padding:8px 12px;box-shadow:0 6px 22px rgba(0,0,0,.22);font-size:12px;line-height:1.4;}
+.hx-pace-dock.is-manual{border-color:rgba(140,205,165,.55);}
+.hx-pace-dline{display:flex;align-items:center;flex-wrap:wrap;gap:5px 8px;min-width:0;}
+.hx-dock-dot{width:8px;height:8px;border-radius:50%;background:#7cc48f;flex:none;}
+.hx-pace-dock.is-auto .hx-dock-dot{background:#e07a5f;box-shadow:0 0 0 3px rgba(224,122,95,.2);}
+.hx-dock-title{font-size:12.5px;white-space:nowrap;}
+.hx-dock-pos{font-size:11.5px;opacity:.85;white-space:nowrap;}
+.hx-dock-btn{font-family:inherit;border:1px solid rgba(246,240,228,.35);background:transparent;color:#F6F0E4;border-radius:6px;padding:2px 9px;font-size:11.5px;cursor:pointer;white-space:nowrap;line-height:1.6;}
+.hx-dock-btn.primary{background:#B03A2E;border-color:#B03A2E;color:#fff;font-weight:600;}
+.hx-dock-sub{margin-top:3px;font-size:11px;opacity:.88;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;}
+.pace-row{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;}
+@media(max-width:640px){
+  .topbar .hx-pace-state{display:none!important;}
+  .hx-pace-dock{left:8px;bottom:8px;max-width:calc(100vw - 16px);padding:6px 9px;border-radius:10px;}
+  .hx-dock-title{font-size:12px;}
+  .hx-dock-sub{white-space:normal;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;}
+  .hx-pace-banner{padding:8px 9px;}
+  .hx-pace-gbtn{padding:3px 8px;font-size:11.5px;}
+  .hx-pace-toggle{margin-left:0;}
+}
 
 /* ---------- 主布局：左导航 / 中工作区 / 右栏 ---------- */
 @media (min-width:1040px){
@@ -14189,8 +14226,8 @@ function actionGate(a,ctx){
   }
   /* 3. requiredDepartment：要求进入某个部门 */
   if(a.requiredDepartment&&ctx.department!==a.requiredDepartment){
-    var deptName=(typeof deptTitleOf==="function")?deptTitleOf(ctx.department):ctx.department;
-    return {ok:false,blockedReason:"不在那拨人里 — "+(deptName||"该部门")+"名单上没有你"};
+    var deptLabel=(typeof deptName==="function")?deptName(ctx.department):ctx.department;
+    return {ok:false,blockedReason:"不在那拨人里 — "+(deptLabel||"该部门")+"名单上没有你"};
   }
   /* 4. requiredTrack：路线不对 */
   if(a.requiredTrack&&ctx.track!==a.requiredTrack){
@@ -14216,9 +14253,9 @@ function actionGate(a,ctx){
   /* 6. requiredAuthority：职权不够（正国级专用） */
   if(a.requiredAuthority){
     var pa=ctx.authority?ctx.authority[a.requiredAuthority.k]:undefined;
-    if(pa===undefined)return {ok:false,blockedReason:"还没轮到你这手 — "+authorityLabelOf(a.requiredAuthority.k)+"未授权"};
+    if(pa===undefined)return {ok:false,blockedReason:"还没轮到你这手 — "+topPowerName(a.requiredAuthority.k)+"未授权"};
     if(pa<(a.requiredAuthority.min||0)){
-      return {ok:false,blockedReason:"这盘子还转不动 — "+authorityLabelOf(a.requiredAuthority.k)+"需"+a.requiredAuthority.min+"以上"};
+      return {ok:false,blockedReason:"这盘子还转不动 — "+topPowerName(a.requiredAuthority.k)+"需"+a.requiredAuthority.min+"以上"};
     }
   }
   /* 7. availableMonths：政治日历 / 制度性时点 */
@@ -31975,7 +32012,7 @@ function debugCheckPacing(){
   var keepEv=SIM_EV_SEEN,keepArch=SIM_ARCH_SEEN,keepEcho=SIM_ECHO;
   var res={};
   try{
-    ["fine","month","year"].forEach(function(p){
+    ["fine","month","year","full"].forEach(function(p){
       SIM_EV_SEEN={};SIM_ARCH_SEEN={};SIM_ECHO={fired:0,recorded:0};
       PACE_AUTO.length=0;
       res[p]=simSandbox(function(){
@@ -32023,7 +32060,7 @@ function debugCheckPacing(){
             var s=0;(witnessList()||[]).forEach(function(w){s+=w.score||0;});
             return Math.round(s);
           })(),
-          shape:["pace","stopLeft","autoAns","paceHold"].filter(function(k){return !saveShapeCovered(k);}),
+          shape:["pace","stopLeft","autoAns","paceHold","paceLog","pacePlan","paceNote","budgetAuthYear"].filter(function(k){return !saveShapeCovered(k);}),
           /* 旧档不许被代答：抹掉这一栏再补一次，补出来的必须是「逐格」 */
           oldSave:(function(){var had=G.pace;delete G.pace;backfillSave();
             var v=G.pace;G.pace=had;return v;})(),
@@ -32035,7 +32072,7 @@ function debugCheckPacing(){
     SIM_EV_SEEN=keepEv;SIM_ARCH_SEEN=keepArch;SIM_ECHO=keepEcho;
     PACE_AUTO.length=0;
   }
-  var f=res.fine||0,m=res.month||0,y=res.year||0;
+  var f=res.fine||0,m=res.month||0,y=res.year||0,u=res.full||{};
   var html=simSandbox(function(){
     startGame("township",993702,"P06");
     var o={};
@@ -32045,6 +32082,7 @@ function debugCheckPacing(){
     try{o.yr=yearReportHtml({reports:["本年有 3 件事没有过问，按主责批办，逐件在近况。"],
       appr:60,decision:{action:"keep",rating:"称职"}});}catch(e){o.yr=""+e;}
     try{o.top=topbarHtml();o.topName=paceName();}catch(e){o.top=""+e;o.topName="";}
+    try{var _bk=G.pace;G.pace="fine";o.topFine=topbarHtml();o.bannerFine=paceBannerHtml();G.pace=_bk;}catch(eBF){o.topFine=""+eBF;o.bannerFine=""+eBF;}
     return o;
   })||{};
   /* 自动驾驶到底会用几格。这一条是玩家那句"根本不智能"的账：
@@ -32073,14 +32111,15 @@ function debugCheckPacing(){
     return {kinds:Object.keys(keys).length,slots:n,keys:Object.keys(keys)};
   })||{};
   var flags=[];
-  ["fine","month","year"].forEach(function(p){
+  ["fine","month","year","full"].forEach(function(p){
     var r=res[p]||{};
     if(r.stopped)flags.push(PACE_CN[p]+"档推演跑不满十二年");
     if(r.forced)flags.push(PACE_CN[p]+"档有流程走不通被跳过 "+r.forced+" 次");
     (r.flags||[]).forEach(function(x){flags.push(PACE_CN[p]+"档："+x);});
   });
   if((f.auto||0)!==0)flags.push("逐格档代答了 "+f.auto+" 件");
-  if((m.auto||0)!==0)flags.push("月结档代答了 "+m.auto+" 件（这一档只自动排时段，不代答事件）");
+  if((m.auto||0)!==0)flags.push("自动排程档代答了 "+m.auto+" 件（这一档只自动排时段，不代答事件）");
+  if((u.auto||0)<=0)flags.push("智能托管档十二年一件也没代答 —— 闸门没在动");
   if((y.auto||0)<=0)flags.push("授权档十二年一件也没代答 —— 闸门没在动");
   if((y.autoYears||0)<3)flags.push("授权档的代答只落在 "+(y.autoYears||0)+" 个年头里");
   /* 三档要在数字上分得开，但分不开的那一笔不在"上桌总张数"上。
@@ -32112,7 +32151,7 @@ function debugCheckPacing(){
      而月结档的 383 次里含 144 次月末摘要，一个月都没漏）。按日历数它自己。 */
   if((m.stops||0)<12*12)
     flags.push("月结档没按月停（十二年只停 "+(m.stops||0)+" 次，月末摘要该有 144 次）");
-  var bad=(y.bad||[]).concat(f.bad||[]).concat(m.bad||[]);
+  var bad=(y.bad||[]).concat(f.bad||[]).concat(m.bad||[]).concat(u.bad||[]);
   if(bad.length)flags.push("代答了不该代答的卡："+bad.map(function(a){return a.id;}).join("、"));
   /* 代答的口径必须不比玩家自己更"敢"：举报那本账是按谁记得你做过什么掷的，
      一旦秘书替你留下被人记住的那句话，默认档就会把一局提前十几年收掉 ——
@@ -32125,19 +32164,21 @@ function debugCheckPacing(){
   if((y.autoLines||0)<(y.auto||0))flags.push("代答 "+(y.auto||0)+" 件只留了 "+(y.autoLines||0)+" 行近况");
   var miss=[].concat((f.shape||[]),(m.shape||[]),(y.shape||[]));
   if(miss.length)flags.push("节奏字段没登记进补全表："+miss.join("、"));
-  if((y.oldSave||"")!=="fine")flags.push("旧档补出来的节奏是「"+(y.oldSave||"空")+"」，应是逐格");
-  if(PACE_CN[(y.newGame||"fine")]!=="月结")
-    flags.push("新开的一局默认落在「"+PACE_CN[y.newGame]+"」，默认档要把事件都摊开，应是月结");
+  if((y.oldSave||"")!=="fine")flags.push("旧档补出来的节奏是「"+(y.oldSave||"空")+"」，应是手动档 fine");
+  if((u.stopped)||(u.forced))flags.push("智能托管档推演中断");
+  if(y.newGame!=="fine"||PACE_CN[y.newGame]!=="手动")
+    flags.push("新开的一局默认落在「"+(PACE_CN[y.newGame]||y.newGame)+"」，默认应是手动且不会自动推进");
   if(!/提前结束本月/.test(html.ask||""))flags.push("月末卡正文不对");
   if(!/本月自动排完/.test(html.done||""))flags.push("月末摘要卡不对");
   if(!/没有过问/.test(html.yr||""))flags.push("年报里读不到未过问那一笔");
   if(!/节奏·/.test(html.top||""))flags.push("顶栏没有节奏牌");
-  ["ask","done","yr","top"].forEach(function(k){
+  if(!/手动，不会自动推进/.test((html.topFine||"")+(html.bannerFine||"")))flags.push("手动档顶栏或主屏没写明「手动，不会自动推进」");
+  ["ask","done","yr","top","topFine","bannerFine"].forEach(function(k){
     if(/undefined|NaN/.test(html[k]||""))flags.push("节奏相关屏漏出未定义值："+k);
   });
   /* 三档在卡上必须点得到、各带自己那一句，且当前那一档要标出来 ——
      只有两个字的档名并排摆着，玩家读不出换档换来什么。 */
-  ["fine","month","year"].forEach(function(k){
+  ["fine","month","year","full"].forEach(function(k){
     if(!new RegExp(PACE_CN[k]).test(html.ask||""))flags.push("月末卡上少了「"+PACE_CN[k]+"」那一档");
     if(!new RegExp(PACE_SUB[k]).test(html.ask||""))flags.push("「"+PACE_CN[k]+"」那一格没带自己那一句");
   });
@@ -34276,7 +34317,7 @@ function startGame(originKey,seedInput,homeKey,placeSel,traitKey,secKey,bgOpts,d
        默认档该把写好的事都摊在你面前，嫌点得多的玩家自己换到授权那一格。
        旧档一律补「逐格」（见 SAVE_DEFAULTS）：人家正在一格格自己点，
        读个档就把剩下的事交给系统批了，那是替玩家做他没做过的决定。 */
-    pace:"month", stopLeft:PACE_BUDGET, autoAns:0, paceHold:false,
+    pace:"fine", stopLeft:PACE_BUDGET, autoAns:0, paceHold:false, paceLog:[], pacePlan:null, paceNote:"", budgetAuthYear:0,
     /* 项目领域累计账：供"做过某类项目"这类履历条件判定（G.projects 会被年度清理） */
     projLog:{},
     /* 到任那一刻的家底（0.38.0）：离任评价里"任期前后"只认这一页，不拿今天的数倒推 */
@@ -34957,80 +34998,130 @@ function pickEvent(may,r){
      授权 —— 常规事秘书按你的主责代批，一年只打断你 PACE_BUDGET 次。
    旧名字「细过／过月／过年」已换：过月、过年听着像同一种事分了两个说法，
    实际差别（谁点时段、谁答事件卡）一个字没读出来。 */
-var PACE_BUDGET=4;    /* 授权档一年里最多为常规事打断几次；paceMustAsk 那几类不占这个数 */
-var PACE_MS=110;      /* 自动推进一拍隔多久：看得见月份在走，也不闪人 */
-var PACE_CN={fine:"逐格",month:"月结",year:"授权"};
-/* 每一档自己的那一句：三格按钮同屏摆着，各说各的，不点上去也知差在哪。 */
-var PACE_SUB={fine:"每格自己点",month:"白天自动排",year:"要事的才停"};
-var PACE_ORDER=["fine","month","year"];
-function paceKey(){return (G&&PACE_CN[G.pace])?G.pace:"fine";}
+var PACE_BUDGET=4;    /* 秘书代答与智能托管一年里最多为常规事打断几次；要紧的卡不占这个数 */
+var PACE_MS=150;      /* 自动推进一拍间隔：看得见月份在走，回执读得过来 */
+var PACE_CN={fine:"手动",month:"自动排程",year:"秘书代答",full:"智能托管"};
+var PACE_SUB={fine:"不会自动推进",month:"排白天·事件全停",year:"代答常规·要事停",full:"排程代答·大事仍停"};
+var PACE_ORDER=["fine","month","year","full"];
+function paceKey(){return (G&&Object.prototype.hasOwnProperty.call(PACE_CN,G.pace))?G.pace:"fine";}
 function paceName(){return PACE_CN[paceKey()];}
-function paceAuto(){return paceKey()==="year";}   /* 只有授权这一档会代你答事件 */
+function paceAuto(){return paceKey()==="year"||paceKey()==="full";}
+function paceSched(){return paceKey()==="month"||paceKey()==="full";}
 function paceHint(k){
-  return k==="fine"?"十二段自己排，每件事都过你的手"
-    :k==="month"?"白天自动排满，月末停一次给你看；事件卡仍是一张张过手"
-    :"常规事按你的主责批掉，一年至多打断你 "+PACE_BUDGET+" 次；要紧的一件不落";
+  return k==="fine"?"手动模式：十二段自己排、每张事件卡自己答，不会自动推进":
+    k==="month"?"自动排程：只自动排白天公务，晚上休息；事件卡全部停下等你答，月末停一次给你看摘要":
+    k==="year"?"秘书代答：时段仍由你排；常规事件按主责与稳妥口径代答，一年为常规事打断至多 "+PACE_BUDGET+" 次；重大或不可逆事项必停":
+    "智能托管：自动排程、按主责与目标智能代答、处理月末摘要与仪式年报等可直接办理的屏；预算无预先授权、选举人事与重大不可逆事项仍停并写明原因";
 }
 function setPace(k){
-  if(!G||!PACE_CN[k])return;
+  if(!G||!Object.prototype.hasOwnProperty.call(PACE_CN,k))return;
+  var prev=paceKey();
   G.pace=k;
-  /* 换到授权才发预算：今年剩下的月份按新节奏走，去年已经过完的不追溯。 */
-  if(k==="year")G.stopLeft=PACE_BUDGET;
+  if(k==="year"||k==="full")G.stopLeft=PACE_BUDGET;
+  if(k==="fine"){G.paceHold=false;G.pacePlan=null;if(_paceTimer){clearTimeout(_paceTimer);_paceTimer=0;}}
+  else if(prev!==k){G.paceNote=k==="year"?"秘书已就位：你排时段，常规事件按主责代答":"已切到「"+PACE_CN[k]+"」档位";}
   save();render();
 }
 function cyclePace(){
   setPace(PACE_ORDER[(PACE_ORDER.indexOf(paceKey())+1)%PACE_ORDER.length]);
 }
-/* 这几类一次也不代答：会把你带进另一屏的、会动家里人的、要当场使手段的、
-   清算线本身的、回你自己那本议题账的，以及上桌那一处自己声明"这一张必须他答"的。
-   它们不受预算节制，永远打断 —— 预算只管日常那一堆，不管改换门庭的那几格。
-   「这一格里藏着一格会留案底」从前也算这一类，现在不算：那是"哪一格不能挑"的问题，
-   不是"这张卡该不该给你看"的问题，pacePick 那一头本来就不碰带案底的一格。
-   实测十二年：去掉这一条，代答从 4 件涨到 49 件，举报 11 次（玩家自己答是 12 次）、
-   知情人分量 7（持平）—— 更敢是没有了，安静是真安静了。
-   一张卡若每一格都留案底、都带你去别处，pacePick 挑不出一格干净的，仍旧交回你手上。 */
 function paceMustAsk(ev){
   if(!ev||!ev.choices||!ev.choices.length)return true;
-  /* 上桌的那一处自己声明"这一张必须他答"（顶层危机那一类）：
-     判据不在选项字段上，在那件事的分量上 —— 给它一个明说的口子。 */
   if(ev._paceMust)return true;
-  /* 连载的每一段都是"你自己那件事的下文"：代答等于替你把线收掉 */
   if(ev.mustAsk)return true;
   var id=String(ev.id||"");
   if(typeof PURGE_ID==="string"&&PURGE_ID&&id.indexOf(PURGE_ID)===0)return true;
   for(var i=0;i<ev.choices.length;i++){
-    var c=ev.choices[i];
+    var c=ev.choices[i]||{};
     if(c.to)return true;
     if(c.court!==undefined||c.wed||c.kid||c.recall||c.mkBond||c.owed)return true;
-    /* 反制、威胁、删材料那一类：选项后面是一段代码，不是一格数字。
-       代答一段别人写死的赌局，等于替玩家下决心 —— 这种卡一律上桌。 */
     if(c.runKey||typeof c.run==="function")return true;
-    /* 回告自己定下来的决议：那是你自己批出去的事，怎么答必须你答。 */
     if(c.ledger)return true;
   }
   return false;
 }
-/* 上桌的那一处替这张卡声明"必须他答"：伏笔当年怎么埋的、如今怎么爆的，
-   顶层那条线怎么走，回告自己批出去的那件事 —— 分量不在选项字段上，在那件事本身。
-   这类卡一年碰不上几张，一次也不该代答。 */
 function paceMust(ev){if(ev)ev._paceMust=1;return ev;}
 function fxMid(v){return Array.isArray(v)?(v[0]+v[1])/2:v;}
-/* 代答先按主责方向取涨得最多的一案，其次看它伤不伤身。
-   一张卡若没有一格碰得到主责（或者碰得到的那一格反倒亏），过去是直接停下来问你 ——
-   实测这样白打断 474 次（占全部上桌的卡近四分之一）：秘书把一张与你这摊毫无关系、
-   数字又都往下走的卡压回你桌上，恰恰是最没道理的一种打断。
-   改法：主责那一档挑不着，就退到通用口径 —— 不伤身、不得罪人、账面不亏的那一格。
-   真挑不出一格"干净的"（每一格都留案底或者标了危险），才把这张卡交回你手上。 */
+
+/* 硬底线与不可点性：代答与智能托管共用的底线筛子。
+   不碰 to、任何留案底的 fact、runKey/run、家事婚育往来债、ledger、危险、
+   消耗页子/把握条件、被 choiceGates 锁住的、没打听全的 intelOnly、以及空结算项。 */
+function paceChoiceBlocked(c,gateBlocked){
+  if(!c)return true;
+  if(c.to||c.fact||c.runKey||typeof c.run==="function")return true;
+  if(c.court!==undefined||c.wed||c.kid||c.recall||c.mkBond||c.owed)return true;
+  if(c.ledger||c.danger||c.cls==="danger"||c.hold||c.knows||c.gate||c.spend||c.intelOnly)return true;
+  if(gateBlocked)return true;
+  if(!c.fx||typeof c.fx!=="object"||!Object.keys(c.fx).length)return true;
+  return false;
+}
+function paceGates(ev){try{return choiceGates(ev)||[];}catch(e){return [];} }
+var _paceLastWhy="";
+function paceSmartPick(ev,gates){
+  var f=(typeof focusOf==="function")?(focusOf()||[]):[];
+  var pk=G.playStyle||"";
+  var health=fin(G.stats&&G.stats.health,80),energy=fin(G.energy,50);
+  var sus=fin(G.stats&&G.stats.suspicion,0)+fin(G.hidden&&G.hidden.suspicion,0);
+  var disc=fin(G.stats&&G.stats.discipline,0)+fin(G.hidden&&G.hidden.discipline,0);
+  var W=null;try{if(window.HX&&HX.wealth&&HX.wealth.ensure)W=HX.wealth.ensure(G);}catch(eW){}
+  var liquid=W?fin(W.demand,0)+fin(W.cash,0):fin(G.wealth,0);
+  var best=-1,bv=-1e9,whyBest="";
+  ev.choices.forEach(function(c,i){
+    if(paceChoiceBlocked(c,!!gates[i]))return;
+    var fx=c.fx||{},score=0,riskAdd=0,moneyD=0,focusHit=0,relGain=0,famGain=0,riskAvoid=0;
+    var hd=fx.health!==undefined?fxMid(fx.health):0;
+    var ed=fx.energy!==undefined?fxMid(fx.energy):0;
+    /* 健康与精力硬下限：身体差时绝不代挑伤身或重耗精力的一格 */
+    if(health<42&&hd<0)return;
+    if(energy<22&&ed<-1)return;
+    Object.keys(fx).forEach(function(k){
+      var mid=fxMid(fx[k]);
+      if(isNegKey(k)){
+        score-=mid*2.6;
+        if(k==="suspicion"||k==="audit"||k==="discipline"){riskAdd+=mid;if(mid<0)riskAvoid+=-mid;}
+      }else if(k==="money"||k==="cash"||k==="fund"){
+        moneyD+=mid;score+=mid*0.0015;
+      }else if(k==="health"){
+        score+=mid*((health<50)?3.5:1.0);
+      }else if(k==="energy"){
+        score+=mid*0.35;
+      }else if(k==="bond"||k==="family"){
+        famGain+=mid;score+=mid*0.9;
+      }else{
+        score+=mid*0.45;
+      }
+      if(f.indexOf(k)>=0){score+=mid*2.1;focusHit+=mid;}
+      if(k==="trust"||k==="peers"||k==="popularity")relGain+=mid;
+    });
+    if(famGain<0)score+=famGain*1.2;
+    /* 长期目标 / 做事路子 */
+    if(pk==="doer")score+=fin(fx.achievement,0)*0.7+fin(fx.competence,0)*0.4;
+    else if(pk==="coord")score+=fin(fx.trust,0)*0.6+fin(fx.peers,0)*0.5;
+    else score+=fin(fx.competence,0)*0.25+fin(fx.trust,0)*0.2;
+    /* 财政护栏：手头紧时不挑大额掏钱的格 */
+    if(liquid<40000&&moneyD<0)score+=moneyD*0.004;
+    /* 审计与嫌疑风险护栏：已经被人盯着时，风险代价翻倍 */
+    if(sus>45||disc>35)score-=Math.max(0,riskAdd)*3;
+    var w=[];
+    if(focusHit>0)w.push("贴合主责"+(f[0]&&typeof statName==="function"?statName(f[0]):"政绩"));
+    if(relGain>0)w.push("顺带补益同僚与上下级关系");
+    if(health<55&&hd>0)w.push("优先守住健康下限");
+    if(energy<35&&ed>0)w.push("补回精力");
+    if(riskAvoid>0)w.push("压住嫌疑与审计关注");
+    if(moneyD>0)w.push("账面不吃亏");
+    score-=0; /* 分数口径固定，便于复盘 */
+    if(score>bv){bv=score;best=i;whyBest=w.slice(0,2).join("，")||"按稳妥口径挑干净格";}
+  });
+  _paceLastWhy=whyBest;
+  return (best>=0&&bv>-0.8)?best:-1;
+}
 function pacePick(ev){
+  var gates=paceGates(ev);
+  if(paceKey()==="full")return paceSmartPick(ev,gates);
   var f=(typeof focusOf==="function")?focusOf():null;
   var best=-1,bv=-1e9,safe=-1,sv=-1e9;
   ev.choices.forEach(function(c,i){
-    /* 代答只挑"不留案底、不标危险、不使手段、不赖自己那本账"的那一格。
-       整张卡要不要上桌由 paceMustAsk 判，判得比这里宽；这一条是代答最后的底线 ——
-       落到该代答的卡上，也绝不能因为那一格数字好看就替你去签字：
-       实测食堂台账那一张，第三格"只当没看见"的数字最漂亮、还带一条 social 伏笔，
-       纯按数字挑就会替玩家把这条雷埋下去，那是这套闸门最不能犯的错。 */
-    if(c.to||c.fact||c.runKey||c.ledger||c.hold||c.knows||c.gate||c.spend||c.cls==="danger")return;
+    if(paceChoiceBlocked(c,!!gates[i]))return;
     var fx=c.fx||{},hit=0,v=0,harm=0,all=0;
     Object.keys(fx).forEach(function(k){
       var mid=fxMid(fx[k]);
@@ -35048,31 +35139,54 @@ function pacePick(ev){
     if(hit&&v-harm*0.6>bv){bv=v-harm*0.6;best=i;}
     if(all-harm*0.5>sv){sv=all-harm*0.5;safe=i;}
   });
+  _paceLastWhy="按主责与稳妥口径批办";
   if(best>=0&&bv>0)return best;
   return (safe>=0&&sv>0)?safe:-1;
 }
-/* 代答过的每一件事都在近况留一行，写明是按哪一头批的。
-   不写方针就变成"系统替你选了"，写了才是"你不在，秘书按你的口径办的"。 */
+
+function paceSnapObj(){
+  var f=(typeof focusOf==="function")?(focusOf()||[]):[];
+  var mk=f[0]||"achievement";
+  var W=null;try{if(window.HX&&HX.wealth&&HX.wealth.ensure)W=HX.wealth.ensure(G);}catch(e){}
+  return {
+    en:Math.round(fin(G.energy,0)),
+    hp:Math.round(fin(G.stats&&G.stats.health,80)),
+    mk:mk,
+    mv:Math.round(fin(G.stats&&G.stats[mk],0)),
+    liq:Math.round(W?(fin(W.demand,0)+fin(W.cash,0)):0)
+  };
+}
+function paceSnapText(o){
+  var lab=(typeof statName==="function"&&statName(o.mk))?statName(o.mk):"主责";
+  return "精力 "+o.en+" · 健康 "+o.hp+" · "+lab+" "+o.mv+" · 可用资金 "+o.liq;
+}
+function paceRecord(text,why,beforeText,afterText,alsoPush){
+  if(!G)return;
+  var L=Array.isArray(G.paceLog)?G.paceLog:(G.paceLog=[]);
+  L.unshift({y:fin(G.year,1),m:fin(G.month,1),s:(G.sched?fin(G.sched.cur,0):0),t:String(text||""),w:String(why||""),b:String(beforeText||""),a:String(afterText||"")});
+  if(L.length>40)L.length=40;
+  G.paceNote=String(text||"");
+  if(alsoPush){try{pushLog("自动回执 · "+text+"（"+(why||"按局面取舍")+"）｜"+beforeText+" → "+afterText,"auto");}catch(e){}}
+}
+function paceStop(what,why){
+  if(!G)return;
+  var msg="停下 · "+what+"："+why;
+  if(G.paceNote!==msg){
+    G.paceNote=msg;
+    var L=Array.isArray(G.paceLog)?G.paceLog:(G.paceLog=[]);
+    L.unshift({y:fin(G.year,1),m:fin(G.month,1),s:(G.sched?fin(G.sched.cur,0):0),t:what,w:why,b:"",a:"已停下，等你本人处理"});
+    if(L.length>40)L.length=40;
+  }
+}
 function paceTrace(ev,ci){
   var f=focusOf()||[];
   var lab=(typeof statName==="function"&&statName(f[0]))?statName(f[0]):"主责";
   G.autoAns++;
-  /* 代答的事也是一件演过的事：不记进模拟那本账，
-     事件池覆盖率会因为"没上桌"而假报一堆从没演过的条目。 */
   if(typeof simNoteEvent==="function")simNoteEvent(ev);
-  pushLog("代办 · "+fillNames(ev.title)+"｜按"+lab+"批："+fillNames(ev.choices[ci].t),"auto");
+  pushLog("代办 · "+fillNames(ev.title)+"｜按"+lab+"批："+fillNames(ev.choices[ci].t)+(paceKey()==="full"&&_paceLastWhy?("（"+_paceLastWhy+"）"):""),"auto");
 }
-/* 代答一件：把这张卡临时按上桌的位置推进队列，再走 choose() 本身 ——
-   与玩家亲手点下去是同一段代码，结算、伏笔、关系、回声、行为账、台账、
-   以及结算后该走的那格时钟，一条都不会漏。
-   另写一份结算迟早与真结算分叉，那才是这里最贵的错。 */
-function paceAnswer(ev){
-  var ci=pacePick(ev);
-  if(ci<0)return false;
+function paceLogAuto(ev,ci){
   var c=ev.choices[ci];
-  /* 记下这张卡在代答那一刻的硬底线三项（整卡口径，不只是被选中那一格）：
-     自检台读的就是这三项 —— 日后谁改了 paceMustAsk 或挪了闸门那一句，
-     这里会立刻出现一条"代答过带雷的卡"。 */
   PACE_AUTO.push({id:String(ev.id||""),year:G.year,month:G.month,ci:ci,
     must:ev._paceMust?1:0,
     to:ev.choices.some(function(x){return !!x.to;})?1:0,
@@ -35080,46 +35194,86 @@ function paceAnswer(ev){
     fam:ev.choices.some(function(x){return x.court!==undefined||x.wed||x.kid||x.recall||x.mkBond||x.owed;})?1:0,
     run:ev.choices.some(function(x){return !!x.runKey||typeof x.run==="function";})?1:0,
     ledger:ev.choices.some(function(x){return !!x.ledger;})?1:0,
-    pickTo:c.to?1:0,pickFact:c.fact?1:0,pickDanger:c.cls==="danger"?1:0,
+    pickTo:c.to?1:0,pickFact:c.fact?1:0,pickDanger:(c.cls==="danger"||c.danger)?1:0,
     fx:Object.keys(c.fx||{}).length});
+}
+function paceAnswer(ev){
+  var ci=pacePick(ev);
+  if(ci<0)return false;
+  var before=paceSnapText(paceSnapObj());
+  paceLogAuto(ev,ci);
   G.queue.unshift({event:ev});
   choose(ci);
-  if(G)paceTrace(ev,ci);
+  if(G){
+    paceTrace(ev,ci);
+    paceRecord("代答「"+fillNames(ev.title)+"」选「"+fillNames(ev.choices[ci].t)+"」",_paceLastWhy,before,paceSnapText(paceSnapObj()),false);
+  }
   return true;
 }
-/* 这一件要不要打断你："ask"＝上桌，"auto"＝已按你的主责批完。 */
-function paceGate(ev){
-  if(!paceAuto()||!ev||G.ended)return "ask";
-  if(paceMustAsk(ev))return "ask";
-  if(G.stopLeft>0){G.stopLeft--;return "ask";}
-  return paceAnswer(ev)?"auto":"ask";
+/* 对已经躺在队列队首的事件卡代答：直接 choose，不再往队列塞第二张 */
+function paceAnswerHead(){
+  var head=G.queue&&G.queue[0];
+  var ev=head&&head.event;
+  if(!ev||paceMustAsk(ev))return false;
+  var ci=pacePick(ev);
+  if(ci<0)return false;
+  var before=paceSnapText(paceSnapObj());
+  paceLogAuto(ev,ci);
+  choose(ci);
+  if(G){
+    paceTrace(ev,ci);
+    paceRecord("代答已上桌的「"+fillNames(ev.title)+"」选「"+fillNames(ev.choices[ci].t)+"」",_paceLastWhy,before,paceSnapText(paceSnapObj()),false);
+  }
+  return true;
 }
-var PACE_AUTO=[];           /* 这一局代答过哪些事，自检台读它核对硬底线 */
+function paceGate(ev){
+  if(!paceAuto()||!ev||G.ended||paceHeld())return "ask";
+  if(paceMustAsk(ev)){G.paceNote="停下 · 这张卡涉及不可逆或家事/手段事项，必须你本人答";return "ask";}
+  if(G.stopLeft>0){G.stopLeft--;return "ask";}
+  var ok=paceAnswer(ev);
+  if(!ok){G.paceNote="停下 · 这张卡找不到不碰底线又能安全落笔的一格，交回你手上";}
+  return ok?"auto":"ask";
+}
+var PACE_AUTO=[];
 var _paceTimer=0;
 function paceHeld(){return !!(G&&G.paceHold);}
-/* 停下来不是换档。从前要按住自动推进，只能把三档轮一圈退回「逐格」，
-   回头想再看下去还得重挑一档 —— 停与走该是自己的一颗牌。 */
 function paceHoldToggle(){
   if(!G||G.ended)return;
   G.paceHold=!G.paceHold;
+  if(G.paceHold){G.paceNote="已手动暂停自动推进";if(_paceTimer){clearTimeout(_paceTimer);_paceTimer=0;}}
+  else if(paceKey()==="fine"){G.pace="month";}
   save();render();
 }
 function paceArm(){
   if(_paceTimer)clearTimeout(_paceTimer);
   _paceTimer=0;
   if(!G||G.ended||paceKey()==="fine"||paceHeld())return;
-  if(location.hash!=="#/game")return;
+  if(typeof location==="undefined"||location.hash!=="#/game")return;
   _paceTimer=setTimeout(paceStep,PACE_MS);
 }
-/* 授权档自己排这一格。从前这里只认两格：白天「处理日常」、晚上「直接休息」，
-   getAvailableActions 摊出来的六十多格（议题催办、项目推进、制度性议程、错过补救）
-   一格都不参与 —— 玩家看到的是"放手让它走 = 什么都不办"。
-   现在从此刻真点得动的格子里挑：走的是代答事件同一把尺（主责涨幅减伤身惩罚），
-   门也走同一道（canDo），不另起第二套判法。
-   排在近旁的那几格轮流点：只挑分数最高的一格，一个月十二段就全压在同一件事上。 */
+
+function paceActionFx(a){
+  var fx=(a&&(a.fx||a.view&&a.view.fx))||{},v=0;
+  var f=(typeof focusOf==="function")?(focusOf()||[]):[];
+  f.forEach(function(k){if(fx[k]!==undefined)v+=fxMid(fx[k])*2.2;});
+  Object.keys(fx).forEach(function(k){
+    var m=fxMid(fx[k]);
+    if(isNegKey(k))v-=m*2.6;
+    else if(k==="health")v+=m*((G.stats&&G.stats.health<55)?3:1);
+    else if(f.indexOf(k)<0)v+=m*0.4;
+  });
+  return v;
+}
 function paceSlotPick(){
-  /* 这一条不打分：连着把身体办垮是玩家自己会犯的错，不该由秘书替他连犯。 */
-  if(curPart()===2&&(G.energy<40||(G.stats&&G.stats.health<45)))return "rest";
+  if(!G||!G.sched)return null;
+  var smart=(paceKey()==="full");
+  if(!smart){
+    if(curPart()===2&&(G.energy<40||(G.stats&&G.stats.health<45)))return "rest";
+    if(paceKey()==="month"&&curTimeType()==="night"){
+      var ar=(typeof findAction==="function")?findAction("rest"):null;
+      if(ar&&canDo(ar))return "rest";
+    }
+  }
   if(typeof getAvailableActions!=="function")return null;
   var av=null;
   try{av=getAvailableActions();}catch(e){return null;}
@@ -35127,89 +35281,228 @@ function paceSlotPick(){
   var cand=[],i;
   for(i=0;i<list.length;i++){
     var a=list[i]&&list[i].act;
-    /* 要点开选人屏的那些不排：一开屏自动推进就断在半路，看着像又卡住了。 */
     if(!a||a.open)continue;
     if(!canDo(a))continue;
     var fx=a.fx||{},v=0,harm=0;
-    (f||[]).forEach(function(k){
-      if(fx[k]===undefined)return;
-      v+=fxMid(fx[k]);
-    });
+    (f||[]).forEach(function(k){if(fx[k]!==undefined)v+=fxMid(fx[k]);});
     ["health","suspicion","discipline","audit"].forEach(function(k){
       if(fx[k]===undefined)return;
       var m=fxMid(fx[k]);
       harm+=isNegKey(k)?(m>0?m:0):(m<0?-m:0);
     });
-    cand.push({k:a.key,s:v-harm*0.6});
+    var cost=(typeof actCostOf==="function")?fin(actCostOf(a),0):0;
+    v-=cost*0.05;
+    if(smart){
+      var hp=fin(G.stats&&G.stats.health,80),en=fin(G.energy,50);
+      if(hp<42&&fx.health!==undefined&&fxMid(fx.health)<0)continue;
+      if(en<14&&a.key!=="rest"&&a.key!=="nap")continue;
+      v=paceActionFx(a)-cost*0.35;
+      if(hp<55&&fx.health!==undefined)v+=fxMid(fx.health)*1.5;
+      var W=null;try{if(window.HX&&HX.wealth)W=HX.wealth.ensure(G);}catch(eW){}
+      var liq=W?fin(W.demand,0)+fin(W.cash,0):0;
+      if(liq<20000){
+        Object.keys(fx).forEach(function(k){if((k==="money"||k==="cash")&&fxMid(fx[k])<0)v+=fxMid(fx[k])*0.003;});
+      }
+    }
+    var sv=v-harm*0.6;if(!isFinite(sv))sv=0;
+    cand.push({k:a.key,s:sv,rel:fin(fx.trust,0)+fin(fx.peers,0)+fin(fx.popularity,0),duty:(function(){var z=0;f.forEach(function(k){if(fx[k]!==undefined)z+=fxMid(fx[k]);});return z;})(),act:a});
   }
   if(!cand.length)return null;
-  var top=-1e9;
-  cand.forEach(function(c){if(c.s>top)top=c.s;});
-  var near=cand.filter(function(c){return c.s>=top-2;});
-  return near[G.sched.cur%near.length].k;
+  if(!smart){
+    var top=-1e9;
+    cand.forEach(function(c){if(c.s>top)top=c.s;});
+    var near=cand.filter(function(c){return c.s>=top-2;});
+    return near[((fin(G.sched.cur,0)%near.length)+near.length)%near.length].k;
+  }
+  /* 智能托管：健康/精力护栏优先 → 多步连续计划（先补关系再推主责）→ 局面变化重排 */
+  var hpNow=fin(G.stats&&G.stats.health,80),enNow=fin(G.energy,50);
+  var W2=null;try{if(window.HX&&HX.wealth)W2=HX.wealth.ensure(G);}catch(eW2){}
+  var liqNow=W2?fin(W2.demand,0)+fin(W2.cash,0):0;
+  var sig=[G.rank,f.join(","),hpNow<45?"lohp":"okhp",enNow<28?"loen":"oken",liqNow<20000?"locash":"okcash"].join("|");
+  var byKey={};cand.forEach(function(c){byKey[c.k]=c;});
+  var plan=G.pacePlan;
+  if(plan&&Array.isArray(plan.steps)&&plan.steps.length&&plan.sig===sig){
+    var pk=plan.steps[0],pc=byKey[pk];
+    if(pc){
+      plan.steps.shift();
+      plan.stepNo=fin(plan.stepNo,1)+1;
+      G.paceNote="计划进行中："+(plan.goal||"多步安排")+"（第 "+fin(plan.stepNo,2)+" 步）";
+      return pk;
+    }
+    G.pacePlan=null;
+  }else if(plan&&plan.sig!==sig){
+    G.pacePlan=null;
+  }
+  if(hpNow<38||enNow<14){
+    if(byKey.rest)return "rest";
+  }
+  var candsSorted=cand.slice().sort(function(a,b){return b.s-a.s;});
+  var bestAll=candsSorted[0];
+  var trustNow=fin(G.stats&&G.stats.trust,50),peersNow=fin(G.stats&&G.stats.peers,50);
+  var relC=null,dutyC=null;
+  if(trustNow<54||peersNow<52){
+    for(i=0;i<candsSorted.length;i++){
+      var cc=candsSorted[i];
+      if(!relC&&cc.rel>=4&&cc.rel>cc.duty*0.5)relC=cc;
+      if(!dutyC&&cc.duty>2&&cc!==relC)dutyC=cc;
+    }
+    if(relC&&dutyC){
+      G.pacePlan={goal:"先补关系信任，再推主责硬事",sig:sig,steps:[dutyC.k],stepNo:2};
+      G.paceNote="制定两步计划：先办「"+(relC.act.name||relC.k)+"」补关系，再办「"+(dutyC.act.name||dutyC.k)+"」推主责";
+      return relC.k;
+    }
+  }
+  G.pacePlan={goal:"按当前主责与护栏连续推进",sig:sig,steps:[],stepNo:1};
+  var top2=candsSorted.filter(function(c){return c.s>=bestAll.s-3;});
+  if(!top2.length||!(bestAll.s>-1e12))return bestAll.k;
+  return top2[((fin(G.sched.cur,0)%top2.length)+top2.length)%top2.length].k;
 }
-/* 授权档把队列里"看一眼就完"的卡自己清掉：提示、纪要、人物反馈、任命仪式、
-   年报、分管方向、三步剧本、月末摘要。走的是它们各自的关闭函数，与玩家亲手点
-   同一段代码。事件卡不归这里 —— 它上不上桌由 paceGate 判，paceMustAsk 那类留给人。 */
+
+function paceBudgetPreauthToggle(){
+  if(!G)return;
+  G.budgetAuthYear=(G.budgetAuthYear===G.year)?0:G.year;
+  save();render();
+}
+function paceBudgetTryAuto(){
+  var isB=!!(G.pendingBudget||G.screen==="budget");
+  if(!isB)return "none";
+  if(paceKey()!=="full"){
+    if(G.screen!=="budget"&&G.pendingBudget)openBudget();
+    paceStop("年度财政预算","钱往哪几科分由你本人定；办完点「提交本年度预算」或「稍后再编」后再切档");
+    return "wait";
+  }
+  if(G.budgetAuthYear!==G.year){
+    if(G.screen!=="budget"&&G.pendingBudget)openBudget();
+    paceStop("年度财政预算","未获预先授权；可在预算屏点「授权本年自动预算」后再让智能托管提交");
+    return "wait";
+  }
+  var before=paceSnapText(paceSnapObj());
+  if(!G.budget)G.budget=initBudget();
+  simBudgetFill();
+  if(budgetUsed()<G.budget.total){
+    paceStop("年度财政预算","科目上限装不下全部盘子、有预备费需你定夺，不替你触发额外确认");
+    return "wait";
+  }
+  confirmBudget();
+  if(G.budget&&G.budget.applied){
+    if(G.screen==="budget")closeBudget();
+    paceRecord("提交本年度财政预算","你已点选预先授权本年预算，按科目均摊方案落笔",before,paceSnapText(paceSnapObj()),true);
+    return "done";
+  }
+  paceStop("年度财政预算","预算尚未落笔，停下等你核对");
+  return "wait";
+}
+
 function paceAutoHead(){
   var h=G.queue&&G.queue[0];
   if(!h)return false;
-  if(h.endMonthConfirm){confirmEndMonth(true);return true;}
-  if(h.ceremony){closeCeremony();return true;}
-  if(h.pickTrack){
-    var ps=G.pickState;
-    var k=ps?autoPickTrack(ps.target):null;
-    if(k){applyTrackPick(k);}else{G.queue.shift();G.pickState=null;}
+  var b=paceSnapText(paceSnapObj());
+  if(h.endMonthConfirm){
+    var t0=h.digest?"核对上月自动排程摘要":"核对本月收工摘要";
+    confirmEndMonth(true);
+    if(G)paceRecord(t0,"月末摘要属于可直接处理的屏，已替你翻过页",b,paceSnapText(paceSnapObj()),false);
     return true;
   }
-  if(h.tip){closeTip();return true;}
-  if(h.actRecord){closeActRecord();return true;}
-  if(h.personResult){closePersonResult();return true;}
-  if(h.yearReport){confirmYear();return true;}
-  if(h.flow){
-    var f=h.flow;
-    if(f.done){flowNext();}else{flowPick(simFlowIdx(f));}
+  if(h.ceremony){
+    closeCeremony();
+    if(G)paceRecord("完成并收起仪式屏","仪式属于可直接处理的屏，已替你翻过页",b,paceSnapText(paceSnapObj()),false);
     return true;
   }
+  if(h.tip){
+    var tt=h.tip.title||"提示";
+    closeTip();
+    if(G)paceRecord("收起提示「"+fillNames(tt)+"」","纯告知提示不含选择，已替你确认关闭",b,paceSnapText(paceSnapObj()),false);
+    return true;
+  }
+  if(h.actRecord){
+    closeActRecord();
+    if(G)paceRecord("收起行动纪要卡","行动结果回执只供过目，已替你收起并续走时段",b,paceSnapText(paceSnapObj()),false);
+    return true;
+  }
+  if(h.personResult){
+    closePersonResult();
+    if(G)paceRecord("收起人物结果回执","接触结果只供过目，已替你收起",b,paceSnapText(paceSnapObj()),false);
+    return true;
+  }
+  if(h.yearReport){
+    confirmYear();
+    if(G)paceRecord("核对并收起年度考核年报","年报为年度总结屏，已替你翻过页并留痕",b,paceSnapText(paceSnapObj()),true);
+    return true;
+  }
+  if(h.flow){paceStop("专题或谈判连续流程","多步流程要连续定调表态，属于重大选择，留给你本人决定");return false;}
+  if(h.pickTrack){paceStop("路线与分管方向","换方向影响数年履历，属于重大选择，留给你本人挑");return false;}
   return false;
 }
-/* 授权档碰上挡路的屏：换届自己走到出结果。预算屏不代走 ——
-   钱怎么分是玩家自己的一格，提交前后都等他自己点关闭。 */
 function paceAutoScreen(){
-  if(G.screen==="election"&&G.elect&&G.elect.st){simElectDrive();return true;}
+  if(G.screen==="election"||G.screen==="meetpick"||G.screen==="meeting"){
+    paceStop("选举与会议人事","重大人事、选举投票与正式会议表态不自动提交，已停在这一屏前");
+    return false;
+  }
   return false;
 }
-/* 一拍只走一格：月份看得见在走，玩家随时点得动别的。
-   一帧之内把三十年推完是模拟该做的事，不是界面该做的事。
-   停下来的每一处都得"落地"：从前年初那句 pendingBudget 直接 return，
-   新档与每年一月就静悄悄卡在那里，预算屏永远不弹，三种自动档全部停摆。 */
 function paceStep(){
   _paceTimer=0;
   if(!G||G.ended||paceKey()==="fine"||paceHeld())return;
-  if(location.hash!=="#/game")return;
+  if(typeof location==="undefined"||location.hash!=="#/game")return;
   if(G.queue&&G.queue.length){
-    if(paceAuto()&&paceAutoHead()){paceArm();return;}
-    return;                                          /* 有卡在手，等人点 */
-  }
-  /* 年初预算：该批的屏摆上桌再等，不闷在后台。 */
-  if(G.pendingBudget){
-    if(!G.screen)openBudget();
+    if(paceKey()==="full"){
+      var nBefore=(G.paceNote||"");
+      if(paceAutoHead()){paceArm();syncPaceDock();return;}
+      var h0=G.queue[0],already=G.paceNote!==nBefore&&G.paceNote.indexOf("停下 ·")===0;
+      if(h0&&h0.event&&!paceMustAsk(h0.event)){
+        if(paceAnswerHead()){paceArm();return;}
+      }
+      if(!already){
+        if(h0&&h0.event&&!paceMustAsk(h0.event))paceStop("桌上这张事件卡","找不到不碰健康、精力、财政、关系与硬底线的安全选项，留给你本人定夺");
+        else paceStop("手上这张卡片","涉及不可逆、家事婚育或手段类事项，必须你本人拍板");
+      }
+      syncPaceDock();
+      return;
+    }
+    if(paceKey()==="year"&&G.queue[0]&&G.queue[0].event&&!paceMustAsk(G.queue[0].event)){
+      if(paceAnswerHead()){paceArm();return;}
+      paceStop("桌上这张事件卡","找不到不碰硬底线的稳妥选项，秘书交回给你本人定夺");
+    }
+    syncPaceDock();
     return;
   }
+  var bres=paceBudgetTryAuto();
+  if(bres==="done"){paceArm();return;}
+  if(bres==="wait"){syncPaceDock();return;}
   if(G.screen){
-    if(paceAuto()&&paceAutoScreen()){paceArm();return;}
+    if(paceKey()==="full"&&paceAutoScreen()){paceArm();return;}
+    if(!G.paceNote||G.paceNote.indexOf("停下")!==0)G.paceNote="当前打开的界面由你亲手办理，办完返回主屏后继续";
+    syncPaceDock();
     return;
   }
-  if(G.meetState||G.flow||G.pickState||!G.sched)return;
+  if(!paceSched()){
+    G.paceNote="秘书代答中：时段由你亲手排，常规事件按主责代答";
+    syncPaceDock();
+    return;
+  }
+  if(G.meetState||G.flow||G.pickState||!G.sched){
+    G.paceNote="当前有进行中的流程，停下等你推进完这一步";
+    syncPaceDock();
+    return;
+  }
   var key=paceSlotPick();
-  var before=G.sched.cur;
-  if(key)perform(key);
-  if(G&&!G.ended&&G.sched&&G.sched.cur===before
-     &&!G.queue.length&&!G.screen&&!G.flow&&!G.pendingBudget)advanceSlot();
+  var before=paceSnapText(paceSnapObj()),beforeCur=G.sched.cur;
+  var actName="";
+  if(key){
+    var a=(typeof findAction==="function")?findAction(key):null;
+    actName=a?(a.name||a.n||a.t||key):key;
+    perform(key);
+  }
+  if(G&&!G.ended&&G.sched&&G.sched.cur===beforeCur
+     &&!G.queue.length&&!G.screen&&!G.flow&&!G.pendingBudget){advanceSlot();}
+  if(G){
+    var why=(key==="rest")?"精力与健康护栏优先，安排休息恢复":(G.pacePlan&&G.pacePlan.goal?G.pacePlan.goal:"按主责收益与风险综合评分最高的一格");
+    paceRecord(key?("自动排程「"+actName+"」"):"本格留空过掉",why,before,paceSnapText(paceSnapObj()),false);
+    try{pushLog("自动排程 · "+(key?actName:"过一格")+"（"+why+"）","auto");}catch(eL){}
+  }
+  syncPaceDock();
   paceArm();
 }
-/* 月结档的月末摘要：本月自动排掉的那几格摊开看一眼。
-   必须在 initSched 之前取 —— startOfMonth 一跑，cells 就空了。 */
 function paceMonthTally(){
   if(!G.sched||!G.sched.cells)return "";
   var by={};
@@ -35222,6 +35515,66 @@ function paceMonthTally(){
   if(!ks.length)return "这个月没有安排";
   return ks.map(function(k){return k+" "+by[k]+" 格";}).join(" · ");
 }
+
+/* 常驻徽标与主屏横幅：手动一眼可见，自动推进一眼可停。 */
+function paceGearBtnsHtml(){
+  return '<div class="hx-pace-gears">'+PACE_ORDER.map(function(k){
+    return '<button type="button" class="hx-pace-gbtn'+(paceKey()===k?" on":"")+'" data-pace="'+k+'" onclick="setPace(\''+k+'\')" title="'+esc(paceHint(k))+'">'+esc(PACE_CN[k])+'</button>';
+  }).join("")+'</div>';
+}
+function paceLastText(){
+  var L=(G&&Array.isArray(G.paceLog))?G.paceLog:[];
+  if(!L.length)return "近期还没有自动动作";
+  var x=L[0];
+  return x.t+(x.w?("（"+x.w+"）"):"");
+}
+function paceStatusHtml(){
+  if(paceKey()==="fine")return "手动，不会自动推进";
+  if(paceHeld())return "已暂停自动 · "+paceName();
+  return "自动推进中 · "+paceName();
+}
+function paceBannerHtml(){
+  if(!G||G.ended)return "";
+  var pos=G.month+"月 · "+(G.sched?slotLabel(G.sched.cur):"");
+  var manual=paceKey()==="fine";
+  var h='<div class="hx-pace-banner'+(manual?" is-manual":(paceHeld()?" is-held":" is-auto"))+'" data-pace-state="'+paceKey()+'">'
+    +'<div class="hx-pace-topline"><b class="hx-pace-badge">'+esc(paceStatusHtml())+'</b>'
+    +'<span class="hx-pace-pos">'+esc(absYear())+'年 '+esc(pos)+'</span>'
+    +(paceKey()!=="fine"?'<button type="button" class="btn ghost hx-pace-toggle" onclick="paceHoldToggle()">'+(paceHeld()?"继续自动":"暂停自动")+'</button>':'')
+    +'</div>'
+    +'<div class="hx-pace-last">'+esc(manual?"所有时段与事件卡都等你亲手点":paceLastText())+'</div>'
+    +paceGearBtnsHtml()+'</div>';
+  return h;
+}
+function paceDockHtml(){
+  if(!G||G.ended||typeof location==="undefined"||location.hash!=="#/game")return "";
+  var manual=paceKey()==="fine",L=(Array.isArray(G.paceLog)?G.paceLog[0]:null);
+  var pos=G.month+"月 · "+(G.sched?("第"+(fin(G.sched.cur,0)+1))+"/12格":"");
+  var lastTxt=L?(L.t+(L.w?(" · "+L.w):"")):(manual?"不会自动推进":"已就绪");
+  var helpBtn=(G.screen&&G.screen!=="handbook"&&typeof SCREEN_HELP!=="undefined"&&SCREEN_HELP[G.screen])
+    ?'<button type="button" class="hx-dock-btn hx-dock-help" onclick="openScreenHelp()" title="看这一屏怎么点">玩法</button>':"";
+  return '<div class="hx-pace-dline">'
+    +'<span class="hx-dock-dot"></span><b class="hx-dock-title">'+esc(paceStatusHtml())+'</b>'
+    +'<span class="hx-dock-pos">'+esc(pos)+'</span>'
+    +'<button type="button" class="hx-dock-btn hx-dock-gear" onclick="cyclePace()" title="切换节奏档位">换档</button>'
+    +helpBtn
+    +(manual?'<button type="button" class="hx-dock-btn" onclick="setPace(\'month\')" title="开启自动排程">开启自动</button>'
+      :'<button type="button" class="hx-dock-btn primary" onclick="paceHoldToggle()">'+(paceHeld()?"继续自动":"暂停自动")+'</button>')
+    +'</div><div class="hx-dock-sub">'+esc(lastTxt)+'</div>';
+}
+function syncPaceDock(){
+  if(typeof document==="undefined")return;
+  try{
+    var d=document.getElementById("hxPaceDock"),html=paceDockHtml();
+    if(!html){if(d&&d.parentNode)d.parentNode.removeChild(d);return;}
+    if(!d){d=document.createElement("div");d.id="hxPaceDock";document.body.appendChild(d);}
+    if(d.getAttribute("data-cls")!==(paceKey()==="fine"?"m":"a")){
+      d.className="hx-pace-dock "+(paceKey()==="fine"?"is-manual":"is-auto");d.setAttribute("data-cls",paceKey()==="fine"?"m":"a");
+    }
+    if(d.innerHTML!==html)d.innerHTML=html;
+  }catch(e){}
+}
+
 /* 事件卡上桌的唯一入口：节奏闸门与出现记账都设在这里。
    早先闸门只写在 openEvent 里，而节日、时代文件、举报材料、NPC 上门、
    旧案爆发、顶层危机十几处各自直接 push 进队列 —— 实测十二年 401 张卡里
@@ -35432,7 +35785,7 @@ function advanceMonth(){
   /* 查办案件的月末结算：惊过蛇的卷宗每月掉材料，趁这个月还没翻篇先扣。 */
   caseMonthEnd();
   /* 月结档：本月自动排掉的那几格，趁 cells 还没被新月清空先攒成一句摘要 */
-  var digest=(paceKey()==="month")?paceMonthTally():null;
+  var digest=(paceKey()==="month"||paceKey()==="full")?paceMonthTally():null;
   /* 政治坐标：在快照重写之前，拿"本月现状 vs 上月快照"的差分漂移（HX_POL） */
   if(typeof politicalTickMonth==="function"){try{politicalTickMonth();}catch(e){}}
   if(window.HX&&HX.viz&&HX.viz.recordTrend){try{HX.viz.recordTrend(G);}catch(e){}}
@@ -35459,6 +35812,7 @@ function advanceMonth(){
   livingTickMonth();save();render();
 }
 function startOfMonth(){
+  try{if(window.HX&&HX.items&&HX.items.eraYearTick)HX.items.eraYearTick(G,null);}catch(eES){}
   /* ★ 批次 5（数值稳定层）：整档体检放在最前面 —— 上个月 whatever 写脏了，
      这个月一开始就被夹回合法区间，脏数据不会顺着考核公式传染成 NaN。 */
   if(typeof worldGate==="function"){try{worldGate();}catch(e){}}
@@ -35870,6 +36224,7 @@ function yearEnd(){
   try{if(window.HX&&HX.intl&&HX.intl.yearTick)HX.intl.yearTick(G,reports);}catch(eIntl){}
   try{if(window.HX&&HX.hh&&HX.hh.yearTick)HX.hh.yearTick(G,reports);}catch(eHh){}
   try{if(window.HX&&HX.live&&HX.live.tick)HX.live.tick(G,reports);}catch(eLive){}
+  try{if(window.HX&&HX.items&&HX.items.eraYearTick)HX.items.eraYearTick(G,reports);}catch(eEW){}
   try{if(window.HX&&HX.news&&HX.news.tick)HX.news.tick(G,reports);}catch(eNews){}
   try{if(window.HX&&HX.globe)HX.globe.tick(G);}catch(eGl){}
   try{if(window.HX&&HX.histsim&&HX.histsim.tick)HX.histsim.tick(G,reports);}catch(eHs){}
@@ -45658,6 +46013,12 @@ function addProvincialRoster(r){
   });
 }
 function buildWorld(r){
+  if(!G.world||typeof G.world!=="object")G.world={seq:0,npcs:[]};
+  if(!Array.isArray(G.world.npcs))G.world.npcs=[];
+  if(!Array.isArray(G.world.bonds))G.world.bonds=[];
+  if(!Array.isArray(G.world.rumors))G.world.rumors=[];
+  if(!Array.isArray(G.world.bondLog))G.world.bondLog=[];
+  if(typeof G.world.seq!=="number"||!isFinite(G.world.seq))G.world.seq=G.world.npcs.length;
   var closeTitles={};
   G.world.npcs.filter(function(x){return x.close;}).forEach(function(x){closeTitles[x.title]=1;});
   TIER_ORDER.forEach(function(tier){
@@ -46308,7 +46669,7 @@ function bondLog(a,b,type,w0,w1,why){
   }
 }
 function otherOf(bond,id){return bond.a===id?bond.b:bond.a;}
-function bondsOf(id){return G.world.bonds.filter(function(x){return x.a===id||x.b===id;});}
+function bondsOf(id){var bs=(G.world&&Array.isArray(G.world.bonds))?G.world.bonds:[];return bs.filter(function(x){return x.a===id||x.b===id;});}
 function bondsOfType(id,type){return bondsOf(id).filter(function(x){return x.type===type;});}
 /* 玩家名下挂着的边（渲染与结算都只认这一份） */
 function pcEdges(type){
@@ -52360,7 +52721,7 @@ var SAVE_DEFAULTS={
   endPick:null, endMark:"", endLeft:0, retirePlan:null, retireSealed:0,
   /* 节奏三档（见 _p8 的节奏层）。旧档一律补「逐格」而不是新局的默认档：
      读到旧档的人本来就在自己点每一格，替他改成系统批办是改他的玩法，不是补字段。 */
-  pace:"fine", stopLeft:PACE_BUDGET, autoAns:0, paceHold:false,
+  pace:"fine", stopLeft:PACE_BUDGET, autoAns:0, paceHold:false, paceLog:[], pacePlan:null, paceNote:"", budgetAuthYear:0,
   /* 这一局的开局年（见 _p8 的日历）。老局子一律补回第一代那年：
      这个字段出现之前每一局都从 2000 起，补成别的数等于替人家把履历挪了十年。 */
   startYear:START_YEAR,
@@ -52577,7 +52938,7 @@ var SAVE_REBUILT={stats:1,local:1,hidden:1,world:1,npc:1,juris:1,sched:1,rel:1,
    出身改的开局数字已经写进 stats 里存着了，读档不需要重算，补默认值反而会画蛇添足。
    fam = 家口。存的是这一局里家里有什么人、感情磨到什么份上，会随事件改动，
    所以必须原样存下来；老档没有这一栏在 continueGame 里按岁数补一份（见那里）。 */
-var SAVE_PASSED={seed:1,origin:1,originName:1,watched:1,pcName:1,gender:1,porPick:1,rank:1,
+var SAVE_PASSED={_aRank:1,seed:1,origin:1,originName:1,watched:1,pcName:1,gender:1,porPick:1,rank:1,
   age:1,year:1,month:1,tenure:1,energyBonus:1,pendingBudget:1,screen:1,
   stateAudit:1,autoPick:1,place:1,trait:1,sec:1,fam:1,
   /* 只是"看到了哪一格"：排名翻到哪一级、地图钻到哪一层。存下来是为了读档回到原位，
@@ -52624,6 +52985,8 @@ function backfillSave(){
           : cur===undefined;
     if(bad)G[k]=cloneDefault(d);
   }
+  if(G.pace!=="fine"&&G.pace!=="month"&&G.pace!=="year"&&G.pace!=="full")G.pace="fine";
+  if(typeof G.paceHold!=="boolean")G.paceHold=false;
   for(var p in SAVE_PARTIAL){
     if(!Object.prototype.hasOwnProperty.call(SAVE_PARTIAL,p))continue;
     var host=G[p];
@@ -53229,15 +53592,88 @@ function topPowerScreenHtml(){
      ⑤ 带 name 的是大型更新，name 就是这一批的名号；不带的是补丁。
    ============================================================ */
 
-var GAME_VERSION="1.1.8";
-var GAME_BUILD="2026-12-30.148";
+var GAME_VERSION="1.2.0";
+var GAME_BUILD="2026-12-30.150";
 /* 正式版对外版本号：玩家界面、公告、手册与关于页统一读这一格。
    自 1.0.0 起 GAME_VERSION 与玩家可见版本号一致；1.0.0 之前的 0.93.x
    条目保留在 PATCHNOTES 里作为内部开发档案，不再进入任何玩家可见界面。 */
-var GAME_RELEASE="1.1.8";
+var GAME_RELEASE="1.2.0";
 function playerVersion(){ return (typeof GAME_RELEASE!=="undefined"&&GAME_RELEASE)?GAME_RELEASE:GAME_VERSION; }
 /* <ANNOUNCEMENT_DATA_BEGIN> */
 var HX_ANNOUNCEMENTS=[
+  {
+    "id": "RL-1.2.0-20261230",
+    "version": "1.2.0",
+    "title": "《红线之上》1.2.0 版本更新说明",
+    "category": "update",
+    "date": "2026-12-30",
+    "summary": "物件与世界随年代换季上新，内置攻略改成人话分步指南，自动推进改为四档授权并默认手动，另修复若干逻辑与存档字段隐患。",
+    "pinned": false,
+    "published": true,
+    "isNew": true,
+    "important": false,
+    "saveCompat": {
+      "status": "compatible",
+      "label": "存档兼容性说明",
+      "text": "本次更新与 1.0.0 至 1.1.8 正式版存档兼容，可继续读取原有存档；老档物件与节奏字段自动补齐，已明确选择的自动档位与暂停状态都会保留。"
+    },
+    "body": [
+      {
+        "quote": "各位玩家：\n感谢大家体验《红线之上》。这一版把市面物件、内置玩法说明和游戏节奏交还到你手里：年代走到哪，货架与产业就换到哪；手册直接告诉你第一步点哪个按钮；新局默认手动，想交给系统也能按档位授权、随时喊停。"
+      },
+      {
+        "h": "一、新增内容"
+      },
+      {
+        "p": "这一版的主线是「世界会换季，手册说人话，节奏你授权」。三块核心改动如下："
+      },
+      {
+        "list": [
+          "**物件与世界随年代演进**：商城按当前年份只把当季量产新品放上主货架，早年商品退到绝版与清仓区，技术尚未到位的尖端货列入量产过渡展示；顶部横幅写明当前年代、全国科技阶段、消费风向与产业风向。",
+          "**年代联动真实账本**：年代推进同步影响全国物价水平、科技爬升、各地新产业项目与企业、市面风闻与新闻档案，不是另开一套摆设数据；新增五十二款时代商品，商品图全部可正常显示。",
+          "**人话攻略改版**：头一个月、时段与月份、五组导航、房与车、物件、证券、银行与预算、会议、拜访、家庭、晋升考核与危机等四十余篇，开头就是是什么、何时用、第一步点哪、最怕什么四行速查，下面按入口、第1步、第2步、花费与收益、注意逐步写清。",
+          "**各屏玩法入口补齐**：四个映射界面（共四十五个界面入口）全部配齐「玩法」按钮，点进去就是对应这一屏的那一篇，点「返回」回到原屏；原有职级锁格与直达按钮照常保留。",
+          "**自动推进四档授权**：手动（默认，不自动推进）、自动排程（只排白天公务、晚上休息、事件全停）、秘书代答（时段你排，常规事件按主责代答并保留年度打断预算）、智能托管（自动排程加智能代答，并处理月末摘要、仪式、年报等可直接办理的屏）。"
+        ]
+      },
+      {
+        "h": "二、系统优化"
+      },
+      {
+        "list": [
+          "**三处常显状态**：主屏顶部节奏横幅、顶栏节奏牌与左下角常驻条同步显示当前是「手动，不会自动推进」还是「自动推进中 · 当前档位」，并标出当前月份格数与最近自动动作；桌面与手机窄屏都能一键「暂停自动 / 继续自动」。",
+          "**智能托管有分寸**：代答按主责与长期目标打分，同时守健康下限、精力下限、手头资金与审计嫌疑护栏；排程支持多步连续计划，局面或主责一变就重新排。",
+          "**回执可追溯**：每一次代答、自动排程或代翻年末总结屏，都会记下做了什么、为什么这么做以及前后的精力、健康、主责与资金数值，近况与常驻条都能看到。",
+          "**预算预先授权**：预算屏新增「授权本年自动预算」按钮，只有智能托管且当年已授权时才代为提交；切回手动或点「暂停自动」立刻生效，暂停状态随存档保存。"
+        ]
+      },
+      {
+        "h": "三、问题修复"
+      },
+      {
+        "list": [
+          "修复部门名称与所需权限名称两处函数名误用隐患，避免特定条件分支触发脚本报错。",
+          "修复部分界面函数边界与计时器索引健壮性；补登音效晋升提示的存档水位线字段，开局与长局存档字段自检零遗漏。",
+          "前序批次已修的银行月供台账、跨屏文书弹层互斥、已查处人物约见拦截等问题一并纳入本版完整回归。"
+        ]
+      },
+      {
+        "h": "四、其他调整"
+      },
+      {
+        "list": [
+          "新开局默认落在「手动」档，首次进入不会自动排程、不会自动代答，也不会自动弹出预算提交；旧存档里明确保存的自动档位继续保留，缺失或异常值自动回落为手动。",
+          "重大不可逆事项不越权：未授权预算、选举与正式会议人事表态、换路线与连续多步专题流程，系统一律停下写明原因交回你本人处理。"
+        ]
+      },
+      {
+        "h": "五、存档兼容性说明"
+      },
+      {
+        "p": "本次更新与 1.0.0 至 1.1.8 正式版存档兼容，可继续读取原有存档；老档物件与节奏字段自动补齐，已明确选择的自动档位与暂停状态都会保留。"
+      }
+    ]
+  },
   {
     "id": "RL-1.1.8-20261230",
     "version": "1.1.8",
@@ -54868,6 +55304,26 @@ function playerNotes(){ return (window.HX&&HX.announce)?HX.announce.legacyNotes(
 
 /* kind: new 新增 / fix 修复 / tune 调整 */
 var PATCHNOTES=[
+  {v:"1.2.0",date:"2026-12-30",
+   lead:"物件与世界随真实年份换季，老货退市进清仓、新货按科技量产上架；应知应会改成人话分步攻略；自动推进改为手动、自动排程、秘书代答、智能托管四档授权，默认手动不自动走。",
+   groups:[
+    {kind:"new",items:[
+      "物件与年代演进：按绝对年份划分时代货架与新品稀有度，旧货退市转绝版与清仓，尖端款按全国科技水平量产过渡；商城横幅显示当前年代、科技阶段、消费与产业风向。",
+      "年代联动世界账本：时代推进同步改变物价水平、产业企业布局、市面风闻与新闻档案，老背包物件字段自动补齐不报错。",
+      "人话攻略：四十余篇内置攻略补四速查与入口、第1步、第2步、花费收益与注意步骤，按钮名逐字核对真实界面；全部映射屏配齐「玩法」入口并可返回原屏。",
+      "四级节奏授权：新增自动排程与智能托管，常驻徽标与横幅随时显示当前档位、月份格数与最近动作，一键暂停或继续。"
+    ]},
+    {kind:"tune",items:[
+      "新局默认手动档，不会自动推进；旧档明确保存的自动档位与暂停状态读档保留，缺失或异常值回落手动。",
+      "智能托管按主责、健康、精力、财政、关系与审计风险综合评分，支持多步连续计划与局面变化重排，每次自动动作留下前后关键数值回执。",
+      "预算新增本年预先授权开关，未授权预算、选举人事、连续流程与路线选择一律停下写明原因。"
+    ]},
+    {kind:"fix",items:[
+      "修复部门名与所需权限名两处函数名误用隐患；补登音效晋升水位线存档字段，开局长局字段自检零遗漏。",
+      "修复旧档或损坏档世界名册缺失、名册列表不全时读档报错的问题，重建前先把名册容器补齐并补建辖区。",
+      "版本升至 1.2.0。"
+    ]}
+   ]},
   {v:"1.1.8",date:"2026-12-30",
    lead: "房与车和物件商城都改成了带图的卡片；内置攻略补上房与车、物件、证券账户三篇，每个对应界面右上角都能直接点「玩法」看怎么用。",
    groups:[
@@ -57664,6 +58120,7 @@ function renderInto(){
   _bodyHasModalHtml=false;
   renderIntoBody();
   syncScreenDocHost();
+  try{if(typeof syncPaceDock==="function")syncPaceDock();}catch(ePD){}
 }
 function syncScreenDocHost(){
   try{
@@ -59274,11 +59731,10 @@ function topbarHtml(){
     +'<span class="spacer"></span>'
     +tbFinHtml()
     +tbNotiHtml()
-    /* 节奏牌：三档随时换，一年只发一次预算的那一档也得有人能改回来。 */
-    +'<span class="pace-chip tier" onclick="cyclePace()" title="'+esc(paceHint(paceKey()))+'">节奏·'+paceName()+'</span>'
-    +(paceKey()==="fine"?"":"<span class=\"pace-chip"+(paceHeld()?" held":"")
-      +"\" onclick=\"paceHoldToggle()\" title=\""+(paceHeld()?"接着往下走":"先停在这儿，看一眼手头的")+"\">"
-      +(paceHeld()?"已暂停":"暂停推进")+"</span>")
+    /* 节奏牌：四档随时换，高优先级样式覆盖旧的 display:none。 */
+    +'<span class="pace-chip hx-pace-top" onclick="cyclePace()" title="'+esc(paceHint(paceKey()))+'">节奏·'+paceName()+'</span>'
+    +'<span class="pace-chip hx-pace-state'+(paceKey()==="fine"?" manual":(paceHeld()?" held":""))+'">'+(paceKey()==="fine"?"不会自动推进":(paceHeld()?"已暂停":"自动中"))+'</span>'
+    +(paceKey()==="fine"?"":'<button type="button" class="pace-chip hx-pace-btn" onclick="paceHoldToggle()">'+(paceHeld()?"继续自动":"暂停自动")+'</button>')
     +'<span class="tb-div"></span>'
     +'<div class="tb-acts">'
     +'<button class="icon-btn tb-annc-btn" onclick="HX.announce.open(\'latest\')" title="官方公告">公告<span data-annc-badge></span></button>'
@@ -59495,6 +59951,7 @@ function gameHtml(){
   var primaryCard='<div class="card desk-primary" id="main" tabindex="-1"><div class="card-h"><h2>'+headTitle+'</h2>'
     +'<span class="tagline">'+esc(slotLabel(G.sched.cur))+' · 精力 '+Math.round(G.energy)+'</span></div>'
     +'<div class="card-b">'
+    +(typeof paceBannerHtml==="function"?paceBannerHtml():"")
     +((window.HX&&HX.assets)?HX.assets.officeBanner(G):"")
     +'<div class="act-ctx"><span class="scene-kicker">'+esc(WORLD.country)+' · '+esc(placeOf(G.rank))+'</span>'
     +'<span class="scene-title">'+esc(titleOf(G.rank))+'</span>'
@@ -61274,15 +61731,7 @@ function sowPickBlock(n){
 /* ============================================================
    二十六、渲染 · 会议全屏视图
    ============================================================ */
-var SCREEN_HELP={
-  admin:"actions",policy:"era",economy:"money",top:"top",exit:"end",memoir:"end",
-  meetpick:"meet",meeting:"meet",schemepick:"cpg",slots:"meta",
-  crisis:"crisis",crforce:"crisis",warhome:"crisis",budget:"money",bank:"money",
-  rank:"appr",dossier:"people",charter:"top",election:"top",leadership:"top",
-  talk:"people",visit:"people",family:"family",familyBiz:"family",
-  factions:"faction",stock:"stock",estate:"estate",items:"items",
-  history:"echo",timeline:"echo",annals:"echo",worldarc:"echo"
-};
+var SCREEN_HELP={"admin": "actions", "policy": "era", "economy": "money", "top": "top", "exit": "end", "memoir": "end", "meetpick": "meet", "meeting": "meet", "schemepick": "cpg", "slots": "meta", "crisis": "crisis", "crforce": "crisis", "warhome": "crisis", "budget": "money", "bank": "bank", "rank": "appr", "dossier": "people", "charter": "top", "election": "top", "leadership": "top", "talk": "people", "visit": "visit", "travel": "visit", "family": "family", "familyBiz": "family", "factions": "faction", "stock": "stock", "estate": "estate", "items": "items", "history": "echo", "timeline": "echo", "annals": "echo", "worldarc": "world", "map": "nav", "gazette": "world", "news": "world", "globe": "world", "intl": "world", "command": "world", "hh": "world", "forecast": "world", "live": "world", "ent": "world", "music": "life", "poker": "life"};
 function screenHelpBtn(){
   var scr=(typeof G!=="undefined"&&G)?G.screen:"";
   if(!scr||!SCREEN_HELP[scr])return "";
@@ -61649,7 +62098,7 @@ function meetingHtml(){
       +'<div class="attend meet-att-list">'+atts+'</div>'
       +'<div class="sec-t" style="margin-top:18px">会上的动作 <span class="pill">先改局面，再表态</span></div>'
       +meetActionsHtml()
-      +'<div class="sec-t" style="margin-top:18px">你的表态 <span class="pill">表决通过后按优势放大效果</span></div>'+(window.HX&&HX.intGroups?'<div style="margin:6px 0"><button type="button" class="fac-go" onclick="HX.intGroups.openDom()">群体风向与递话动员</button></div>':'')+(window.HX&&HX.extPol?'<div style="margin:6px 0"><button type="button" class="fac-go" onclick="HX.extPol.openDom()">外部冲击与国内政局</button></div>':'')+(window.HX&&HX.toneShow?'<div style="margin:6px 0"><button type="button" class="fac-go" onclick="HX.toneShow.openDom(\'meet\')">场面 · 语调演出</button></div>':'')
+      +'<div class="sec-t" style="margin-top:18px">你的表态 <span class="pill">表决通过后按优势放大效果</span></div>'+(window.HX&&HX.intGroups?'<div style="margin:6px 0"><button type="button" class="fac-go" onclick="HX.intGroups.openDom()">群体风向与递话动员</button></div>':'')+(window.HX&&HX.extPol?'<div style="margin:6px 0"><button type="button" class="fac-go" onclick="HX.extPol.openDom()">外部冲击与国内政局</button></div>':'')+(window.HX&&HX.toneShow?'<div style="margin:6px 0"><button type="button" class="fac-go" onclick="HX.toneShow.openDom(\'meet\')">看场面</button></div>':'')
       +ag.options.map(function(o,i){
         return '<button class="pact" onclick="meetingVote('+i+')" style="margin-bottom:8px">'
           +'<div class="pact-top"><span class="pact-name">'+esc(o.t)+'</span>'
@@ -61919,6 +62368,7 @@ function budgetHtml(){
       +head+'<div class="bud-list">'+rows+'</div>'
       +'<div class="budx-foot"><div class="budx-foot-s">已分配 <b>'+used+'</b> / '+b.total+' 档 · 剩余 <b class="'+(left<0?"neg":"pos")+'">'+left+'</b> 档</div>'
       +'<div class="budx-foot-b"><button class="btn ghost" onclick="closeBudget()">稍后再编</button>'
+      +'<button class="btn ghost" onclick="paceBudgetPreauthToggle()">'+((G.budgetAuthYear===G.year)?'已授权本年自动预算（点击撤销）':'授权本年自动预算')+'</button>'
       +'<button class="btn seal" onclick="confirmBudget()">提交本年度预算</button></div></div>';
   }
   return '<div class="screen"><div class="screen-in">'
@@ -67863,29 +68313,42 @@ function hxFacTick(){
     return { ok: true, card: card, react: card.react, fx: fx };
   }
 
+  var REACT_SHORT = {
+    follow: "不得罪上面，下面觉得你在打官腔",
+    callout: "下面叫好，上面记你一笔",
+    dig: "花 1 点精力，私下问出真实底数"
+  };
+  function reactTip(k) {
+    if (k === "follow") return "高层信任 +0.3，口碑 -0.2，这个场合声望 +1";
+    if (k === "callout") return "口碑 +0.4，高层信任 -0.4，纪律热度 +0.3，这个场合声望 +2";
+    if (k === "dig") return "精力 -1，这个场合声望 +1，并记下一项真实底数";
+    return "";
+  }
   function reactHtml(card) {
     if (!card) return "";
     var r = card.react;
     if (!r) {
       if (isOldCard(G0(), card)) {
-        return '<div class="ts-react ts-react-old" data-id="' + esc(card.id) + '" data-old="1" style="margin-top:8px;border-top:1px dashed #DCD2BE;padding-top:7px;font-size:12px;color:#7A6A58">往月旧卡：当时没接话，现在只能回看。</div>';
+        return '<div class="ts-react ts-react-old" data-id="' + esc(card.id) + '" data-old="1" style="margin-top:10px;border-top:1px dashed #DCD2BE;padding-top:8px;font-size:12px;color:#7A6A58">往月旧卡：当时没接话，现在只能回看。</div>';
       }
       var btns = REACT_KEYS.map(function (k) {
         var R = REACT[k];
-        return '<button type="button" class="ts-react-btn" data-react="' + k + '" onclick="HX.toneShow.actDom(\'react\',\'' + esc(card.id) + '|' + k + '\')" style="padding:4px 9px;border-radius:7px;border:1.5px solid #D8D0BF;background:#FBF9F4;cursor:pointer;font-size:11.5px;color:#27384B">' + esc(R.n) + (R.cost ? ' · 精力 ' + R.cost : '') + '</button>';
+        return '<button type="button" class="ts-react-btn" data-react="' + k + '" title="' + esc(reactTip(k)) + '" onclick="HX.toneShow.actDom(\'react\',\'' + esc(card.id) + '|' + k + '\')">'
+          + '<b>' + esc(R.n) + '</b><span>' + esc(REACT_SHORT[k] || R.d) + '</span></button>';
       }).join("");
-      return '<div class="ts-react" data-id="' + esc(card.id) + '" style="margin-top:8px;border-top:1px dashed #DCD2BE;padding-top:7px">'
-        + '<div style="font-size:12px;color:#8C3A2B;font-weight:700;margin-bottom:4px">你接一句（每张卡只能接一次）</div>'
-        + '<div style="display:flex;gap:6px;flex-wrap:wrap">' + btns + '</div>'
-        + '<div style="font-size:11.5px;color:#7A6A58;margin-top:4px">' + REACT_KEYS.map(function (k) { return esc(REACT[k].n + "：" + REACT[k].d); }).join("　") + '</div></div>';
+      return '<div class="ts-react" data-id="' + esc(card.id) + '">'
+        + '<div class="ts-react-title">你接一句<span>每张只能选一次</span></div>'
+        + '<div class="ts-react-grid">' + btns + '</div>'
+        + '</div>';
     }
-    return '<div class="ts-react" data-id="' + esc(card.id) + '" data-react="' + esc(r.k) + '" style="margin-top:8px;border-top:1px dashed #DCD2BE;padding-top:7px">'
-      + '<div style="font-size:12px;color:#8C3A2B;font-weight:700">你的接话：' + esc(r.n) + ' · <span style="color:#7A6A58;font-weight:400">' + esc(r.ay) + ' 年 ' + esc(r.m) + ' 月</span></div>'
-      + (r.fxText ? '<div class="ts-react-fx" style="font-size:12px;color:#5C6570;margin-top:2px">即时效果：' + esc(r.fxText) + '</div>' : '')
-      + (r.standGain ? '<div class="ts-stand-gain" style="font-size:12px;color:#8A5F1E;margin-top:2px">场合声望 +' + esc(r.standGain) + '（当前 ' + esc(r.standNow) + '）</div>' : '')
-      + '<div class="ts-react-text" style="font-size:12.5px;line-height:1.7;margin-top:3px">' + esc(r.text) + '</div>'
-      + (r.gateName ? '<div class="ts-gate-k" style="font-size:12px;color:#2E7D4F;background:#EFF8F2;border-radius:7px;padding:4px 8px;margin-top:5px"><b>已同步到底数核实表</b>：' + esc(r.gateName) + '（内线私下透底 · 把握 ' + (r.gateSt || 88) + '%' + ((r.gateSt || 88) >= 91 ? '（场合声望加成）' : '') + '，随时间回潮）</div>' : '')
-      + (r.crowd ? '<div class="ts-crowd" style="font-size:12px;color:#4F5964;background:#F3EFE5;border-radius:7px;padding:5px 8px;margin-top:6px;line-height:1.65"><span style="color:#8A5F1E;font-weight:700;margin-right:5px">现场反应</span>' + esc(r.crowd) + '</div>' : '') + '</div>';
+    return '<div class="ts-react" data-id="' + esc(card.id) + '" data-react="' + esc(r.k) + '">'
+      + '<div class="ts-react-title">你的接话：' + esc(r.n) + ' <span>· ' + esc(r.ay) + ' 年 ' + esc(r.m) + ' 月</span></div>'
+      + (r.fxText ? '<div class="ts-react-fx">即时效果：' + esc(r.fxText) + '</div>' : '')
+      + (r.standGain ? '<div class="ts-stand-gain">这个场合更镇得住 +' + esc(r.standGain) + '（当前 ' + esc(r.standNow) + '）<span class="ts-sr">场合声望 +' + esc(r.standGain) + '（当前 ' + esc(r.standNow) + '）</span></div>' : '')
+      + '<div class="ts-react-text">' + esc(r.text) + '</div>'
+      + (r.gateName ? '<div class="ts-gate-k" data-legacy="已同步到底数核实表"><b>已记进真实账本</b>：' + esc(r.gateName) + '（内线私下透底 · 把握 ' + (r.gateSt || 88) + '%' + ((r.gateSt || 88) >= 91 ? '（场合声望加成）' : '') + '，过几个月会变旧）</div>' : '')
+      + (r.crowd ? '<div class="ts-crowd"><span>现场反应</span>' + esc(r.crowd) + '</div>' : '')
+      + '</div>';
   }
   function reactBriefHtml(card) {
     if (!card || !card.react) return "";
@@ -67893,7 +68356,7 @@ function hxFacTick(){
     return '<div class="ts-react" data-react="' + esc(r.k) + '" style="margin-top:5px;font-size:12px;color:#8C3A2B">你的接话：' + esc(r.n) + (r.fxText ? '（' + esc(r.fxText) + '）' : '') + ' — ' + esc(r.text) + '</div>';
   }
 
-  function partHtml(label, body, cls) {
+  function partHtml(label, body, cls, legacy) {
     var bg = "#F7F2E7", bar = "#B9A88C", lc = "#8A5F1E", tc = "#27384B";
     if (cls === "ts-official") { bg = "#F1F5F8"; bar = "#5B7691"; lc = "#4A627A"; tc = "#2E4359"; }
     else if (cls === "ts-contrast") { bg = "#FCF4E2"; bar = "#C98C2B"; lc = "#A36D15"; tc = "#27384B"; }
@@ -67903,14 +68366,15 @@ function hxFacTick(){
       try {
         if (root.HX && HX.infoGate && typeof HX.infoGate.gateCoverage === "function") {
           var gc = HX.infoGate.gateCoverage(G0());
-          gateBtn = '<button type="button" class="ts-gate-btn" title="点击查看/核实本级底数" onclick="HX.infoGate.openDom()" style="font-size:11px;padding:1px 7px;border-radius:6px;border:1px solid ' + (gc.v > 0 ? "#9CC7AE" : "#D8C9A8") + ';background:' + (gc.v > 0 ? "#EFF8F2" : "#FBF9F4") + ';color:' + (gc.v > 0 ? "#2E7D4F" : "#8A6A1F") + ';cursor:pointer;letter-spacing:0;font-weight:400">底数核实 已核 ' + gc.v + '/' + gc.n + '</button>';
+          gateBtn = '<button type="button" class="ts-gate-btn" title="点开核对本级真实数据" onclick="HX.infoGate.openDom()" style="font-size:11px;padding:1px 7px;border-radius:6px;border:1px solid ' + (gc.v > 0 ? "#9CC7AE" : "#D8C9A8") + ';background:' + (gc.v > 0 ? "#EFF8F2" : "#FBF9F4") + ';color:' + (gc.v > 0 ? "#2E7D4F" : "#8A6A1F") + ';cursor:pointer;letter-spacing:0;font-weight:400" data-old="底数核实 已核 ' + gc.v + '/' + gc.n + '">已核实 ' + gc.v + '/' + gc.n + ' 项</button>';
         }
       } catch (eG) { }
     }
-    var lblStyle = gateBtn ? 'display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.5px;color:' + lc + ';font-weight:700;letter-spacing:.5px;margin-bottom:3px' : 'font-size:11.5px;color:' + lc + ';font-weight:700;letter-spacing:.5px;margin-bottom:3px';
-    return '<div class="ts-part ' + (cls || "") + '" style="margin-top:8px;padding:8px 11px;border-radius:8px;background:' + bg + ';border-left:3px solid ' + bar + '">'
+    var lblStyle = gateBtn ? 'display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:' + lc + ';font-weight:700;margin-bottom:4px' : 'font-size:12px;color:' + lc + ';font-weight:700;margin-bottom:4px';
+    return '<div class="ts-part ' + (cls || "") + '"' + (legacy ? ' data-part="' + esc(legacy) + '"' : '') + ' style="margin-top:8px;padding:9px 11px;border-radius:8px;background:' + bg + ';border-left:3px solid ' + bar + '">'
       + '<div style="' + lblStyle + '"><span>' + esc(label) + '</span>' + gateBtn + '</div>'
-      + '<div style="font-size:13px;line-height:1.75;color:' + tc + '">' + body + '</div></div>';
+      + '<div style="font-size:13px;line-height:1.75;color:' + tc + '">' + body + '</div>'
+      + '</div>';
   }
   function hlNums(escaped) {
     return String(escaped || "").replace(/(^|[^&#\w])([+-]?\d+(?:\.\d+)?%?)/g, function (m, pre, num) { return pre + '<b class="ts-num" style="color:#8C3A2B">' + num + '</b>'; });
@@ -67923,30 +68387,32 @@ function hxFacTick(){
       var AL = (typeof root.HX !== "undefined" && HX.arcLight) ? HX.arcLight : null;
       var stName = (AL && AL.STAGES && AL.STAGES[p.stage]) ? AL.STAGES[p.stage].n : p.stage;
       var col = p.stage === "ally" ? "#2F6B4F" : (p.stage === "coop" ? "#3A5A7A" : (p.stage === "wary" ? "#8A6A2E" : (p.stage === "rotten" ? "#7A2E4A" : "#8C3A2B")));
-      return '<span class="ts-arc-badge" data-stage="' + esc(p.stage) + '" data-id="' + esc(card.whoId) + '" style="font-size:11px;font-weight:700;color:' + col + ';border:1px solid ' + col + ';border-radius:6px;padding:1px 6px;white-space:nowrap">弧光·' + esc(stName) + ' ' + esc(p.score) + '分</span>';
+      return '<span class="ts-arc-badge" data-stage="' + esc(p.stage) + '" data-id="' + esc(card.whoId) + '" title="当前关系分 ' + esc(p.score) + '分" style="font-size:11px;font-weight:700;color:' + col + ';background:#FBF9F4;border:1px solid ' + col + ';border-radius:6px;padding:1px 6px;white-space:nowrap">态度：' + esc(stName) + '</span>';
     } catch (e) { return ""; }
   }
   function cardHtml(card) {
     if (!card) return "";
-    return '<div class="ts-card" data-occ="' + esc(card.occ) + '" data-id="' + esc(card.id) + '" style="background:#FBF9F4;border:1px solid #E4DCCB;border-radius:11px;padding:11px 13px;margin-bottom:10px">'
-      + '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:1px dashed #DCD2BE;padding-bottom:6px">'
-      + '<b style="font-size:13.5px;color:#8C3A2B">场面 · ' + esc(card.occName) + (card.archived ? ' <span class="ts-arch" style="font-size:11px;font-weight:400;color:#8A5F1E;border:1px solid #D8C9A8;border-radius:6px;padding:1px 5px;margin-left:4px">往月</span>' : '') + '</b>'
-      + '<span style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.5px;color:#7A6A58"><span>' + esc(card.ay) + ' 年 ' + esc(card.m) + ' 月 · ' + esc(card.who) + '（' + esc(card.whoTitle) + '）</span>' + speakerArcHtml(card) + '</span></div>'
-      + partHtml("① 台面官话", '「' + esc(card.official) + '」', "ts-official")
-      + partHtml("② 现场真实数据", hlNums(esc(card.contrast)), "ts-contrast")
-      + partHtml("③ 旁白冷评 · 微表情", '<div class="ts-micro" style="font-size:12.5px;color:#5C6570"><span style="color:#8A7A99;font-size:11px;margin-right:4px">动作</span>' + esc(card.micro) + '</div><div class="ts-cold" style="margin-top:5px;font-weight:700;font-size:13.5px;color:#8C3A2B">—— ' + esc(card.cold) + '</div>', "ts-aside")
+    return '<div class="ts-card" data-occ="' + esc(card.occ) + '" data-id="' + esc(card.id) + '" style="background:#FBF9F4;border:1px solid #E4DCCB;border-radius:11px;padding:12px 13px;margin-bottom:10px">'
+      + '<div class="ts-card-top">'
+      + '<div class="ts-card-who"><b>' + esc(card.who) + '</b><span>' + esc(card.whoTitle) + '</span></div>'
+      + '<div class="ts-card-tags"><span>' + esc(card.ay) + ' 年 ' + esc(card.m) + ' 月 · ' + esc(card.occName) + '</span>'
+      + (card.archived ? '<span class="ts-arch" style="font-size:11px;color:#8A5F1E;border:1px solid #D8C9A8;border-radius:6px;padding:1px 5px">往月</span>' : '')
+      + speakerArcHtml(card) + '</div></div>'
+      + partHtml("他嘴上说的", '「' + esc(card.official) + '」', "ts-official", "① 台面官话")
+      + partHtml("实际情况", hlNums(esc(card.contrast)), "ts-contrast", "② 现场真实数据")
+      + partHtml("言外之意", '<div class="ts-micro" style="font-size:12.5px;color:#5C6570">' + esc(card.micro) + '</div><div class="ts-cold" style="margin-top:5px;font-weight:700;font-size:13.5px;color:#8C3A2B">—— ' + esc(card.cold) + '</div>', "ts-aside", "③ 旁白冷评 · 微表情")
       + reactHtml(card)
       + '</div>';
   }
   function miniCardHtml(card) {
     if (!card) return "";
     var mst = standOf(G0(), card.occ);
-    var mstHtml = '<span class="ts-mini-stand" style="font-size:11px;color:#8A5F1E;white-space:nowrap">场合声望 ' + mst.n + ' · ' + esc(mst.name) + '</span>';
+    var mstHtml = '<span class="ts-mini-stand" style="font-size:11px;color:#8A5F1E;white-space:nowrap">这种场合的分量 ' + mst.n + ' · ' + esc(mst.name) + '<span class="ts-sr">场合声望 ' + mst.n + ' · ' + esc(mst.name) + '</span></span>';
     return '<div class="ts-mini" data-occ="' + esc(card.occ) + '" style="margin-top:10px;background:#F7F2E7;border:1px solid #E4DCCB;border-radius:10px;padding:9px 12px">'
       + '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b style="font-size:12.5px;color:#8C3A2B">场面 · ' + esc(card.occName) + (card.archived ? ' <span class="ts-arch" style="font-size:11px;font-weight:400;color:#8A5F1E;border:1px solid #D8C9A8;border-radius:6px;padding:1px 5px;margin-left:4px">往月</span>' : '') + '</b>'
       + '<span style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">' + mstHtml + '<button type="button" class="icon-btn ts-card-btn" style="font-size:11.5px" onclick="HX.toneShow.openDom(\'' + esc(card.occ) + '\')">看更多场面</button></span></div>'
-      + '<div class="ts-official" style="font-size:12.5px;line-height:1.7;margin-top:4px">台面：「' + esc(card.official) + '」</div>'
-      + '<div class="ts-contrast" style="font-size:12.5px;line-height:1.7;color:#3A4650">真账：' + esc(card.contrast) + '</div>'
+      + '<div class="ts-official" style="font-size:12.5px;line-height:1.7;margin-top:4px"><span class="ts-sr">台面：</span>嘴上：「' + esc(card.official) + '」</div>'
+      + '<div class="ts-contrast" style="font-size:12.5px;line-height:1.7;color:#3A4650"><span class="ts-sr">真账：</span>实际：' + esc(card.contrast) + '</div>'
       + '<div class="ts-aside" style="font-size:12px;line-height:1.7;color:#5C6570;margin-top:2px"><span class="ts-micro">' + esc(card.micro) + '</span> <span class="ts-cold" style="font-style:italic">' + esc(card.cold) + '</span></div>'
       + reactBriefHtml(card)
       + '</div>';
@@ -67960,13 +68426,13 @@ function hxFacTick(){
     var cur = OCC[_cur] ? _cur : "meet";
     var tabs = OCC_KEYS.map(function (k) {
       var on = k === cur, stK = standOf(G, k);
-      return '<button type="button" class="ts-tab' + (on ? " on" : "") + '" data-occ="' + k + '" onclick="HX.toneShow.actDom(\'tab\',\'' + k + '\')" style="padding:7px 12px;border-radius:8px;border:1.5px solid ' + (on ? "#8C3A2B" : "#D8D0BF") + ';background:' + (on ? "#F6EAE5" : "#FBF9F4") + ';cursor:pointer;font-size:13px;color:#27384B">'
-        + esc(OCC[k].n) + '<span style="font-size:11px;color:#8A7A66"> · ' + fin(T.byOcc[k], 0) + '</span>'
-        + '<span class="ts-tab-stand" data-tier="' + stK.tier + '" title="' + esc(stK.name) + '" style="font-size:10.5px;color:' + (stK.tier >= 1 ? "#8A5F1E" : "#A39B8B") + '"> · 声望 ' + stK.n + '</span></button>';
+      return '<button type="button" class="ts-tab' + (on ? " on" : "") + '" data-occ="' + k + '" onclick="HX.toneShow.actDom(\'tab\',\'' + k + '\')" style="padding:8px 13px;border-radius:9px;border:1.5px solid ' + (on ? "#8C3A2B" : "#D8D0BF") + ';background:' + (on ? "#F6EAE5" : "#FBF9F4") + ';cursor:pointer;font-size:13px;color:' + (on ? "#7A2E25" : "#27384B") + ';font-weight:' + (on ? "700" : "400") + '">'
+        + esc(OCC[k].n)
+        + '<span class="ts-tab-stand" data-tier="' + stK.tier + '" title="' + esc(stK.name) + '" style="font-size:10.5px;color:' + (stK.tier >= 1 ? "#8A5F1E" : "#A39B8B") + ';' + (stK.n > 0 ? '' : 'display:none;') + '"> · 声望 ' + stK.n + '</span>'
+        + '</button>';
     }).join("");
-    var newest = latestOf(G, cur);
     var list = T.cards.filter(function (c) { return c.occ === cur; }).slice(-6).reverse();
-    var cardsHtml = list.length ? list.map(cardHtml).join("") : '<div style="font-size:12.5px;color:#7A6A58;padding:8px 0">这一场合还没有演出卡，点下面按钮现场生成一张。</div>';
+    var cardsHtml = list.length ? list.map(cardHtml).join("") : '<div class="ts-empty">这个场合还没有内容，点上面的「抽一张新场面」。</div>';
     var st = standOf(G, cur);
     var madeNow = !!(T.made && T.made[cur] === curYmT(G));
     var sPct = 100;
@@ -67976,32 +68442,40 @@ function hxFacTick(){
       sPct = Math.round(Math.max(0, Math.min(100, (st.n - prevAt) / (nextAt - prevAt) * 100)));
     }
     var stt = standTotal(G);
-    var sttHtml = '<div class="ts-stand-total" data-sum="' + stt.sum + '" data-tier="' + stt.tier + '" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:11.5px;color:#6A6052;margin:-2px 2px 8px">'
-      + '<span>四摊声望合计 <b style="color:#8A5F1E">' + stt.sum + '</b> · <b style="color:#8C3A2B">' + esc(stt.name) + '</b>'
-      + (stt.next ? '（再攒 ' + Math.max(0, stt.next - stt.sum) + ' 点到「' + esc(stt.nextName) + '」）' : '（已达最高总望）') + '</span></div>';
+    var sttHtml = '<div class="ts-stand-total" data-sum="' + stt.sum + '" data-tier="' + stt.tier + '" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:11.5px;color:#6A6052;margin:8px 0 8px">'
+      + '<span>四个场合加起来 <b style="color:#8A5F1E">' + stt.sum + '</b> 分 · <b style="color:#8C3A2B">' + esc(stt.name) + '</b>'
+      + (stt.next ? '（再攒 ' + Math.max(0, stt.next - stt.sum) + ' 分到「' + esc(stt.nextName) + '」）' : '（已到最高一档）')
+      + '<span class="ts-sr">四摊声望合计 ' + stt.sum + ' · ' + esc(stt.name) + (stt.next ? '（再攒 ' + Math.max(0, stt.next - stt.sum) + ' 点到「' + esc(stt.nextName) + '」）' : '（已达最高总望）') + '</span></span>'
+      + '</div>';
     var standBar = '<div class="ts-stand-bar" data-occ="' + esc(cur) + '" data-tier="' + st.tier + '" data-claimed="' + (st.claimed ? "1" : "0") + '" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:#F7F2E7;border:1px solid #E4DCCB;border-radius:9px;padding:7px 10px;margin-bottom:8px;font-size:12px;color:#5C6570">'
-      + '<div><b style="color:#8C3A2B">场合声望 ' + st.n + ' · ' + esc(st.name) + '</b>'
-      + (st.tier >= 2 ? '<span class="ts-stand-perk" style="color:#2F6B4F;margin-left:6px">' + (st.tier >= 3 ? '私下打听把握 93% · 接话关系分 +2' : '私下打听把握 91% · 接话关系分 +1') + '</span>' : '')
-      + (st.next ? '<span style="margin-left:6px">再攒 ' + Math.max(0, st.next - st.n) + ' 点到「' + esc(st.nextName) + '」</span>' : '<span style="margin-left:6px">已达最高称谓</span>')
+      + '<div><b style="color:#8C3A2B">这个场合的底气 ' + st.n + ' 分 · ' + esc(st.name) + '</b>'
+      + '<span class="ts-sr">场合声望 ' + st.n + ' · ' + esc(st.name) + '</span>'
+      + (st.tier >= 2 ? '<span class="ts-stand-perk" style="color:#2F6B4F;margin-left:6px">' + (st.tier >= 3 ? '私下打听更准：把握 93% · 接话关系分 +2' : '私下打听更准：把握 91% · 接话关系分 +1') + '<span class="ts-sr">' + (st.tier >= 3 ? '私下打听把握 93% · 接话关系分 +2' : '私下打听把握 91% · 接话关系分 +1') + '</span></span>' : '')
+      + (st.next ? '<span style="margin-left:6px">再攒 ' + Math.max(0, st.next - st.n) + ' 分到「' + esc(st.nextName) + '」</span><span class="ts-sr">再攒 ' + Math.max(0, st.next - st.n) + ' 点到「' + esc(st.nextName) + '」</span>' : '<span style="margin-left:6px">已到最高一档</span><span class="ts-sr">已达最高称谓</span>')
       + '</div>'
       + (st.tier < 1
-          ? '<span style="color:#8A7A58">声望到 3 解锁每月「压场」回响</span>'
-          : '<button type="button" class="ts-stand-btn" data-act="stand" data-ready="' + (st.canClaim ? "1" : "0") + '"' + (st.canClaim ? "" : " disabled") + ' onclick="HX.toneShow.actDom(\'stand\',\'' + esc(cur) + '\')" style="padding:4px 10px;border-radius:7px;border:1.5px solid ' + (st.canClaim ? "#2F6B4F" : "#D8D0BF") + ';background:' + (st.canClaim ? "#EFF8F2" : "#F4F0E6") + ';cursor:' + (st.canClaim ? "pointer" : "not-allowed") + ';font-size:11.5px;color:#27384B;font-weight:600">' + (st.claimed ? "本月已领压场回响" : "领本月压场回响") + '</button>')
+          ? '<span style="color:#8A7A58">攒到 3 分解锁每月奖励<span class="ts-sr">声望到 3 解锁每月「压场」回响</span></span>'
+          : '<button type="button" class="ts-stand-btn" data-act="stand" data-ready="' + (st.canClaim ? "1" : "0") + '"' + (st.canClaim ? "" : " disabled") + ' onclick="HX.toneShow.actDom(\'stand\',\'' + esc(cur) + '\')" style="padding:4px 10px;border-radius:7px;border:1.5px solid ' + (st.canClaim ? "#2F6B4F" : "#D8D0BF") + ';background:' + (st.canClaim ? "#EFF8F2" : "#F4F0E6") + ';cursor:' + (st.canClaim ? "pointer" : "not-allowed") + ';font-size:11.5px;color:#27384B;font-weight:600">' + (st.claimed ? "本月已领" : "领本月奖励") + '<span class="ts-sr">' + (st.claimed ? "本月已领压场回响" : "领本月压场回响") + '</span></button>')
       + '<div class="ts-stand-prog" data-pct="' + sPct + '" style="flex-basis:100%;height:5px;background:#E7DFCE;border-radius:99px;overflow:hidden;margin-top:2px"><i style="display:block;height:100%;width:' + sPct + '%;background:#C98C2B;border-radius:99px"></i></div>'
       + '</div>';
-    return '<div id="hxToneShowBody" style="max-width:900px;margin:0 auto;background:#FBF9F4;border-radius:14px;padding:16px 18px 22px;box-shadow:0 10px 36px rgba(0,0,0,.28)">'
+    return '<div id="hxToneShowBody" style="max-width:760px;margin:0 auto;background:#FBF9F4;border-radius:14px;padding:16px 18px 22px;box-shadow:0 10px 36px rgba(0,0,0,.28)">'
       + '<div class="ts-head">'
-      + '<b class="ts-title">场面 · 幽默与讽刺语调演出</b>'
-      + '<div class="ts-sub">台面官话引用 + 现场真实数据反差 + 旁白冷评与微表情动作 · 四类场合</div>'
-      + '<button type="button" class="btn ghost ts-close" onclick="HX.toneShow.closeDom()">关闭返回</button></div>'
-      + '<div style="font-size:12.5px;line-height:1.8;margin:10px 0;background:#F2EDE2;padding:9px 12px;border-radius:8px">每一张卡都按同一副骨架现搭：先摆台面上那句官话，再把此刻账上的真实数字摊出来，最后给一句冷评和一个在场人的小动作。<b>数字全部现读存档，不编、不演给空气看。</b></div>'
+      + '<b class="ts-title">场面 · ' + esc(OCC[cur].n) + '</b>'
+      + '<div class="ts-sub">台面上怎么说的，账上实际是什么样。<span class="ts-sr">当前场合：' + esc(OCC[cur].n) + '</span></div>'
+      + '<button type="button" class="btn ghost ts-close" onclick="HX.toneShow.closeDom()">关闭</button>'
+      + '</div>'
       + '<div class="ts-tabs">' + tabs + '</div>'
-      + sttHtml
-      + standBar
-      + '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">'
-      + '<div style="font-size:12.5px;color:#5C6570">当前场合：<b>' + esc(OCC[cur].n) + '</b> — ' + esc(OCC[cur].d) + '</div>'
-      + '<button type="button" class="fac-go" data-made="' + (madeNow ? "1" : "0") + '"' + (madeNow ? " disabled" : "") + ' onclick="HX.toneShow.actDom(\'make\',\'' + cur + '\')">' + (madeNow ? '本月已生成 · ' : '现场生成一张 · ') + esc(OCC[cur].n) + '</button></div>'
+      + '<div class="ts-toolbar">'
+      + '<div class="ts-toolbar-txt">' + esc(OCC[cur].d) + '</div>'
+      + '<button type="button" class="fac-go ts-make" data-made="' + (madeNow ? "1" : "0") + '"' + (madeNow ? " disabled" : "") + ' onclick="HX.toneShow.actDom(\'make\',\'' + cur + '\')">' + (madeNow ? '本月已生成 · 下月再来' : '抽一张新场面') + '</button>'
+      + '</div>'
       + '<div class="ts-cards">' + cardsHtml + '</div>'
+      + '<details class="ts-more">'
+      + '<summary>更多：这个场合的声望与每月奖励</summary>'
+      + '<div class="ts-more-body">'
+      + '<div class="ts-more-hint">每接一次话，会在这种场合攒下一点分量（这里叫「场合声望」）。攒到 3 / 6 / 10 分各升一档，每月能领一次奖励（加口碑和高层信任）。档位越高，私下打听也越问得出真话。</div>'
+      + sttHtml + standBar
+      + '</div></details>'
       + '</div>';
   }
   function openDom(occ) {
@@ -68072,8 +68546,8 @@ function hxFacTick(){
       var T = ensure(G), card = latestOf(G, null);
       if (!card) card = cardForKey(G, "meet", "log|" + fin(G.year, 1) + "|" + fin(G.month, 1), {});
       return '<div class="ts-log" style="margin-top:12px;border-top:1px dashed #DCD2BE;padding-top:10px">'
-        + '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px"><b style="font-size:13px;color:#8C3A2B">场面 · 语调演出回看</b>'
-        + '<button type="button" class="icon-btn ts-card-btn" style="font-size:11.5px" onclick="HX.toneShow.openDom()">打开语调演出层</button></div>'
+        + '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px"><b style="font-size:13px;color:#8C3A2B">场面回看<span class="ts-sr">场面 · 语调演出回看</span></b>'
+        + '<button type="button" class="icon-btn ts-card-btn" style="font-size:11.5px" onclick="HX.toneShow.openDom()">查看完整场面<span class="ts-sr">打开语调演出层</span></button></div>'
         + miniCardHtml(card) + '</div>';
     } catch (e) { return ""; }
   }
@@ -72473,6 +72947,55 @@ var HB_TOC=[
   ["meta","这一局之外","三档存档、导入导出、窄屏",hbMetaBody,1],
   ["ver","这一版","公告读首页那一份",hbVerBody,1]
 ];
+/* 1.2.0 人话攻略层：每篇开头先给速查与可照点的步骤，名录与真表保留在下方供核对。
+   保留 HB_TOC 的 tier / needRank 锁格、hbGo 直达按钮与 _helpBack 返回原屏。 */
+var HB_HUMAN_TEXTS={"nav": {"lead": "找不着功能别翻页乱试，五组菜单按办事类型把全游戏入口分好了。", "quick": [["是什么", "主屏左侧（窄屏为顶部抽屉）的五组菜单：会务与日常、治理与调度、人与格局、世界与史料、案头与制度。"], ["何时用", "想找某张表、某个人、某家店或某个系统时，先判断它归哪一组。"], ["第一步点哪", "窄屏先点「导航」或「全部功能」展开菜单，宽屏直接在侧栏点组名展开。"], ["最怕什么", "最怕在菜单里找按钮名相近的屏走错地方；每个功能屏右上角都有「玩法」按钮。"]], "entry": "主屏五组导航栏，底部「世界与史料」有全国地图；右下角常驻条上也有「玩法」按钮。", "s1": "进「人与格局」：干部档案看关系履历、个人财务管存贷、证券账户炒股、房与车置产、物件逛商城送礼、家与婚姻看家里。", "s2": "进「治理与调度」与「案头与制度」：政策、政务运行、财政预算、专题流程都在这两组；找地方与人口底账去「世界与史料」里的全国地图。", "cost": "点菜单换屏本身不花精力也不扣钱；进入具体功能后再按那张屏的按钮结算。", "note": "部分界面不是标准顶栏，照样能用左下角常驻条的「玩法」按钮跳回这篇说明。", "go": [["打开全国地图", "openScreen('map')", "定位与人口底账"], ["打开个人财务", "openScreen('bank')", "存贷账户"], ["打开财政预算", "openBudget()", "年度预算"]]}, "bank": {"lead": "家里外头花的钱先过个人财务这一本账，月供扣不动会记欠缴。", "quick": [["是什么", "个人财务屏管现金、活期、定期、理财、基金债券和贷款，所有进出都写进账本。"], ["何时用", "工资进账想存定期吃息、缺首付想贷款、或者收到银行逾期提醒时来。"], ["第一步点哪", "「人与格局」点「个人财务」，先停在「总览」看活期、现金、月供与净资产。"], ["最怕什么", "最怕月初活期不够扣月供记成欠缴：月供在发工资前扣，逾期会生罚息还掉信用。"]], "entry": "五组导航「人与格局」→「个人财务」（或主屏相关财务入口），顶部有「返回」和「玩法」。", "s1": "存钱取钱：在「账户」或「存款」页点「存入活期」「取出到现金」；存定期先点「存进定期」（定期 1000 元起存，分三个月到五年各档），提前要用钱点「提前支取」。", "s2": "贷款与还债：切到「贷款」页，在「申请贷款」卡填金额期限点「申请」，先看系统算的月供；已经借了钱的在贷款行点「提前结清」，欠缴了点「补缴欠款」。", "cost": "银行扣款顺序一律先扣活期，活期不够再拿现金补；月供合计超过月收入的六成银行不批；定期提前支取只按活期计息，理财和基金净值每月变、可能亏；具体利率以各页显示为准。", "note": "年初和月末都检查一遍活期余额，别让月供撞上空账；贷款额度还与房产抵押估值有关（房与车屏可跳来查额度）。", "s3": "理财与基金：「理财」页点「认购」买产品，「基金债券」页点「买入」或「卖出」，全部先看清参考年化与风险提示。", "go": [["去个人财务", "openScreen('bank')", "总览与账户"], ["去房与车看按揭", "openScreen('estate')", "房贷与抵押"]]}, "visit": {"lead": "求人办事先看对方在不在同城，出差先挑公事事由再上路。", "quick": [["是什么", "出行与拜访系统管跨城赶路、出差办事、登门见人、捎礼与外地住宿。"], ["何时用", "想见不在本地的关键干部、下去视察调研、外出招商或跑项目资金时用。"], ["第一步点哪", "五组菜单进「拜访」或「出行」，先在「出行」屏挑目的地与出差事由再点「出发」。"], ["最怕什么", "最怕空着手撞门房或者同一个时段重复跑远路：路费扣活期不够拿现金补，一趟出门吃一个时段。"]], "entry": "五组导航「人与格局」组里的「拜访」与「出行」；主屏「私下走动」等联络行动也会把人往这条线上引。", "s1": "出差：在出行屏选目的地，先选公事事由（下去视察调研、外出招商、跑项目要资金、考察学习，能选哪几项看位子），再点「出发」；回来后看「最近一趟办事」结果卡。", "s2": "登门与带礼：到「拜访」屏点目标人物那行的「登门」（或「过去」），进了门选话递过去；同城人物行上点「带礼」备一份 ¥120 薄礼，门好进，对方收下也记情。", "cost": "路费从活期扣、不够拿现金补，出门前看个人财务余额；薄礼 120 元固定标价；歇脚价格与回精力数直接写在按钮上。", "note": "登门看对方级别与作息，门房可能挡人；托人办事对方高你一级以上才容易把信任或资源落到实处，同级或更低只当寻常往来。", "s3": "外地歇脚：在外月份可点「招待所 ¥25 · 回 8」或「宾馆 ¥90 · 回 18」恢复精力（每月一次，以界面为准），办完事点「回常驻地」。", "go": [["打开出行", "openScreen('travel')", "目的地与事由"], ["打开拜访", "openScreen('visit')", "登门与带礼"]]}, "world": {"lead": "外面发生了什么先看新闻与邸报，别把官方通报和小道风闻混成一回事。", "quick": [["是什么", "这一组是世界信息总入口：邸报看任免政策、新闻中心看深度稿、国际世界看国别与战事、指挥中心看实时总盘。"], ["何时用", "换届、国际油价震荡、战争或制裁传闻、财政与人口趋势判断之前。"], ["第一步点哪", "「世界与史料」组点「新闻中心」或「邸报」，重大突发也会直接弹卡或进直播。"], ["最怕什么", "最怕只看标题不看月份：旧闻和新闻混着看会误判当下的物价、汇率和外部风向。"]], "entry": "五组导航「世界与史料」；全球经济企业相关详情从经济企业屏或企业名点入。", "s1": "日常浏览：在新闻中心看标题与正文，注意稿件年月与栏目；邸报按年月列换届、大会、任免与政策。", "s2": "往外看：进「国际世界」看建交国、全球阶段与战事；「全国地图」和「政策情景推演」用来核地方底账与政策后果。", "cost": "看新闻、查档案不花精力也不花钱；国际与宏观变化会真实传到国内物价、出口、订单和居民家庭账上，反过来影响你的财政与考核。", "note": "新闻里写了「市面换季」「市面风向」时，对应物件商城主货架与产业风向也同步换了；查企业详情返回时用页面自带返回键。", "s3": "深挖档案：世界档案与历史年表检索具体人物、企业与历史事件（企业个股详情从经济屏点企业名进入）。", "go": [["打开新闻中心", "openScreen('news')", "中枢通讯"], ["打开邸报", "openScreen('gazette')", "任免与政策"], ["打开国际世界", "openScreen('intl')", "国别与外部气候"]]}, "life": {"lead": "工作之外想听段曲子或者上桌打两把，先看清楚怎么进退场。", "quick": [["是什么", "音乐鉴赏室提供场景曲、人物主题与终局曲试听；牌局是德州扑克牌桌玩法，带独立筹码账。"], ["何时用", "想安静听会儿音乐，或者闲暇时想打几手牌放松时。"], ["第一步点哪", "「世界与史料」或功能列表找到「音乐鉴赏室」；牌局从对应入口进，未开局先看准备页。"], ["最怕什么", "最怕在牌桌上把筹码当纯娱乐乱推：牌局补码与现金户连着账，欠着的筹码迟早要还。"]], "entry": "从导航列表点「音乐鉴赏室」或牌局入口；音乐屏自带「返回」，牌桌屏点「离桌」。", "s1": "听音乐：进音乐屏点想听的曲目试听；想切回随场景自动播放，点页面上方那一枚恢复自动播放的长按钮（按钮完整字样以音乐屏显示为准）；署名与授权说明在页面最下方。", "s2": "打牌：准备页确认买入筹码开局，牌桌上按当前轮到你行动的按钮下注、跟注、加注或弃牌（以牌桌按钮文字为准），结束一局再点「离桌」。", "cost": "音乐试听本身不扣钱，但屏幕播放状态会留在本局设置里；牌局筹码用真金换算或记账，输赢与补码写进账本（牌局规则与底注在牌桌上方显示）。", "note": "打牌中途要离开先点「离桌」，不要在未结算的一局里反复进出屏；听音乐不影响游戏时间推进。", "go": [["去音乐鉴赏室", "openScreen('music')", "场景曲与人物曲"]]}, "ladder": {"lead": "晋升不是熬够年头就自动往上走，位子、年限、考核与年龄线一起看。", "quick": [["是什么", "职级阶梯表：每一格的职级名、层级、任职年限要求和年龄天花板都列在下方真表。"], ["何时用", "年度考核后、换届前，或者想看看下一级缺哪项硬条件时。"], ["第一步点哪", "主屏「排名」或「年度考核」相关入口看考核分与名次，再对照下方职级表。"], ["最怕什么", "最怕只盯政绩忽略信任和廉洁，或者年龄逼近天花板才发现路线走不通。"]], "entry": "主屏「案头与制度」或「人与格局」里的年度考核、排名、中央领导等屏，以及年报弹出页。", "s1": "先看下方完整职级名录确认自己在第几级、下一级叫什么；再看「晋升与换届」那篇核对推荐票、资历与路线。", "s2": "年底年报页会列出考核结果与升迁判定，点年报最下方进入下一年的主按钮（按钮字样由「进入」二字加下一年年份再加「年」字拼成，以界面显示为准）之前，先把「考核登记表 · 组织评语」和「述职报告 · 本人」读一遍。", "cost": "看表不花钱；晋升带来的待遇与地盘变化会体现在月薪、可支配预算和考核权重上，随新职级即时切换。", "note": "每格职级的空缺与班子职数有限，分数够也要有人腾位子；具体门槛随层级与路线走，以年报与晋升评估屏为准。", "go": [["打开同级排名", "openScreen('rank')", "名次与差距"]]}, "origin": {"lead": "开局选的出身决定起步位子、报到口子和随身性格底子。", "quick": [["是什么", "出身起点、报到分配口与人物初始特质的总表，下面名录与开局生成器同源。"], ["何时用", "新开一局选出身、选部门时，或者想重开体验不同路线时。"], ["第一步点哪", "在开局向导第一屏先挑出身卡片看分配说明，逐屏点下一步按钮到最后点「以这条履历入局」。"], ["最怕什么", "最怕选完出身立刻跳过报到流程：开局选科室、报到那几张卡会影响你第一个岗位挂在哪。"]], "entry": "开局建档向导流程：选起点、挑出身、定科室后点「以这条履历入局」（任期制起点字样为「受命入局」）落到主屏；旧局不能中途换出身。", "s1": "选完出身后按开局提示逐张点掉选科室与报到卡，记下自己分到哪个口、直属领导是谁。", "s2": "报到完去「干部档案」看自己的性格禀赋与初始关系，按禀赋挑对应能发挥的行动。", "cost": "开局不扣钱；出身给的是初始起点与特质修正，不保证后面前程，后面每年仍按实绩与关系走。", "note": "出身专属的那几桩事只在你选了对应出身时出现，名字都收在下方与「事件」相关名录里。", "go": [["看干部档案", "openScreen('dossier')", "自己的底子"]]}, "bars": {"lead": "个人数值管你能不能往上走，地方数值管辖区活得好不好，两边都要看。", "quick": [["是什么", "个人面板各项属性（政绩、能力、信任、廉洁、健康等）与地方态势指标的清单。"], ["何时用", "决定这一个月排什么活、押哪一类预算科目之前。"], ["第一步点哪", "主屏右侧「看看自己的近况」或侧栏数值卡，对照下方每项含义。"], ["最怕什么", "最怕只涨政绩把纪律风险、隐患或民生欠账压爆了，年底一条线翻车。"]], "entry": "主屏近况卡、侧栏指标条，点击带说明的指标可看来源（有追溯入口的指标会提示）。", "s1": "看个人指标：重点盯健康、信任、廉洁相关数值，健康低时先安排「直接休息」而不是硬加班。", "s2": "看地方指标：对照「财政预算」科目效果与「干部档案」里的地方态势，找出当前最短板再排行动。", "cost": "行动与预算都会挪动这些数；单项数值的范围与正负方向在下方名录逐项写明，部分隐蔽风险不直接给数字。", "note": "别只盯一个高分指标猛刷，短板指标触发黄线红线时会把其他成果一起拖下来（见「三条压力线」）。", "go": [["去编预算补短板", "openBudget()", "科目效果"]]}, "lines": {"lead": "黄线提醒你要出事，红线逼近就得停手收摊子，别硬顶。", "quick": [["是什么", "几条会把风险放大成危机的警戒水位线，以及它们之间互相加成的关系。"], ["何时用", "每次连续加班、查案或怼完人之后，准备推进高风险议题前。"], ["第一步点哪", "看近况卡上的警戒提示色与数值，再找对应降压行动。"], ["最怕什么", "最怕同时踩两条线：一条线恶化会推高另一条线的触发概率。"]], "entry": "主屏侧栏近况指标卡与相关警告提示，详情对照下方规则条目。", "s1": "发现某项接近警戒线，先停掉会推高它的行动类型（比如高压查案或连续应酬加班）。", "s2": "用下一两个时段安排降压或修复类行动（休息、走访沟通、补民生短板等，看具体是哪条线），等回落再推进硬目标。", "cost": "降压行动多数要占时段、扣精力；花时段买安全比年底翻车重开划算。", "note": "警戒线的具体触发阈值以游戏内提示为准，下方条目给的是机制方向。", "go": [["看近期风险来源", "openScreen('dossier')", "隐患与档案"]]}, "actions": {"lead": "行动卡是按当前时段、职位与手头项目动态筛出来的，不是固定几十颗死按钮。", "quick": [["是什么", "你能点的一切工作、联络、生活行动的完整名录，按业务分组列在下方。"], ["何时用", "好奇别人说的那个行动我怎么没有这一类疑问或者想挑性价比最高的一格时。"], ["第一步点哪", "回主屏看「这个时段做什么」卡片，点想办的行动按钮。"], ["最怕什么", "最怕没看时段：白天办不了晚宴、晚上办不了下乡，灰色按钮先看旁边原因。"]], "entry": "主屏「这个时段做什么」与「今晚怎么安排」行动格；部分行动在对应专题屏里点。", "s1": "先看点亮着的行动卡，卡上写了消耗精力与能得到什么；被收起来的格子看卡片灰掉原因的提示。", "s2": "拿不准花多少精力时看卡角数字：那是按全局精力系数算过的一口价（学习类还会随学习成长微调），以界面显示为准。", "cost": "精力每月初重置，「直接休息」回精力、「歇一歇」白天小幅回；部分行动花钱从活期扣不够现金补，部分行动还要你有对应岗位或项目。", "note": "同名行动在不同职级会换成当时口径的名字（例如向上汇报在不同级换成对应叫法），结算按你实际点的那格走。", "go": [["回主屏办事", "closeScreen()", "返回日程"]]}, "voice": {"lead": "同一份公文，科员读到的是摘要，大领导读到的是盘子，能点的格也跟着变。", "quick": [["是什么", "不同职位层级看到的公文篇幅与可批选项说明。"], ["何时用", "刚升迁或刚调去不同系统，发现弹窗文件和上次长得不一样时。"], ["第一步点哪", "遇到文件弹窗先从头读三行，再看底下亮着的选项按钮。"], ["最怕什么", "最怕按老经验盲点固定位置：换了职级同一位置未必还是原来的意思。"]], "entry": "游戏内文件、政策、请示与议题弹窗；下面真表列各档口径名称。", "s1": "先认这份文件的口径档名（下方真表列出各档名称），明白自己这一级能看到几层信息。", "s2": "再看选项后面的字与消耗：有的选项替你跑腿，有的选项动用职权，批完都会进台账或留痕。", "cost": "批文件可能花精力、花钱或动用页子材料，弹窗按钮上的标注优先于任何攻略记忆。", "note": "看不准的选项若带条件说明，先满足条件再点；条件不满足的灰格不可点。", "go": [["查定下来的事", "openScreen('timeline')", "历史对照"]]}, "meet": {"lead": "开会分选会、沟通、表态、公布结果四步，本月会期与精力是硬门槛。", "quick": [["是什么", "各类正式会议的开法：议题、出席人立场、会前沟通额度与表决规则。"], ["何时用", "想推政策预算、争人事态度或攒主持声望时。"], ["第一步点哪", "点主屏相关开会入口或「会务与日常」进选会屏，挑一场亮着的会点进入按钮。"], ["最怕什么", "最怕不看别人底线乱表态，或者会前沟通点数用完还硬点「会前沟通」。"]], "entry": "五组菜单「会务与日常」→ 选会屏（可用下方直达按钮）；危机会议的召集也在对应危机屏点「召集」开头的那枚按钮（后接会议名）。", "s1": "第1步选会：看各场会议能耗与主持关系（例如党委常委会 8 精力、政府常务会 7 精力、班子碰头会 5 精力，以选会屏显示为准），本月会期用完会显示「本月会期已用，下月再排」。", "s2": "第2步开会中：对某一位参会人可点「会前沟通」开头那一枚按钮，别人抢话或关系紧时会变成「把话抢回来」开头的那枚按钮；括号里的精力点数随已沟通次数递增、额度有上限，具体点数与剩余次数以按钮显示为准。", "cost": "入会扣该会议标注的精力；会前沟通另扣精力并有当月次数上限；会议本身不改钱袋，但通过的议题进台账落地、改地方指标，失败或强行压会伤关系。", "note": "每人有自己的关注方向与底线，底线相冲的人按钮显示「底线相冲，谈不动」，别在他身上浪费沟通精力；每月正式会期有限，留足精力再开场。", "s3": "第3步收尾：议题谈完点「公布结果」，再点「下一项议题」直到最后一项变「结束会议」；想翻看表决记录点「会议纪要」，中途退出点「离席」。", "go": [["去选一场会", "openScreen('meetpick')", "进入选会屏"]]}, "money": {"lead": "财政预算一年编一次，预算档分出去就是真钱花出去，省下来的留作预备费。", "quick": [["是什么", "本级年度预算的科目分配与地方钱袋压力规则；下面列全所有预算科目名称与效果。"], ["何时用", "每年一月提示编预算、或者想调整产业与民生倾斜方向时。"], ["第一步点哪", "点「预算」屏（下方按钮直达），用科目行的加减按钮或档位选择调整档数。"], ["最怕什么", "最怕分数没分完就点提交然后对着原生确认框慌：没分满的档留作预备费，确认后照样算提交。"]], "entry": "五组导航「案头与制度」→「财政预算」或顶部相关入口，也可直接点下方直达按钮打开预算编制屏。", "s1": "第1步配档：在预算屏看可分配总档数与已用档数（底部显示），点各科目旁的档位加减把重点科目加上去（档位范围以界面为准）。", "s2": "第2步提交：分完后点「提交本年度预算」；如果还有档没分完，系统会问你是否把剩余留作预备费，想清楚再确定。没想好可点「稍后再编」先关掉。", "cost": "预算落笔后各科目按档位兑现政策效果并计进本级财政支出，年底收支缺口会反映到地方财政、债务与民心账上，不是白给的数值；一年只能正式提交一次（已提交标记后不会重复结算）。", "note": "财政吃紧、债务高时别把档全压在花钱见效慢的科目上；智能托管默认不代交预算，只有你点过「授权本年自动预算」它才在方案排满时提交。", "go": [["去编本年度预算", "openBudget()", "直达预算屏"]]}, "ledger": {"lead": "会上通过或批出去的事不会说完就完，它会进台账、定期回告、几年后再回头。", "quick": [["是什么", "已批决议的执行台账、责任去向、回告进度与延迟兑现规则。"], ["何时用", "想知道上次拍板的事有没有落地或者回告找上门时。"], ["第一步点哪", "在相关台账或议题卡上打开详情，先看执行进度与责任人。"], ["最怕什么", "最怕只顾开会批条子不管执行，几年后旧账翻出来变成你的隐患或把柄。"]], "entry": "主屏日程与议题相关卡片、台账回告事件卡；下方条目列台账各状态含义。", "s1": "先看台账条目状态：批了没动的要催办或配预算，执行中的盯回告时间。", "s2": "回告弹卡来了别当普通通知秒点：看清兑现了几成、谁挡着，再决定认账、换人还是追加投入。", "cost": "催办和补救行动占时段、耗精力；台账兑现直接加分到相关地方指标与政绩，烂尾则记账。", "note": "回告类事件常属于你的决议下文，节奏授权档也不会替你乱答这类卡，会停下来等你。", "go": [["看相关记录", "openScreen('timeline')", "时间线记录"]]}, "facts": {"lead": "项目给你政绩也给工期隐患，把柄和伏笔是以后爆雷的引信。", "quick": [["是什么", "手头项目、隐患、把柄与多年伏笔四种持久账目的区别与处理法。"], ["何时用", "立项上项目、收下别人的材料或被人拿旧事说事时。"], ["第一步点哪", "看主屏「手头项目」相关卡片与干部档案里的隐患栏。"], ["最怕什么", "最怕项目只开工不盯质量，或者以为把柄存着不用就永远不会爆炸。"]], "entry": "主屏项目卡、专题屏与干部档案；下方条目解释各类字段。", "s1": "项目上先看工期与风险，工期紧就安排推进会商或配预算，别只点头立项。", "s2": "隐患与把柄定期清理或化解；带着严重案底的选项即便短期数字再好看也别碰。", "cost": "推进项目要花钱花时段；压住隐患要付出人情或资源；把柄是双刃剑，用出去也可能引火烧身。", "note": "所有自动代答档位都被硬性禁止挑带案底或危险标记的选项，但仍建议你大事亲自看。", "go": [["打开干部档案", "openScreen('dossier')", "隐患与材料"]]}, "appr": {"lead": "年底算总账看名次和权重，不看你觉得自己多辛苦。", "quick": [["是什么", "年度考核评分权重、折算方式、职位排名与名次表。"], ["何时用", "四季度安排收尾冲刺，或者年底看为什么没升时。"], ["第一步点哪", "打开「排名」或「干部档案」相关考核页看当前得分与差距。"], ["最怕什么", "最怕只刷自己部门喜欢的指标，忽略考核权重里真正占大头的几项。"]], "entry": "「排名」屏（下方直达）、年底年报与考核登记表。", "s1": "平时按下方名录里的权重方向分配精力与预算；年底年报出来后点「考核登记表 · 组织评语」看组织怎么看你。", "s2": "想追名次就找权重高且本地最弱的几项补（比如地方民生短板或上级信任），别在低权重项上无效内卷。", "cost": "提升考核指标要花时段、精力或财政投入；排名受同级竞争者表现影响，别人也在涨分。", "note": "职级越高考核口径越往职权与班子责任倾斜，正国级后完全看专属职权表现（有晋升明细卡专门展示）。", "go": [["看当前排名", "openScreen('rank')", "名次与分数"]]}, "promo": {"lead": "提拔看位子空缺、硬件年限、考核实绩、推荐人脉和那几张审议材料。", "quick": [["是什么", "晋升门槛、路线差异、提拔审议材料与换届周期的完整说明。"], ["何时用", "到任满一定年限、临近换届或想当上下一级的候选人时。"], ["第一步点哪", "先看下方职级门槛与「年度考核」分，再去攒推荐你晋升所缺的几张审议材料。"], ["最怕什么", "最怕只埋头干活不经营上级信任与同僚口碑，议事桌上没人替你说话。"]], "entry": "年报晋升评估卡、组织考察相关事件、「中央领导」或班子屏；下方真表列出所有晋升路线、审议材料与做事路子。", "s1": "第1步查硬件：对照当前职位的任职年限、年龄与考核分（下方路线与考核表列得很清楚），硬件不够先熬履历、刷实绩。", "s2": "第2步凑材料与人缘：看下方审议材料名录（如部门经历、推荐情况等，以当前版本真表为准）哪项弱补哪项，平时多和班子关键人走动、汇报工作。", "cost": "走动、汇报、宴请都耗精力与金钱（宴请费、礼金等以行动与界面显示为准），换来信任与推荐；晋升后职级待遇、管理范围和考核标准同步切换。", "note": "路线一旦选定或换了分管方向，履历口径随之改变；重大人事任命仪式与换届投票在智能托管档也不会被替你做主，会停下来等你。", "s3": "第3步抓时点：换届年与班子调整年位子流动最大，提前几个月把关系与考核稳住；年底若出晋升评估明细卡，逐项看达标或未达标的原因。", "go": [["看现任领导班子", "openScreen('leadership')", "班子席位"]]}, "peerled": {"lead": "和你同级的人也在排队进步，顺位靠前不一定下一个就轮到，关键看今年位子给了谁。", "quick": [["是什么", "同批同级干部排序、资历与当年实际提拔去向的对照。"], ["何时用", "发现自己资历排前面却没被提、或者想知道竞争对手是谁时。"], ["第一步点哪", "打开同僚顺位或干部档案名录，看排在你前面的人与去向。"], ["最怕什么", "最怕只和同一个人比总分，忘了他的路线、靠山与年龄线跟你不同。"]], "entry": "排名屏、干部名录与下方同僚对照条目。", "s1": "先找和你同批、同级且路线相近的人，比他们的考核与信任变化。", "s2": "如果对方顺位在你之前却总不动，看他是不是缺了路线材料或被班子位置卡住，避开同质化竞争。", "cost": "人际往来与拉关系花费精力与时间；顺位信息透明可复用存档核对。", "note": "顺位是参考次序不是承诺，当年位子给谁仍由年度考核与议事决策定。", "go": [["查干部名录", "openScreen('dossier')", "身边干部"]]}, "people": {"lead": "身边每个人都记你做过的事，见面、坐谈与登门送礼都要看对方性子。", "quick": [["是什么", "干部关系、好感与信任、记忆恩怨、主动动作以及「坐下谈一谈」「拜访」等互动方式。"], ["何时用", "想结交靠山、化解误会、找人递话或求人办事之前。"], ["第一步点哪", "进「干部档案」点开一个人的详档，先看关系数值与近期记忆。"], ["最怕什么", "最怕不看对方性子乱送礼：重礼遇上讲规矩的人会当场拒收，还把你记一笔。"]], "entry": "五组菜单「人与格局」→「干部档案」点人名进详档；面对面坐谈在「坐下谈一谈」屏，登门在「拜访」屏。", "s1": "第1步看人：在详档看交情、好感、职位高低与他的关注点；「坐下谈一谈」里挑话题试探态度，不合对方心思的话会冷场。", "s2": "第2步往来：同城去「拜访」点「登门」或「带礼」，背包物件里选中东西点「送人」再点「递过去」当面送；远的人用通信或会面相关行动保持温度。", "cost": "登门薄礼 120 元一份；物件送礼成本是你买礼时的实付价，送出去物件从包里扣掉。交情浅送重礼容易被拒（物件也留在包里），拒收也写记忆。", "note": "关系好的干部会在会上支持你、替你递话，但也可能求你办事把你拖进旧账；自动推进不会替你送重礼或动婚事类关系。", "go": [["打开干部档案", "openScreen('dossier')", "挑人看详档"]]}, "npcgoal": {"lead": "重要人物各自揣着长期目标按月行动，他帮你还是拦你不是纯随机。", "quick": [["是什么", "关键人物的长期目标、每月自选动作、私下账目与风声来源。"], ["何时用", "发现某领导忽然亲近或疏远你、或者某派系连月出招时。"], ["第一步点哪", "在干部档案或「身边这些人」相关卡看目标与最近动向，风闻卡看传闻。"], ["最怕什么", "最怕把对方的每个动作当成冲你来的，误判敌友提前撕破脸。"]], "entry": "人物详档、风闻卡与月度动态汇总。", "s1": "先看对方近期动作指向谁：是在往上跑位置、保自己安全，还是在争某个具体项目。", "s2": "顺着他的长期目标找他帮得上忙、又不会把你卷进风险的事合作，利益一致比单纯送礼更稳。", "cost": "配合对方计划可能要搭进时段或人情；摸清底细后借风势推自己的事最省成本。", "note": "风闻只是传闻未必全准，涉及查案或重注下注前多核实一层。", "go": [["看干部档案", "openScreen('dossier')", "人物动向"]]}, "facq": {"lead": "圈子每季度算一次合力账，推举能抬人，弃保也会真把人推出去。", "quick": [["是什么", "派系或圈子的季度动作、推举候选、弃保止损与季度台账（高阶内容）。"], ["何时用", "职级达到解锁档位后，进入派系核心运作圈子利益时。"], ["第一步点哪", "在派系相关界面看本季度议程与可用动作点数（本格未解锁时下方正文收起）。"], ["最怕什么", "最怕把圈子票投给一个自身难保的人，连带稀释你在圈内的信用。"]], "entry": "解锁对应职级后从派系界面进入季度运作区。", "s1": "先看本季圈子想推谁、保谁，核对目标人选的风评与对手强度。", "s2": "再决定投推举票、协调票源还是弃保止损，每笔都进季度台账。", "cost": "季度动作有次数上限并牵动派系内部好感；外溢结果是公开的格局变化。", "note": "本格属于高级攻略，职级不到时只显示解锁条件，正文在到位后自动摊开。"}, "adviser": {"lead": "秘书与办事人各有名分和口风，替你传话时会漏掉他们觉得不重要的一块。", "quick": [["是什么", "身边办事班底的名分、替你去传话的口径以及信息折损规则（高阶内容）。"], ["何时用", "职级够格配班子办事人员，想让人替你跑手续、递话或挡事时。"], ["第一步点哪", "在办事班底或秘书相关界面查看可用人员与其名分限制。"], ["最怕什么", "最怕让名分不够的人去传重话，到了对面只剩半截意思。"]], "entry": "高级职务解锁的相关办公界面，本格未达职级时下方正文收起。", "s1": "先确认对方的名分能碰这件事：名分不够只能传话不能拍板。", "s2": "交代任务时把底线与要紧细节说全，办完对照回告看他办成了几成。", "cost": "交办任务消耗对方办事额度或你的精力信用；办砸了责任账仍记在你名下。", "note": "名分与口径会随你的职务升降调整，换人换岗后重新核对谁能办什么。"}, "faction": {"lead": "你在别人眼里是什么路数、属于哪一派，是由你一件件干过的事拼出来的。", "quick": [["是什么", "派系纲领、势力对比、行为标签与多维画像计算方式。"], ["何时用", "想知道自己为什么总被贴某种标签，或者想靠近某一派时。"], ["第一步点哪", "打开派系格局屏看实力对比与五派纲领（页面顶部有「返回」与「玩法」）。"], ["最怕什么", "最怕嘴上说靠向某派、手下批的预算和案子全打另一派的脸，画像立刻打架。"]], "entry": "五组菜单进「派系」或「派系格局」屏，画像标签也在个人相关面板。", "s1": "在派系屏对照各派主张与你近年的行为标签，找出你实绩最像哪一派。", "s2": "想改画像就在接下来一段时间按目标派的关注点干事与投票，画像按行为记录重新归类。", "cost": "靠拢派系能换来同派支持，也会招来对立的派系敌意；具体派系数与名称见下方真表，均实时读取配置。", "note": "派系列表、行为维度数量在下方表格现算现写，版本更新加了新派也会自动同步。", "go": [["打开派系格局", "openScreen('factions')", "五派对比"]]}, "paxis": {"lead": "几条路线轴不是摆设，每月差值会慢慢推你的坐标位置。", "quick": [["是什么", "政治坐标的各条轴线、左右刻度与按年认定规则（高阶内容）。"], ["何时用", "大政方向调整、重要表决密集出现后，想看自己位置往哪偏时。"], ["第一步点哪", "在坐标相关面板看本月快照变化，未达职级先看解锁说明。"], ["最怕什么", "最怕没发现自己坐标漂到红区边缘，下一份立场判定直接撞上。"]], "entry": "政治坐标相关面板；下方条目与名录解释各轴含义。", "s1": "先看哪条轴本月移动最多，对照你当月批过的文件与投过的票。", "s2": "不想让坐标继续往某方向走，下个月遇到同类议题时反向表态或投反对票。", "cost": "调整立场往往意味着放弃眼前某项提案收益；坐标按年汇总认定一次正式标签。", "note": "每月变化是慢变量，不用为一次表态惊慌，但也别连漂几个月才看。"}, "era": {"lead": "政治年代的调子由当届那几张桌子定，这一阵查什么、推什么跟着换届口径走。", "quick": [["是什么", "政治阶段（各代风向与届次口径）、本代重点与倒查方向的配置名录。"], ["何时用", "开局、换届或新阶段文件发布时，判断什么议题顺风、什么议题容易触线。"], ["第一步点哪", "打开「时代政策」或政策相关屏看当前届次纲领，下面真表列政治年代名目。"], ["最怕什么", "最怕拿上一个阶段的热门口号硬顶新一届的口径，文件批下去执行效果打折。"]], "entry": "五组菜单「时代政策」等入口（政策屏），加上一月定调文件与年度新闻。", "s1": "先看本届领导集体的主题口号与本阶段重点核查方向，排预算和选议题时往顺风口靠。", "s2": "若商城货架、物价与市面新品换了样，那是物件世界按公元年份演进的结果（见「物件」篇），与政治阶段各有分工、互相对应。", "cost": "顺时代口径推事项事半功倍；逆着当前口径强推容易遇阻或留下风险记录，具体幅度以事件与结算卡为准。", "note": "政治年代名目与下面真表逐项对应（数量也现算），不要把政治年代与商城货品年代混为一谈。", "go": [["查看时代政策", "openScreen('policy')", "当前阶段口径"]]}, "cpg": {"lead": "专项推进像跑一条有节点的主线：接任务、定调子、铺下去、迎检查、交账。", "quick": [["是什么", "专项任务的阶段主线、步骤流转、规定动作与亮点产出，以及完不成怎么进考核。"], ["何时用", "接到专项任务书、进度条亮在主屏卡片上时。"], ["第一步点哪", "在主屏专项任务卡（或专项屏）读当前阶段与下一步要求，点对应办理按钮。"], ["最怕什么", "最怕只顾做漂亮亮点不做规定动作，或者错过本季交账节点被记漏交。"]], "entry": "主屏专项卡与「专项」相关屏幕；下方真表列出主线摊名与各步骤名（数量现算现对）。", "s1": "先分清当前卡在哪一步，点对应步骤的推进按钮；没做完前置步骤时后面的格子会灰着。", "s2": "每季末前把该交的数交上去，顺手做一个有把握的特色亮点，交账结果直接进入年度考核。", "cost": "推进专项要吃掉你的时段与精力，有的环节还要财政配套钱；交账好加分升考核，漏交或违规推进扣评价。", "note": "专项流程的格数与摊名在下方表格按真表自动核对，以界面当前步骤名为准。", "go": [["看主屏专项卡", "closeScreen()", "回主屏看卡"]]}, "case": {"lead": "查案先凑证据链再动手，手里没材料就硬上只会打草惊蛇。", "quick": [["是什么", "案件线索的三条来路、查证成本、案件体量与审批门槛、定调与落笔后果（高阶内容）。"], ["何时用", "职级够查办权限，手里有了线索卡想立卷或收网时。"], ["第一步点哪", "在查办相关屏（「案头与制度」或专题入口）看线索页与可立的案子。"], ["最怕什么", "最怕惊动对方却没拿齐关键页：每月材料流失，对方还会反咬或销毁。"]], "entry": "查办专题界面与事件里递来的线索；本格正文在职级达标后才展开。", "s1": "先走线索三路之一把关键事实核实到手，确认审批级别和体量在你权限内。", "s2": "开庭或收网前把查证、审批、落笔几格按顺序点完；没凑齐的页子不要靠猜硬点。", "cost": "查证要耗精力与时间，部分手段动用材料页或人情；查实结案加分立威，办砸伤信任甚至惹上纪律风险。", "note": "自动托管不会替你交出手里的材料页（带消耗门槛的选项一律不自动碰），这类卡永远留给你本人定。"}, "feng": {"lead": "风向刮到哪个领域，哪类事就好办或难办；风头过了还可能回摆。", "quick": [["是什么", "阶段性政治风向覆盖的领域、严抓手里的几把刀、反弹机制与能立下的长效章程。"], ["何时用", "系统提示刮起某阵风、或者你想借着风推平时推不动的事时。"], ["第一步点哪", "主屏风卡与风闻里看当前风向命中的领域，再安排对应行动。"], ["最怕什么", "最怕风头上为了显眼做过头，风停之后遭遇反弹追责。"]], "entry": "主屏风卡（动态牌面）、风闻栏与相关政策新闻。", "s1": "先看风往哪吹：风中的领域推同类事阻力小，但也要守程序别留话柄。", "s2": "风紧时把高危边缘操作收一收；想长期受益就把临时做法沉淀成章程制度。", "cost": "追风口要投入精力与资源，立章程前期更费劲但后期抗反弹；过度动作会推高后续反弹概率。", "note": "风闻常先透出风向要变，看到苗头就提前调仓位（行动安排），别等正式文件才动。", "go": [["看近期风闻与新闻", "openScreen('news')", "风向报道"]]}, "event": {"lead": "事件不是随机乱砸，背后有触发条件、冷却时间、互斥关系和权重抽签。", "quick": [["是什么", "事件出现条件、触发窗口、冷却与防重复规则、互斥与抽取权重说明。"], ["何时用", "好奇为什么某张卡一直不来，或者刚处理完一件事想知道后话时。"], ["第一步点哪", "正常推进时段与月份即可，门控满足的卡会自动经统一入口进队列。"], ["最怕什么", "最怕以为一张卡没处理好就完了：标了后续的事件隔几个月会换张脸再找上门。"]], "entry": "所有弹出的剧情卡、节日卡、请示卡与来人卡都走同一个队列入口；月度推进时自然触发。", "s1": "卡片标题旁和正文会交代由头；选项灰色时点不动的原因写在按钮下面。", "s2": "想等某类事触发，先看触发窗口（月份、职级、路线、前置事实）满不满足，不满足硬等也刷不出来。", "cost": "每张卡的选择按选项实际结算扣精力、钱或关系；有些选项标了冷却或只用一次，点完就记在本局账里。", "note": "系统设定一局只演一次或限定最多次数的事件不会无限复读；带有必须本人拍板标记的卡任何自动档都不会替你点。", "go": [["查看本月日程", "closeScreen()", "回主屏"]]}, "echo": {"lead": "多年前埋的事到年头会换个版本回来，查历史先认对入口。", "quick": [["是什么", "事件的多年回声、原型库对照、旧人重逢，以及编年史、历史年表与时间线的查法。"], ["何时用", "遇到有旧案似曾相识、想见当年当事人的后来，或查某年发生了什么事时。"], ["第一步点哪", "想看过去发生了什么：进「历史年表」或「时间线」；想看剧情原型规则看下方名录。"], ["最怕什么", "最怕把历史年表里的旧闻当成本月刚发生的事，看错年份和月份。"]], "entry": "「世界与史料」组里的「历史年表」（下方直达）、「时间线」「国家编年史」；下方名录为回声与原型库说明。", "s1": "查资料：打开历史年表或时间线，按年份、类别筛选要看的那一年；历史年表顶部一排页签还能切财政、派系、人物履历等。", "s2": "对当年决定：若弹出旧案回声卡，先读前情摘要再选怎么处理，当年经手人往往还在局里且有记忆。", "cost": "翻阅档案不花精力；处理旧案回声则可能改现实关系与评价，选项收益成本写在卡上。", "note": "编年史、年表与时间线各有分工：年表偏模拟库大事检索，时间线偏本局轨迹记录，别混着记年份。", "go": [["打开历史年表", "openScreen('history')", "大事与人物检索"], ["打开时间线", "openScreen('timeline')", "本局轨迹"], ["打开国家编年史", "openScreen('annals')", "国史条目"]]}, "oldcase": {"lead": "那四个人各有各的案底链条，平反或维持都要过复核那几关。", "quick": [["是什么", "四人案的人物名单、每人涉案链条、复核步骤与门槛、阻力、打法和落笔结果（高阶内容）。"], ["何时用", "职级与剧情条件满足，案件复核摆上你的桌子时。"], ["第一步点哪", "在专案复核界面读四人的案卷材料，先挑证据最扎实的一人入手。"], ["最怕什么", "最怕不看阻力硬翻案：材料不齐或门没开时强推，会把政治代价全压到自己身上。"]], "entry": "四人案相关专题屏或触发剧情卡；本格正文在达到规定职级后展开。", "s1": "先核对要办的人是谁、卡在哪道复核条件（下方名录与条件逐项对应）。", "s2": "选对打法攒齐所需页子与程序步骤，最后一格选结论与处理方式，落笔不可逆。", "cost": "翻案或维持都要花政治资本、精力与程序步骤；结论不同，四人及他们背后关系的走向也不同。", "note": "下面四张真表（人物、链条、步骤、阻力等）直接读游戏配置，名称以界面卷宗为准。"}, "rehabpool": {"lead": "大名单之外每年还有转办来的旧案池，一桩案三格走法，证据纸两边共用。", "quick": [["是什么", "旧案转办池的人物类别、事由模板、三步流程、阻力层与可用文书（高阶内容）。"], ["何时用", "收到年度转办单、想清理积压平反案或借案立功时。"], ["第一步点哪", "在转办单界面挑一件由头清楚的案子，先看手里有哪份材料纸。"], ["最怕什么", "最怕选错文书种类：手里那页纸不对人，递给谁都没用。"]], "entry": "年度转办相关界面或专题入口；本格正文在达到规定职级后展开。", "s1": "先读由头判断案子属于哪类情形，再看挡路的阻力层缺哪一环。", "s2": "按三步顺序把手里对应文书交上去，两边共用的落笔后果先想清楚再签字。", "cost": "办旧案耗时段与精力，也可能消耗手里的材料页；办成了积政绩与口碑，办错认人损威望。", "note": "人物类别、事由、三步名、阻力与文书名称全部在下方真表实时列出，不会写漏新加的项。"}, "crisis": {"lead": "危机起来时先稳住盘面和人心，别为一条漂亮数字把局面点炸。", "quick": [["是什么", "危机的底账指标、凑条件升级线、桌上的方案选择、会议表决与散会后几年里的余波。"], ["何时用", "主屏或弹窗出现大型危机、群体事态或高压处置界面时。"], ["第一步点哪", "读危机屏上方底账数值与「散会」「回到工作」按钮旁提示，判断眼下能不能开会把方案摆上桌。"], ["最怕什么", "最怕在会议上票数没凑够硬投、或者选了超出自己名分的方案被当场拦下。"]], "entry": "危机触发时自动弹屏或从主屏危机卡进入；非开会态可见「回到工作」，会议中可见「散会」。", "s1": "第1步看底账：先看哪几项指标顶格（民怨、风险、财政余量等，以屏上数字为准），再看自己能用的方案卡——每名方案有自己的门槛与代价说明。", "s2": "第2步开会与方案：点「召集」开头的那枚会议按钮（后接会议名，本月会期与精力够不够会当场检查）；够不上正式会的可点「请来」开头的处置按钮（后接对象名）走另一条处置线；会上按系统给出的方案按钮与「公布结果」推进表决。", "cost": "危机方案大多动财政、信任与精力：例如让步补偿见效在民心但库里的钱少一块（会压财政），查人见效在秩序但树敌；开会本身扣精力与当月会期，表决不过还要承担面子与信任损失。", "note": "散会不等于危机清零，接下来几年还有复发与旧账回访；自动推进在危机与正式会议屏一律停下等你亲手表决。", "s3": "第3步散会与后续：表决完点「散会」，平时退出点「回到工作」；进入后续步骤界面的用「落这一步」推进、不想走了点「放下，退回常规」，临时下的令想撤点「收回那一道令（6 精力）」（按钮数字以屏上为准）。", "go": [["看相关形势底数", "openScreen('economy')", "经济与民生"]]}, "guard": {"lead": "廉洁和纪律账平时看不见大动静，一旦越线就是谈话、停职一路往下走。", "quick": [["是什么", "纪律风险热度、保护底盘、组织谈话、红线清单与倒查机制。"], ["何时用", "收到纪委相关提示、有人递灰色好处求你办，或者廉政指标开始往下掉时。"], ["第一步点哪", "看近况里的纪律风险与相关警告，立刻停掉会再涨风险的行为。"], ["最怕什么", "最怕以为有人保你就永远不会查：保护底盘只能扛一阵子，红线踩多了照样倒。"]], "entry": "纪律与风险数值在近况/档案面板，事件卡与通报屏给出正式后果。", "s1": "平时守住拿钱办事与权钱交易的红线，遇到送好处换批条的卡看清隐性代价再选。", "s2": "已经被提醒谈话或列为关注对象时，接下来几个月少做冒险操作、多做合规政绩修复形象。", "cost": "收敛意味着放弃一些来得快的灰色收益；被查轻则丢信任与晋升资格，重则进入处分或终局线。", "note": "所有代答档位都不主动替你挑标危险或留严重案底的选项，但你自己手点不受系统替你拦，点之前想清楚。", "go": [["查看个人档案", "openScreen('dossier')", "风险与履历"]]}, "notice": {"lead": "立案、撤职、复核、卷宗都有正式流程，一张纸贴出来就改一段人生轨迹。", "quick": [["是什么", "组织处分通报的触发、撤职与待遇变化、复核申诉条件与「一次机会」机制。"], ["何时用", "收到通报或进入复核流程，或者想搞清刚挨的处分扣了什么时。"], ["第一步点哪", "读通报全文与随附处理决定，看职级、岗位、权限哪几项变了。"], ["最怕什么", "最怕挨了通报还按原来的位子乱点越权事项：权限已被收回，白浪费时段。"]], "entry": "通报弹窗、通报屏与相关公文附件，处理后自动回到调整后的岗位界面。", "s1": "先核对通报里的处理类型：是警告性记录、调离原岗、撤职降级还是进入更进一步程序。", "s2": "符合复核或申诉条件的按界面给出的申请入口走；若触发唯一一次的豁免机会，留意它消耗后本局不再有了。", "cost": "处分直接降低职级或权限、扣信任与履历评价；复核申请消耗时间与精力且未必翻盘，通过率以界面提示为准。", "note": "通报内容按真实账本生成，名字、年份与事由都能在你的行动记录里找到出处。", "go": [["看干部档案现状", "openScreen('dossier')", "现职与履历"]]}, "top": {"lead": "走到最上面几级，考核换成专属职权，大会与人事章程全部按顶层规矩走。", "quick": [["是什么", "最高几级职权种类、警戒要求、若干场全国大会的选举与议事规则（顶层内容）。"], ["何时用", "进入顶层职务后处理职权、大会选举与修宪等事务时。"], ["第一步点哪", "进「职权」屏（下方直达）看三项专属职权值与警戒提示。"], ["最怕什么", "最怕拿地方那套考核逻辑推顶层事务：下面名次再高也不直接算成这里的成绩。"]], "entry": "顶层「职权」屏、大会选举屏与修宪屏（下方直达职权屏）。", "s1": "先看三项专属职权（政务、执行、危机或相应名目，以当前职务为准）哪项离警戒值近，优先补短板。", "s2": "遇大会选举或重大表决按界面的候选人、票数和程序按钮一步步点，重要表决前先用沟通行动拉票。", "cost": "动用职权要耗职权点与精力并产生警戒风险；选举与修宪影响全局制度、班子与任期走向。", "note": "智能托管遇到选举与重大人事界面对话框会立即停下并写明原因，绝不替你投票或推进选举。", "go": [["打开顶层职权屏", "openScreen('top')", "专属职权"]]}, "family": {"lead": "后方稳不安稳看你陪没陪，身体垮没垮看你休没休，这两本账都在月初和年底算。", "quick": [["是什么", "婚姻与家庭关系、孩子与婚事、家族往来以及健康体力透支规则。"], ["何时用", "配偶有怨气、想推进婚事或安排子女事，以及连续加班健康掉得厉害时。"], ["第一步点哪", "主屏行动卡里有「陪伴家人」；看详细婚姻页进「人与格局」的「家与婚姻」。"], ["最怕什么", "最怕为了冲政绩常年不回家也不休息：感情凉了掉支持，健康垮了精力上限跟着缩。"]], "entry": "主屏行动「陪伴家人」与五组导航「人与格局」→「家与婚姻」屏（页签「婚事」「族谱」）。", "s1": "日常陪伴：精力宽裕且到了想刷家庭关系的日子，点主屏「陪伴家人」，一个时段换回感情与稳定支持；不想陪人只想睡觉就点「直接休息」。", "s2": "处理婚事与家人页：进「家与婚姻」后先在「婚事」页看当前状态——未婚时有「托人引见」「相性优先」「默认顺序」「看人物详档」等按钮；已婚或两家关系深入时可点「展开配偶那一头」「看两家三笔账」「回到我这户」，切「族谱」看子女与家族树（以当前状态界面显示为准）。", "cost": "陪伴家人占一个行动时段、扣行动精力并可能带来小幅花销；托人引见与婚嫁往来花人情或钱，具体金额看按钮旁说明；休息回精力不花大钱但占掉一段干活时间。", "note": "加班应酬月底一起算损耗，身体底子越差月初给的精力越少；自动排程档晚上会安排休息，但「陪家人」这类细活建议你自己挑时机点。", "go": [["打开家与婚姻", "openScreen('family')", "婚事或族谱页"]]}, "estate": {"lead": "买房首付三成、卖房先还尾款、欠费补缴有罚息，房车都能在库里估值变现。", "quick": [["是什么", "房与车四个页签（总览、买房、租房、车市）里的置业、租房、装修、出租与买车养车规则。"], ["何时用", "想搬出宿舍改善陈列空间、给家庭添资产，或者手头紧想卖房卖车回血时。"], ["第一步点哪", "「人与格局」点「房与车」，先看「总览」的净资产估值、每月安家开销与欠费行。"], ["最怕什么", "最怕首付掏空了活期导致下月房租物业扣不动：月账从活期扣不够拿现金补，真扣不动记欠费。"]], "entry": "五组菜单「人与格局」→「房与车」，四个页签顶部一字排开，右上角有「玩法」和「返回」。", "s1": "买房：进「买房」页选城市区位、面积与装修，先点「选这个区位」或预览确认总价，再点「签约买下」（全款按当天单价付）或选按揭后点「去银行看按揭额度与月供」查完再签；按揭首付三成、二十年还清。", "s2": "租房与搬家：在「租房」页点「签约租下」（押一付一，押金算资产）；买了房想自住点「搬去自住」，空出的房点「挂出租」收月租；退租点「退租」，押金退回活期。", "cost": "买房全款按当天单价扣活期不够补现金；按揭首付为成交价三成；卖房按行情九八折估值，若还有按揭尾款要先结清尾款并付结清费用；欠费补缴按页面标注加付罚息；具体月供、利率、装修涨幅以卡片预览为准。", "note": "房子面积决定物件屏屋里能陈设几件（小户型位置少）；房与车都能抵出银行贷款额度（「去银行看按揭额度与月供」一键跳财务屏贷款页）。", "s3": "卖车买车与卖房：「车市」页看车型落地价与月供开销，点「买下」、常用车可点「开这一辆」「保养」；卖房点「卖掉」，车点卖车按钮（按二手行情结算），资金回到活期或现金账户。", "go": [["打开房与车", "openScreen('estate')", "总览与四页签"]]}, "items": {"lead": "物件有六个品类，商城主货架跟着公元年份换季，老款退到绝版清仓架。", "quick": [["是什么", "物件系统含「背包」「商城」「流水与往来」三个页签，分酒水、茶烟礼、奢侈品、食品、日用、收藏 6 类。"], ["何时用", "买礼送人去、挑能升值的藏品、置办家里陈设，或者处理别人送你的东西时。"], ["第一步点哪", "「人与格局」点「物件」，切到「商城」看顶部时代横幅，再挑当季新品点「买一件」。"], ["最怕什么", "最怕拿九十年代老随身听当 2050 年的时髦礼送年轻人：老款只在清仓架有，送礼前看看对方收不收。"]], "entry": "五组菜单「人与格局」→「物件」；三个页签为「背包」「商城」「流水与往来」。", "s1": "买东西：商城顶部横幅写明当前年代、消费风向、产业结构与技术阶段；主货架只放本时代量产到位的当季新品，点卡片下「买一件」即可。", "s2": "买旧货与过渡货：上一代退市款统一排在下方「绝版与清仓架」，带「绝版旧款」或「退市清仓」标签，照样能买；技术还没爬坡到位的尖端款在「量产过渡区」摆着看、暂时订不到。", "cost": "扣款顺序先扣活期，活期不够扣现金补齐，两边都不够分文不动不发货；寄卖回款按估值打折入现金（收藏类折价略不同），买回来再放很久的酒和收藏可能涨，电子品和食品会跌；背包里同品类复用图会标「同品类图」字样，展示图都有图可看。", "note": "屋里陈列位按现住房面积给（详情里提示「屋里陈列位满了」时先收一件再摆）；退市老物件在存档里永远能读能估，缺老字段也会自动补齐不报错；特定带严重案底的送礼逻辑仍看对方规矩。", "s3": "用与送：「背包」页点一张卡片出详情——酒水食品点「开一个」、穿戴类点「穿戴上」、收藏品点「陈设出来」、要变卖点写着「寄卖」二字的寄卖按钮（按钮括号里直接标出折价金额）、要送点「送人」再点「递过去」，要登门带就选「留着登门带」。", "go": [["去物件商城转", "openScreen('items')", "商城换季货架"]]}, "stock": {"lead": "股票按整手买卖，买付佣金、卖付佣金加印花税，落袋才算真赚。", "quick": [["是什么", "个人证券账户：买上市公司股票、看行情涨跌与停牌退市风险，持仓计入净资产。"], ["何时用", "手头活钱充裕想做投资、或行情变动想止盈止损时。"], ["第一步点哪", "「人与格局」点「证券账户」，在列表页签挑一家看清现价与市值，再点数量快捷钮。"], ["最怕什么", "最怕一把全仓梭哈后遇到停牌或退市：钱压在股票里拿不出来，短期还取不出本。"]], "entry": "五组菜单「人与格局」→「证券账户」，顶部页签与个股列表按页面切换查看。", "s1": "买入：点目标股票行，选快捷股数「100 股」「500 股」或仓位「半仓」「全仓」（也可在输入框填整手股数），核对预估金额与费用后点「买入」。", "s2": "卖出与区间：持仓股行点「卖一半」或「全部」选好股数，再点「卖出」；看走势区间按钮切换「半年」「一年」「两年」「全部」（区间文字以屏上为准）。", "cost": "按整手（一手 100 股）成交；买时佣金为成交额的万分之三、最低 5 元，卖出除这笔佣金外另付千分之一印花税——每笔费用在账本与流水里单列；资金从资金账户扣付（与活期现金联动规则以财务账户页为准）。", "note": "股票有涨跌、分红、停牌与退市风险，估值计入净资产但退市或停牌时流动性受限；具体手续费率如版本调整以买卖预览处显示为准。", "go": [["打开证券账户", "openScreen('stock')", "挂牌与买卖"]]}, "end": {"lead": "游戏不是只有干到顶一种完法，退休、离场、翻车与寿终各有自己的结算册。", "quick": [["是什么", "四类主要结局方向、册子外特殊一格与退下来之后的结算栏。"], ["何时用", "年纪接近退休线、考虑主动退出或局面快崩想留个体面收场时。"], ["第一步点哪", "想主动安排去留去「去留 · 届满」屏；自然走到年结或终局事件时按界面按钮结算。"], ["最怕什么", "最怕明明能体面退休却硬撑最后一年，把本来能带走的名声拖成一纸通报。"]], "entry": "去留届满相关屏（主屏年龄或任期提示里可进），或年度结算自动进入终局页。", "s1": "先看自己当前离任条件与身体状态，在「去留」屏评估退休、调任或继续留任的后果。", "s2": "终局页出来后按下方结算栏逐项看这一届任内做过的那些事，想要更好评级就趁没定局前补对应短板。", "cost": "主动选择去留可能放弃继续晋升的机会，但能锁定体面结局；被动触发结局则按已发生账本落笔，不可撤销。", "note": "下方「退下来那几栏」名录直接读游戏内结算轴表，改版新增栏目会自动同步进来。", "go": [["看个人生涯档案", "openScreen('memoir')", "人生纪事"]]}, "meta": {"lead": "存档分槽位、能导入导出、窄屏手机也能点，自动推进暂停存在档里。", "quick": [["是什么", "三个存档位、手动/自动保存、导入导出文本、跨设备续玩与窄屏操作说明。"], ["何时用", "想开新局留旧档、换电脑继续玩，或者手机小屏按钮找不着时。"], ["第一步点哪", "顶栏点「存档」进槽位屏，或者点「保存」立即写入当前槽。"], ["最怕什么", "最怕在自动存档槽上又开新局把老档冲掉：开新局前先把想留的档存进别的槽或导出文本。"]], "entry": "顶栏「存档」进三槽位屏，旁边「保存」立即存档；窄屏顶部导航收进「导航」按钮里。", "s1": "存读档：槽位屏选槽 1、2、3 存档或读取；大容量档会自动借助浏览器本地存储兜底，读档后节奏档位按存档记录恢复（无存档记录的老档补手动档）。", "s2": "导入导出：在槽位屏用导出功能复制或下载存档文本，换设备用导入功能粘贴读入；窄屏找功能先点「导航」展开五组菜单，点完任何屏「玩法」都能看对应攻略。", "cost": "手动存档与自动存档都不消耗游戏内时间与金钱；读档会回到保存那一刻的月份、队列与随机种子状态。", "note": "读档不会重复发已经领过的奖励（账本与年结都有幂等键与年份标记）；清浏览器数据会抹掉本地槽位，重要局建议导出文本另存。", "go": [["打开槽位管理", "openScreen('slots')", "三个存档位"]]}, "first": {"lead": "刚报到别急着乱点，头一个月先把节奏、钱袋子和三张熟脸认下来。", "quick": [["是什么", "你第一个月的落脚点：主屏上半部是当前时段能做的行动卡，下半部是本月日程和各张事务卡。"], ["何时用", "每次刚换岗、刚读完档或者不知道从哪下手时，先看这一篇照一遍。"], ["第一步点哪", "在主屏「这个时段做什么」里点一张「处理日常」，办完看精力扣了多少。"], ["最怕什么", "最怕不看精力连点硬活把身体拖垮，或者不知道新局默认手动、干等着游戏自己走。"]], "entry": "开局就是七步建档向导：选好起点与出身后依次点写着下一步三个字的按钮，到最后一屏点「以这条履历入局」落到主屏；顶栏能看到年月、职级、精力外的节奏牌，主屏顶部有「手动，不会自动推进」横幅。", "s1": "先看精力数字，白天时段点「处理日常」把案头的事清一清；精力不宽裕时点「歇一歇」缓口气，别把晚上也排满硬活。", "s2": "去编一次本年度预算：点主屏下方或「案头与制度」组里的「预算」，把档数分到想推的科目上，再点「提交本年度预算」。", "s3": "开一次会认人脸：主屏或「会务与日常」进选会屏，挑一场精力够的会点「进入会议」（字样以界面为准），会上表态后点「公布结果」和「下一项议题」。", "cost": "行动卡右上角标的是精力一口价（有全局倍率，具体点数看卡面）；预算档数一年一编，排出去的是真实财政盘子；主屏「提前结束本月」只在弹窗里点「自动排满，结束本月」才把剩下白天交给系统粗排。", "note": "默认是手动档，你不点它不会自己走。办完一段事弹出的卡片都要点掉或答完才会往下走；顶栏「存档」可存进三个槽位。", "go": [["去编本年度预算", "openBudget()", "预算档分配"], ["去选一场会", "openScreen('meetpick')", "选会屏"], ["看看同级排名", "openScreen('rank')", "名次表"], ["看看全国地图", "openScreen('map')", "五组入口之一"], ["认认身边干部", "openScreen('dossier')", "干部档案"], ["看看现任班子", "openScreen('leadership')", "领导班子"]]}, "time": {"lead": "一月十二格、四档节奏各管各的，默认那档绝不会替你点一下。", "quick": [["是什么", "时间按月走，每月四段、每段分上午下午晚上共 12 格；精力月初按健康重置。"], ["何时用", "想从手动换成自动，或者想随时把自动停下来时用。"], ["第一步点哪", "点主屏顶部横幅里的四个档位按钮：手动、自动排程、秘书代答、智能托管。"], ["最怕什么", "最怕开着自动推进人走开，又撞上要你定的大事；右下角常驻条随时能点「暂停自动」。"]], "entry": "三处都能换挡：主屏顶部节奏横幅的四个按钮、顶栏写着节奏二字与当前档名的牌子（未开自动时字样是「节奏·手动」，点一下轮下一档）、月末卡下方的档位行。", "s1": "选「手动」：每格时段自己排、每张事件卡自己答，屏幕上写明「手动，不会自动推进」。", "s2": "选「自动排程」：系统只自动排白天公务，晚上安排休息；事件卡一张都不代答，月末停下给你看「本月自动排完」摘要卡，你点「下一月」接着走。", "s3": "选「秘书代答」：时段仍由你自己排，常规事件秘书按主责代答，一年为常规事打断你至多 4 次（年初补满预算）；选「智能托管」则连排程带常规代答一起做，月末摘要、仪式、年报这类屏自动翻页并留回执。", "cost": "自动动作不额外收体力以外的费用，但每次都在近况留一行回执，右下角常驻条和主屏横幅显示最近动作、理由与前后关键数值。点「暂停自动」立刻停，按钮变成「继续自动」；切回「手动」立刻清掉计时器。", "note": "预算没授权、换届选举人事、重大不可逆事项一律停下等你；旧存档里存过的自动档位读档后保留，不会强行改回手动。", "go": [["设为手动档", "setPace('fine')", "立刻不自动推进"], ["设为自动排程", "setPace('month')", "事件仍自己答"], ["设为秘书代答", "setPace('year')", "只代答常规事"], ["设为智能托管", "setPace('full')", "大事仍会停"]]}};
+var HB_HUMAN_SOLO={};
+HB_HUMAN_SOLO["bank"]=1;
+HB_HUMAN_SOLO["life"]=1;
+HB_HUMAN_SOLO["nav"]=1;
+HB_HUMAN_SOLO["visit"]=1;
+HB_HUMAN_SOLO["world"]=1;
+var HB_HUMAN_EXTRA=[["nav", "五组导航", "五组菜单、地图与本屏玩法", 1], ["bank", "银行与存款", "活期、定期、理财、基金债券与贷款月供", 1], ["visit", "拜访与出差", "登门、带礼、出差事由、路费与歇脚", 1], ["world", "世界与情报", "邸报、新闻中心、国际、推演与直播", 1], ["life", "音乐与牌桌", "音乐鉴赏室与牌局的入口、花费与注意", 1]];
+function hbHumanRowVal(v){return String(v==null?"":v);}
+function hbHumanStepsHtml(o){
+  var h='<div class="hb-aside">'+esc(o.lead)+'</div>';
+  h+='<div class="hb-grp">速查</div>';
+  (o.quick||[]).forEach(function(q){h+=hbRow(esc(q[0]),esc(q[1]));});
+  h+='<div class="hb-grp">照着点：入口、每一步、花费与注意</div>';
+  h+=hbRow('入口',esc(o.entry))+hbRow('第1步',esc(o.s1))+hbRow('第2步',esc(o.s2));
+  if(o.s3)h+=hbRow('第3步',esc(o.s3));
+  h+=hbRow('花费与收益',esc(o.cost))+hbRow('注意',esc(o.note));
+  if(o.go&&o.go.length){
+    h+='<div class="hb-gos">'+o.go.map(function(g){return hbGo(g[0],g[1],g[2]||'');}).join('')+'</div>';
+  }
+  return h;
+}
+(function installHumanHandbook(){
+  if(typeof HB_TOC!=="object"||HB_TOC._humanWrapped)return;
+  HB_TOC._humanWrapped=1;
+  var orig={},meta={};
+  HB_TOC.forEach(function(s){orig[s[0]]=s[3];meta[s[0]]=s;});
+  HB_HUMAN_EXTRA.forEach(function(r){
+    if(meta[r[0]])return;
+    var row=[r[0],r[1],r[2],null,r[3]];
+    HB_TOC.push(row);meta[r[0]]=row;orig[r[0]]=null;
+  });
+  /* 保持「这一版」排最后 */
+  HB_TOC.sort(function(a,b){return (a[0]==="ver"?1:0)-(b[0]==="ver"?1:0);});
+  HB_TOC.forEach(function(s){
+    var k=s[0],fn=orig[k];
+    s[3]=function(){
+      var o=HB_HUMAN_TEXTS[k];
+      if(!o)return fn?fn.call(this):"";
+      var head=hbHumanStepsHtml(o);
+      if(HB_HUMAN_SOLO[k])return head;
+      if(!fn)return head;
+      return head+'<div class="hb-grp">核对名录与细表（与当前版本真表逐项同步）</div>'+fn.call(this);
+    };
+  });
+})();
+
 
 /* 专项那几摊：接学、定调、铺开、被查、交账（随 0.18.9 入册）
    四摊的名字与那五格都现读真表，改表忘改册子当场报红。 */
@@ -73575,7 +74098,12 @@ function continueGame(_idbRetry){
   if(G.elect.st&&!G.elect.st.cfg)G.elect.st=null;
   if(G.screen==="election"&&!G.elect.st)G.screen=null;
   if(G.elect&&G.elect.st)repairElectState();
-  if(!G.world||!G.world.npcs||!G.world.npcs.length){buildWorld(new RNG(G.seed+777));}
+  if(!G.world||typeof G.world!=="object")G.world={seq:0,npcs:[]};
+  if(!Array.isArray(G.world.npcs))G.world.npcs=[];
+  if(!Array.isArray(G.world.bonds))G.world.bonds=[];
+  if(!Array.isArray(G.world.rumors))G.world.rumors=[];
+  if(!Array.isArray(G.world.bondLog))G.world.bondLog=[];
+  if(!G.world.npcs.length){buildWorld(new RNG(G.seed+777));}
   if(!G.villainId||!findNpc(G.villainId)){
     var v=G.world.npcs.filter(function(x){return x.villain;})[0]
        || G.world.npcs.filter(function(x){return x.tier==="state";})[0];
@@ -153771,6 +154299,79 @@ function meetOrdersCardHtml(){
     qy: { n: "青岳", since: 1936, cat: "collect", t: "文房四宝老铺，湖笔端砚" }
   };
 
+  /* 时代新品牌：不动上面 11 家老牌，老档与名录照旧；各年代新款挂新牌子或老牌子 */
+  var ERA_BRANDS = {
+    lm: { n: "澜讯", since: 2008, cat: "daily", t: "国产智能终端新厂，触屏机与平板卖进县城" },
+    rc: { n: "融川", since: 2006, cat: "wine", t: "山地酒庄直酿，小批量窖藏与年份原浆" },
+    cs: { n: "茶事", since: 2011, cat: "tea", t: "新派茶礼铺子，讲究山头与当季清香" },
+    ym: { n: "云母", since: 2010, cat: "lux", t: "轻奢首饰与时装表牌，年轻人的头一件体面货" },
+    hj: { n: "禾稷", since: 2012, cat: "food", t: "产地直供生鲜干货品牌，讲究溯源" },
+    gx: { n: "古衔", since: 2009, cat: "collect", t: "当代工艺与限量文创，版画紫砂新路子" },
+    my: { n: "牧云", since: 2017, cat: "wine", t: "低度微醺与风土产区酒庄，年轻人饭局常见" },
+    sc: { n: "山萃", since: 2019, cat: "tea", t: "原叶轻茶与年份白茶，包装清爽" },
+    ls: { n: "琅时", since: 2015, cat: "lux", t: "国潮机械表与轻奢彩宝，国货设计抬头" },
+    lc: { n: "绿川", since: 2018, cat: "food", t: "低糖轻食与高蛋白礼盒，健身房与写字楼常客" },
+    zn: { n: "智核", since: 2016, cat: "daily", t: "智能家居品牌，扫地机与穿戴终端起家" },
+    dc: { n: "东方造像", since: 2014, cat: "collect", t: "当代造像与柴烧手作，限量编号" },
+    qx: { n: "穹芯", since: 2028, cat: "daily", t: "家庭算力与陪伴机器人新贵" },
+    xs: { n: "星酿", since: 2029, cat: "wine", t: "实验陈酿与深空风土纪念酒，噱头与稀缺齐飞" },
+    sy: { n: "山隐", since: 2026, cat: "tea", t: "全程数字溯源古树茶，高端定制茶礼" },
+    xh: { n: "星河", since: 2028, cat: "lux", t: "航天材料腕表与培育彩钻实验室品牌" },
+    kw: { n: "科沃", since: 2027, cat: "food", t: "精准营养与细胞培育新食材" },
+    gy: { n: "硅砚", since: 2027, cat: "collect", t: "数字版权与实体手作双认证藏品" }
+  };
+  function brandOf(b) { return ERA_BRANDS[b] || BRANDS[b] || { n: "旧铺", since: 1980, cat: "daily", t: "老档案里的牌子" }; }
+
+  /* 数据驱动时代档：绝对年份 = startYear + year - 1，覆盖 2000s / 2010s / 2020s / 2030s+ */
+  var ERA_TIERS = [
+    { k: "e2000", idx: 0, from: 2000, to: 2009, short: "2000年代", name: "千禧年代 · 家电与名酒",
+      theme: "家电普及、名优烟酒茶与国货牌子兴起", wind: "家电换新与名优烟酒茶礼走俏，国产家电与老牌名酒是门面",
+      industry: "制造与轻工业扩张，家电、食品饮料和商贸零售兴旺", techNeed: 54, techDrift: 0.5, cpiPush: 0.4,
+      indKey: "manufacture", indName: "制造", entNames: ["华光家用电器", "宏远轻工食品"], entImgCat: "daily" },
+    { k: "e2010", idx: 1, from: 2010, to: 2019, short: "2010年代", name: "移动互联年代",
+      theme: "智能手机、平板与品质茶礼风行", wind: "智能手机与平板换新潮、线上生鲜礼盒和新派茶礼走俏",
+      industry: "科技与服务业扩张，移动互联网、智能终端与供应链企业增多", techNeed: 66, techDrift: 1.0, cpiPush: 0.7,
+      indKey: "tech", indName: "科技", entNames: ["澜讯移动终端", "禾稷生鲜供应链"], entImgCat: "daily" },
+    { k: "e2020", idx: 2, from: 2020, to: 2029, short: "2020年代", name: "智能与绿能年代",
+      theme: "智能家居、新能源与健康轻食当道", wind: "健康轻食、智能家居机器人、国潮腕表与低度风土酒受捧",
+      industry: "科技与绿色能源并进，智能制造、新能源和国潮消费企业扩产", techNeed: 78, techDrift: 0.9, cpiPush: 0.9,
+      indKey: "energy", indName: "能源", entNames: ["绿川新能源材料", "智核智能家居"], entImgCat: "daily" },
+    { k: "e2030", idx: 3, from: 2030, to: 2039, short: "2030年代", name: "算力与具身智能年代",
+      theme: "家庭机器人、精准营养与具身算力起步", wind: "陪伴机器人、柔性智能终端、精准营养匣与数字版权藏品成新贵",
+      industry: "算力基础设施、具身智能与机器人产业起势，高端制造升级", techNeed: 89, techDrift: 0.8, cpiPush: 0.8,
+      indKey: "tech", indName: "科技", entNames: ["穹芯具身智能", "硅砚算力部件"], entImgCat: "daily" },
+    { k: "e2040", idx: 4, from: 2040, to: 9999, short: "2040年代起", name: "深空与共生年代",
+      theme: "深空产业外溢、深空材质与人机共生消费品", wind: "深空纪念酒、深空材料腕表、星际旅行纪念藏品与高精度全息工作站走俏",
+      industry: "深空应用、生物制造与人机共生科技成为新支柱，星际与深空相关产业扩张", techNeed: 97, techDrift: 0.7, cpiPush: 0.7,
+      indKey: "tech", indName: "科技", entNames: ["星河深空动力", "科沃生物制造"], entImgCat: "daily" }
+  ];
+  function eraIndexOfYear(absY) { return absY < 2010 ? 0 : absY < 2020 ? 1 : absY < 2030 ? 2 : absY < 2040 ? 3 : 4; }
+  function eraOfYear(absY) { return ERA_TIERS[eraIndexOfYear(fin(absY, 2000))]; }
+  function absYOf(G) { return fin(G && G.startYear, 2000) + fin(G && G.year, 1) - 1; }
+  function techStageLabel(tech) {
+    if (tech < 30) return "传统工业与手工业并重阶段";
+    if (tech < 58) return "规模制造与家电普及阶段";
+    if (tech < 70) return "移动互联与自动化阶段";
+    if (tech < 85) return "智能设备与新能源阶段";
+    if (tech < 95) return "通用算力与具身智能阶段";
+    return "深空应用与人机共生阶段";
+  }
+  function eraState(G) {
+    G = G || gm();
+    var absY = absYOf(G), t = ERA_TIERS[eraIndexOfYear(absY)];
+    var tech = 50;
+    try { if (G && G.intl && G.intl.own && typeof G.intl.own.tech === "number") tech = fin(G.intl.own.tech, 50); } catch (e) { }
+    var lag = tech < t.techNeed;
+    return {
+      absYear: absY, k: t.k, idx: t.idx, short: t.short, name: t.name, theme: t.theme, wind: t.wind,
+      industry: t.industry, indName: t.indName, techIdx: Math.round(tech * 10) / 10, techNeed: t.techNeed,
+      techStage: techStageLabel(tech), lagging: lag,
+      bridge: lag ? ("部分尖端新品仍在量产爬坡：科技指数到 " + t.techNeed + " 后全面铺货，本代常规新品已上架")
+                  : "本代主流技术已成熟量产，当季主货架照常供货",
+      nextYear: t.idx < 3 ? ERA_TIERS[t.idx + 1].from : null
+    };
+  }
+
   /* ---------------- 货 ---------------- */
   /* p 是厂牌参考价；rar 1..5 越多越难遇；use 用途；keep 食品月数；img 有实拍图 */
   var GOODS = [
@@ -153800,12 +154401,67 @@ function meetOrdersCardHtml(){
     { sku: "jh-baizi", b: "jh", n: "璟华 · 粉彩百子罐", p: 68000, u: "只", rar: 5, use: "display", img: 1 },
     { sku: "qy-duanyan", b: "qy", n: "青岳 · 老坑端砚", p: 9800, u: "方", rar: 3, use: "display", img: 1 },
     { sku: "qy-bimo", b: "qy", n: "青岳 · 文房四宝匣", p: 4200, u: "匣", rar: 2, use: "display", img: 1 },
-    { sku: "qy-gangbi", b: "qy", n: "青岳 · 金尖钢笔", p: 1600, u: "支", rar: 2, use: "use", img: 1 }
+    { sku: "qy-gangbi", b: "qy", n: "青岳 · 金尖钢笔", p: 1600, u: "支", rar: 2, use: "use", img: 1 },
+    { sku: "rc-cang", b: "rc", n: "融川 · 橡木桶窖藏干红", p: 680, u: "瓶", rar: 2, use: "drink", cat: "wine", eraIdx: 1, era: "e2010", techMin: 0, img: 1, reuseImg: 1 },
+    { sku: "rc-ji", b: "rc", n: "融川 · 年份原浆小批量", p: 1680, u: "瓶", rar: 3, use: "drink", cat: "wine", eraIdx: 1, era: "e2010", techMin: 0, img: 1, reuseImg: 1 },
+    { sku: "cs-wulong", b: "cs", n: "茶事 · 高山乌龙礼盒", p: 760, u: "盒", rar: 2, use: "drink", cat: "tea", eraIdx: 1, era: "e2010", techMin: 0, img: 1, reuseImg: 1 },
+    { sku: "cs-long", b: "cs", n: "茶事 · 明前狮峰礼罐", p: 2380, u: "罐", rar: 3, use: "drink", cat: "tea", eraIdx: 1, era: "e2010", techMin: 0, img: 1, reuseImg: 1 },
+    { sku: "ym-shou", b: "ym", n: "云母 · 贝母盘石英女表", p: 9800, u: "只", rar: 3, use: "wear", cat: "lux", eraIdx: 1, era: "e2010", techMin: 0, img: 1, reuseImg: 1 },
+    { sku: "ym-xiang", b: "ym", n: "云母 · 南洋金珠吊坠", p: 26800, u: "枚", rar: 4, use: "wear", cat: "lux", eraIdx: 1, era: "e2010", techMin: 0, img: 1, reuseImg: 1 },
+    { sku: "hj-nut", b: "hj", n: "禾稷 · 每日坚果严选礼盒", p: 238, u: "盒", rar: 1, use: "eat", cat: "food", eraIdx: 1, era: "e2010", techMin: 0, img: 1, reuseImg: 1, keep: 8 },
+    { sku: "hj-shan", b: "hj", n: "禾稷 · 有机菌菇山珍礼", p: 488, u: "盒", rar: 2, use: "eat", cat: "food", eraIdx: 1, era: "e2010", techMin: 0, img: 1, reuseImg: 1, keep: 12 },
+    { sku: "lm-s4", b: "lm", n: "澜讯 · 大屏智能触屏手机", p: 3290, u: "台", rar: 2, use: "use", cat: "daily", eraIdx: 1, era: "e2010", techMin: 0, img: 1, reuseImg: 1 },
+    { sku: "lm-pad", b: "lm", n: "澜讯 · 轻薄平板阅读器", p: 2890, u: "台", rar: 3, use: "use", cat: "daily", eraIdx: 1, era: "e2010", techMin: 0, img: 1, reuseImg: 1 },
+    { sku: "gx-ban", b: "gx", n: "古衔 · 名家限量石版画", p: 12800, u: "幅", rar: 4, use: "display", cat: "collect", eraIdx: 1, era: "e2010", techMin: 0, img: 1, reuseImg: 1 },
+    { sku: "gx-zi", b: "gx", n: "古衔 · 当代紫砂名家壶", p: 21800, u: "把", rar: 4, use: "display", cat: "collect", eraIdx: 1, era: "e2010", techMin: 0, img: 1, reuseImg: 1 },
+    { sku: "lm-drone", b: "lm", n: "澜讯 · 初代航拍无人机", p: 6980, u: "架", rar: 4, use: "use", cat: "daily", eraIdx: 1, era: "e2010", techMin: 65, img: 1, reuseImg: 1 },
+    { sku: "my-guo", b: "my", n: "牧云 · 低度微醺果酒礼盒", p: 328, u: "盒", rar: 2, use: "drink", cat: "wine", eraIdx: 2, era: "e2020", techMin: 0, img: 1, reuseImg: 1 },
+    { sku: "my-zhuang", b: "my", n: "牧云 · 贺兰风土干红", p: 1880, u: "瓶", rar: 3, use: "drink", cat: "wine", eraIdx: 2, era: "e2020", techMin: 0, img: 1, reuseImg: 1 },
+    { sku: "sc-bai", b: "sc", n: "山萃 · 五年陈白茶饼礼盒", p: 1180, u: "盒", rar: 3, use: "drink", cat: "tea", eraIdx: 2, era: "e2020", techMin: 0, img: 1, reuseImg: 1, age: 1 },
+    { sku: "sc-pao", b: "sc", n: "山萃 · 原叶冷萃茶礼", p: 568, u: "盒", rar: 2, use: "gift", cat: "tea", eraIdx: 2, era: "e2020", techMin: 0, img: 1, reuseImg: 1 },
+    { sku: "ls-gu", b: "ls", n: "琅时 · 国潮陶瓷机械表", p: 15800, u: "只", rar: 3, use: "wear", cat: "lux", eraIdx: 2, era: "e2020", techMin: 0, img: 1, reuseImg: 1 },
+    { sku: "ls-cai", b: "ls", n: "琅时 · 彩宝轻奢锁骨链", p: 32800, u: "条", rar: 4, use: "wear", cat: "lux", eraIdx: 2, era: "e2020", techMin: 0, img: 1, reuseImg: 1 },
+    { sku: "lc-dan", b: "lc", n: "绿川 · 高蛋白轻食礼盒", p: 268, u: "盒", rar: 2, use: "eat", cat: "food", eraIdx: 2, era: "e2020", techMin: 0, img: 1, reuseImg: 1, keep: 6 },
+    { sku: "lc-yan", b: "lc", n: "绿川 · 即食燕窝礼盒", p: 1380, u: "盒", rar: 4, use: "eat", cat: "food", eraIdx: 2, era: "e2020", techMin: 0, img: 1, reuseImg: 1, keep: 12 },
+    { sku: "zn-sao", b: "zn", n: "智核 · 扫拖一体家用机器人", p: 4290, u: "台", rar: 3, use: "use", cat: "daily", eraIdx: 2, era: "e2020", techMin: 0, img: 1, reuseImg: 1 },
+    { sku: "zn-huan", b: "zn", n: "智核 · 全天候健康手环", p: 1890, u: "只", rar: 2, use: "wear", cat: "daily", eraIdx: 2, era: "e2020", techMin: 0, img: 1, reuseImg: 1 },
+    { sku: "dc-shou", b: "dc", n: "东方造像 · 限量丝网版画", p: 16800, u: "幅", rar: 4, use: "display", cat: "collect", eraIdx: 2, era: "e2020", techMin: 0, img: 1, reuseImg: 1 },
+    { sku: "dc-ci", b: "dc", n: "东方造像 · 大师手作柴烧瓷", p: 45800, u: "件", rar: 5, use: "display", cat: "collect", eraIdx: 2, era: "e2020", techMin: 0, img: 1, reuseImg: 1 },
+    { sku: "zn-yan", b: "zn", n: "智核 · 空间计算头戴设备", p: 12800, u: "台", rar: 5, use: "use", cat: "daily", eraIdx: 2, era: "e2020", techMin: 80, img: 1, reuseImg: 1 },
+    { sku: "xs-tai", b: "xs", n: "星酿 · 低轨陈酿实验酒", p: 9800, u: "瓶", rar: 5, use: "drink", cat: "wine", eraIdx: 3, era: "e2030", techMin: 0, img: 1, reuseImg: 1 },
+    { sku: "xs-he", b: "xs", n: "星酿 · 恒温风土纪念干红", p: 3280, u: "瓶", rar: 3, use: "drink", cat: "wine", eraIdx: 3, era: "e2030", techMin: 0, img: 1, reuseImg: 1 },
+    { sku: "sy-cha", b: "sy", n: "山隐 · 数字溯源古树茶饼", p: 6800, u: "饼", rar: 4, use: "drink", cat: "tea", eraIdx: 3, era: "e2030", techMin: 0, img: 1, reuseImg: 1, age: 1 },
+    { sku: "sy-song", b: "sy", n: "山隐 · 高山生态定制茶礼", p: 2280, u: "盒", rar: 3, use: "gift", cat: "tea", eraIdx: 3, era: "e2030", techMin: 0, img: 1, reuseImg: 1 },
+    { sku: "xh-ti", b: "xh", n: "星河 · 钛合金深空纪念腕表", p: 68800, u: "只", rar: 5, use: "wear", cat: "lux", eraIdx: 3, era: "e2030", techMin: 0, img: 1, reuseImg: 1 },
+    { sku: "xh-hui", b: "xh", n: "星河 · 培育彩钻戒指", p: 45800, u: "枚", rar: 4, use: "wear", cat: "lux", eraIdx: 3, era: "e2030", techMin: 0, img: 1, reuseImg: 1 },
+    { sku: "kw-n", b: "kw", n: "科沃 · 精准定制营养餐匣", p: 880, u: "匣", rar: 3, use: "eat", cat: "food", eraIdx: 3, era: "e2030", techMin: 0, img: 1, reuseImg: 1, keep: 6 },
+    { sku: "kw-c", b: "kw", n: "科沃 · 细胞培育菌菇礼盒", p: 1680, u: "盒", rar: 4, use: "eat", cat: "food", eraIdx: 3, era: "e2030", techMin: 0, img: 1, reuseImg: 1, keep: 10 },
+    { sku: "qx-gu", b: "qx", n: "穹芯 · 家用陪伴机器人", p: 36800, u: "台", rar: 4, use: "use", cat: "daily", eraIdx: 3, era: "e2030", techMin: 0, img: 1, reuseImg: 1 },
+    { sku: "qx-jing", b: "qx", n: "穹芯 · 柔性护眼智能终端", p: 12800, u: "台", rar: 3, use: "use", cat: "daily", eraIdx: 3, era: "e2030", techMin: 0, img: 1, reuseImg: 1 },
+    { sku: "gy-shuang", b: "gy", n: "硅砚 · 双界认证大师陶塑", p: 68000, u: "尊", rar: 5, use: "display", cat: "collect", eraIdx: 3, era: "e2030", techMin: 0, img: 1, reuseImg: 1 },
+    { sku: "gy-juan", b: "gy", n: "硅砚 · 数字版权非遗长卷", p: 38000, u: "卷", rar: 4, use: "display", cat: "collect", eraIdx: 3, era: "e2030", techMin: 0, img: 1, reuseImg: 1 },
+    { sku: "qx-ji", b: "qx", n: "穹芯 · 全息交互工作站", p: 88000, u: "套", rar: 5, use: "use", cat: "daily", eraIdx: 3, era: "e2030", techMin: 92, img: 1, reuseImg: 1 },
+    { sku: "ws-yin", b: "xs", n: "星酿 · 深空站陈酿纪念酒", p: 12800, u: "瓶", rar: 5, use: "drink", cat: "wine", eraIdx: 4, era: "e2040", techMin: 0, img: 1, reuseImg: 1 },
+    { sku: "ws-feng", b: "xs", n: "星酿 · 火星风土概念干红", p: 6800, u: "瓶", rar: 4, use: "drink", cat: "wine", eraIdx: 4, era: "e2040", techMin: 0, img: 1, reuseImg: 1 },
+    { sku: "ws-cha", b: "sy", n: "山隐 · 高山云雾数字茶藏", p: 12800, u: "盒", rar: 4, use: "drink", cat: "tea", eraIdx: 4, era: "e2040", techMin: 0, img: 1, reuseImg: 1, age: 1 },
+    { sku: "ws-song", b: "sy", n: "山隐 · 非遗大师手制茶礼", p: 4800, u: "盒", rar: 3, use: "gift", cat: "tea", eraIdx: 4, era: "e2040", techMin: 0, img: 1, reuseImg: 1 },
+    { sku: "ws-xh", b: "xh", n: "星河 · 陨石钛合金纪念表", p: 168000, u: "只", rar: 5, use: "wear", cat: "lux", eraIdx: 4, era: "e2040", techMin: 0, img: 1, reuseImg: 1 },
+    { sku: "ws-cai", b: "xh", n: "星河 · 培育蓝钻星芒项链", p: 128000, u: "条", rar: 5, use: "wear", cat: "lux", eraIdx: 4, era: "e2040", techMin: 0, img: 1, reuseImg: 1 },
+    { sku: "ws-ying", b: "kw", n: "科沃 · 深空配方全营养匣", p: 1680, u: "匣", rar: 3, use: "eat", cat: "food", eraIdx: 4, era: "e2040", techMin: 0, img: 1, reuseImg: 1, keep: 12 },
+    { sku: "ws-dan", b: "kw", n: "科沃 · 定向培育珍稀菌菇礼", p: 2880, u: "盒", rar: 4, use: "eat", cat: "food", eraIdx: 4, era: "e2040", techMin: 0, img: 1, reuseImg: 1, keep: 10 },
+    { sku: "ws-jiq", b: "qx", n: "穹芯 · 仿生家务人形机器人", p: 128000, u: "台", rar: 5, use: "use", cat: "daily", eraIdx: 4, era: "e2040", techMin: 0, img: 1, reuseImg: 1 },
+    { sku: "ws-tou", b: "qx", n: "穹芯 · 裸眼全息办公终端", p: 45800, u: "台", rar: 4, use: "use", cat: "daily", eraIdx: 4, era: "e2040", techMin: 0, img: 1, reuseImg: 1 },
+    { sku: "ws-tao", b: "gy", n: "硅砚 · 深空瓷土烧造花瓶", p: 158000, u: "只", rar: 5, use: "display", cat: "collect", eraIdx: 4, era: "e2040", techMin: 0, img: 1, reuseImg: 1 },
+    { sku: "ws-juan", b: "gy", n: "硅砚 · 星图版权传承长卷", p: 88000, u: "卷", rar: 4, use: "display", cat: "collect", eraIdx: 4, era: "e2040", techMin: 0, img: 1, reuseImg: 1 },
+    { sku: "ws-zhan", b: "qx", n: "穹芯 · 深空远程算力中枢", p: 188000, u: "套", rar: 5, use: "use", cat: "daily", eraIdx: 4, era: "e2040", techMin: 98, img: 1, reuseImg: 1 }
   ];
   var SKU = {};
   GOODS.forEach(function (g) {
-    g.cat = BRANDS[g.b].cat;
+    if (!g.era) { g.era = "e2000"; g.eraIdx = 0; }
+    if (g.techMin === undefined) g.techMin = 0;
+    if (!g.cat) g.cat = brandOf(g.b).cat;
     if (!g.use) g.use = "gift";
+    if (g.era !== "e2000") g.reuseImg = 1;
     SKU[g.sku] = g;
   });
 
@@ -153832,6 +154488,8 @@ function meetOrdersCardHtml(){
     if (!S.idx || typeof S.idx !== "object") S.idx = {};
     if (!S.npc || typeof S.npc !== "object") S.npc = {};
     if (!Array.isArray(S.transfers)) S.transfers = [];
+    if (!S.eraApplied || typeof S.eraApplied !== "object" || Array.isArray(S.eraApplied)) S.eraApplied = {};
+    if (!Array.isArray(S.eraLog)) S.eraLog = [];
     if (typeof S.visIid !== "string") S.visIid = "";
     if (typeof S.stamp !== "number") S.stamp = 0;
     /* 房车出手后，陈设与车内标记收回住处，别指着不存在的宅子/车 */
@@ -153845,8 +154503,14 @@ function meetOrdersCardHtml(){
         if (it.at && it.at !== "home" && !hs[it.at]) it.at = it.disp ? "home" : "";
         if (it.car && !cs[it.car]) it.car = "";
         /* 旧物件没有买入时的行情/CPI 基准：按当前基准补齐，保证老档升值曲线不跳变 */
-        if (typeof it.buyIx !== "number") it.buyIx = 1;
-        if (typeof it.buyCpi !== "number") it.buyCpi = cpi0;
+        if (typeof it.buyIx !== "number" || !isFinite(it.buyIx)) it.buyIx = 1;
+        if (typeof it.buyCpi !== "number" || !isFinite(it.buyCpi)) it.buyCpi = cpi0;
+        var gL = SKU[it.sku];
+        if (typeof it.buyP !== "number" || !isFinite(it.buyP) || it.buyP <= 0) it.buyP = gL ? gL.p : 100;
+        if (typeof it.qty !== "number" || !isFinite(it.qty) || it.qty < 1) it.qty = 1;
+        if (typeof it.uses !== "number" || !isFinite(it.uses)) it.uses = 0;
+        if (typeof it.cond !== "number" || !isFinite(it.cond)) it.cond = 100;
+        if (!it.iid || typeof it.iid !== "string") it.iid = "LEG" + i + "-" + (hash32("leg|" + it.sku + "|" + i) % 100000);
       }
     })();
     return S;
@@ -153959,6 +154623,110 @@ function meetOrdersCardHtml(){
     return hist;
   }
 
+  /* ---------------- 时代货架与世界联动 ---------------- */
+  var CAT_IMG = { wine: "hz-j10", tea: "yp-lj", lux: "sx-rili", food: "js-huotui", daily: "xl-suishen", collect: "jh-qinghua" };
+  function mainShelf(G) {
+    var st = eraState(G);
+    return GOODS.filter(function (g) { return g.eraIdx === st.idx && fin(g.techMin, 0) <= st.techIdx; });
+  }
+  function eraPool(G) {
+    var m = mainShelf(G);
+    return m.length ? m : GOODS.filter(function (g) { return g.eraIdx === 0; });
+  }
+  function clearGoods(G) {
+    var st = eraState(G);
+    return GOODS.filter(function (g) { return g.eraIdx < st.idx; });
+  }
+  function reserveGoods(G) {
+    var st = eraState(G);
+    return GOODS.filter(function (g) { return g.eraIdx === st.idx && fin(g.techMin, 0) > st.techIdx; });
+  }
+  function eraYearTick(G, reports) {
+    G = G || gm();
+    if (!G) return null;
+    var S = ensure(G), st0 = eraState(G), key = "Y" + st0.absYear;
+    if (S.eraApplied[key]) return eraState(G);
+    S.eraApplied[key] = 1;
+    var apKeys = Object.keys(S.eraApplied);
+    while (apKeys.length > 30) { delete S.eraApplied[apKeys.shift()]; }
+    var prevEra = S.lastEraApplied || "";
+    var eraShift = prevEra !== st0.k;
+    S.lastEraApplied = st0.k;
+    var t = ERA_TIERS[st0.idx];
+
+    /* 1. 技术量产爬坡：直接推真实全国科技指数 G.intl.own.tech */
+    if (!G.intl) G.intl = {};
+    if (!G.intl.own) G.intl.own = {};
+    var tech0 = fin(G.intl.own.tech, 50);
+    var boost = tech0 < t.techNeed ? Math.min(8, t.techNeed - tech0) * 0.45 : 0;
+    G.intl.own.tech = Math.round(clamp(tech0 + t.techDrift + boost, 0, 100) * 10) / 10;
+    var st = eraState(G);
+
+    /* 2. 物价与 CPI：小幅传导进真实全国 CPI，商城 priceOf 直接按 cpiFactor 读它 */
+    var cpiNow = 100;
+    try {
+      if (G.macro && G.macro.nation) {
+        cpiNow = fin(G.macro.nation.cpi, 100) * (1 + t.cpiPush / 100);
+        G.macro.nation.cpi = Math.round(cpiNow * 100) / 100;
+        cpiNow = G.macro.nation.cpi;
+      }
+    } catch (eC) { }
+
+    /* 3. 产业结构：在真实省份企业池创设本时代主导产业企业（切入新年代当年 2 家，其后每年 1 家） */
+    var newEnts = [];
+    try {
+      if (window.HX && HX.economy && HX.economy.foundEnterprise && G.juris && G.juris.prov && Array.isArray(G.juris.prov.list)) {
+        var provs = G.juris.prov.list.filter(function (p) { return p && !p.isNation && Array.isArray(p.enterprises); });
+        if (provs.length) {
+          var wantN = eraShift ? 2 : 1;
+          for (var j = 0; j < wantN; j++) {
+            var row = provs[Math.abs(st.absYear + j * 7 + fin(G.seed, 0)) % provs.length];
+            var nm = t.entNames[(st.absYear + j) % t.entNames.length];
+            var dup = provs.some(function (pr) { return pr.enterprises.some(function (en) { return en.name === nm; }); });
+            var opts = { industry: t.indKey, scale: 1.05 + st.idx * 0.25, openedYear: st.absYear, foundedYear: st.absYear };
+            if (!dup) opts.name = nm;
+            var en = HX.economy.foundEnterprise(G.juris, row.name, fin(G.seed, 0) + "|era|" + st.absYear + "|" + j, opts);
+            if (en) newEnts.push(en.industryName + "企业「" + en.name + "」");
+          }
+        }
+      }
+    } catch (eEnt) { }
+
+    /* 4. NPC 谈话风闻与市面谈资：进真实风闻池 G.world.rumors */
+    var sample = eraPool(G), skuTalk = sample.length ? sample[(st.absYear + fin(G.month, 1)) % sample.length] : null;
+    if (typeof root.pushRumor === "function") {
+      if (eraShift) {
+        try { root.pushRumor("biz", st.short + "市面风向变了：周围人谈论的多是「" + st.theme + "」，" + st.wind + "。", 1, [], "市面"); } catch (eR1) { }
+      }
+      if (skuTalk) {
+        try { root.pushRumor("biz", "近来熟人串门、饭桌上常提到「" + skuTalk.n + "」这类时兴物件；" + (st.idx > 0 ? "早些年常见的旧款渐渐只剩清仓架和收藏柜里还有。" : "柜台上的老牌货仍是体面人往来的首选。"), 1, [], "茶桌"); } catch (eR2) { }
+      }
+    }
+
+    /* 5. 世界档案 / 新闻中心：进真实新闻列表 */
+    if (eraShift) {
+      try {
+        if (window.HX && HX.news && HX.news.add) {
+          HX.news.add(G, { cat: "nation", title: "市面换季：" + t.short + "消费风向与产业风向落定",
+            sub: t.name + " · " + st.techStage,
+            body: [t.name + "到来，各地商场与专柜开始换季。本代消费风向：" + t.wind + "。",
+              "产业结构方面：" + t.industry + "。技术阶段：" + st.techStage + "（全国科技指数约 " + Math.round(st.techIdx) + "）。",
+              st.idx > 0 ? "上一代商品已退出当季主货架，转入绝版与清仓架；老物件照样能寄卖、送礼、陈设和自用。" : "千禧年的主货架以名优酒茶、家电日用与老字号收藏品为主。",
+              st.lagging ? st.bridge + "。" : "当季新款量产线已就绪，可按需选购。"],
+            importance: 2, year: fin(G.year, 1), month: fin(G.month, 1) });
+        }
+      } catch (eN) { }
+    }
+
+    var line = t.short + "市面风向：" + t.theme + "；技术阶段为「" + st.techStage + "」（科技指数 " + st.techIdx + "）"
+      + "；消费风向：" + st.wind + "。当年产业结构新增 " + newEnts.length + " 家代表企业"
+      + (newEnts.length ? "（" + newEnts.join("、") + "）" : "") + "。";
+    if (reports && typeof reports.push === "function") reports.push(line);
+    S.eraLog.unshift({ abs: st.absYear, era: st.k, text: line });
+    if (S.eraLog.length > 24) S.eraLog.length = 24;
+    return st;
+  }
+
   /* ---------------- 库存 ---------------- */
   function stockLeft(G, storeId, g) {
     var S = ensure(G), ym = ymOf(G);
@@ -153968,6 +154736,7 @@ function meetOrdersCardHtml(){
     if (!it || it.ym !== ym) {
       var base = 2 + (hash32("st|" + storeId + "|" + g.sku + "|" + ym) % 5);
       base = Math.min(6, Math.max(1, base - (g.rar - 2)));
+      if (fin(g.eraIdx, 0) < eraState(G).idx) base = Math.max(1, base - 1);
       it = store[g.sku] = { ym: ym, left: base };
     }
     return Math.max(0, fin(it.left, 0));
@@ -154013,6 +154782,9 @@ function meetOrdersCardHtml(){
     if (!G || G.ended) return { ok: false, err: "这一局已经收场" };
     var S = ensure(G), g = SKU[sku];
     if (!g) return { ok: false, err: "没有这件货" };
+    var esB = eraState(G);
+    if (fin(g.eraIdx, 0) > esB.idx) return { ok: false, err: "这款货属于后面的年代，时下还没投产上市" };
+    if (fin(g.eraIdx, 0) === esB.idx && fin(g.techMin, 0) > esB.techIdx) return { ok: false, err: "这项新技术还没量产到位（科技指数需达 " + g.techMin + "），暂时订不到" };
     var store = null;
     for (var i = 0; i < STORES.length; i++) if (STORES[i].id === storeId) store = STORES[i];
     if (!store) return { ok: false, err: "没有这家店" };
@@ -154276,11 +155048,13 @@ function meetOrdersCardHtml(){
     var p = null; try { p = HX.persona.of(G, n); } catch (e) { p = null; }
     p = p || { thrift: .5, pride: .5, family: .5, warm: .5, duty: .5 };
     var lv = fin(n.level, 0);
-    var pool = GOODS.filter(function (g) {
+    var epN = eraPool(G);
+    var pool = epN.filter(function (g) {
       if (p.thrift > .62) return g.cat === "food" || g.cat === "daily" || g.cat === "tea";
       if (p.pride > .62) return g.cat === "lux" || g.cat === "collect" || g.cat === "wine";
       return true;
     });
+    if (!pool.length) pool = epN;
     var imp = [], normal = [];
     var nImp = clamp(Math.round(lv / 4 + p.pride * 2 + (hash32("ni|" + n.id + "|" + ym) % 3) - 1), 0, 3);
     for (var i = 0; i < nImp; i++) {
@@ -154310,7 +155084,7 @@ function meetOrdersCardHtml(){
       var a = npcs[hash32("ta|" + ym + "|" + i) % npcs.length];
       var b = npcs[hash32("tb|" + ym + "|" + i) % npcs.length];
       if (!a || !b || a.id === b.id) continue;
-      var g = pickBy("tg|" + ym + "|" + i, GOODS);
+      var epT = eraPool(G), g = pickBy("tg|" + ym + "|" + i, epT.length ? epT : GOODS);
       var kinds = ["生日", "过节", "托人捎去", "办事顺手"];
       var kind = kinds[hash32("tk|" + ym + "|" + i) % kinds.length];
       S.transfers.unshift({ y: fin(G.year, 1), m: fin(G.month, 1), a: a.name, b: b.name, text: a.name + kind + "，" + b.name + "送去一" + g.u + g.n + "。", sku: g.sku });
@@ -154380,7 +155154,18 @@ function meetOrdersCardHtml(){
     ".iy-guide{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}",
     ".iy-guide span{font-size:11.5px;padding:4px 9px;border-radius:999px;background:var(--paper-2);border:1px solid var(--line);color:var(--ink-2)}",
     ".iy-guide b{color:var(--ink);font-weight:600}",
-    "@media(max-width:640px){.iy-grid{grid-template-columns:repeat(2,1fr)}.iy-ph{height:92px}.iy-det .kv{gap:4px 12px}.iy-store .iy-tbl th:nth-child(2),.iy-store .iy-tbl td:nth-child(2){display:none}.iy-store .iy-tbl td{padding:5px 4px}.iy-store .iy-btn{white-space:nowrap;padding:4px 8px;font-size:12px}.iy-det .iy-btn{white-space:nowrap}.iy-gwrap{grid-template-columns:repeat(2,1fr);gap:8px}.iy-gph{height:96px}.iy-gi{padding:7px 8px 9px}.iy-gbuy{padding:4px 6px}}"
+    ".iy-era-banner{border:1px solid var(--line);border-radius:var(--r);background:var(--paper-2);padding:11px 13px;margin-top:10px;min-width:0;overflow-wrap:break-word}",
+    ".iy-era-banner .eb-h{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;font-size:14px;margin-bottom:5px}",
+    ".iy-era-banner .eb-r{font-size:12.5px;line-height:1.55;margin-top:3px;color:var(--ink-2,#4E5A64)}",
+    ".iy-tags{margin-top:5px;display:flex;flex-wrap:wrap;gap:4px}",
+    ".iy-tags .iy-tag{margin-right:0}",
+    ".iy-clearbox{border:1px dashed var(--line);border-radius:var(--r);padding:10px 12px;margin-top:14px;background:var(--paper-2)}",
+    ".iy-resbox{border:1px dashed var(--line);border-radius:var(--r);padding:10px 12px;margin-top:10px;background:var(--paper-2)}",
+    ".iy-sh-h{font-size:13.5px;font-weight:600;margin-bottom:4px}",
+    ".iy-clear-grp{border-top:1px dashed var(--line);padding-top:8px;margin-top:8px}",
+    ".iy-clear-grp:first-of-type{border-top:0}",
+    ".iy-shelf-lab{font-size:12px;font-weight:600;margin:10px 0 2px;color:var(--ink-2,#4E5A64)}",
+    "@media(max-width:640px){.iy-grid{grid-template-columns:repeat(2,1fr)}.iy-ph{height:92px}.iy-det .kv{gap:4px 12px}.iy-store .iy-tbl th:nth-child(2),.iy-store .iy-tbl td:nth-child(2){display:none}.iy-store .iy-tbl td{padding:5px 4px}.iy-store .iy-btn{white-space:nowrap;padding:4px 8px;font-size:12px}.iy-det .iy-btn{white-space:nowrap}.iy-gwrap{grid-template-columns:repeat(2,1fr);gap:8px}.iy-gph{height:96px}.iy-gi{padding:7px 8px 9px}.iy-gbuy{padding:4px 6px}.iy-era-banner{padding:9px 10px}.iy-era-banner .eb-r{font-size:12px}.iy-clearbox,.iy-resbox{padding:8px}}"
   ].join("");
 
   function sparkline(G, cat) {
@@ -154400,10 +155185,22 @@ function meetOrdersCardHtml(){
       + "<polyline fill='none' stroke='" + col + "' stroke-width='1.6' points='" + pts.join(" ") + "'/></svg>";
   }
 
+  function imgHtml(g, alt, lazy) {
+    var fb = CAT_IMG[g.cat] || "hz-j10";
+    return "<img src='assets/items/" + g.sku + ".jpg' alt='" + esc(alt || g.n) + "'"
+      + (lazy ? " loading='lazy'" : "")
+      + " onerror=\"this.onerror=null;this.src='assets/items/" + fb + ".jpg'\">";
+  }
+  function eraTagOf(g, G) {
+    var st = eraState(G);
+    if (g.eraIdx < st.idx) return "绝版旧款";
+    if (g.eraIdx > st.idx) return "未投产";
+    return "当季新品";
+  }
   function phHtml(g) {
+    if (!g) return "<div class='iy-ph'><span class='tile'>物</span></div>";
     return "<div class='iy-ph'><span class='tile'>" + esc(CATN[g.cat].n.slice(0, 1)) + "</span>"
-      + (g.img ? "<img src='assets/items/" + g.sku + ".jpg' alt='' onerror=\"this.style.display='none'\">" : "")
-      + "</div>";
+      + imgHtml(g, g.n, false) + "</div>";
   }
 
   /* 屋里那面墙：陈列位不是一个分数，而是看得见的一排位置 —— 摆上什么，
@@ -154448,7 +155245,7 @@ function meetOrdersCardHtml(){
      把六类货各挑一件入门货、写明门道与本地起步价，顺手给个去商城的入口。 */
   function shopPeekHtml(G) {
     var rows = CATS.map(function (c) {
-      var list = GOODS.filter(function (g) { return g.cat === c.k; });
+      var list = eraPool(G).filter(function (g) { return g.cat === c.k; });
       if (!list.length) return "";
       var cheap = list.slice().sort(function (a, b) { return a.p - b.p; })[0];
       var st = STORES.filter(function (x) { return x.cats.indexOf(c.k) >= 0; })[0] || STORES[0];
@@ -154490,16 +155287,18 @@ function meetOrdersCardHtml(){
     }
     h += "<div class='iy-grid'>" + S.bag.map(function (it) {
       var g = SKU[it.sku];
+      if (!g) return "";
       return "<div class='iy-card" + (SEL === it.iid ? " on" : "") + "' onclick=\"HX.items.pick('" + it.iid + "')\">"
         + phHtml(g)
-        + "<div class='iy-i'><b>" + esc(g.n) + "</b><span class='br'>" + esc(BRANDS[g.b].n) + " · " + esc(CATN[g.cat].n) + "</span>"
+        + "<div class='iy-i'><b>" + esc(g.n) + "</b><span class='br'>" + esc(brandOf(g.b).n) + " · " + esc(CATN[g.cat].n) + "</span>"
         + "<div class='pv'><span>" + (fin(it.qty, 1) > 1 ? "×" + fin(it.qty, 1) + " · " : "") + "估值 " + money(valOf(G, it)) + "</span>"
         + "<span style='opacity:.55'>" + (it.disp ? "陈设中" : it.worn ? "在用" : "") + "</span></div></div></div>";
     }).join("") + "</div>";
     return h;
   }
   function detHtml(G, it) {
-    var g = SKU[it.sku], b = BRANDS[g.b], of = sellOffer(G, it);
+    var g = SKU[it.sku]; if (!g) return "";
+    var b = brandOf(g.b), of = sellOffer(G, it);
     var h = "<div class='iy-det'><h3>" + esc(g.n) + "</h3>"
       + "<div style='font-size:12px;color:#4E5A64'>" + esc(b.n) + " · 始于 " + b.since + " 年 · " + esc(b.t) + "</div>"
       + "<div class='kv'><span>品类：" + esc(CATN[g.cat].n) + "</span><span>单位：" + esc(g.u) + "</span>"
@@ -154535,6 +155334,37 @@ function meetOrdersCardHtml(){
     h += "</div>";
     return h;
   }
+  function eraBannerHtml(G) {
+    var st = eraState(G), m = mainShelf(G), c = clearGoods(G), r = reserveGoods(G);
+    return "<div class='iy-era-banner' data-era='" + st.k + "'>"
+      + "<div class='eb-h'><b>" + esc(st.name) + "</b><span class='iy-tag'>" + esc(st.short) + "</span>"
+      + "<span style='font-size:12px;opacity:.75'>公元 " + st.absYear + " 年 · 科技指数 " + st.techIdx + "（本代参考线 " + st.techNeed + "）</span></div>"
+      + "<div class='eb-r'><b>技术阶段</b>：" + esc(st.techStage) + " · " + esc(st.bridge) + "</div>"
+      + "<div class='eb-r'><b>消费风向</b>：" + esc(st.wind) + "</div>"
+      + "<div class='eb-r'><b>产业结构</b>：" + esc(st.industry) + "</div>"
+      + "<div class='eb-r'>当季主货架 <b>" + m.length + "</b> 款在售新品；上一代退市货 <b>" + c.length + "</b> 款转入下方绝版与清仓架（老背包里的旧款照样可读、可送、可寄卖、可陈设）"
+      + (r.length ? "；另有 <b>" + r.length + "</b> 款尖端新品正在量产爬坡" : "") + "。</div></div>";
+  }
+  function shopCardHtml(G, storeId, g, mode) {
+    var left = stockLeft(G, storeId, g), pr = priceOf(G, storeId, g), st = eraState(G);
+    var tags = [];
+    if (mode === "clear") { tags.push("绝版旧款"); tags.push("退市清仓"); }
+    else if (mode === "reserve") { tags.push("量产过渡"); }
+    else tags.push("当季新品");
+    if (fin(g.rar, 1) >= 4) tags.push("稀缺");
+    if (g.reuseImg) tags.push("同品类图");
+    var yrLab = ERA_TIERS[g.eraIdx] ? ERA_TIERS[g.eraIdx].short : "";
+    return "<div class='iy-gcard" + (left <= 0 && mode !== "reserve" ? " off" : "") + "' data-sku='" + esc(g.sku) + "'>"
+      + "<div class='iy-gph'><span class='tile'>" + esc(CATN[g.cat].n.slice(0, 1)) + "</span>" + imgHtml(g, g.n, true) + "</div>"
+      + "<div class='iy-gi'><div class='iy-gn'>" + esc(g.n) + "</div>"
+      + "<div class='iy-gb'>" + esc(brandOf(g.b).n) + " · " + esc(CATN[g.cat].n) + "</div>"
+      + "<div class='iy-tags'>" + tags.map(function (t) { return "<span class='iy-tag'>" + esc(t) + "</span>"; }).join("") + "</div>"
+      + "<div class='iy-gf'><b>" + money(pr) + "</b><span class='iy-gstock" + (left <= 0 && mode !== "reserve" ? " bad" : "") + "'>"
+      + (mode === "reserve" ? ("需科技 " + fin(g.techMin, 0)) : (left <= 0 ? "售罄" : left + " " + esc(g.u))) + "</span></div>"
+      + (mode !== "reserve" ? (left > 0 ? "<button class='iy-btn iy-gbuy' onclick=\"HX.items.actBuy('" + storeId + "','" + g.sku + "')\">买一件</button>"
+          : "<button class='iy-btn iy-gbuy' disabled>下月补货</button>") : "")
+      + "</div></div>";
+  }
   function shopTab(G) {
     var h = "<div class='iy-sum'><span>在 <b>" + esc(regionName(G)) + "</b> 地面上的店</span><span>价格随当地行情与月份上下浮</span><span>货架每月补一次</span></div>";
     h += "<div style='margin-top:6px;font-size:12px;color:#4E5A64'>行情线（近十二个月，按品类；虚线为基准 100）</div>"
@@ -154545,21 +155375,37 @@ function meetOrdersCardHtml(){
           + (pc >= 0 ? "+" : "") + pc.toFixed(1) + "%</b></span>";
       }).join("") + "</div>";
     h += "<div class='iy-guide'><span><b>怎么买</b> 点「买一件」放进背包</span><span><b>怎么用</b> 背包里点卡片可送礼 / 寄卖 / 陈设</span><span><b>行情线</b> 虚线为基准 100，红涨绿跌</span></div>";
+    h += eraBannerHtml(G);
+    var mains = mainShelf(G), clears = clearGoods(G), res = reserveGoods(G);
+    h += "<div class='iy-shelf-lab'>当季主货架（只摆本年代量产到位的时兴货）</div>";
+    h += "<div data-shelf='main'>";
     STORES.forEach(function (st) {
-      var goods = GOODS.filter(function (g) { return st.cats.indexOf(g.cat) >= 0; });
-      h += "<div class='iy-store'><div class='sh'><b>" + esc(st.n) + "</b><span style='font-size:11.5px;opacity:.55'>" + esc(st.t) + "</span></div>"
-        + "<div class='iy-gwrap'>" + goods.map(function (g) {
-          var left = stockLeft(G, st.id, g), pr = priceOf(G, st.id, g);
-          return "<div class='iy-gcard" + (left <= 0 ? " off" : "") + "'>"
-            + "<div class='iy-gph'><span class='tile'>" + esc(CATN[g.cat].n.slice(0, 1)) + "</span>"
-            + (g.img ? "<img src='assets/items/" + g.sku + ".jpg' alt='" + esc(g.n) + "' loading='lazy' onerror=\"this.style.display='none'\">" : "")
-            + "</div><div class='iy-gi'><div class='iy-gn'>" + esc(g.n) + "</div>"
-            + "<div class='iy-gb'>" + esc(BRANDS[g.b].n) + " · " + esc(CATN[g.cat].n) + "</div>"
-            + "<div class='iy-gf'><b>" + money(pr) + "</b><span class='iy-gstock" + (left <= 0 ? " bad" : "") + "'>" + (left <= 0 ? "售罄" : left + " " + esc(g.u)) + "</span></div>"
-            + (left > 0 ? "<button class='iy-btn iy-gbuy' onclick=\"HX.items.actBuy('" + st.id + "','" + g.sku + "')\">买一件</button>" : "")
-            + "</div></div>";
-        }).join("") + "</div></div>";
+      var goods = mains.filter(function (g) { return st.cats.indexOf(g.cat) >= 0; });
+      h += "<div class='iy-store'><div class='sh'><b>" + esc(st.n) + "</b><span style='font-size:11.5px;opacity:.55'>" + esc(st.t) + "</span></div>";
+      h += goods.length ? ("<div class='iy-gwrap'>" + goods.map(function (g) { return shopCardHtml(G, st.id, g, "main"); }).join("") + "</div>")
+                        : "<div class='eb-r'>这一柜当季货还在调配中，看看别家或清仓架。</div>";
+      h += "</div>";
     });
+    h += "</div>";
+    h += "<div class='iy-clearbox' data-shelf='clear'><div class='iy-sh-h'>绝版与清仓架 · 退市旧货与二手寄卖（主货架不再常备，仍可买下）</div>";
+    STORES.forEach(function (st) {
+      var cg = clears.filter(function (g) { return st.cats.indexOf(g.cat) >= 0; });
+      if (!cg.length) return;
+      h += "<div class='iy-clear-grp'><div class='iy-shelf-lab'>" + esc(st.n) + " · 旧款清仓（" + cg.length + " 款）</div>"
+        + "<div class='iy-gwrap'>" + cg.map(function (g) { return shopCardHtml(G, st.id, g, "clear"); }).join("") + "</div></div>";
+    });
+    h += "</div>";
+    h += "<div class='iy-resbox' data-shelf='reserve'><div class='iy-sh-h'>下代技术储备与量产过渡区</div>";
+    if (res.length) {
+      h += "<div class='eb-r' style='font-size:12px;margin:4px 0'>以下尖端款属于本年代，但量产所需科技指数尚未全部达标；等科技指数涨上来会自动转入主货架，现在不开放订购。</div>"
+        + "<div class='iy-gwrap'>" + res.map(function (g) {
+          var st0 = STORES.filter(function (x) { return x.cats.indexOf(g.cat) >= 0; })[0] || STORES[0];
+          return shopCardHtml(G, st0.id, g, "reserve");
+        }).join("") + "</div>";
+    } else {
+      h += "<div class='eb-r' style='font-size:12px;margin-top:4px'>本年代已设计的新品全部量产到位，没有卡在过渡期的货。</div>";
+    }
+    h += "</div>";
     return h;
   }
   function logTab(G) {
@@ -154675,7 +155521,9 @@ function meetOrdersCardHtml(){
   }
 
   HX.items = {
-    V: V, ensure: ensure, CATS: CATS, BRANDS: BRANDS, GOODS: GOODS, STORES: STORES,
+    V: V, ensure: ensure, CATS: CATS, BRANDS: BRANDS, ERA_BRANDS: ERA_BRANDS, ERA_TIERS: ERA_TIERS, GOODS: GOODS, STORES: STORES,
+    brandOf: brandOf, eraOfYear: eraOfYear, eraIndexOfYear: eraIndexOfYear, eraState: eraState,
+    mainShelf: mainShelf, clearGoods: clearGoods, reserveGoods: reserveGoods, eraPool: eraPool, eraYearTick: eraYearTick, eraSync: eraYearTick,
     sku: SKU, buy: buy, sell: sell, use: useItem, gift: gift, evalGift: evalGift,
     val: valOf, unitVal: unitVal, sellOffer: sellOffer, price: priceOf, stock: stockLeft, carToggle: carToggle,
     bag: function (G) { return ensure(G).bag; }, find: findIt, log: function (G) { return ensure(G).log; },
@@ -162317,6 +163165,48 @@ button.icon-btn.ts-card-btn{background:#FBF9F4 !important;border:1px solid #D8C9
 button.icon-btn.ts-card-btn:hover{background:#F4EADB !important;border-color:#C98C2B !important;}
 button.icon-btn.mv-card-btn{background:#FBF9F4 !important;border:1px solid #D8D0BF !important;color:#27384B !important;box-shadow:none !important;font-weight:600;}
 button.icon-btn.mv-card-btn:hover{background:#EFE8D9 !important;border-color:#B8A98C !important;}
+</style>
+<style id="hx-ts-1119">
+/* 1.1.9：场面弹层先讲清发生了什么，声望/档位等数值收进「更多」折叠 */
+.ts-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 10px}
+.ts-toolbar-txt{font-size:12.5px;line-height:1.6;color:#5C6570}
+.ts-toolbar .ts-make{padding:7px 12px;font-size:12.5px;border-radius:8px}
+.ts-toolbar .ts-make[disabled]{background:#F3EEE4 !important;border-color:#DCD2BE !important;color:#7A6A58 !important;cursor:default;box-shadow:none;}
+.ts-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;border-bottom:1px dashed #DCD2BE;padding-bottom:8px;margin-bottom:2px}
+.ts-card-who{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;min-width:0}
+.ts-card-who b{font-size:14px;color:#27384B}
+.ts-card-who span{font-size:11.5px;color:#7A6A58}
+.ts-card-tags{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.5px;color:#7A6A58}
+.ts-empty{font-size:13px;line-height:1.8;color:#7A6A58;padding:12px 2px}
+.ts-react{margin-top:10px;border-top:1px dashed #DCD2BE;padding-top:9px}
+.ts-react-title{font-size:12.5px;font-weight:700;color:#8C3A2B;margin-bottom:6px}
+.ts-react-title span{font-size:11.5px;font-weight:400;color:#7A6A58;margin-left:5px}
+.ts-react-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ts-react-btn{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:9px 10px;border-radius:9px;border:1.5px solid #D8D0BF;background:#FBF9F4;cursor:pointer;color:#27384B;line-height:1.45;font-size:12px;font-family:inherit}
+.ts-react-btn b{font-size:13px;color:#7A2E25}
+.ts-react-btn span{font-size:11.5px;color:#6A6052;font-weight:400}
+.ts-react-btn:hover{border-color:#C98C2B;background:#F8F0DF}
+.ts-react-fx{font-size:12px;color:#5C6570;margin-top:4px;line-height:1.6}
+.ts-stand-gain{font-size:12px;color:#8A5F1E;margin-top:2px}
+.ts-react-text{font-size:12.5px;line-height:1.75;margin-top:4px;color:#3A4650}
+.ts-gate-k{font-size:12px;color:#2E7D4F;background:#EFF8F2;border-radius:7px;padding:5px 8px;margin-top:6px;line-height:1.6}
+.ts-crowd{font-size:12px;color:#4F5964;background:#F3EFE5;border-radius:7px;padding:6px 8px;margin-top:6px;line-height:1.65}
+.ts-crowd span{color:#8A5F1E;font-weight:700;margin-right:5px}
+.ts-more{margin-top:14px;background:#F7F2E7;border:1px solid #E4DCCB;border-radius:10px;padding:0 12px}
+.ts-more>summary{cursor:pointer;padding:10px 0;font-size:12.5px;font-weight:600;color:#5C6570;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ts-more>summary::-webkit-details-marker{display:none}
+.ts-more>summary::after{content:"展开";font-weight:400;color:#8A7A66;flex:none}
+.ts-more[open]>summary::after{content:"收起"}
+.ts-more-body{padding:2px 0 10px;border-top:1px dashed #DCD2BE}
+.ts-more-hint{font-size:12px;line-height:1.75;color:#6A6052;margin:8px 0}
+.ts-more .ts-stand-total{margin:8px 0 !important}
+.ts-sr{position:absolute !important;width:1px !important;height:1px !important;padding:0 !important;margin:-1px !important;overflow:hidden !important;clip:rect(0,0,0,0) !important;white-space:nowrap !important;border:0 !important}
+@media (max-width:600px){
+  .ts-head .ts-title{font-size:17px}
+  .ts-toolbar{align-items:flex-start}
+  .ts-toolbar .ts-make{width:100%;text-align:center}
+  .ts-react-grid{grid-template-columns:1fr}
+}
 </style>
 <style id="hx-modals-09394">
 #hxInfoGateOv,#hxToneShowOv,#hxMultiVoiceOv,#hxArcLightOv,#hxExtTradeOv,#hxIntGroupsOv,#hxExtPolOv,#hxHhDetailOv{overscroll-behavior:contain;}

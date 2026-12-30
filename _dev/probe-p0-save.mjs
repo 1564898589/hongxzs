@@ -116,8 +116,27 @@ export default async function (page) {
   ok("P0-1.4 三槽 3.2M 大档撞配额自动降级 IndexedDB 索引桩、SAVE_FAIL 为空、清内存后可从 IDB 读回、delSlot 清 SAVE_PEND",
     r4.res.every(x => x.fail === "" && !x.infoEmpty && x.memOk) && r4.res.some(x => x.isStub) && r4.idbReadOk && r4.pendCleared && r4.slot3Gone, r4);
 
+  // 5. 旧档/损坏档世界名册缺失或缺 npcs 数组，且辖区同时缺失：读档先补容器重建，不崩且补齐辖区
+  const r5 = await page.eval(`(function(){
+    var base = JSON.parse(grabSaveText(G));
+    var res = [];
+    [ {world:{seq:0}, juris:null}, {world:null, juris:null} ].forEach(function(mut, idx){
+      var o = JSON.parse(JSON.stringify(base));
+      Object.keys(mut).forEach(function(k){ o[k] = mut[k]; });
+      writeSaveText(compactSaveText(JSON.stringify(o), true), 2);
+      G = null;
+      try {
+        setSlot(2); continueGame();
+        res.push({ idx: idx, ok: !!(G && G.world && G.world.npcs && G.world.npcs.length > 50 && G.juris && G.juris.prov), npcs: (G && G.world && G.world.npcs ? G.world.npcs.length : 0), jurisOk: !!(G && G.juris && G.juris.prov) });
+      } catch (e) { res.push({ idx: idx, ok: false, err: String(e && e.stack || e).slice(0, 450) }); }
+    });
+    setSlot(1); G = null; continueGame();
+    return res;
+  })()`);
+  ok("P0-1.5 旧档世界名册缺失或缺 npcs 列表且辖区同缺时读档补齐重建不报错", r5.length === 2 && r5.every(x => x.ok && x.jurisOk), r5);
+
   const errs = (page.errors || []).filter(e => !/favicon|Failed to load resource/.test(e));
-  ok("P0-1.5 全程无控制台脚本异常", errs.length === 0, errs.slice(0, 3));
+  ok("P0-1.6 全程无控制台脚本异常", errs.length === 0, errs.slice(0, 3));
   console.log("SUMMARY probe-p0-save " + pass + "/" + (pass + fail));
   if (fail) process.exitCode = 1;
 }
