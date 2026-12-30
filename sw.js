@@ -1,5 +1,5 @@
 /* 《红线之上》离线缓存 Service Worker
-   · 页面（index.html）：缓存优先即时打开，同时后台拉新版覆盖缓存
+   · 页面（index.html）：联网优先（绕过 HTTP 缓存），断网才回退本地缓存
    · 同源静态素材（图片/字体/样式/脚本）：缓存优先，首次用到时自动入缓存
    · 音频（music/ audio/）与 Range 请求不拦截，交给浏览器直连，兼容 iOS Safari 的分段播放
    · 缓存版本取自注册地址上的 ?v=<GAME_BUILD>，每次发版换版本并清掉旧缓存
@@ -21,7 +21,7 @@ self.addEventListener("install", function (event) {
   event.waitUntil(
     caches.open(VER).then(function (cache) {
       return Promise.all(precache.map(function (u) {
-        return fetch(new Request(u, { cache: "reload" })).then(function (res) {
+        return fetch(new Request(u, { cache: "no-store" })).then(function (res) {
           if (res && res.ok) return cache.put(u, res);
         }).catch(function () { });
       }));
@@ -61,7 +61,7 @@ self.addEventListener("fetch", function (event) {
   if (isNav) {
     var cacheP = caches.open(VER);
     var putP = null;
-    var netP = fetch(req).then(function (res) {
+    var netP = fetch(req.url, { cache: "no-store", credentials: "same-origin" }).then(function (res) {
       if (res && res.ok) {
         try {
           var copy = res.clone();
@@ -71,19 +71,38 @@ self.addEventListener("fetch", function (event) {
       return res;
     });
     event.waitUntil(netP.then(function () { return putP; }).catch(function () { }));
-    event.respondWith(
-      cacheP.then(function (cache) { return cache.match(NAV); }).then(function (cached) {
-        if (cached) return cached;
-        return netP.catch(function () {
-          return cacheP.then(function (cache) { return cache.match(NAV); }).then(function (again) {
-            return again || new Response(
-              '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>红线之上</title></head><body style="margin:0;background:#F4F0E6;font-family:serif;display:grid;place-items:center;min-height:100vh;color:#27384B"><div style="text-align:center"><div style="font-size:24px;font-weight:700;letter-spacing:6px">红线之上</div><div style="margin-top:10px;font-size:13px;color:#545B63">网络不可用，请检查网络后刷新重试</div><button onclick="location.reload()" style="margin-top:16px;padding:8px 16px;border:1px solid #CFC5AC;border-radius:8px;background:#FCFAF3;color:#27384B">刷新</button></div></body></html>',
-              { status: 200, headers: { "Content-Type": "text/html; charset=utf-8" } }
-            );
+    event.respondWith(new Promise(function (resolve) {
+      var done = false;
+      function finish(res) {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        resolve(res);
+      }
+      function offlinePage() {
+        return new Response(
+          '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>红线之上</title></head><body style="margin:0;background:#F4F0E6;font-family:serif;display:grid;place-items:center;min-height:100vh;color:#27384B"><div style="text-align:center"><div style="font-size:24px;font-weight:700;letter-spacing:6px">红线之上</div><div style="margin-top:10px;font-size:13px;color:#545B63">网络不可用，请检查网络后刷新重试</div><button onclick="location.reload()" style="margin-top:16px;padding:8px 16px;border:1px solid #CFC5AC;border-radius:8px;background:#FCFAF3;color:#27384B">刷新</button></div></body></html>',
+          { status: 200, headers: { "Content-Type": "text/html; charset=utf-8" } }
+        );
+      }
+      function fromCache() {
+        if (done) return;
+        cacheP.then(function (cache) { return cache.match(NAV); }).then(function (cached) {
+          if (cached) return finish(cached);
+          return netP.catch(function () { return null; }).then(function () {
+            if (!done) finish(offlinePage());
           });
         });
-      })
-    );
+      }
+      var timer = setTimeout(fromCache, 3500);
+      netP.then(function (res) {
+        if (res && res.ok) finish(res);
+        else fromCache();
+      }).catch(function () {
+        clearTimeout(timer);
+        fromCache();
+      });
+    }));
     return;
   }
 
