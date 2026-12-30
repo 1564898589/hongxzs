@@ -17717,7 +17717,7 @@ var EVENT_GATES={
   family_child:{
     /* 借读这一格只属于小学那一段：孩子到了十七岁，
        要办的不是接收函而是中考志愿，那一头有自己的一条线。 */
-    cond:{kidMin:6,kidMax:14},
+    cond:{kidMin:6,kidMax:14,spAlive:true},
     cd:{months:36},excl:["conflict"],
     why:"孩子升学要等到家里真有个六七岁到十七岁的孩子"},
   spouse_transfer:{
@@ -27655,7 +27655,7 @@ EVENTS=EVENTS.concat([
   {t:"托人带一份礼金，落自己的名字", d:"账上记了名字，人没到", fx:{peers:[1,3],integrity:[1,3]}},
   {t:"不去", d:"他知道。你安心做事就好", fx:{peers:[-3,-1],achievement:[1,2],integrity:[1,2]}}]},
 
-{id:"lf_spouse_account", once:true, w:5, cond:{ageMin:44,married:true,spAlive:true},
+{id:"lf_spouse_account", once:true, w:5, cond:{ageMin:44,married:true,spAlive:true,kidMin:1},
  title:"家里把话说到了尽头",
  text:"[SPOUSE]把这几年的两地分居、三次搬家、[CHILD]的那几场家长会摊在桌上，最后只问一句：这个位子，值得到几时。",
  choices:[
@@ -27750,7 +27750,7 @@ EVENTS=EVENTS.concat([
    配偶那一头原来只有「调动」没有「身体」：一个人在邻县管两头，扛到某一年
    查出东西 —— 这一格以前从头到尾没人提。现在落笔，也进年报。
    仍然做轻：不养孩子、不模拟婚姻，只记落过笔的那几格。 */
-{id:"fm_kid_enroll", w:8, cond:{kidMin:3,kidMax:5}, cd:{months:22},
+{id:"fm_kid_enroll", w:8, cond:{kidMin:3,kidMax:5,spAlive:true}, cd:{months:22},
  title:"机关幼儿园往外只放五个名额",
  text:"传达室边上贴着一张纸，往外招的就是五个名额。离家近的那两家私立的，接送要多绕两公里。[SPOUSE]把三家的作息抄在一张纸上，压在你碗边上。",
  choices:[
@@ -27759,7 +27759,7 @@ EVENTS=EVENTS.concat([
    fact:{id:"kid_enroll_favor",title:"为孩子入园递的话",detail:"名额上那点职务影响",kind:"economic",arm:[1,3]}},
   {t:"这事交给他（她）自己去托", d:"托的是自己单位那边的人", kidnode:"enroll", kidmark:"家里托的人", fx:{family:[-4,-2],bond:[-3,-1],integrity:[1,2]}}]},
 
-{id:"fm_kid_up", w:7, once:true, cond:{kidMin:11,kidMax:13}, cd:{months:40},
+{id:"fm_kid_up", w:7, once:true, cond:{kidMin:11,kidMax:13,spAlive:true}, cd:{months:40},
  title:"小升初，划片图上隔着一条河",
  text:"划片图贴出来那天，[KID:11:13]被划到河南边那一所；[SPOUSE]打听到的那所要考试、宿位也紧。北边那所今年要扩班，扩班的榜还没贴，门口已经站满了问的人。",
  choices:[
@@ -27777,7 +27777,7 @@ EVENTS=EVENTS.concat([
    fact:{id:"kid_track_favor",title:"为孩子特长批的场地款",detail:"把训练场地排在自己孩子前头",kind:"severe",arm:[3,6]}, cls:"danger"},
   {t:"不走了，按文化课考", d:"教练后来没再来过", kidnode:"zhong", kidmark:"走了文化课", fx:{family:[-2,2],achievement:[-1,2],economy:[-1,1]}}]},
 
-{id:"fm_kid_gao", w:7, once:true, cond:{kidMin:17,kidMax:19}, cd:{months:46},
+{id:"fm_kid_gao", w:7, once:true, cond:{kidMin:17,kidMax:19,spAlive:true}, cd:{months:46},
  title:"考场外那三天",
  text:"[KID:17:19]进考场那天，警戒线外头站着一排车。你在考场对面等到响铃，中午想找个安静地方放一放材料，翻遍了口袋才想起自己也是家长。成绩出来那天，[SPOUSE]问你志愿往哪儿填。",
  choices:[
@@ -27785,7 +27785,7 @@ EVENTS=EVENTS.concat([
   {t:"照常上班，家里的事家里有安排", d:"响铃那一下，你正在念材料", kidnode:"gao", kidmark:"没请那两天", fx:{family:[-7,-4],achievement:[1,3],bond:[-4,-1]}},
   {t:"把志愿当一件事来研究", d:"那本招生计划你翻旧了", kidnode:"gao", kidmark:"志愿是自己研究的", fx:{family:[3,6],competence:[1,3],energy:[-3,-1]}}]},
 
-{id:"fm_kid_abroad", w:5, once:true, cond:{kidMin:18,kidMax:24}, cd:{months:60},
+{id:"fm_kid_abroad", w:5, once:true, cond:{kidMin:18,kidMax:24,spAlive:true}, cd:{months:60},
  title:"孩子要出去念书",
  text:"[KIDNODE:gao]拿到了境外一所学校的录取，押金要一次性打过去。[SPOUSE]把材料摆了一桌，末了问你一句：这一栏往后每填一次表都在，要不要跟组织上说明。",
  choices:[
@@ -27864,7 +27864,7 @@ EVENTS=EVENTS.concat([
   {t:"用老部门的那个", d:"看着办不等于随便办", fx:{trust:[5,8],achievement:[1,3],integrity:[-4,-2],peers:[-4,-1]},
    fact:{id:"faction_a",title:"按上意定的岗位",detail:"考核第一者落选",kind:"social",arm:[1,3]}},
   {t:"用考核第一的，把依据附上", d:"依据附了三页，他看完什么也没说", fx:{integrity:[6,9],peers:[2,5],achievement:[2,4],trust:[-3,1]}},
-  {t:"提交集体研究，不当这个“看着办”", d:"会议记录替你挡了这一格", fx:{integrity:[4,6],competence:[3,5],achievement:[1,3],trust:[-2,1]}}]},
+  {t:"提交集体研究，不当这个“看着办”", d:"会议记录把这事挡了回去", fx:{integrity:[4,6],competence:[3,5],achievement:[1,3],trust:[-2,1]}}]},
 
 {id:"rl_rival_fall", w:7, tier:["county","city","prov"], once:true,
  title:"竞争者被人写了材料",
@@ -28097,7 +28097,7 @@ EVENTS=EVENTS.concat([
  cond:{origin:["student"]},
  choices:[
   {t:"就写那七个村里最说不清的一件", d:"组织科的人把那页看了两遍", fx:{competence:[3,5],popularity:[2,4],trust:[-2,1],peers:[-2,1]}},
-  {t:"照上一季的架子填一份", d:"这一格上没人再追问你去年写了什么。",
+  {t:"照上一季的架子填一份", d:"这回没人再追问你去年写了什么。",
    fx:{trust:[0,2],achievement:[1,2],competence:[-2,-1],health:[1,2]}},
   {t:"只交半页，写你现在还答不上来的那几个问题", d:"退回半页，附一句“再想想”", fx:{integrity:[4,7],competence:[1,2],trust:[-4,-1],popularity:[1,3]}}]},
 
@@ -28145,7 +28145,7 @@ EVENTS=EVENTS.concat([
   {t:"先签下来，随后另发一份整改通知", d:"字一落，前面那三格就都成了你的。",
    fx:{achievement:[3,5],safety:[1,3],audit:[4,7],suspicion:[3,5]},
    fact:{id:"o_tech_sig",title:"补签的那一批验收",detail:"验收已过后补签字，另发整改",kind:"severe",arm:[3,6]}},
-  {t:"退回去，请前面几位再核一遍", d:"转了一大圈，还是回到你这一格", fx:{competence:[2,4],peers:[-3,-1],trust:[-1,2],safety:[1,3],achievement:[-2,0]}}]},
+  {t:"退回去，请前面几位再核一遍", d:"转了一大圈，还是回到你这里", fx:{competence:[2,4],peers:[-3,-1],trust:[-1,2],safety:[1,3],achievement:[-2,0]}}]},
 
 {id:"o_tech_line", tier:["city","prov"], w:10,
  title:"工期不等标准",
@@ -53612,15 +53612,62 @@ function topPowerScreenHtml(){
      ⑤ 带 name 的是大型更新，name 就是这一批的名号；不带的是补丁。
    ============================================================ */
 
-var GAME_VERSION="1.3.1";
-var GAME_BUILD="2026-12-30.152";
+var GAME_VERSION="1.3.2";
+var GAME_BUILD="2026-12-30.153";
 /* 正式版对外版本号：玩家界面、公告、手册与关于页统一读这一格。
    自 1.0.0 起 GAME_VERSION 与玩家可见版本号一致；1.0.0 之前的 0.93.x
    条目保留在 PATCHNOTES 里作为内部开发档案，不再进入任何玩家可见界面。 */
-var GAME_RELEASE="1.3.1";
+var GAME_RELEASE="1.3.2";
 function playerVersion(){ return (typeof GAME_RELEASE!=="undefined"&&GAME_RELEASE)?GAME_RELEASE:GAME_VERSION; }
 /* <ANNOUNCEMENT_DATA_BEGIN> */
 var HX_ANNOUNCEMENTS=[
+  {
+    "id": "RL-1.3.2-20261230",
+    "version": "1.3.2",
+    "title": "《红线之上》1.3.2 版本更新说明",
+    "category": "update",
+    "date": "2026-12-30",
+    "summary": "修正九张新增现场图的登记信息，场景库自检恢复通过；五条家事事件补上配偶在世门槛，没孩子的两口子不再抽到家长会，三处选项结果文案改顺口。",
+    "pinned": false,
+    "published": true,
+    "isNew": true,
+    "important": false,
+    "saveCompat": {
+      "status": "compatible",
+      "label": "存档兼容性说明",
+      "text": "本次更新与 1.0.0 至 1.3.1 正式版存档兼容，可继续读取原有存档，无需重新开局。"
+    },
+    "body": [
+      {
+        "quote": "各位玩家：\n感谢大家体验《红线之上》。本次更新修正了上一版新增现场图的登记疏漏，并补上几条家事事件的身份门槛。"
+      },
+      {
+        "h": "一、问题修复"
+      },
+      {
+        "list": [
+          "九张新增现场图的登记信息改回与全库一致，场景库自检恢复通过，相关页面不再报错。",
+          "涉及配偶、孩子的五条家事事件补上「配偶在世」门槛，丧偶之后不会再出现配偶在场的情节。",
+          "「家里把话说到了尽头」补上「家里有孩子」门槛，没孩子的两口子不会再抽到家长会那一段。",
+          "三处选项结果文案里的「这一格」改成日常说法。"
+        ]
+      },
+      {
+        "h": "二、其他调整"
+      },
+      {
+        "list": [
+          "本次更新只调整登记信息、门控条件与文案，不改变玩法与存档结构。"
+        ]
+      },
+      {
+        "h": "三、存档兼容性说明"
+      },
+      {
+        "p": "本次更新与 1.0.0 至 1.3.1 正式版存档兼容，可继续读取原有存档，无需重新开局。"
+      }
+    ]
+  },
   {
     "id": "RL-1.3.1-20261230",
     "version": "1.3.1",
@@ -55457,6 +55504,19 @@ function playerNotes(){ return (window.HX&&HX.announce)?HX.announce.legacyNotes(
 
 /* kind: new 新增 / fix 修复 / tune 调整 */
 var PATCHNOTES=[
+  {v:"1.3.2",date:"2026-12-30",
+   lead:"补上一处资源自检的疏漏：九张新现场图的登记信息写法与旧图不一致，已按统一规格改齐；五条家事事件补上配偶在世的门控，三条选项结果文案改顺口。",
+   groups:[
+    {kind:"fix",items:[
+      "九张新增现场图的尺寸登记改回与全库一致，场景库自检恢复通过，国际与场景相关页面不再报错。",
+      "涉及配偶、孩子的五条家事事件补上「配偶在世」门槛，丧偶之后不会再弹出「妻子在桌上摆函」这类对不上人的情节。",
+      "「家里把话说到了尽头」补上「家里有孩子」门槛，没孩子的两口子不会再抽到家长会那一段。",
+      "三处选项结果文案里的「这一格」改成日常说法。"
+    ]},
+    {kind:"tune",items:[
+      "版本升至 1.3.2。"
+    ]}
+   ]},
   {v:"1.3.1",date:"2026-12-30",
    lead:"补齐上一版欠下的七张现场图：信访接待室、纪委谈话室、审计查账、开标室、学校后厨、考场门外、老宅修缮，相关事件不再借用会议、签约或老城街景。",
    groups:[
@@ -105773,15 +105833,15 @@ var HX_SCENE_LIB = [
 
   /* —— A3 V9 叙事事件现场（14 类 theme，克制文学纪实风）—— */
   { id:"v9-ev-office", cat:"event", use:["event","story"], tags:["机关","楼道","加班"], region:null, industry:null, ptype:null, cond:"v9_office", w:1280, h:720, source:"aigen", license:"project" },
-  { id:"banquet-room", cat:"event", use:["event","story"], tags:["饭局","包间","酒桌"], region:null, industry:null, ptype:null, cond:null, w:1920, h:1080, source:"aigen", license:"project" },
-  { id:"gov-gate", cat:"event", use:["event","story"], tags:["机关大门","门卫","来访"], region:null, industry:null, ptype:null, cond:null, w:1920, h:1080, source:"aigen", license:"project" },
-  { id:"petition-room", cat:"event", use:["event","story"], tags:["信访接待","来访群众","反映问题"], region:null, industry:null, ptype:null, cond:null, w:1920, h:1080, source:"aigen", license:"project" },
-  { id:"discipline-talk-room", cat:"event", use:["event","story"], tags:["纪委谈话","约谈","了解情况"], region:null, industry:null, ptype:null, cond:null, w:1920, h:1080, source:"aigen", license:"project" },
-  { id:"audit-office", cat:"event", use:["event","story"], tags:["审计","查账","凭证"], region:null, industry:null, ptype:null, cond:null, w:1920, h:1080, source:"aigen", license:"project" },
-  { id:"bid-room", cat:"event", use:["event","story"], tags:["开标","招标","投标"], region:null, industry:null, ptype:null, cond:null, w:1920, h:1080, source:"aigen", license:"project" },
-  { id:"canteen", cat:"event", use:["event","story"], tags:["食堂","后厨","营养餐"], region:null, industry:null, ptype:null, cond:null, w:1920, h:1080, source:"aigen", license:"project" },
-  { id:"exam-gate", cat:"event", use:["event","story"], tags:["考场","高考","家长等候"], region:null, industry:null, ptype:null, cond:null, w:1920, h:1080, source:"aigen", license:"project" },
-  { id:"heritage-house", cat:"event", use:["event","story"], tags:["老宅","古建修缮","木梁"], region:null, industry:null, ptype:null, cond:null, w:1920, h:1080, source:"aigen", license:"project" },
+  { id:"banquet-room", cat:"event", use:["event","story"], tags:["饭局","包间","酒桌"], region:null, industry:null, ptype:null, cond:null, w:1280, h:720, source:"aigen", license:"project" },
+  { id:"gov-gate", cat:"event", use:["event","story"], tags:["机关大门","门卫","来访"], region:null, industry:null, ptype:null, cond:null, w:1280, h:720, source:"aigen", license:"project" },
+  { id:"petition-room", cat:"event", use:["event","story"], tags:["信访接待","来访群众","反映问题"], region:null, industry:null, ptype:null, cond:null, w:1280, h:720, source:"aigen", license:"project" },
+  { id:"discipline-talk-room", cat:"event", use:["event","story"], tags:["纪委谈话","约谈","了解情况"], region:null, industry:null, ptype:null, cond:null, w:1280, h:720, source:"aigen", license:"project" },
+  { id:"audit-office", cat:"event", use:["event","story"], tags:["审计","查账","凭证"], region:null, industry:null, ptype:null, cond:null, w:1280, h:720, source:"aigen", license:"project" },
+  { id:"bid-room", cat:"event", use:["event","story"], tags:["开标","招标","投标"], region:null, industry:null, ptype:null, cond:null, w:1280, h:720, source:"aigen", license:"project" },
+  { id:"canteen", cat:"event", use:["event","story"], tags:["食堂","后厨","营养餐"], region:null, industry:null, ptype:null, cond:null, w:1280, h:720, source:"aigen", license:"project" },
+  { id:"exam-gate", cat:"event", use:["event","story"], tags:["考场","高考","家长等候"], region:null, industry:null, ptype:null, cond:null, w:1280, h:720, source:"aigen", license:"project" },
+  { id:"heritage-house", cat:"event", use:["event","story"], tags:["老宅","古建修缮","木梁"], region:null, industry:null, ptype:null, cond:null, w:1280, h:720, source:"aigen", license:"project" },
   { id:"v9-ev-meeting", cat:"event", use:["event","story"], tags:["会议","空会议室","长桌"], region:null, industry:null, ptype:null, cond:"v9_meeting", w:1280, h:720, source:"aigen", license:"project" },
   { id:"v9-ev-field", cat:"event", use:["event","story"], tags:["基层","县域","走访"], region:null, industry:null, ptype:null, cond:"v9_field", w:1280, h:720, source:"aigen", license:"project" },
   { id:"v9-ev-village", cat:"event", use:["event","story"], tags:["乡野","院坝","山村"], region:null, industry:null, ptype:null, cond:"v9_village", w:1280, h:720, source:"aigen", license:"project" },
