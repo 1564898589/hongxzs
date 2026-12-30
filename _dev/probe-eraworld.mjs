@@ -30,7 +30,7 @@ export default async function (page) {
     var clearHasOld=!!(clearEl&&clearEl.querySelector('[data-sku="hz-qc"]'));
     var storesN=doc.querySelectorAll('.iy-store').length, sparks=(html.match(/<svg class='iy-spark'/g)||[]).length;
     var cover50=cats.every(function(c){return main50.some(function(g){return g.cat===c;});});
-    var tagsOk=/当季新品/.test(html)&&/绝版/.test(html)&&/清仓/.test(html)&&/同品类图/.test(html);
+    var tagsOk=/当季新品/.test(html)&&/绝版/.test(html)&&/清仓/.test(html);
     G.year=1;G.month=1;
     return {brandsN:Object.keys(I.BRANDS).length, eraN:I.ERA_TIERS.length, goodsN:I.GOODS.length,
       e0:st0.k, e50:st50.k, e50abs:st50.absYear, cover0:cover0, cover50:cover50,

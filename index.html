@@ -5345,6 +5345,26 @@ table.rank tr.me td:first-child{box-shadow:inset 3px 0 0 var(--brand);}
   .start-wiz .wiz-mini{display:flex;padding:6px 2px 8px;background:transparent;}
   .start-wiz .wiz-grid.wiz-preview .pv-wrap{grid-template-columns:1fr;}
 }
+
+/* ===== 1.3.0 主屏减负：字少一点、横幅矮一点、行动卡两行封顶 ===== */
+.hxa-office{max-height:104px;}
+.hxa-office img{max-height:104px;object-fit:cover;}
+.hx-pace-banner{padding:7px 10px;margin-bottom:8px;}
+.hx-pace-banner .hx-pace-last{font-size:11.5px;opacity:.8;margin-top:2px;}
+.hx-pace-banner .hx-pace-gears{margin-top:6px;}
+.act-ctx .act-duty{max-width:48%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.act-ctx{margin-bottom:0;}
+.card-b .action-grid .act .ad{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.desk-grid .card-b{font-size:12.5px;line-height:1.55;}
+.desk-grid .cpg-why,.desk-grid .cpg-t{font-size:11.5px;}
+.desk-grid .card-h .tagline{font-size:11.5px;}
+.side .card-b{font-size:12px;line-height:1.5;}
+@media(max-width:767px){
+  .hxa-office,.hxa-office img{max-height:76px;}
+  .act-ctx .act-duty{display:none;}
+  .card-b .action-grid .act .ad{-webkit-line-clamp:1;}
+  .desk-grid .card-b{font-size:12px;}
+}
 </style>
 <link rel="stylesheet" href="assets/fonts/noto-serif-sc/fonts.css" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="assets/fonts/noto-serif-sc/fonts.css"></noscript>
@@ -53592,15 +53612,83 @@ function topPowerScreenHtml(){
      ⑤ 带 name 的是大型更新，name 就是这一批的名号；不带的是补丁。
    ============================================================ */
 
-var GAME_VERSION="1.2.0";
-var GAME_BUILD="2026-12-30.150";
+var GAME_VERSION="1.3.0";
+var GAME_BUILD="2026-12-30.151";
 /* 正式版对外版本号：玩家界面、公告、手册与关于页统一读这一格。
    自 1.0.0 起 GAME_VERSION 与玩家可见版本号一致；1.0.0 之前的 0.93.x
    条目保留在 PATCHNOTES 里作为内部开发档案，不再进入任何玩家可见界面。 */
-var GAME_RELEASE="1.2.0";
+var GAME_RELEASE="1.3.0";
 function playerVersion(){ return (typeof GAME_RELEASE!=="undefined"&&GAME_RELEASE)?GAME_RELEASE:GAME_VERSION; }
 /* <ANNOUNCEMENT_DATA_BEGIN> */
 var HX_ANNOUNCEMENTS=[
+  {
+    "id": "RL-1.3.0-20261230",
+    "version": "1.3.0",
+    "title": "《红线之上》1.3.0 版本更新说明",
+    "category": "update",
+    "date": "2026-12-30",
+    "summary": "事件卡与专项流程改说人话，两百条事件按内容重新配现场图，七十九款商品用上专属图；主屏减字压矮，手机首屏直接看到行动格；修复督查检查专项无由头开摊的问题。",
+    "pinned": false,
+    "published": true,
+    "isNew": true,
+    "important": false,
+    "saveCompat": {
+      "status": "compatible",
+      "label": "存档兼容性说明",
+      "text": "本次更新与 1.0.0 至 1.2.0 正式版存档兼容，可继续读取原有存档；旧档专项、事件与商品数据读档自动补齐，无需手动处理。"
+    },
+    "body": [
+      {
+        "quote": "各位玩家：\n感谢大家体验《红线之上》。这一版主要做三件事：把看不懂的事件说明改成正常人说的话，让每一件事配的图和它真正在讲的事对得上，再把主屏上多余的字收一收。"
+      },
+      {
+        "h": "一、新增内容"
+      },
+      {
+        "p": "这一版的重点是「说人话、配对图、少堆字」。"
+      },
+      {
+        "list": [
+          "**事件配图逐条核对**：两百条事件按各自内容重新配现场图，新增饭局包间、机关大门两张实景；年底核账、开标那天、家长里短这类事不再被关键词带到不相干的会议或签约画面。",
+          "**商品全部用专属图**：七十九款物件商品各有自己的商品图，商城不再出现「同品类图」的标记。",
+          "**专项按身份分说法**：作风整治、集中查处这类专项，牵头拍板的人和专班里经办的人各有一套说法；基层科员被抽进专班时，每一步问的是经办真正能决定的事，不会再出现「你只是经办，却让你定调子」的错位。"
+        ]
+      },
+      {
+        "h": "二、系统优化"
+      },
+      {
+        "list": [
+          "**步骤卡改说人话**：专项、旧案复核、查办案件、平反案件池的步骤卡去掉了「第几格」「这一格要答的是」「名分」「由来」这类表格口吻，改成先说清你在这件事里的位置，再讲眼前这一步，最后落到要答的那一问；等待时间也改成一句正常话。",
+          "**主屏减负**：办公室横幅压矮，行动卡的说明文字两行封顶，案头与侧栏字号收紧；手机窄屏首屏能直接看到能点的行动格。"
+        ]
+      },
+      {
+        "h": "三、问题修复"
+      },
+      {
+        "list": [
+          "修复督查检查专项开门条件漏写赋值的问题：此前就算没有任何隐患或债务压力，这一摊也会被开出来；现在要确有由头才下通知。",
+          "前序批次已修的世界名册缺失读档报错、旧档字段补齐等问题一并纳入本版回归。"
+        ]
+      },
+      {
+        "h": "四、其他调整"
+      },
+      {
+        "list": [
+          "本次更新不改变已有玩法与存档结构，读档后可继续原来的进度。",
+          "旧存档里的专项记录、事件记录与物件数据会在读档时自动补齐，不需要重新开局。"
+        ]
+      },
+      {
+        "h": "五、存档兼容性说明"
+      },
+      {
+        "p": "本次更新与 1.0.0 至 1.2.0 正式版存档兼容，可继续读取原有存档；旧档专项、事件与商品数据读档自动补齐，无需手动处理。"
+      }
+    ]
+  },
   {
     "id": "RL-1.2.0-20261230",
     "version": "1.2.0",
@@ -55304,6 +55392,23 @@ function playerNotes(){ return (window.HX&&HX.announce)?HX.announce.legacyNotes(
 
 /* kind: new 新增 / fix 修复 / tune 调整 */
 var PATCHNOTES=[
+  {v:"1.3.0",date:"2026-12-30",
+   lead:"事件卡与专项流程改说人话，看不懂的字段堆砌拿掉；每件事按内容重新配现场图，79 款商品全部用上专属图；主屏收掉多余字和占位，手机首屏直接看到能办的事。",
+   groups:[
+    {kind:"new",items:[
+      "事件配图逐条策展：200 条事件按内容各配现场图，新增饭局包间、机关大门两张实景，审计核账、招标开标、家长里短这类事不再被关键词带到不相干的会议或签约画面。",
+      "79 款物件商品全部换成专属商品图，商城不再标「同品类图」。",
+      "专项按身份分两套说法：牵头的人拍板一套，专班里的经办一套；科员被抽进专班时，每一步问的是经办真正能决定的事。"
+    ]},
+    {kind:"tune",items:[
+      "专项、旧案复核、查办案件、平反案件池的步骤卡去掉「第几格 / 这一格要答的是 / 名分 / 由来」这类表格口吻，改成先说你在这件事里的位置，再讲眼前这一步，最后落到要答的那一问；等待时间改成一句人话。",
+      "主屏减负：办公室横幅压矮，行动卡说明两行封顶，案头与侧栏字号收紧；手机窄屏首屏能直接看到行动格。"
+    ]},
+    {kind:"fix",items:[
+      "修复督查检查专项开门条件漏写赋值、没有任何由头也会开摊的问题，现在要确有隐患或债务压力才下通知。",
+      "版本升至 1.3.0。"
+    ]}
+   ]},
   {v:"1.2.0",date:"2026-12-30",
    lead:"物件与世界随真实年份换季，老货退市进清仓、新货按科技量产上架；应知应会改成人话分步攻略；自动推进改为手动、自动排程、秘书代答、智能托管四档授权，默认手动不自动走。",
    groups:[
@@ -86547,14 +86652,14 @@ function h4StepCard(step,reg){
   var idx=h4StepIndex(step.k)+1;
   var rd=h4GateRead(reg);
   var blk=h4ResistBlock(reg,step.k);
-  var txt="第十三步流程里的第 "+idx+" 格："+step.n+"。\n\n"
-    +"这一格要答的是："+step.ask+"\n"
-    +"走到这里，十七道条件满足 "+rd.met+"/"+rd.total+"。\n";
+  var txt="名单上那四个人这件事，走到第 "+idx+" 步："+step.n+"。\n\n"
+    +step.line+"\n";
   if(blk.list.length){
-    txt+="\n挡在这一格上的阻力：\n"
+    txt+="\n还挡在面前的：\n"
       +blk.list.map(function(b){return "· "+b.n+"（"+b.s+"/3）—— "+b.t;}).join("\n")+"\n";
   }
-  txt+="\n"+step.line+"\n这一格走完要等 "+step.wait+" 个月才受理下一格。";
+  txt+="\n十七道条件眼下满足 "+rd.met+"/"+rd.total+" 道。\n\n"+step.ask;
+  if(step.wait)txt+="\n（这一步办完，要过 "+step.wait+" 个月才会递来下一步。）";
   return {
     id:"h4_step_"+step.k,title:"名单上的四个人 · "+step.n,
     kicker:"旧案复核 第"+idx+"格 · "+step.n,
@@ -87114,16 +87219,16 @@ function rhpStepCard(cs,stage){
   var h=rhpHead(cs),tpl=h.tpl;
   var mat=rhpMat(cs),lack=(cs.docs||[]).filter(function(d){return !d.have;});
   var txt=tpl.open.replace("{}",String(absYearOf(cs.year)))+"\n\n"
-    +"当事人："+rhpNameOf(cs)+"，"+cs.age+" 岁，"+cs.place+"，"+cs.title+"（"+absYearOf(cs.year)+"年的名分）。\n"
-    +"类属："+h.c.n+" · 由头："+tpl.n+"\n"
+    +"这桩案子是 "+rhpNameOf(cs)+" 的：当年 "+cs.age+" 岁，"+cs.place+"，名分是"+cs.title+"。\n"
+    +"归在「"+h.c.n+"」这一类，由头是「"+tpl.n+"」。\n"
     +crRevCardLine(cs)
-    +"这桩案子上有三份纸，眼下在手的 "+mat+"/3：\n"+rhpDocLine(cs)+"\n";
+    +"该有的三份纸，眼下在手 "+mat+" 份：\n"+rhpDocLine(cs)+"\n";
   if(stage!=="read"&&lack.length){
-    txt+="缺的是：" +lack.map(function(d){return d.n;}).join("、")+"。\n";
+    txt+="还缺："+lack.map(function(d){return d.n;}).join("、")+"。\n";
   }
   txt+=rhpResTxt(cs,stage);
   txt+="\n"+st.ask+"\n"+(stage==="rule"?rhpRuleHint(cs):tpl.line);
-  if(st.wait)txt+="\n这一格走完，"+st.wait+" 个月之后才受理下一格。";
+  if(st.wait)txt+="\n（这一步办完，要过 "+st.wait+" 个月才会递来下一步。）";
   var choices=stage==="rule"
     ?rhpRuleChoices().map(function(c){
         var ok=rhpCan(cs,c.tag);
@@ -95323,6 +95428,16 @@ var CPG_STEPS=[
    {t:"讲条件：人手与钱先给够",d:"要得下来就快，要不下来就慢",cls:"danger",
     fx:{peers:[-3,1],trust:[-1,2],competence:[0,2]},runKey:"cpg.take.bargain"},
    {t:"报一句这块地另有更要紧的事",d:"这一摊转给旁人，你也少一条被看见的路",
+    fx:{health:[1,3],trust:[-3,0],achievement:[-2,0]},runKey:"cpg.take.pass"}],
+  /* 经办那一名：活落到你头上，接不接由不得你，能选的是怎么接。 */
+  handAsk:"牵头的人把单子递过来，问你接不接这活？",
+  handLine:"单子上的限期、责任人、验收三项都空着，签字的却是牵头那位。活先落到你手上。",
+  handChoices:[
+   {t:"接，按牵头定的路子干",d:"让你干什么就干什么",
+    fx:{trust:[1,3],competence:[1,2]},runKey:"cpg.take.assent"},
+   {t:"接之前先问清人手和期限",d:"问清楚了，后头少背黑锅",
+    fx:{peers:[-2,2],competence:[1,3],health:[-2,0]},runKey:"cpg.take.ask"},
+   {t:"跟牵头说手上还有更要紧的事",d:"这活落到别人头上，你也少一条露脸的路",
     fx:{health:[1,3],trust:[-3,0],achievement:[-2,0]},runKey:"cpg.take.pass"}]},
  {k:"plan",n:"定调子",wait:2,
   ask:"这一摊照什么调子铺开？",
@@ -95333,12 +95448,30 @@ var CPG_STEPS=[
    {t:"自己写一遍，把要办的事落到人头",d:"慢一层，账上看得清",
     fx:{competence:[2,4],integrity:[1,3],health:[-3,-1]},runKey:"cpg.plan.own"},
    {t:"先挑两处硬的动手，再铺开",d:"有靶子，也有人看着你",cls:"danger",
+    fx:{achievement:[2,4],peers:[-4,0],suspicion:[0,2]},runKey:"cpg.plan.first"}],
+  handAsk:"牵头的人让你先拿个铺开的章程，你往哪边写？",
+  handLine:"上头要的是见到动静，底下怕的是又添表。牵头只丢下一句“你先拟”，中间那条缝得你来填。",
+  handChoices:[
+   {t:"照文件原样往下转，一层一份",d:"最省事，也最像没办",
+    fx:{achievement:[0,2],integrity:[-2,0]},runKey:"cpg.plan.copy"},
+   {t:"自己写一份，把要办的事落到人头",d:"多花几个晚上，账上看得清",
+    fx:{competence:[2,4],integrity:[1,3],health:[-3,-1]},runKey:"cpg.plan.draft"},
+   {t:"先挑两处硬的动手，再铺开",d:"有靶子，也有人盯着你",cls:"danger",
     fx:{achievement:[2,4],peers:[-4,0],suspicion:[0,2]},runKey:"cpg.plan.first"}]},
  {k:"push",n:"铺开",wait:0,
-  ask:"这一摊铺开走几个月？",
+  ask:"这几个月活怎么往下推？",
   line:"这几月每季度要交一次，交不出来的时候得有人来解释为什么拖。",
   choices:[
    {t:"按期铺开，每一季交一笔",d:"稳，摊子上占精力",
+    fx:{trust:[0,2],competence:[1,2]},runKey:"cpg.push.on"},
+   {t:"压着日常事往前赶",d:"这几个月快，别处要出事",cls:"danger",
+    fx:{achievement:[2,4],petition:[0,4],health:[-4,-1]},runKey:"cpg.push.rush"},
+   {t:"只在检查那几天使劲",d:"材料齐，事没动",
+    fx:{achievement:[0,2],integrity:[-3,-1]},runKey:"cpg.push.paper"}],
+  handAsk:"这几个月活怎么往下推？",
+  handLine:"交不出来的时候，得有人去解释为什么拖。去解释的多半是你。",
+  handChoices:[
+   {t:"按期铺开，每一季交一笔",d:"稳，就是占精力",
     fx:{trust:[0,2],competence:[1,2]},runKey:"cpg.push.on"},
    {t:"压着日常事往前赶",d:"这几个月快，别处要出事",cls:"danger",
     fx:{achievement:[2,4],petition:[0,4],health:[-4,-1]},runKey:"cpg.push.rush"},
@@ -95352,6 +95485,15 @@ var CPG_STEPS=[
     fx:{integrity:[2,4],trust:[0,3],achievement:[-1,2]},runKey:"cpg.insp.honest"},
    {t:"先把难看的几笔补平再递",d:"补得平这一次，补不平下一次",cls:"danger",
     fx:{achievement:[1,4],audit:[2,5],suspicion:[1,4]},runKey:"cpg.insp.smooth"},
+   {t:"把没办到的那几条当场请人一起担",d:"人多，话就不好只冲你来",
+    fx:{peers:[-2,3],integrity:[-1,2]},runKey:"cpg.insp.share"}],
+  handAsk:"督查组要下来，这摊的材料由你递——你递哪一本？",
+  handLine:"他们要看的不是你写了什么，是那一格里填的数现在对不对得上。递上去的每一页都经你的手。",
+  handChoices:[
+   {t:"照实递：办到哪一步写哪一步",d:"丑也是自家的丑",
+    fx:{integrity:[2,4],trust:[0,3],achievement:[-1,2]},runKey:"cpg.insp.honest"},
+   {t:"先把难看的几笔补平再递",d:"补得平这一次，补不平下一次",cls:"danger",
+    fx:{achievement:[1,4],audit:[2,5],suspicion:[1,4]},runKey:"cpg.insp.patch"},
    {t:"把没办到的那几条当场请人一起担",d:"人多，话就不好只冲你来",
     fx:{peers:[-2,3],integrity:[-1,2]},runKey:"cpg.insp.share"}]},
  {k:"settle",n:"交账",wait:1,
@@ -95488,7 +95630,7 @@ function cpgDoor(m){
   if(m.k==="crack"&&!((G.hidden.discipline+G.hidden.audit)/2>=34
     ||G.expose.reports>=2))why="手上没有接得住的线索";
   if(m.k==="insp"&&!((G.facts||[]).length>=2||G.local.debt>=48))
-    why:"这一摊没有要对着查的那几笔";
+    why="这一摊没有要对着查的那几笔";
   if(m.k==="look"&&!cpgTrace())why:"还没有到了该回头验的那一层";
   return {ok:!why,why:why};
 }
@@ -95680,17 +95822,21 @@ function cpgStepCard(r,step){
   var ask=(lead||!step.handAsk)?step.ask:step.handAsk;
   var line=(lead||!step.handLine)?step.line:step.handLine;
   var head="专项 · "+(m.n||r.n);
-  var txt=head+" 第"+cpgCn(idx)+"格："+step.n+"。\n\n"
-    +"这一格要答的是："+ask+"\n";
-  if(!lead)txt+="名分：这一摊由专班里牵头的那位挂着，你在里头经办。\n";
-  if(m.send)txt+="由来："+m.send+"\n";
-  if(r.back)txt+="这一回要验的是「"+r.back+"」那一段。\n";
-  if(step.k==="push")txt+="这一摊铺开要走 "+m.win+" 个月，每三个月交一笔。\n";
+  /* 牌面只说人话：先一句说清你是谁、这一摊谁签字；再把由头、要验的旧账、
+     盯的数各说一句；最后落到眼下这一问。字段名（名分/由来/这一格要答的是）
+     不再印到牌上 —— 那是表格的写法，不是人说话。 */
+  var txt=lead
+    ? "这一摊由你牵头，签了字就由你担着。"
+    : "这一摊牵头的是专班里那位领导，你在专班里经办：跑腿、整材料是你的活，签字的不是你。";
+  if(step.k==="take"&&m.send)txt+="\n"+m.send;
+  if(r.back&&step.k!=="take")txt+="\n这回要回头验的，是当年「"+r.back+"」那一摊。";
+  if(step.k==="push")txt+="\n这一摊一铺开就是"+m.win+"个月，每三个月要交一笔账。";
   var dim=(m.dim||[]).map(function(k){
-    return cpgDimName(k)+" "+Math.round(cpgDimVal(k));}).join(" · ");
-  if(dim)txt+="这一摊成没成，看的是："+dim+"。\n";
-  txt+="\n"+line;
-  if(step.wait)txt+="\n这一格走完要等 "+step.wait+" 个月才受理下一格。";
+    return cpgDimName(k)+" "+Math.round(cpgDimVal(k));}).join("、");
+  if(dim&&(step.k==="take"||step.k==="settle"))
+    txt+="\n"+(step.k==="take"?"办得实不实，看的是这两项的数：":"这一摊走到头，看的是这两项的数：")+dim+"。";
+  txt+="\n\n"+line+"\n\n"+ask;
+  if(step.wait&&step.k!=="settle")txt+="\n（走完这一步，要过 "+step.wait+" 个月才会递来下一步。）";
   /* id 带上这一张牌递出去的那个月：同一格隔了日子再催是一次新的攻势，
      不许被"同一条事一局只演四回"那一档吃掉（见 _p7d 的 EV_PLAY_MAX）。 */
   return {id:"cpg_"+r.k+"_"+step.k+"_"+fin(r.cardMonth,0),
@@ -97007,18 +97153,18 @@ function caseStageName(c){
 function caseStepCard(c,st){
   var sz=CASE_BY[c.size]||CASE_SIZE[0],ld=CASE_LEAD_BY[c.lead]||CASE_LEAD[0];
   var p=findNpc(c.tid),idx=caseStepIdx(st.k)+1,tk=caseTrackOf(c);
-  var txt="查办 "+c.tname+" 第"+cpgCn(idx)+"格："+st.n+"。\n\n"
-    +ld.n+"（"+ld.get+"）：要查的是"+c.tname+"，"+((p&&p.title)||"干部")+"，"+sz.n+"。\n"
-    +(tk.k?("这一桩的调子：「"+tk.n+"」—— "+tk.cost+"\n")
-      :"这一桩还没定调子，案头那一屏上可以定。\n");
-  if(st.k==="lead")txt+=ld.from+"\n\n"+st.line;
+  var txt="查办 "+c.tname+"，走到第 "+cpgCn(idx)+" 步："+st.n+"。\n\n"
+    +"被查的是 "+c.tname+"（"+((p&&p.title)||"干部")+"），案子属"+sz.n+"那一档。\n"
+    +(tk.k?("你给这桩定的调子是「"+tk.n+"」："+tk.cost+"\n")
+      :"这桩还没定调子，案头那一屏上可以定。\n");
+  if(st.k==="lead")txt+="\n线索来路是「"+ld.n+"」（"+ld.get+"）："+ld.from+"\n\n"+st.line;
   else if(st.k==="probe"){
     txt+="手头材料 "+Math.round(c.mat)+"，落得住笔要 "+CASE_MAT_GO
       +"；这一手已经跑过 "+cpgCn(fin(c.probeN,0))+" 回，最多 "+cpgCn(tk.cap)+" 回。\n";
     if(c.snake)txt+="已经惊过蛇：每压一个月，那边就有人抽走一页。\n";
     txt+="\n"+st.line;
   }else if(st.k==="file"){
-    txt+=sz.line+"\n该走的是："+caseApprOf(c).n+"（"+caseApprOf(c).line+"）\n\n"+st.line;
+    txt+=sz.line+"\n这一桩得走「"+caseApprOf(c).n+"」："+caseApprOf(c).line+"\n\n"+st.line;
   }else if(st.k==="review"){
     c.press=casePress(c);c.hold=caseHold(c);
     txt+="对面那张网压过来的分量 "+c.press+"，你这边顶得住的 "+c.hold+"。\n";
@@ -97031,7 +97177,7 @@ function caseStepCard(c,st){
     if(caseApprOf(c).k==="top")txt+="督办那一道已经下来，这一页不由你按下。\n";
     txt+="\n"+st.line;
   }
-  if(st.wait)txt+="\n这一格走完要等 "+st.wait+" 个月才受理下一格。";
+  if(st.wait)txt+="\n（这一步办完，要过 "+st.wait+" 个月才会递来下一步。）";
   return {id:"case_"+c.id+"_"+st.k,title:"查办 · "+c.tname+" · "+st.n,
     kicker:"查办 第"+cpgCn(idx)+"格 · "+st.n,
     cls:st.k==="verdict"?"danger":"",
@@ -105548,6 +105694,8 @@ var HX_SCENE_LIB = [
 
   /* —— A3 V9 叙事事件现场（14 类 theme，克制文学纪实风）—— */
   { id:"v9-ev-office", cat:"event", use:["event","story"], tags:["机关","楼道","加班"], region:null, industry:null, ptype:null, cond:"v9_office", w:1280, h:720, source:"aigen", license:"project" },
+  { id:"banquet-room", cat:"event", use:["event","story"], tags:["饭局","包间","酒桌"], region:null, industry:null, ptype:null, cond:null, w:1920, h:1080, source:"aigen", license:"project" },
+  { id:"gov-gate", cat:"event", use:["event","story"], tags:["机关大门","门卫","来访"], region:null, industry:null, ptype:null, cond:null, w:1920, h:1080, source:"aigen", license:"project" },
   { id:"v9-ev-meeting", cat:"event", use:["event","story"], tags:["会议","空会议室","长桌"], region:null, industry:null, ptype:null, cond:"v9_meeting", w:1280, h:720, source:"aigen", license:"project" },
   { id:"v9-ev-field", cat:"event", use:["event","story"], tags:["基层","县域","走访"], region:null, industry:null, ptype:null, cond:"v9_field", w:1280, h:720, source:"aigen", license:"project" },
   { id:"v9-ev-village", cat:"event", use:["event","story"], tags:["乡野","院坝","山村"], region:null, industry:null, ptype:null, cond:"v9_village", w:1280, h:720, source:"aigen", license:"project" },
@@ -119495,7 +119643,7 @@ var HX_GD = (function () {
     return tier === "town" ? "township-gov" : sceneOfTier(tier);
   }
   function officeBanner(G) {
-    return banner(forOffice(G), { h: 165, cls: "hxa-office" });
+    return banner(forOffice(G), { h: 104, cls: "hxa-office" });
   }
 
   /* —— 会议现场 —— */
@@ -119787,6 +119935,60 @@ var HX_GD = (function () {
     return false;
   }
 
+  /* 0. 每条事件按内容逐条策展的现场图（1.3.0）：规则匹配常被标题/正文里的泛词带偏，
+     这一张表优先于所有关键词规则；表外的卡（回执、动态新闻）仍走下面的规则链。 */
+  var EVENT_SCENE = {
+    "land_promise":"office-leader", "envelope":"banquet-room", "petition_land":"gov-gate", "site_hazard":"ent-construction",
+    "flood":"ev-flood", "village_bully":"v9-ev-village", "family_parent":"v9-ev-home", "family_child":"school",
+    "spouse_transfer":"v9-ev-home", "child_career":"v9-ev-home", "family_business":"v9-ev-home", "health_check":"medical-care",
+    "peer_compete":"office-staff", "faction":"meet-party", "inspection":"dept-discipline", "discipline_talk":"dept-discipline",
+    "accident":"ev-accident", "media":"press-hall", "reform":"meet-gov", "old_case":"archive-room",
+    "whistle":"v9-ev-investigation", "invest_burst":"industrial-park", "env_protest":"ev-pollution", "pay_arrears":"dept-fiscal",
+    "nepotism_ask":"office-staff", "young_cadre":"office-leader", "press_interview":"press-hall", "biz_lobby":"banquet-room",
+    "team_conflict":"meet-party", "aid_disaster":"v9-ev-disaster", "res_boom_expand":"office-leader", "res_price_collapse":"resource-city",
+    "trade_order_shift":"ent-hq", "trade_forex_headwind":"meet-econ", "market_boss_move":"reception-room", "capital_pilot_task":"ev-reform",
+    "capital_eyes_on_you":"press-hall", "populous_labor_back":"rail-station", "industry_plant_reform":"ent-bankrupt", "eco_cross_check":"ev-pollution",
+    "mountain_road_block":"highway", "mountain_talent_gone":"hospital", "island_season_load":"prov-tourism-a", "island_port_upgrade":"port-dock",
+    "tech_spin_off":"lab", "tech_talent_gap":"residential", "agri_harvest_price":"farmland", "agri_land_idle":"farmland",
+    "tour_peak_capacity":"prov-tourism-a", "tour_heritage_repair":"old-town", "outflow_job_return":"factory-modern", "outflow_left_behind":"rural-school",
+    "rich_fund_pull":"dept-fiscal", "rich_upload_task":"dept-fiscal", "transfer_project_gap":"dept-fiscal", "transfer_acceptance_fail":"meet-project",
+    "retirement_goodbye":"office-leader", "cold_water_end":"v9-ev-investigation", "nat_prov_lobby":"reception-room", "nat_audit":"dept-fiscal",
+    "nat_trade_war":"meet-econ", "nat_accident":"ev-accident", "nat_biz_lobby":"reception-room", "nat_local_debt":"dept-fiscal",
+    "nat_reform_push":"ev-reform", "nat_cadre_talk":"dept-org", "nat_press":"press-hall", "nat_faction":"banquet-room",
+    "v_visit_ledger":"v9-ev-village", "v_visit_canteen":"school", "v_visit_boss":"v9-ev-factory", "p_probe_minutes":"archive-room",
+    "p_probe_names":"office-staff", "c_crisis_rumor":"market", "c_crisis_gate":"ent-bankrupt", "c_crisis_chem":"ev-accident",
+    "c_crisis_follow":"press-hall", "y_policy_price":"ev-policy", "y_policy_cut":"ent-bankrupt", "y_policy_merge":"school",
+    "b_banquet_card":"banquet-room", "i_invest_stamp":"ev-groundbreaking", "pv_bureau_line":"meet-gov", "pv_sibling_rank":"office-leader",
+    "pv_school_friend":"office-staff", "pv_inspect_down":"dept-discipline", "pv_three_guar":"dept-fiscal", "nt_draft_line":"ev-policy",
+    "nt_local_grumble":"meet-report", "nt_expert_word":"meet-gov", "nt_old_secretary":"archive-room", "st_protocol_seat":"office-leader",
+    "st_press_word":"press-hall", "st_signal_read":"press-hall", "lf_mentor_gone":"v9-ev-funeral", "lf_spouse_account":"v9-ev-home",
+    "lf_peer_second_line":"meet-appoint", "lf_first_board":"office-leader", "fm_meet":"office-staff", "fm_wed":"v9-ev-home",
+    "fm_kid":"v9-ev-home", "fm_dual":"hospital", "fm_bond_low":"v9-ev-home", "fm_bond_high":"v9-ev-home",
+    "fm_kid_enroll":"school", "fm_kid_up":"school", "fm_kid_zhong":"school", "fm_kid_gao":"school",
+    "fm_kid_abroad":"v9-ev-home", "fm_sp_check":"medical-care", "fm_sp_care":"medical-care", "ch_bribe_back":"office-leader",
+    "ch_grievance_up":"office-staff", "ch_kin_table":"office-leader", "ch_land_replay":"archive-room", "rl_boss_look":"office-leader",
+    "rl_rival_fall":"office-leader", "rl_disc_talk":"dept-discipline", "tw_town_second":"township-gov", "tw_town_banner":"township-gov",
+    "cn_county_school":"school", "ct_city_parking":"city-traffic", "ct_city_water":"press-hall", "ct_city_borrow":"reception-room",
+    "t_top_desk":"office-staff", "t_top_ink":"dept-org", "t_humble_kin":"gov-gate", "t_humble_voice":"meet-party",
+    "t_late_paper":"archive-room", "t_flood_dyke":"ev-flood", "t_compound_call":"v9-ev-office", "t_ordinary_clean":"office-staff",
+    "o_town_door":"v9-ev-village", "o_town_voice":"meet-gov", "o_cty_minute":"office-staff", "o_cty_pen":"office-staff",
+    "o_stu_report":"office-staff", "o_stu_stay":"dept-org", "o_con_line":"archive-room", "o_con_debt":"v9-ev-home",
+    "o_tech_sign":"meet-project", "o_tech_line":"ent-construction", "o_vet_desk":"office-staff", "o_vet_shelf":"meet-appoint",
+    "o_wrk_second":"office-leader", "o_wrk_pay":"hh-life", "o_wrk_call":"v9-ev-home", "o_frm_lamp":"v9-ev-village",
+    "o_frm_plot":"farmland", "o_frm_eggs":"v9-ev-home", "o_tch_draft":"office-staff", "o_tch_list":"office-staff",
+    "o_tch_father":"v9-ev-home", "o_ent_book":"hh-life", "o_ent_first":"banquet-room", "o_ent_who":"ev-signing",
+    "o_city_num":"dept-drc", "o_city_speech":"office-leader", "o_city_second":"office-staff", "feng_meeting":"meet-gov",
+    "feng_ledger":"archive-room", "feng_notice":"office-staff", "feng_window":"service-hall", "feng_sign":"dept-fiscal",
+    "feng_storm":"office-staff", "feng_train":"meet-gov", "feng_wait":"meet-gov", "feng_bill":"banquet-room",
+    "feng_hall":"ent-construction", "feng_gift":"office-staff", "feng_red":"banquet-room", "hc_a1":"v9-ev-night",
+    "hc_a2a":"gov-gate", "hc_a2b":"v9-ev-night", "hc_a3a":"office-staff", "hc_a3b":"township-gov",
+    "hc_b1":"office-staff", "hc_b2":"banquet-room", "hc_b2n":"reception-room", "hc_b3":"ev-signing",
+    "hc_c1":"office-staff", "hc_c2":"office-leader", "hc_c3":"dept-discipline", "hc_d1":"office-staff",
+    "hc_d2":"office-staff", "fac_st_dev_1":"office-staff", "fac_st_dev_2":"office-staff", "fac_st_dev_3":"archive-room",
+    "fac_st_stab_1":"ent-construction", "fac_st_stab_2":"ev-accident", "fac_st_stab_3":"meet-report", "fac_st_live_1":"market",
+    "fac_st_live_2":"market", "fac_st_live_3":"market", "fac_st_eco_1":"ev-pollution", "fac_st_eco_2":"ent-bankrupt",
+    "fac_st_eco_3":"ev-pollution", "fac_st_prag_1":"dept-fiscal", "fac_st_prag_2":"ent-construction", "fac_st_prag_3":"archive-room"
+  };
   function forEvent(ev) {
     var st = forEvent._stats;
     st.total++;
@@ -119800,6 +120002,9 @@ var HX_GD = (function () {
     function okImg(id) { return !!(BY_ID[id] || /^story-/.test(id)); }
     function ret(id, kind) { st[kind]++; return id; }
     var i, j;
+    /* 0. 事件卡逐条策展的现场图最优先 */
+    if (ev.id && Object.prototype.hasOwnProperty.call(EVENT_SCENE, ev.id) && okImg(EVENT_SCENE[ev.id]))
+      return ret(EVENT_SCENE[ev.id], "title");
     /* 1. 高特异命运/司法/灾情（全文本，但绝不碰走访类泛词） */
     for (i = 0; i < CRIT_RULES.length; i++) {
       if (CRIT_RULES[i][0].test(sAll)) return ret(CRIT_RULES[i][1], "crit");
@@ -120178,7 +120383,7 @@ var HX_GD = (function () {
     forMeeting: forMeeting, meetBanner: meetBanner,
     forIndustry: forIndustry, entScene: entScene,
     forProject: forProject, projectThumb: projectThumb,
-    forEvent: forEvent, eventBanner: eventBanner, tipBanner: tipBanner, newsImg: newsImg,
+    forEvent: forEvent, eventScene: EVENT_SCENE, eventBanner: eventBanner, tipBanner: tipBanner, newsImg: newsImg,
     V9_SCENE: V9_SCENE, storyScene: storyScene, storyBanner: storyBanner, memoirImg: memoirImg,
     economyBanner: economyBanner, archiveBanner: archiveBanner,
     forFacility: forFacility, facThumb: facThumb,
@@ -154402,58 +154607,58 @@ function meetOrdersCardHtml(){
     { sku: "qy-duanyan", b: "qy", n: "青岳 · 老坑端砚", p: 9800, u: "方", rar: 3, use: "display", img: 1 },
     { sku: "qy-bimo", b: "qy", n: "青岳 · 文房四宝匣", p: 4200, u: "匣", rar: 2, use: "display", img: 1 },
     { sku: "qy-gangbi", b: "qy", n: "青岳 · 金尖钢笔", p: 1600, u: "支", rar: 2, use: "use", img: 1 },
-    { sku: "rc-cang", b: "rc", n: "融川 · 橡木桶窖藏干红", p: 680, u: "瓶", rar: 2, use: "drink", cat: "wine", eraIdx: 1, era: "e2010", techMin: 0, img: 1, reuseImg: 1 },
-    { sku: "rc-ji", b: "rc", n: "融川 · 年份原浆小批量", p: 1680, u: "瓶", rar: 3, use: "drink", cat: "wine", eraIdx: 1, era: "e2010", techMin: 0, img: 1, reuseImg: 1 },
-    { sku: "cs-wulong", b: "cs", n: "茶事 · 高山乌龙礼盒", p: 760, u: "盒", rar: 2, use: "drink", cat: "tea", eraIdx: 1, era: "e2010", techMin: 0, img: 1, reuseImg: 1 },
-    { sku: "cs-long", b: "cs", n: "茶事 · 明前狮峰礼罐", p: 2380, u: "罐", rar: 3, use: "drink", cat: "tea", eraIdx: 1, era: "e2010", techMin: 0, img: 1, reuseImg: 1 },
-    { sku: "ym-shou", b: "ym", n: "云母 · 贝母盘石英女表", p: 9800, u: "只", rar: 3, use: "wear", cat: "lux", eraIdx: 1, era: "e2010", techMin: 0, img: 1, reuseImg: 1 },
-    { sku: "ym-xiang", b: "ym", n: "云母 · 南洋金珠吊坠", p: 26800, u: "枚", rar: 4, use: "wear", cat: "lux", eraIdx: 1, era: "e2010", techMin: 0, img: 1, reuseImg: 1 },
-    { sku: "hj-nut", b: "hj", n: "禾稷 · 每日坚果严选礼盒", p: 238, u: "盒", rar: 1, use: "eat", cat: "food", eraIdx: 1, era: "e2010", techMin: 0, img: 1, reuseImg: 1, keep: 8 },
-    { sku: "hj-shan", b: "hj", n: "禾稷 · 有机菌菇山珍礼", p: 488, u: "盒", rar: 2, use: "eat", cat: "food", eraIdx: 1, era: "e2010", techMin: 0, img: 1, reuseImg: 1, keep: 12 },
-    { sku: "lm-s4", b: "lm", n: "澜讯 · 大屏智能触屏手机", p: 3290, u: "台", rar: 2, use: "use", cat: "daily", eraIdx: 1, era: "e2010", techMin: 0, img: 1, reuseImg: 1 },
-    { sku: "lm-pad", b: "lm", n: "澜讯 · 轻薄平板阅读器", p: 2890, u: "台", rar: 3, use: "use", cat: "daily", eraIdx: 1, era: "e2010", techMin: 0, img: 1, reuseImg: 1 },
-    { sku: "gx-ban", b: "gx", n: "古衔 · 名家限量石版画", p: 12800, u: "幅", rar: 4, use: "display", cat: "collect", eraIdx: 1, era: "e2010", techMin: 0, img: 1, reuseImg: 1 },
-    { sku: "gx-zi", b: "gx", n: "古衔 · 当代紫砂名家壶", p: 21800, u: "把", rar: 4, use: "display", cat: "collect", eraIdx: 1, era: "e2010", techMin: 0, img: 1, reuseImg: 1 },
-    { sku: "lm-drone", b: "lm", n: "澜讯 · 初代航拍无人机", p: 6980, u: "架", rar: 4, use: "use", cat: "daily", eraIdx: 1, era: "e2010", techMin: 65, img: 1, reuseImg: 1 },
-    { sku: "my-guo", b: "my", n: "牧云 · 低度微醺果酒礼盒", p: 328, u: "盒", rar: 2, use: "drink", cat: "wine", eraIdx: 2, era: "e2020", techMin: 0, img: 1, reuseImg: 1 },
-    { sku: "my-zhuang", b: "my", n: "牧云 · 贺兰风土干红", p: 1880, u: "瓶", rar: 3, use: "drink", cat: "wine", eraIdx: 2, era: "e2020", techMin: 0, img: 1, reuseImg: 1 },
-    { sku: "sc-bai", b: "sc", n: "山萃 · 五年陈白茶饼礼盒", p: 1180, u: "盒", rar: 3, use: "drink", cat: "tea", eraIdx: 2, era: "e2020", techMin: 0, img: 1, reuseImg: 1, age: 1 },
-    { sku: "sc-pao", b: "sc", n: "山萃 · 原叶冷萃茶礼", p: 568, u: "盒", rar: 2, use: "gift", cat: "tea", eraIdx: 2, era: "e2020", techMin: 0, img: 1, reuseImg: 1 },
-    { sku: "ls-gu", b: "ls", n: "琅时 · 国潮陶瓷机械表", p: 15800, u: "只", rar: 3, use: "wear", cat: "lux", eraIdx: 2, era: "e2020", techMin: 0, img: 1, reuseImg: 1 },
-    { sku: "ls-cai", b: "ls", n: "琅时 · 彩宝轻奢锁骨链", p: 32800, u: "条", rar: 4, use: "wear", cat: "lux", eraIdx: 2, era: "e2020", techMin: 0, img: 1, reuseImg: 1 },
-    { sku: "lc-dan", b: "lc", n: "绿川 · 高蛋白轻食礼盒", p: 268, u: "盒", rar: 2, use: "eat", cat: "food", eraIdx: 2, era: "e2020", techMin: 0, img: 1, reuseImg: 1, keep: 6 },
-    { sku: "lc-yan", b: "lc", n: "绿川 · 即食燕窝礼盒", p: 1380, u: "盒", rar: 4, use: "eat", cat: "food", eraIdx: 2, era: "e2020", techMin: 0, img: 1, reuseImg: 1, keep: 12 },
-    { sku: "zn-sao", b: "zn", n: "智核 · 扫拖一体家用机器人", p: 4290, u: "台", rar: 3, use: "use", cat: "daily", eraIdx: 2, era: "e2020", techMin: 0, img: 1, reuseImg: 1 },
-    { sku: "zn-huan", b: "zn", n: "智核 · 全天候健康手环", p: 1890, u: "只", rar: 2, use: "wear", cat: "daily", eraIdx: 2, era: "e2020", techMin: 0, img: 1, reuseImg: 1 },
-    { sku: "dc-shou", b: "dc", n: "东方造像 · 限量丝网版画", p: 16800, u: "幅", rar: 4, use: "display", cat: "collect", eraIdx: 2, era: "e2020", techMin: 0, img: 1, reuseImg: 1 },
-    { sku: "dc-ci", b: "dc", n: "东方造像 · 大师手作柴烧瓷", p: 45800, u: "件", rar: 5, use: "display", cat: "collect", eraIdx: 2, era: "e2020", techMin: 0, img: 1, reuseImg: 1 },
-    { sku: "zn-yan", b: "zn", n: "智核 · 空间计算头戴设备", p: 12800, u: "台", rar: 5, use: "use", cat: "daily", eraIdx: 2, era: "e2020", techMin: 80, img: 1, reuseImg: 1 },
-    { sku: "xs-tai", b: "xs", n: "星酿 · 低轨陈酿实验酒", p: 9800, u: "瓶", rar: 5, use: "drink", cat: "wine", eraIdx: 3, era: "e2030", techMin: 0, img: 1, reuseImg: 1 },
-    { sku: "xs-he", b: "xs", n: "星酿 · 恒温风土纪念干红", p: 3280, u: "瓶", rar: 3, use: "drink", cat: "wine", eraIdx: 3, era: "e2030", techMin: 0, img: 1, reuseImg: 1 },
-    { sku: "sy-cha", b: "sy", n: "山隐 · 数字溯源古树茶饼", p: 6800, u: "饼", rar: 4, use: "drink", cat: "tea", eraIdx: 3, era: "e2030", techMin: 0, img: 1, reuseImg: 1, age: 1 },
-    { sku: "sy-song", b: "sy", n: "山隐 · 高山生态定制茶礼", p: 2280, u: "盒", rar: 3, use: "gift", cat: "tea", eraIdx: 3, era: "e2030", techMin: 0, img: 1, reuseImg: 1 },
-    { sku: "xh-ti", b: "xh", n: "星河 · 钛合金深空纪念腕表", p: 68800, u: "只", rar: 5, use: "wear", cat: "lux", eraIdx: 3, era: "e2030", techMin: 0, img: 1, reuseImg: 1 },
-    { sku: "xh-hui", b: "xh", n: "星河 · 培育彩钻戒指", p: 45800, u: "枚", rar: 4, use: "wear", cat: "lux", eraIdx: 3, era: "e2030", techMin: 0, img: 1, reuseImg: 1 },
-    { sku: "kw-n", b: "kw", n: "科沃 · 精准定制营养餐匣", p: 880, u: "匣", rar: 3, use: "eat", cat: "food", eraIdx: 3, era: "e2030", techMin: 0, img: 1, reuseImg: 1, keep: 6 },
-    { sku: "kw-c", b: "kw", n: "科沃 · 细胞培育菌菇礼盒", p: 1680, u: "盒", rar: 4, use: "eat", cat: "food", eraIdx: 3, era: "e2030", techMin: 0, img: 1, reuseImg: 1, keep: 10 },
-    { sku: "qx-gu", b: "qx", n: "穹芯 · 家用陪伴机器人", p: 36800, u: "台", rar: 4, use: "use", cat: "daily", eraIdx: 3, era: "e2030", techMin: 0, img: 1, reuseImg: 1 },
-    { sku: "qx-jing", b: "qx", n: "穹芯 · 柔性护眼智能终端", p: 12800, u: "台", rar: 3, use: "use", cat: "daily", eraIdx: 3, era: "e2030", techMin: 0, img: 1, reuseImg: 1 },
-    { sku: "gy-shuang", b: "gy", n: "硅砚 · 双界认证大师陶塑", p: 68000, u: "尊", rar: 5, use: "display", cat: "collect", eraIdx: 3, era: "e2030", techMin: 0, img: 1, reuseImg: 1 },
-    { sku: "gy-juan", b: "gy", n: "硅砚 · 数字版权非遗长卷", p: 38000, u: "卷", rar: 4, use: "display", cat: "collect", eraIdx: 3, era: "e2030", techMin: 0, img: 1, reuseImg: 1 },
-    { sku: "qx-ji", b: "qx", n: "穹芯 · 全息交互工作站", p: 88000, u: "套", rar: 5, use: "use", cat: "daily", eraIdx: 3, era: "e2030", techMin: 92, img: 1, reuseImg: 1 },
-    { sku: "ws-yin", b: "xs", n: "星酿 · 深空站陈酿纪念酒", p: 12800, u: "瓶", rar: 5, use: "drink", cat: "wine", eraIdx: 4, era: "e2040", techMin: 0, img: 1, reuseImg: 1 },
-    { sku: "ws-feng", b: "xs", n: "星酿 · 火星风土概念干红", p: 6800, u: "瓶", rar: 4, use: "drink", cat: "wine", eraIdx: 4, era: "e2040", techMin: 0, img: 1, reuseImg: 1 },
-    { sku: "ws-cha", b: "sy", n: "山隐 · 高山云雾数字茶藏", p: 12800, u: "盒", rar: 4, use: "drink", cat: "tea", eraIdx: 4, era: "e2040", techMin: 0, img: 1, reuseImg: 1, age: 1 },
-    { sku: "ws-song", b: "sy", n: "山隐 · 非遗大师手制茶礼", p: 4800, u: "盒", rar: 3, use: "gift", cat: "tea", eraIdx: 4, era: "e2040", techMin: 0, img: 1, reuseImg: 1 },
-    { sku: "ws-xh", b: "xh", n: "星河 · 陨石钛合金纪念表", p: 168000, u: "只", rar: 5, use: "wear", cat: "lux", eraIdx: 4, era: "e2040", techMin: 0, img: 1, reuseImg: 1 },
-    { sku: "ws-cai", b: "xh", n: "星河 · 培育蓝钻星芒项链", p: 128000, u: "条", rar: 5, use: "wear", cat: "lux", eraIdx: 4, era: "e2040", techMin: 0, img: 1, reuseImg: 1 },
-    { sku: "ws-ying", b: "kw", n: "科沃 · 深空配方全营养匣", p: 1680, u: "匣", rar: 3, use: "eat", cat: "food", eraIdx: 4, era: "e2040", techMin: 0, img: 1, reuseImg: 1, keep: 12 },
-    { sku: "ws-dan", b: "kw", n: "科沃 · 定向培育珍稀菌菇礼", p: 2880, u: "盒", rar: 4, use: "eat", cat: "food", eraIdx: 4, era: "e2040", techMin: 0, img: 1, reuseImg: 1, keep: 10 },
-    { sku: "ws-jiq", b: "qx", n: "穹芯 · 仿生家务人形机器人", p: 128000, u: "台", rar: 5, use: "use", cat: "daily", eraIdx: 4, era: "e2040", techMin: 0, img: 1, reuseImg: 1 },
-    { sku: "ws-tou", b: "qx", n: "穹芯 · 裸眼全息办公终端", p: 45800, u: "台", rar: 4, use: "use", cat: "daily", eraIdx: 4, era: "e2040", techMin: 0, img: 1, reuseImg: 1 },
-    { sku: "ws-tao", b: "gy", n: "硅砚 · 深空瓷土烧造花瓶", p: 158000, u: "只", rar: 5, use: "display", cat: "collect", eraIdx: 4, era: "e2040", techMin: 0, img: 1, reuseImg: 1 },
-    { sku: "ws-juan", b: "gy", n: "硅砚 · 星图版权传承长卷", p: 88000, u: "卷", rar: 4, use: "display", cat: "collect", eraIdx: 4, era: "e2040", techMin: 0, img: 1, reuseImg: 1 },
-    { sku: "ws-zhan", b: "qx", n: "穹芯 · 深空远程算力中枢", p: 188000, u: "套", rar: 5, use: "use", cat: "daily", eraIdx: 4, era: "e2040", techMin: 98, img: 1, reuseImg: 1 }
+    { sku: "rc-cang", b: "rc", n: "融川 · 橡木桶窖藏干红", p: 680, u: "瓶", rar: 2, use: "drink", cat: "wine", eraIdx: 1, era: "e2010", techMin: 0, img: 1 },
+    { sku: "rc-ji", b: "rc", n: "融川 · 年份原浆小批量", p: 1680, u: "瓶", rar: 3, use: "drink", cat: "wine", eraIdx: 1, era: "e2010", techMin: 0, img: 1 },
+    { sku: "cs-wulong", b: "cs", n: "茶事 · 高山乌龙礼盒", p: 760, u: "盒", rar: 2, use: "drink", cat: "tea", eraIdx: 1, era: "e2010", techMin: 0, img: 1 },
+    { sku: "cs-long", b: "cs", n: "茶事 · 明前狮峰礼罐", p: 2380, u: "罐", rar: 3, use: "drink", cat: "tea", eraIdx: 1, era: "e2010", techMin: 0, img: 1 },
+    { sku: "ym-shou", b: "ym", n: "云母 · 贝母盘石英女表", p: 9800, u: "只", rar: 3, use: "wear", cat: "lux", eraIdx: 1, era: "e2010", techMin: 0, img: 1 },
+    { sku: "ym-xiang", b: "ym", n: "云母 · 南洋金珠吊坠", p: 26800, u: "枚", rar: 4, use: "wear", cat: "lux", eraIdx: 1, era: "e2010", techMin: 0, img: 1 },
+    { sku: "hj-nut", b: "hj", n: "禾稷 · 每日坚果严选礼盒", p: 238, u: "盒", rar: 1, use: "eat", cat: "food", eraIdx: 1, era: "e2010", techMin: 0, img: 1, keep: 8 },
+    { sku: "hj-shan", b: "hj", n: "禾稷 · 有机菌菇山珍礼", p: 488, u: "盒", rar: 2, use: "eat", cat: "food", eraIdx: 1, era: "e2010", techMin: 0, img: 1, keep: 12 },
+    { sku: "lm-s4", b: "lm", n: "澜讯 · 大屏智能触屏手机", p: 3290, u: "台", rar: 2, use: "use", cat: "daily", eraIdx: 1, era: "e2010", techMin: 0, img: 1 },
+    { sku: "lm-pad", b: "lm", n: "澜讯 · 轻薄平板阅读器", p: 2890, u: "台", rar: 3, use: "use", cat: "daily", eraIdx: 1, era: "e2010", techMin: 0, img: 1 },
+    { sku: "gx-ban", b: "gx", n: "古衔 · 名家限量石版画", p: 12800, u: "幅", rar: 4, use: "display", cat: "collect", eraIdx: 1, era: "e2010", techMin: 0, img: 1 },
+    { sku: "gx-zi", b: "gx", n: "古衔 · 当代紫砂名家壶", p: 21800, u: "把", rar: 4, use: "display", cat: "collect", eraIdx: 1, era: "e2010", techMin: 0, img: 1 },
+    { sku: "lm-drone", b: "lm", n: "澜讯 · 初代航拍无人机", p: 6980, u: "架", rar: 4, use: "use", cat: "daily", eraIdx: 1, era: "e2010", techMin: 65, img: 1 },
+    { sku: "my-guo", b: "my", n: "牧云 · 低度微醺果酒礼盒", p: 328, u: "盒", rar: 2, use: "drink", cat: "wine", eraIdx: 2, era: "e2020", techMin: 0, img: 1 },
+    { sku: "my-zhuang", b: "my", n: "牧云 · 贺兰风土干红", p: 1880, u: "瓶", rar: 3, use: "drink", cat: "wine", eraIdx: 2, era: "e2020", techMin: 0, img: 1 },
+    { sku: "sc-bai", b: "sc", n: "山萃 · 五年陈白茶饼礼盒", p: 1180, u: "盒", rar: 3, use: "drink", cat: "tea", eraIdx: 2, era: "e2020", techMin: 0, img: 1, age: 1 },
+    { sku: "sc-pao", b: "sc", n: "山萃 · 原叶冷萃茶礼", p: 568, u: "盒", rar: 2, use: "gift", cat: "tea", eraIdx: 2, era: "e2020", techMin: 0, img: 1 },
+    { sku: "ls-gu", b: "ls", n: "琅时 · 国潮陶瓷机械表", p: 15800, u: "只", rar: 3, use: "wear", cat: "lux", eraIdx: 2, era: "e2020", techMin: 0, img: 1 },
+    { sku: "ls-cai", b: "ls", n: "琅时 · 彩宝轻奢锁骨链", p: 32800, u: "条", rar: 4, use: "wear", cat: "lux", eraIdx: 2, era: "e2020", techMin: 0, img: 1 },
+    { sku: "lc-dan", b: "lc", n: "绿川 · 高蛋白轻食礼盒", p: 268, u: "盒", rar: 2, use: "eat", cat: "food", eraIdx: 2, era: "e2020", techMin: 0, img: 1, keep: 6 },
+    { sku: "lc-yan", b: "lc", n: "绿川 · 即食燕窝礼盒", p: 1380, u: "盒", rar: 4, use: "eat", cat: "food", eraIdx: 2, era: "e2020", techMin: 0, img: 1, keep: 12 },
+    { sku: "zn-sao", b: "zn", n: "智核 · 扫拖一体家用机器人", p: 4290, u: "台", rar: 3, use: "use", cat: "daily", eraIdx: 2, era: "e2020", techMin: 0, img: 1 },
+    { sku: "zn-huan", b: "zn", n: "智核 · 全天候健康手环", p: 1890, u: "只", rar: 2, use: "wear", cat: "daily", eraIdx: 2, era: "e2020", techMin: 0, img: 1 },
+    { sku: "dc-shou", b: "dc", n: "东方造像 · 限量丝网版画", p: 16800, u: "幅", rar: 4, use: "display", cat: "collect", eraIdx: 2, era: "e2020", techMin: 0, img: 1 },
+    { sku: "dc-ci", b: "dc", n: "东方造像 · 大师手作柴烧瓷", p: 45800, u: "件", rar: 5, use: "display", cat: "collect", eraIdx: 2, era: "e2020", techMin: 0, img: 1 },
+    { sku: "zn-yan", b: "zn", n: "智核 · 空间计算头戴设备", p: 12800, u: "台", rar: 5, use: "use", cat: "daily", eraIdx: 2, era: "e2020", techMin: 80, img: 1 },
+    { sku: "xs-tai", b: "xs", n: "星酿 · 低轨陈酿实验酒", p: 9800, u: "瓶", rar: 5, use: "drink", cat: "wine", eraIdx: 3, era: "e2030", techMin: 0, img: 1 },
+    { sku: "xs-he", b: "xs", n: "星酿 · 恒温风土纪念干红", p: 3280, u: "瓶", rar: 3, use: "drink", cat: "wine", eraIdx: 3, era: "e2030", techMin: 0, img: 1 },
+    { sku: "sy-cha", b: "sy", n: "山隐 · 数字溯源古树茶饼", p: 6800, u: "饼", rar: 4, use: "drink", cat: "tea", eraIdx: 3, era: "e2030", techMin: 0, img: 1, age: 1 },
+    { sku: "sy-song", b: "sy", n: "山隐 · 高山生态定制茶礼", p: 2280, u: "盒", rar: 3, use: "gift", cat: "tea", eraIdx: 3, era: "e2030", techMin: 0, img: 1 },
+    { sku: "xh-ti", b: "xh", n: "星河 · 钛合金深空纪念腕表", p: 68800, u: "只", rar: 5, use: "wear", cat: "lux", eraIdx: 3, era: "e2030", techMin: 0, img: 1 },
+    { sku: "xh-hui", b: "xh", n: "星河 · 培育彩钻戒指", p: 45800, u: "枚", rar: 4, use: "wear", cat: "lux", eraIdx: 3, era: "e2030", techMin: 0, img: 1 },
+    { sku: "kw-n", b: "kw", n: "科沃 · 精准定制营养餐匣", p: 880, u: "匣", rar: 3, use: "eat", cat: "food", eraIdx: 3, era: "e2030", techMin: 0, img: 1, keep: 6 },
+    { sku: "kw-c", b: "kw", n: "科沃 · 细胞培育菌菇礼盒", p: 1680, u: "盒", rar: 4, use: "eat", cat: "food", eraIdx: 3, era: "e2030", techMin: 0, img: 1, keep: 10 },
+    { sku: "qx-gu", b: "qx", n: "穹芯 · 家用陪伴机器人", p: 36800, u: "台", rar: 4, use: "use", cat: "daily", eraIdx: 3, era: "e2030", techMin: 0, img: 1 },
+    { sku: "qx-jing", b: "qx", n: "穹芯 · 柔性护眼智能终端", p: 12800, u: "台", rar: 3, use: "use", cat: "daily", eraIdx: 3, era: "e2030", techMin: 0, img: 1 },
+    { sku: "gy-shuang", b: "gy", n: "硅砚 · 双界认证大师陶塑", p: 68000, u: "尊", rar: 5, use: "display", cat: "collect", eraIdx: 3, era: "e2030", techMin: 0, img: 1 },
+    { sku: "gy-juan", b: "gy", n: "硅砚 · 数字版权非遗长卷", p: 38000, u: "卷", rar: 4, use: "display", cat: "collect", eraIdx: 3, era: "e2030", techMin: 0, img: 1 },
+    { sku: "qx-ji", b: "qx", n: "穹芯 · 全息交互工作站", p: 88000, u: "套", rar: 5, use: "use", cat: "daily", eraIdx: 3, era: "e2030", techMin: 92, img: 1 },
+    { sku: "ws-yin", b: "xs", n: "星酿 · 深空站陈酿纪念酒", p: 12800, u: "瓶", rar: 5, use: "drink", cat: "wine", eraIdx: 4, era: "e2040", techMin: 0, img: 1 },
+    { sku: "ws-feng", b: "xs", n: "星酿 · 火星风土概念干红", p: 6800, u: "瓶", rar: 4, use: "drink", cat: "wine", eraIdx: 4, era: "e2040", techMin: 0, img: 1 },
+    { sku: "ws-cha", b: "sy", n: "山隐 · 高山云雾数字茶藏", p: 12800, u: "盒", rar: 4, use: "drink", cat: "tea", eraIdx: 4, era: "e2040", techMin: 0, img: 1, age: 1 },
+    { sku: "ws-song", b: "sy", n: "山隐 · 非遗大师手制茶礼", p: 4800, u: "盒", rar: 3, use: "gift", cat: "tea", eraIdx: 4, era: "e2040", techMin: 0, img: 1 },
+    { sku: "ws-xh", b: "xh", n: "星河 · 陨石钛合金纪念表", p: 168000, u: "只", rar: 5, use: "wear", cat: "lux", eraIdx: 4, era: "e2040", techMin: 0, img: 1 },
+    { sku: "ws-cai", b: "xh", n: "星河 · 培育蓝钻星芒项链", p: 128000, u: "条", rar: 5, use: "wear", cat: "lux", eraIdx: 4, era: "e2040", techMin: 0, img: 1 },
+    { sku: "ws-ying", b: "kw", n: "科沃 · 深空配方全营养匣", p: 1680, u: "匣", rar: 3, use: "eat", cat: "food", eraIdx: 4, era: "e2040", techMin: 0, img: 1, keep: 12 },
+    { sku: "ws-dan", b: "kw", n: "科沃 · 定向培育珍稀菌菇礼", p: 2880, u: "盒", rar: 4, use: "eat", cat: "food", eraIdx: 4, era: "e2040", techMin: 0, img: 1, keep: 10 },
+    { sku: "ws-jiq", b: "qx", n: "穹芯 · 仿生家务人形机器人", p: 128000, u: "台", rar: 5, use: "use", cat: "daily", eraIdx: 4, era: "e2040", techMin: 0, img: 1 },
+    { sku: "ws-tou", b: "qx", n: "穹芯 · 裸眼全息办公终端", p: 45800, u: "台", rar: 4, use: "use", cat: "daily", eraIdx: 4, era: "e2040", techMin: 0, img: 1 },
+    { sku: "ws-tao", b: "gy", n: "硅砚 · 深空瓷土烧造花瓶", p: 158000, u: "只", rar: 5, use: "display", cat: "collect", eraIdx: 4, era: "e2040", techMin: 0, img: 1 },
+    { sku: "ws-juan", b: "gy", n: "硅砚 · 星图版权传承长卷", p: 88000, u: "卷", rar: 4, use: "display", cat: "collect", eraIdx: 4, era: "e2040", techMin: 0, img: 1 },
+    { sku: "ws-zhan", b: "qx", n: "穹芯 · 深空远程算力中枢", p: 188000, u: "套", rar: 5, use: "use", cat: "daily", eraIdx: 4, era: "e2040", techMin: 98, img: 1 }
   ];
   var SKU = {};
   GOODS.forEach(function (g) {
@@ -154461,7 +154666,6 @@ function meetOrdersCardHtml(){
     if (g.techMin === undefined) g.techMin = 0;
     if (!g.cat) g.cat = brandOf(g.b).cat;
     if (!g.use) g.use = "gift";
-    if (g.era !== "e2000") g.reuseImg = 1;
     SKU[g.sku] = g;
   });
 
@@ -155352,7 +155556,6 @@ function meetOrdersCardHtml(){
     else if (mode === "reserve") { tags.push("量产过渡"); }
     else tags.push("当季新品");
     if (fin(g.rar, 1) >= 4) tags.push("稀缺");
-    if (g.reuseImg) tags.push("同品类图");
     var yrLab = ERA_TIERS[g.eraIdx] ? ERA_TIERS[g.eraIdx].short : "";
     return "<div class='iy-gcard" + (left <= 0 && mode !== "reserve" ? " off" : "") + "' data-sku='" + esc(g.sku) + "'>"
       + "<div class='iy-gph'><span class='tile'>" + esc(CATN[g.cat].n.slice(0, 1)) + "</span>" + imgHtml(g, g.n, true) + "</div>"
