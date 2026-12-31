@@ -1,0 +1,242 @@
+{
+  "base": "http://127.0.0.1:8791/_dev/_ckpt/pre_b1_head.html",
+  "pass": 1,
+  "total": 17,
+  "checks": [
+    {
+      "name": "SaveMigration 真实读档迁移 ok 且多次稳定",
+      "ok": false,
+      "detail": {
+        "r1": {
+          "ok": false,
+          "flags": [],
+          "badType": [],
+          "miss": [],
+          "missingLadder": [],
+          "dupFacts": [],
+          "gainedByLoad": 0
+        },
+        "r2": {
+          "ok": false,
+          "flags": [],
+          "gainedByLoad": 0
+        }
+      }
+    },
+    {
+      "name": "SaveMigration 载入零重奖且保留原有 facts",
+      "ok": false,
+      "detail": {
+        "gainedByLoad": 0
+      }
+    },
+    {
+      "name": "OriginScenes 起点专属事件层级与闸门全过",
+      "ok": false,
+      "detail": [
+        "「下面报上来的数」的职级窗口（0~0）与层级 town 对不上",
+        "「市长的讲话稿谁执笔」的职级窗口（0~0）与层级 town 对不上",
+        "「一个借调名额」的职级窗口（0~0）与层级 town 对不上"
+      ]
+    },
+    {
+      "name": "TrendLayer 整局年度结案开新月全过",
+      "ok": false,
+      "detail": {
+        "ok": false,
+        "flags": [
+          "真局那一条：结完案没把新月开起来"
+        ]
+      }
+    },
+    {
+      "name": "npcAtTitle 只返回 active 且不被非 active close 压过",
+      "ok": false,
+      "detail": {
+        "leaks": [
+          "investigate->probe_b1_holder",
+          "jailed->probe_b1_holder",
+          "convicted->probe_b1_holder",
+          "transfer->probe_b1_holder",
+          "released->probe_b1_holder"
+        ],
+        "skip": false
+      }
+    },
+    {
+      "name": "buildLeadership 非 active 空椅不兜底、继任者 active、runAudit 能查出",
+      "ok": false,
+      "detail": {
+        "e": false,
+        "s": true,
+        "a": false
+      }
+    },
+    {
+      "name": "openMeeting roll/hostId/delegs 全排除非 active，active 班长正常主持",
+      "ok": false,
+      "detail": {
+        "mkey": "standing",
+        "tier": "city",
+        "rollLen": 6,
+        "rollBad": [
+          "n1",
+          "probe_b1_holder",
+          "n2",
+          "n3"
+        ],
+        "hostId": "n1",
+        "hostOk": false,
+        "delegsBad": []
+      }
+    },
+    {
+      "name": "nomSeats 熟人座位排除非 active",
+      "ok": false,
+      "detail": [
+        "n1:jailed",
+        "n2:convicted"
+      ]
+    },
+    {
+      "name": "echoLiveCast 只含 active（服刑纪检旧 title 不触发回查）",
+      "ok": false,
+      "detail": null
+    },
+    {
+      "name": "调查未查实去闲职 status=transfer 且 transfer 到龄退休",
+      "ok": false,
+      "detail": {
+        "npcAtTitleOnlyActive": false,
+        "npcAtTitleLeaks": [
+          "investigate->probe_b1_holder",
+          "jailed->probe_b1_holder",
+          "convicted->probe_b1_holder",
+          "transfer->probe_b1_holder",
+          "released->probe_b1_holder"
+        ],
+        "npcAtTitleSkipsBadForSucc": false,
+        "leadershipEmptyNotJailed": false,
+        "leadershipSuccIsActive": true,
+        "runAuditCatchesJailedLeader": false,
+        "meetExcludesNonActive": false,
+        "meetDiag": {
+          "mkey": "standing",
+          "tier": "city",
+          "rollLen": 6,
+          "rollBad": [
+            "n1",
+            "probe_b1_holder",
+            "n2",
+            "n3"
+          ],
+          "hostId": "n1",
+          "hostOk": false,
+          "delegsBad": []
+        },
+        "meetActiveBossHosts": true,
+        "nomSeatsNoNonActive": false,
+        "nomSeatDiag": [
+          "n1:jailed",
+          "n2:convicted"
+        ],
+        "echoCastOnlyActive": false,
+        "investClearToTransfer": false,
+        "transferRetiresAtAge": false
+      }
+    },
+    {
+      "name": "在押期间 canDo/actionGate/perform 封工作职权且放行纯休整",
+      "ok": false,
+      "detail": {
+        "workPositive": true,
+        "leaks": [
+          "meeting",
+          "convene",
+          "petition",
+          "research",
+          "invest"
+        ],
+        "perf": false,
+        "rest": true
+      }
+    },
+    {
+      "name": "在押期间 planDecision 全 stay(custodyHold) 且 stallTick 不平调/不终局",
+      "ok": false,
+      "detail": {
+        "leaks": [
+          "1:promote",
+          "3:promote",
+          "5:promote",
+          "8:promote",
+          "11:elect",
+          "12:elect",
+          "13:elect"
+        ],
+        "noFlag": [
+          0,
+          1,
+          3,
+          5,
+          8,
+          11,
+          12,
+          13
+        ]
+      }
+    },
+    {
+      "name": "在押期间 intl.canAct/act 同源拦截且不扣精力不改年度记录",
+      "ok": false,
+      "detail": {
+        "pos": true,
+        "blk": false,
+        "diag": {
+          "canOk": true,
+          "actOk": true,
+          "msg": "对铁岭汗国进行国事访问，双边关系升至 45（耗 8 精力）",
+          "why": ""
+        }
+      }
+    },
+    {
+      "name": "在押期间 policy.canOp/act 同源拦截",
+      "ok": false,
+      "detail": {
+        "pos": true,
+        "blk": false,
+        "diag": {
+          "canOk": true,
+          "actOk": true,
+          "msg": "已报送《对外开放与外贸稳规模》基层执行反馈（东澜省）：下年度执行修正 +4%。"
+        }
+      }
+    },
+    {
+      "name": "在押期间 startScheme/interact/openMeeting 全部不执行",
+      "ok": false,
+      "detail": {
+        "norm": true,
+        "sch": false,
+        "int": false,
+        "meet": false,
+        "schPos": true,
+        "intPos": true
+      }
+    },
+    {
+      "name": "在押司法时钟正常推进至终审 endGame（不卡死玩家）",
+      "ok": true,
+      "detail": "investigate->,investigate->,sue->,sue->,trial->,convicted->,convicted->,appeal->"
+    },
+    {
+      "name": "G.ended 后 canDo/intl 正式动作门禁生效",
+      "ok": false,
+      "detail": {
+        "can": false,
+        "intl": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,189 @@
+{
+  "base": "http://127.0.0.1:8791/index.html",
+  "pass": 17,
+  "total": 17,
+  "checks": [
+    {
+      "name": "SaveMigration 真实读档迁移 ok 且多次稳定",
+      "ok": true,
+      "detail": {
+        "r1": {
+          "ok": true,
+          "flags": [],
+          "badType": [],
+          "miss": [],
+          "missingLadder": [],
+          "dupFacts": [],
+          "loadedFresh": true,
+          "factsKept": true,
+          "gainedByLoad": 0
+        },
+        "r2": {
+          "ok": true,
+          "flags": [],
+          "gainedByLoad": 0
+        }
+      }
+    },
+    {
+      "name": "SaveMigration 载入零重奖且保留原有 facts",
+      "ok": true,
+      "detail": {
+        "gainedByLoad": 0,
+        "factsKept": true,
+        "loadedFresh": true
+      }
+    },
+    {
+      "name": "OriginScenes 起点专属事件层级与闸门全过",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "TrendLayer 整局年度结案开新月全过",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "flags": []
+      }
+    },
+    {
+      "name": "npcAtTitle 只返回 active 且不被非 active close 压过",
+      "ok": true,
+      "detail": {
+        "leaks": [],
+        "skip": true
+      }
+    },
+    {
+      "name": "buildLeadership 非 active 空椅不兜底、继任者 active、runAudit 能查出",
+      "ok": true,
+      "detail": {
+        "e": true,
+        "s": true,
+        "a": true
+      }
+    },
+    {
+      "name": "openMeeting roll/hostId/delegs 全排除非 active，active 班长正常主持",
+      "ok": true,
+      "detail": {
+        "mkey": "standing",
+        "tier": "city",
+        "rollLen": 6,
+        "rollBad": [],
+        "hostId": "jc131",
+        "hostOk": true,
+        "delegsBad": []
+      }
+    },
+    {
+      "name": "nomSeats 熟人座位排除非 active",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "echoLiveCast 只含 active（服刑纪检旧 title 不触发回查）",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "调查未查实去闲职 status=transfer 且 transfer 到龄退休",
+      "ok": true,
+      "detail": {
+        "npcAtTitleOnlyActive": true,
+        "npcAtTitleLeaks": [],
+        "npcAtTitleSkipsBadForSucc": true,
+        "leadershipEmptyNotJailed": true,
+        "leadershipSuccIsActive": true,
+        "runAuditCatchesJailedLeader": true,
+        "meetExcludesNonActive": true,
+        "meetDiag": {
+          "mkey": "standing",
+          "tier": "city",
+          "rollLen": 6,
+          "rollBad": [],
+          "hostId": "jc131",
+          "hostOk": true,
+          "delegsBad": []
+        },
+        "meetActiveBossHosts": true,
+        "nomSeatsNoNonActive": true,
+        "nomSeatDiag": [],
+        "echoCastOnlyActive": true,
+        "investClearToTransfer": true,
+        "transferRetiresAtAge": true
+      }
+    },
+    {
+      "name": "在押期间 canDo/actionGate/perform 封工作职权且放行纯休整",
+      "ok": true,
+      "detail": {
+        "workPositive": true,
+        "leaks": [],
+        "perf": true,
+        "rest": true
+      }
+    },
+    {
+      "name": "在押期间 planDecision 全 stay(custodyHold) 且 stallTick 不平调/不终局",
+      "ok": true,
+      "detail": {
+        "leaks": [],
+        "noFlag": []
+      }
+    },
+    {
+      "name": "在押期间 intl.canAct/act 同源拦截且不扣精力不改年度记录",
+      "ok": true,
+      "detail": {
+        "pos": true,
+        "blk": true,
+        "diag": {
+          "canOk": false,
+          "actOk": false,
+          "msg": "需省级及以上职权才能办理「国事访问」",
+          "why": "需省级及以上职权才能办理「国事访问」"
+        }
+      }
+    },
+    {
+      "name": "在押期间 policy.canOp/act 同源拦截",
+      "ok": true,
+      "detail": {
+        "pos": true,
+        "blk": true,
+        "diag": {
+          "canOk": false,
+          "actOk": false,
+          "msg": "权限不足：报送基层执行反馈需要乡镇/县区级，你现任副部长。"
+        }
+      }
+    },
+    {
+      "name": "在押期间 startScheme/interact/openMeeting 全部不执行",
+      "ok": true,
+      "detail": {
+        "norm": true,
+        "sch": true,
+        "int": true,
+        "meet": true,
+        "schPos": true,
+        "intPos": true
+      }
+    },
+    {
+      "name": "在押司法时钟正常推进至终审 endGame（不卡死玩家）",
+      "ok": true,
+      "detail": "investigate->,investigate->,sue->,sue->,trial->,convicted->,convicted->,appeal->"
+    },
+    {
+      "name": "G.ended 后 canDo/intl 正式动作门禁生效",
+      "ok": true,
+      "detail": {
+        "can": true,
+        "intl": true
+      }
+    }
+  ]
+}

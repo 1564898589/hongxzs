@@ -10286,7 +10286,7 @@ function npcAtTitle(tier,title){
   var hit=null;
   G.world.npcs.forEach(function(x){
     if(x.title!==title||x.tier!==tier)return;
-    if(x.alive===false||x.status==="retire"||x.status==="removed")return;
+    if(x.alive===false||x.status!=="active")return;
     if(jur&&x.jur&&x.jur!==jur)return;
     if(!hit){hit=x;return;}
     if(x.close&&!hit.close)hit=x;
@@ -10407,7 +10407,7 @@ function nomSeats(target,k){
   var bn=G.npc||{};
   function byWid(ref,kind,title){
     var p=ref&&ref.wid?findNpc(ref.wid):null;
-    if(!p||p.alive===false||p.status==="retire"||p.status==="removed")return;
+    if(!p||p.alive===false||p.status!=="active")return;
     push(kind,title||p.title,p);
   }
   byWid(bn.boss,"boss");
@@ -14507,8 +14507,15 @@ function actionContext(){
    返回 {ok, blockedReason} —— blockedReason 是给人看的一句话。
    ★ 为什么返回原因而不只是布尔：需求里明确要求"锁定行动不能只显示等级不足"，
      所以判定必须把"为什么不行"带出来，不能算完丢掉。 */
+/* 统一正式权力口径（1.0 审计批1）：刑事强制措施在案期间（crimeCase 未到 final）与终局后，
+   不再行使正式行政、人事、外交、政策、谋划与开会职权；纯休整保留以推进司法时钟。 */
+function playerCustody(){
+  return !!(typeof G!=="undefined"&&G&&G.flags&&G.flags.crimeCase&&G.flags.crimeCase.stage!=="final");
+}
 function actionGate(a,ctx){
   if(!a)return {ok:false,blockedReason:"这一格上没有这件事"};
+  if(typeof G!=="undefined"&&G&&(G.ended||(typeof playerCustody==="function"&&playerCustody())))
+    return {ok:false,blockedReason:"这纸文件落不到你手里"};
 
   /* 1. 职位专属（正国级三职）：不在这个位子上就没有 */
   if(a.top){
@@ -26150,7 +26157,7 @@ function echoLiveCast(e){
   (e.involvedCharacters||[]).forEach(function(x){
     if(!x.id)return;
     var p=(typeof findNpc==="function")?findNpc(x.id):null;
-    if(p&&p.alive&&p.status!=="retire"&&p.status!=="removed")out.push({npc:p,role:x.role});
+    if(p&&p.alive&&p.status==="active")out.push({npc:p,role:x.role});
   });
   return out;
 }
@@ -30494,28 +30501,38 @@ function debugCheckSaveMigration(){
     simDrainUi();
     G.queue.length=0;
     simRunYears(3,{persona:"balanced"});
-    /* 伪装成老档。以前这里手工列十来个"本版新加的字段"来删 ——
-       列漏一个，那个字段就永远没被测过，等玩家拿真老档来才炸。
-       现在整张 SAVE_DEFAULTS 全删，测的是表本身而不是我的记性。
-       SAVE_REBUILT 那些（stats/local/world…）留着：删了会触发重建，
-       数值跟着变，这条检查就分不清"迁移补对了"还是"重建覆盖过了"。 */
+    /* 伪装成老档：整张 SAVE_DEFAULTS 全删，另删 amb/stateAudit/NPC amb。
+       facts 也在被删之列——老档缺 facts 时 SAVE_DEFAULTS 应补空数组且不凭空发奖励。
+       另用一份保留 facts 的老档验"原有事实不丢、不重复、读档不重奖"（见下面两次独立读档）。 */
     var raw=deep(G);
     for(var dk in SAVE_DEFAULTS){
       if(Object.prototype.hasOwnProperty.call(SAVE_DEFAULTS,dk))delete raw[dk];
     }
     delete raw.amb;delete raw.stateAudit;
     (raw.world?raw.world.npcs||[]:[]).forEach(function(p){delete p.amb;});
-    var before={rank:raw.rank,achievement:Math.round(fin(raw.stats.achievement,0)),
-                facts:(raw.facts||[]).length};
-    /* 写的是"当前槽"而不是 SAVE_KEY：玩家此刻可能停在二、三号槽上，
-       readSave 读的是当前槽，写错地方这条自检就会假报"读不回旧档"。 */
-    try{localStorage.setItem(slotKey(curSlot()),JSON.stringify(raw));}catch(e){}
-    var s=readSave();
-    if(!s)return {ok:false,why:"readSave 读不回旧档"};
-    /* 迁移前先补全世界架构：必须无条件重新创建，因为老档可能缺这些字段 */
-    makeClosePeople(new RNG(G.seed+31));
-    if(!G.world||!G.world.npcs||!G.world.npcs.length)buildWorld(new RNG(G.seed+777));
-    migrateSaveData();
+    var slot=curSlot(),k=slotKey(slot),oldG=G;
+    function putAndLoad(obj){
+      /* readSave 第一行是 flushSave：不清 SAVE_PEND，旧 G 会把刚写入的老档盖回去。 */
+      SAVE_PEND=null;SAVE_DEFER=false;
+      if(typeof SAVE_IDB_MEM!=="undefined"&&SAVE_IDB_MEM)delete SAVE_IDB_MEM[k];
+      localStorage.setItem(k,JSON.stringify(obj));
+      continueGame();   /* 走玩家真实读档全流程，不再拿旧内存 G 冒充读档 */
+    }
+    /* 甲、带 facts 的老档：真实 continueGame 读进来，验证新对象替换与零漂移/零重奖 */
+    var rawKeep=deep(G);
+    var beforeKeep={rank:rawKeep.rank,achievement:fin(rawKeep.stats.achievement,0),
+                    facts:(rawKeep.facts||[]).length,
+                    ids:(rawKeep.facts||[]).map(function(f){return f&&f.id;}).join("|")};
+    putAndLoad(rawKeep);
+    var loadedFresh=(G&&G!==oldG);
+    var gainedByLoad=G?fin(G.stats.achievement,0)-beforeKeep.achievement:999;
+    var afterKeep={rank:G?G.rank:-1,achievement:G?fin(G.stats.achievement,0):-1,
+                   facts:G&&G.facts?G.facts.length:-1};
+    var idsAfter=(G&&G.facts||[]).map(function(f){return f&&f.id;}).join("|");
+    var factsKept=!!(G&&afterKeep.facts===beforeKeep.facts&&idsAfter===beforeKeep.ids);
+    /* ② 主测老档（SAVE_DEFAULTS 全删）走同一真实入口，查容器类型/字段登记/阶梯/重复事实 */
+    putAndLoad(raw);
+    var before={rank:raw.rank,achievement:fin(raw.stats.achievement,0),facts:0};
     /* ① 补全表跑完之后，容器字段必须真的是容器 —— 类型不对的话，
           下一句 G.x.push 就抛，玩家看到的是白屏不是报错。 */
     var badType=[];
@@ -30529,8 +30546,6 @@ function debugCheckSaveMigration(){
       }
       if(got===undefined)badType.push(ck+"=undefined");
     }
-    /* ② 覆盖检查：存档里的字段要么在表上，要么在"由重建函数负责"/"透传"白名单里。
-          新加 G.foo 忘了登记，这里立刻红。 */
     checkSaveShape();
     var miss=SHAPE_MISS.slice();
     var after={rank:G.rank,achievement:Math.round(fin(G.stats.achievement,0)),facts:G.facts.length};
@@ -30541,24 +30556,29 @@ function debugCheckSaveMigration(){
         noLadder.push({name:p.name,villain:!!p.villain,fixed:!!p.fixed,closeTag:p.closeTag});
       }
     });
-    if(typeof console!=="undefined"&&console.log){
-      console.log("Migration check: total NPCs=",G.world?G.world.npcs.length:0,"with amb=" ,ladders,"missing ambition but should have:");
-      noLadder.forEach(function(x){console.log(" - "+x.name+" [v="+x.villain+", f="+x.f+", ct="+x.closeTag+"]");});
-    }
     var dupFacts={},dupFactIds=[];
     G.facts.forEach(function(f){if(dupFacts[f.id])dupFactIds.push(f.id);dupFacts[f.id]=1;});
-    /* 行为账没迁移成功的话，画像整层会静默归零（0 也算得出数），
-       所以显式查一张表在不在，而不是等结局页发现"全是 50"。
-       这条现在由 badType 通查覆盖，单独留着是因为它红了最好认。 */
     var noBehav=!G.behav;
-    /* 迁移后再跑一年：读档不得凭空再拿一次奖励 */
+    var zeroDrift=!!(G.rank===beforeKeep.rank&&Math.abs(gainedByLoad)<1e-6
+                     &&after.facts===before.facts);
+    /* 迁移后回到带 facts 的迁移局再跑一年：必须真实跑得下去，不许死锁或强制跳卡 */
+    putAndLoad(rawKeep);
     var r=simRunYears(1,{persona:"balanced"});
-    return {ok:!noLadder.length&&!dupFactIds.length&&!noBehav&&!badType.length&&!miss.length
-        &&r.last.rank>=after.rank,
+    var flags=[];
+    if(!loadedFresh)flags.push("continueGame 后 G 未换成读档新对象");
+    if(!zeroDrift)flags.push("读档迁移发生职级/成就/facts 漂移");
+    if(!factsKept)flags.push("带 facts 老档的事实账未原样保留");
+    if(r.stopped)flags.push("迁移后推演中途停下");
+    if(r.forced)flags.push("迁移后有流程走不通被强制跳过 "+r.forced+" 次");
+    if(r.flags&&r.flags.length)flags=flags.concat(r.flags);
+    var ok=!noLadder.length&&!dupFactIds.length&&!noBehav&&!badType.length&&!miss.length
+      &&loadedFresh&&zeroDrift&&factsKept&&!r.stopped&&!r.forced&&!(r.flags&&r.flags.length);
+    return {ok:ok,
       before:before,after:after,ladders:ladders,missingLadder:noLadder.map(function(x){return x.name;}),
       dupFacts:dupFactIds,noBehav:noBehav,badType:badType,miss:miss,
-      yearAfter:r.last.year,flags:r.flags,
-      gainedByLoad:(after.achievement-before.achievement)};
+      yearAfter:(r.last&&r.last.y),flags:flags,
+      loadedFresh:loadedFresh,factsKept:factsKept,stopped:r.stopped,forced:r.forced,
+      gainedByLoad:Math.round(gainedByLoad*1000)/1000};
   });
 }
 
@@ -34962,6 +34982,14 @@ function slotLabel(idx){return "第"+(Math.floor(idx/3)+1)+"周·"+SLOT_PART[idx
 function curTimeType(){return curPart()===2?"night":"day";}
 
 function canDo(a){
+  if(!a||!G||G.ended)return false;
+  /* 在押期间只放行纯休整（cost<0）让月份与司法程序往前走，工作/职权动作一律不行使。 */
+  if(typeof playerCustody==="function"&&playerCustody()){
+    if(!(a.cost<0))return false;
+    if(a.time==="day"&&curTimeType()!=="day")return false;
+    if(a.time==="night"&&curTimeType()!=="night")return false;
+    return G.energy<98;
+  }
   if(a.time==="day"&&curTimeType()!=="day")return false;
   if(a.time==="night"&&curTimeType()!=="night")return false;
   /* ★ 批次 3：体力只是"最后一道"，制度性门禁必须先进来。
@@ -37418,6 +37446,9 @@ function planDecision(appr){
   if(!next)return {action:"top",rating:rating};
   var r=new RNG(G.seed+G.year*13+appr);
   var au=promoAudit(appr);
+  /* 在押强制措施期间不列入提拔、选举或降级调整；法律后果由 crimeCase 专案链按月结算。 */
+  if(typeof playerCustody==="function"&&playerCustody())
+    return {action:"stay",rating:rating,audit:au,custodyHold:true,why:"再压一压"};
   /* 对手也在跑：比的是加权后的分数，不是裸分。
      「综合考虑十五项」（_p3g.txt PROMO_INPUTS）里折进这一笔的十四项 ×0.6 后挪动比较线：
      满档 +8 只把胜率从约六成都提到约七成四，不会出现"条件齐了就必上"。
@@ -37554,6 +37585,7 @@ function stallTick(d){
     return null;
   }
   G.stall=(G.stall||0)+1;
+  if(d&&d.custodyHold)return null;
   /* 上面再没有格子的人，"原地踏步"这个词不成立：顶格上的停滞另有判法
      （三项职权连续提不起来 → 被架空），不该记成平调多年。
      留任续届之后任期重新起算，这一条必须卡住，否则国家主席会因"没升"终局。 */
@@ -38683,7 +38715,7 @@ function delegVoteSt(id,optIdx,u){
 }
 function openMeeting(typeKey,opts){
   var OF=opts||{};
-  if(!G||G.ended)return;
+  if(!G||G.ended||(typeof playerCustody==="function"&&playerCustody()))return;
   if(G.queue.length&&!OF.force)return;
   if(G.screen&&!OF.force)return;
   /* 一个月一场会。这条本来就有 —— meetingDue 拿它判右上角那个「会」字，
@@ -38712,8 +38744,7 @@ function openMeeting(typeKey,opts){
   function seated(wid){
     if(!wid)return false;
     var p=findNpc(wid);
-    return !!p&&p.tier===tier&&p.alive!==false
-      &&p.status!=="retire"&&p.status!=="removed"&&p.status!=="dead";
+    return !!p&&p.tier===tier&&p.alive!==false&&p.status==="active";
   }
   [G.npc.boss,G.npc.disc,G.npc.rival].forEach(function(o){
     var wid=o&&o.wid;
@@ -47309,14 +47340,10 @@ var LEADERSHIP_POSTS=[
 function buildLeadership(){
   if(!G.world)return;
   G.leadership=LEADERSHIP_POSTS.map(function(L){
-    /* 两条都要挡掉已经不在世上的人。旧代码第二行兜底连 alive 都不看，
-       于是「某部长去世之后」这一格会直接把死者重新请回位子：人物卡上写着逝世，
-       领导班子名单里他还在开会。层级、职位对得上不代表还能坐这把椅子。
-       兜底那一条还得多挡一层"已经离任"：退休的人档案上仍然挂着这个职位名，
-       只认 alive 的话，他离任之后一读档又被请回椅子上了。 */
-    var p=G.world.npcs.filter(function(x){return x.tier==="state"&&x.title===L.post&&x.alive&&x.status==="active";})[0]
-       ||G.world.npcs.filter(function(x){return x.tier==="state"&&x.title===L.post&&x.alive
-          &&x.status!=="retire"&&x.status!=="removed";})[0];
+    /* 只认 status==="active"：停职审查、服刑、判刑、闲职调任者与退休/落马者一样不坐椅子。
+       旧兜底用黑名单（只排 retire/removed），会把 jailed/convicted/investigate/transfer 的人
+       请回班子并覆写 place；空位交给补位机制找 active 人选，不拿非在职者凑数。 */
+    var p=G.world.npcs.filter(function(x){return x.tier==="state"&&x.title===L.post&&x.alive&&x.status==="active";})[0];
     /* 对不上号就是空着，不许在这里造人。名册上的每一张椅子都必须由
        buildWorld 那一遍摇出来的人来坐 —— 凭空补一位五十几岁、履历只有"今年上任"
        的人进中央，eraCabinetOf 读到的就是一个没有过去的人，整条时代链的根是假的。
@@ -48491,7 +48518,7 @@ function investigateTick(){
     var mine=(G.secrets||[]).filter(function(x){return x&&!x.dead&&x.sid===p.id;})[0];
     if(mine&&why!=="fabricate"&&why!=="power"){
       if(p.status==="removed")endSecret(mine,"组织上查实了，用不着你这一页");
-      else if(p.status==="active"){
+      else if(p.status!=="removed"){
         mine.evidence=clamp(fin(mine.evidence,0)-10,0,95);
         pushLog(p.name+"查完了没事，你那一页轻了一截","");
       }
@@ -48845,6 +48872,8 @@ function livingTickYear(){
       resolveInvestigation(p,r,out);return;
     }
     if(p.status!=="active"){
+      /* 闲职调任者（transfer）照常到龄退休，不永远挂在"已调任"名册上。 */
+      if(p.status==="transfer"&&p.age>=({town:60,county:60,city:60,prov:63,nation:65,state:68}[p.tier]||60)){npcRetire(p,r,out);return;}
       /* 0.93.136 退休/退场/出狱 NPC 自然衰老与离世：不再永久滞留百岁占名册 */
       if(p.age>=62)p.health=clamp(p.health-r.range(1,4),0,100);
       var npD=0;
@@ -49047,7 +49076,9 @@ function resolveInvestigation(p,r,out){
        等于靠山倒了对主角一点账都不算，"经营人脉"这条线只剩收益没有风险。 */
     purgeReachPlayer(p,r,out);
   }else{
-    p.status="active";p.note="";
+    /* 文案写的是"换了个清闲位子"：状态落 transfer（与去闲职同一口径），不再回 active 占原正职；
+       原职位留给 fillWorldVacancies 补 active 继任者，原 title 在档案显示为"原任"。 */
+    p.status="transfer";p.note=absYear()+"年调整岗位";p.caseUntil=null;
     out.push({kind:"transfer",depth:1,related:[p.id],
       text:p.name+"的事算是过去了，听说换了个清闲位子。"});
   }
@@ -49869,6 +49900,7 @@ var GRAVE_COST={
   plant: {susp:13,disc:9, leak:0.08}
 };
 function startScheme(key,tid,other){
+  if(!G||G.ended||playerCustody())return;
   if(!G.schemes)G.schemes=[];
   if(G.schemes.some(function(s){return s.status==="active"&&s.target===tid;})){enqueueTip("已有谋划","你对这个人已有一计在施，别多头分心。",false);return;}
   var def=SCHEME_TYPES.filter(function(d){return d.key===key;})[0],n=findNpc(tid),rel=getRel(tid);
@@ -50695,7 +50727,7 @@ function openPerson(id){
 }
 function closePerson(){G.personView=null;G.sowPick=null;var pback=G._personBack||null;if(pback){G.screen=pback;G._personBack=null;}try{clearTimeout(_hxBackTimer);_hxBackTimer=0;var st=history.state||{};if(pback){history.replaceState({hxScreen:pback},"",location.href);}else if(st.hxPerson){hxHistoryArmBack();}}catch(eH){}save();render();}
 function interact(id,key){
-  if(!G||G.ended)return;
+  if(!G||G.ended||playerCustody())return;
   /* 手上有事没看完就点了按钮：给一句话，不要静默吞掉这一次点击 */
   if(G.queue.length||G.screen){toast("先把手头这一件事看完，再来找他");return;}
   var n=findNpc(id),act=INTERACT.filter(function(a){return a.key===key;})[0],rel=getRel(id);
@@ -81435,8 +81467,11 @@ function debugCheckOriginScenes(){
         G.origin=k;
         if(!selfOk)flags.push("「"+e.title+"」落在职级 "+lo+" 上，本人也不够格");
         if(cross.length)flags.push("「"+e.title+"」串了门："+cross.join("、")+" 也够格");
-        if(!e.tier||e.tier.indexOf(ROLES[lo].tier)<0)
-          flags.push("「"+e.title+"」的职级窗口（"+lo+"~"+hi+"）与层级 "+ROLES[lo].tier+" 对不上");
+        /* 层级按真实引擎 postTier(lo)（出身带 + orgTrackPost 分轨）判，与事件池过滤
+           e.tier.indexOf(postTier()) 和 condFail 同源；ROLES[0].tier 只是静态表占位。 */
+        var _ptLo=postTier(lo);
+        if(!e.tier||e.tier.indexOf(_ptLo)<0)
+          flags.push("「"+e.title+"」的职级窗口（"+lo+"~"+hi+"）与层级 "+_ptLo+" 对不上");
         if((e.cd&&e.cd.months>=100)||e.once)onceHit=true;
         G.rank=r0;G.year=y0;G.age=a0;G.origin=o0;
       });
@@ -101308,6 +101343,17 @@ function debugCheckTrendLayer(){
       G.queue=G.queue.slice(qi);
       var yb=G.year;
       confirmYear();n++;
+      /* confirmYear 只结年报这一张卡：其后接的会议选举（meeting）、换届选举（election）
+         和选分管方向（pickTrack）必须像真实玩家那样走完，走到 startNewYearMonth 才开新月。
+         不能上来就 simDrainUi 把会清掉再靠下一轮硬改 G.month=12 跳年。 */
+      for(var cg=0;cg<90&&!G.ended&&G.month!==1;cg++){
+        var stepd=false;
+        if(G.screen==="meeting"&&G.meetState){simMeetDrive();stepd=true;}
+        else if(G.screen==="election"&&G.elect&&G.elect.st){simElectDrive();stepd=true;}
+        else if(G.pickState&&G.queue[0]&&G.queue[0].pickTrack){simCloseHead();stepd=true;}
+        else if(G.queue[0]&&G.queue[0].yearReport){confirmYear();stepd=true;}
+        if(!stepd)break;
+      }
       if(G.year!==yb)return "落档把年头挪了";
       if(!G.ended&&G.month!==1)return "结完案没把新月开起来";
       simDrainUi();
@@ -105945,7 +105991,7 @@ function letterDocStep(delta){
       }
       /* 领导班子在任对账：被查处的椅子还挂在名单上 */
       if (G.leadership && isOff(st) && G.leadership.some(function (L) {
-        return L && (L.wid === n.id || L.id === n.id) && !L.acting;
+        return L && (L.wid === n.id || L.id === n.id || (L.npc && L.npc.id === n.id)) && !L.acting;
       })) {
         rows.push({ where: "G.leadership", id: n.id, label: n.name, issue: "已" + (STATUS_TEXT[st] || st) + "仍在领导班子名单" });
       }
@@ -105957,7 +106003,7 @@ function letterDocStep(delta){
     });
     return { rows: rows, ok: rows.length === 0 };
   }
-  function isOff(st) { return st === "investigate" || st === "removed" || st === "retire" || st === "dead"; }
+  function isOff(st) { return st !== "active"; }
 
   function takeover() {
     if (window.__hxStateWired) return;
@@ -118470,7 +118516,7 @@ var HX_GD = (function () {
     var lvl = playerLevel(G);
     var roleTitle = (typeof titleOf==="function" && titleOf(G.rank)) || "干部";
     var res = { ok: false, msg: "" };
-    if (lvl < req) {
+    if (lvl < req || G.ended || (typeof playerCustody === "function" && playerCustody())) {
       res.msg = "权限不足：" + OP_LABEL[op] + "需要" + LEVEL_NAME[req] + "，你现任" + roleTitle + "。";
       return finishOp(G, P, op, arg, res, roleTitle);
     }
@@ -118907,6 +118953,7 @@ var HX_GD = (function () {
   function canOp(G, p, op, arg) {
     var lvl = playerLevel(G);
     var req = OP_REQ[op] || 1;
+    if (!G || G.ended || (typeof playerCustody === "function" && playerCustody())) return { ok: false, why: "需" + LEVEL_NAME[req] };
     if (lvl < req) return { ok: false, why: "需" + LEVEL_NAME[req] };
     var P = ensure(G), term = currentTerm(P);
     if (!term) return { ok: false, why: "当前没有在任领导集体" };
@@ -136347,6 +136394,7 @@ var HX_GD = (function () {
     var I = ensure(G); if (!I) return { ok: false, why: "世界未就绪" };
     var co = countryOf(id), c = I.c[id], m = actMeta(k);
     if (!co || !c || !m) return { ok: false, why: "未知国家或行动" };
+    if (!G || G.ended || (typeof playerCustody === "function" && playerCustody())) return { ok: false, why: "需" + LVL_NAME[m.lvl] + "及以上职权才能办理「" + m.n + "」" };
     var warOn = !!(c.war && c.war.status === "ongoing");
     if (lvl(G) < m.lvl) return { ok: false, why: "需" + LVL_NAME[m.lvl] + "及以上职权才能办理「" + m.n + "」" };
     if (c.actYear[k] === G.year) return { ok: false, why: "今年已对" + co.name + "办理过「" + m.n + "」，下一年再议" };
