@@ -1,0 +1,272 @@
+{
+ "at": "2026-12-31T14:27:07.563Z",
+ "base": "http://127.0.0.1:8871/index.html",
+ "pass": 7,
+ "total": 7,
+ "detail": {
+  "UI-ECON-1 经济页总览拆三子页签：4 主 tab 保留、概览(走势+雷达)/宏观账本/财政与地区互斥上屏、切子页签 0 render": {
+   "tabs": [
+    "总览",
+    "企业",
+    "招商",
+    "跨省链"
+   ],
+   "subsOver": [
+    "概览",
+    "宏观账本",
+    "财政与地区"
+   ],
+   "over0": {
+    "cards": 4,
+    "tables": 0,
+    "results": 1,
+    "radar": 1
+   },
+   "over0Txt": {
+    "trend": true,
+    "cpi": false,
+    "fiscal": false,
+    "prov": false
+   },
+   "rCalls": 0,
+   "overM": {
+    "cards": 7,
+    "tables": 0,
+    "results": 2,
+    "radar": 0
+   },
+   "overMTxt": {
+    "trend": false,
+    "cpi": true,
+    "goods": false,
+    "fiscal": false
+   },
+   "overF": {
+    "cards": 0,
+    "tables": 2,
+    "results": 2,
+    "radar": 0
+   },
+   "overFTxt": {
+    "trend": false,
+    "cpi": false,
+    "fiscal": true,
+    "city": true,
+    "prov": true
+   },
+   "tabsAfter": 4,
+   "midOn": "宏观账本",
+   "backOn": "概览",
+   "overBack": {
+    "cards": 4,
+    "tables": 0,
+    "results": 1,
+    "radar": 1
+   },
+   "subKey": "over"
+  },
+  "UI-ECON-2 企业页拆四子页签：名录/用工与培训/供应链/涉外行为互斥上屏、0 render、子页签高亮同步": {
+   "rCalls": 0,
+   "tabs": [
+    "总览",
+    "企业",
+    "招商",
+    "跨省链"
+   ],
+   "subs": [
+    "企业名录",
+    "用工与培训",
+    "供应链",
+    "涉外行为"
+   ],
+   "list0": {
+    "cards": 0,
+    "tables": 2,
+    "results": 1
+   },
+   "listTxt": {
+    "ent": true,
+    "labor": false,
+    "supply": false,
+    "foreign": false,
+    "key": true
+   },
+   "labor": {
+    "cards": 0,
+    "tables": 1,
+    "results": 3
+   },
+   "laborTxt": {
+    "ent": false,
+    "labor": true,
+    "supply": false,
+    "foreign": false
+   },
+   "chain": {
+    "cards": 0,
+    "tables": 0,
+    "results": 1
+   },
+   "chainTxt": {
+    "ent": false,
+    "labor": false,
+    "supply": true,
+    "foreign": false
+   },
+   "foreign": {
+    "cards": 0,
+    "tables": 0,
+    "results": 1
+   },
+   "foreignTxt": {
+    "ent": false,
+    "labor": false,
+    "supply": false,
+    "foreign": true
+   },
+   "listBack": {
+    "cards": 0,
+    "tables": 2,
+    "results": 1
+   },
+   "onSub": "企业名录",
+   "subKey": "list"
+  },
+  "UI-ECON-3 经济页单屏信息块受控：8 个页签/子页签每屏卡片+表格+结果块 ≤10，拆分后总量仍覆盖全部内容": {
+   "screens": {
+    "over_over": {
+     "cards": 4,
+     "tables": 0,
+     "results": 1
+    },
+    "over_macro": {
+     "cards": 7,
+     "tables": 0,
+     "results": 2
+    },
+    "over_fiscal": {
+     "cards": 0,
+     "tables": 2,
+     "results": 2
+    },
+    "ent_list": {
+     "cards": 0,
+     "tables": 2,
+     "results": 1
+    },
+    "ent_labor": {
+     "cards": 0,
+     "tables": 1,
+     "results": 3
+    },
+    "ent_chain": {
+     "cards": 0,
+     "tables": 0,
+     "results": 1
+    },
+    "ent_foreign": {
+     "cards": 0,
+     "tables": 0,
+     "results": 1
+    },
+    "zs": {
+     "cards": 0,
+     "tables": 0,
+     "results": 1
+    }
+   },
+   "maxPerScreen": 9,
+   "sum": 28
+  },
+  "UI-MEET-1 会议与会人员搜索：按姓名/职务/派系筛人、计数与空态提示同步、与靠拢/反对档叠加、0 render、清空复原": {
+   "total": 4,
+   "ch": "彭",
+   "hitN": 1,
+   "cnt2": "显示 1 / 共 4 人",
+   "cnt3": "显示 1 / 共 4 人",
+   "rCalls": 0,
+   "inpSame": true,
+   "goodOn": "靠拢 2",
+   "goodHitN": 1,
+   "empty4": 0,
+   "help4": "没有符合「zzzzzz不存在」的人，换个字或点「全部」看看。",
+   "total5": 4,
+   "tabsN": 4,
+   "query": "",
+   "filter": "all"
+  },
+  "UI-DOSSIER 人物卡与干部档案统一布局：档案条/身份区/分页/面板同构，档案页三页签 0 render 切换，引导入口仍在": {
+   "head": true,
+   "code": "档案 № HX-PC-15101 · 更新于 2000年1月",
+   "id": true,
+   "name": "韦立诚",
+   "tabs": [
+    "概览1 站",
+    "身边人8 人",
+    "名录与出身23 人"
+   ],
+   "onTabs": 1,
+   "onPanels": 1,
+   "overTxt": "任职履历 1 站东澜共和国档号 中央组织部〔2000〕干字第1号2000年1月2000年 · 25岁一级科员岭山区民政局办公室在手项目 0 处工地上还没有一处动土的。头一年，先把手边的碎事理顺。未结隐患 0 笔眼下没有摊在桌上的隐患。已结事项 0 件已办结的事项会记在这里。眼下还没有结掉的那一笔。",
+   "guide": true,
+   "rCalls": 0,
+   "relOn": "rel",
+   "relHas": true,
+   "roeOn": "roster",
+   "roHas": true,
+   "backHas": true,
+   "onCount": 1,
+   "aria": "true",
+   "bad": [],
+   "over": 0,
+   "person": {
+    "has": true,
+    "head": true,
+    "id": true,
+    "tabs": 5,
+    "onPanel": 1
+   }
+  },
+  "UI-NAV-1 低频入口收纳：默认折起 2 组低频入口（按钮仍在 DOM），点「更多」展开/收起并持久化，高频组不受影响": {
+   "foldedCls": true,
+   "nbN": 32,
+   "lowN": 2,
+   "lowHidden": true,
+   "more": 1,
+   "moreIsNb": 0,
+   "moreTxt": "更多 · 史料与案头（11）",
+   "moreExp": "false",
+   "groupsVisible": true,
+   "afterUnfold": {
+    "cls": true,
+    "lowShown": true,
+    "exp": "true",
+    "txt": "收起低频入口",
+    "ls": "0"
+   },
+   "afterRefold": {
+    "cls": false,
+    "lowHidden": true,
+    "ls": "1"
+   },
+   "lowBtns": 11
+  },
+  "UI-390 移动端 390：全部功能抽屉列全折起入口，经济子页签/干部档案分页/会议搜索条均无横向溢出": {
+   "sheetIt": 32,
+   "nbN": 32,
+   "sheetGroups": 5,
+   "ecoOver": 0,
+   "ecoScreenOver": 0,
+   "macroOver": 0,
+   "fiscalOver": 0,
+   "entOver": 0,
+   "laborOver": 0,
+   "chainOver": 0,
+   "foreignOver": 0,
+   "dosOver": 0,
+   "dosScreenOver": 0,
+   "dosRosterOver": 0
+  }
+ },
+ "errs": []
+}

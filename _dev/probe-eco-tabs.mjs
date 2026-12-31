@@ -41,19 +41,27 @@ export default async function (page) {
     a.tabs.length === 4 && a.tabs.join(",") === "总览,企业,招商,跨省链" && a.cards >= 1 && a.radar === 1
     && a.hasTrend && !a.hasEnt && !a.hasZs && a.sw <= a.iw + 1, a);
 
-  /* B. 切到企业页签：企业名录/供应链/涉外/重点企业在，走势卡不再出现 */
+  /* B. 切到企业页签：默认企业名录在屏，供应链/涉外行为在各自子页签；走势卡不再出现（V21-4 企业页拆四子页签） */
   const b = await page.eval(`(function(){
     ecoSetTab("ent");
     var t=document.body.innerText||'';
-    return {tab:G.ecoUi.tab,hasEnt:t.indexOf('家 · 按营收')>=0,hasSupply:t.indexOf('供应链')>=0,
-      hasForeign:t.indexOf('企业涉外行为')>=0,hasTrend:t.indexOf('本省走势')>=0,cards:document.querySelectorAll('.eco-card').length,
-      on:Array.from(document.querySelectorAll('.eco-tab.on')).map(function(x){return x.textContent;})};
+    var subs=Array.from(document.querySelectorAll('.eco-subtab')).map(function(x){return x.textContent;});
+    var base={tab:G.ecoUi.tab,hasEnt:t.indexOf('家 · 按营收')>=0,hasTrend:t.indexOf('本省走势')>=0,cards:document.querySelectorAll('.eco-card').length,
+      on:Array.from(document.querySelectorAll('.eco-tab.on')).map(function(x){return x.textContent;}),subs:subs};
+    ecoSetSub("ent","chain");
+    var t2=document.body.innerText||'';
+    base.hasSupply=t2.indexOf('条链接 · 正常')>=0;
+    ecoSetSub("ent","foreign");
+    var t3=document.body.innerText||'';
+    base.hasForeign=t3.indexOf('企业涉外行为')>=0;
+    ecoSetSub("ent","list");
+    return base;
   })()`);
   await sleep(200);
   await page.shot("_dev/shots/eco-tab-ent.png").catch(() => { });
-  ok("TAB 企业页签：企业名录/供应链/涉外行为上屏，走势卡隐藏，页签高亮正确",
+  ok("TAB 企业页签：企业名录在默认子页签，供应链/涉外行为在各自子页签，走势卡隐藏，页签高亮正确",
     b.tab === "ent" && b.hasEnt && b.hasSupply && b.hasForeign && !b.hasTrend && b.cards === 0
-    && b.on.length === 1 && b.on[0] === "企业", b);
+    && b.on.length === 1 && b.on[0] === "企业" && b.subs.join(",") === "企业名录,用工与培训,供应链,涉外行为", b);
 
   /* C. 切到招商页签：招商全流程在，企业名录隐藏 */
   await page.eval(`(function(){ecoSetTab("zs");return true;})()`);

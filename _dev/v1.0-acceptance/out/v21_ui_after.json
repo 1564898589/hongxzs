@@ -1,0 +1,35 @@
+{
+ "eco_over": {
+  "cards": 4,
+  "tables": 0,
+  "results": 1,
+  "blocks": 5
+ },
+ "eco_ent": {
+  "cards": 0,
+  "tables": 2,
+  "results": 1,
+  "blocks": 3
+ },
+ "eco_tabs": 4,
+ "eco_subtabs": 3,
+ "meet": {
+  "hasSearch": true,
+  "tabs": 4,
+  "total": 4
+ },
+ "dossier": {
+  "dzHead": true,
+  "dzId": true,
+  "dzTabs": 3,
+  "dosxHero": false,
+  "panels": 3,
+  "visibleSecs": 4,
+  "totalSecs": 5
+ },
+ "nav": {
+  "nb": 32,
+  "visible": 21,
+  "more": 1
+ }
+}

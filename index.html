@@ -4423,6 +4423,13 @@ button.pace-chip.hx-pace-btn{font-family:inherit;border:1px solid rgba(232,200,1
 .main.has-nav > .navbar .nb.hot{background:var(--gold-soft);}
 .main.has-nav > .navbar .nb.hot .nbt{color:#7C5717; font-weight:600;}
 .main.has-nav > .navbar .nb.hot .nbt svg{opacity:1;}
+/* V21-4：低频入口收纳（世界与史料 / 案头与制度默认折起） */
+.main.has-nav > .navbar.nav-folded:not(.nav-unfold) .nav-grp.nav-low{display:none;}
+.main.has-nav > .navbar .nav-more{flex:none;width:100%;display:flex;align-items:center;gap:8px;padding:8px 9px;margin-top:4px;border:1px dashed var(--line);border-radius:9px;background:transparent;color:var(--ink-3);font-size:12px;cursor:pointer;text-align:left;transition:background .14s ease,color .14s ease;}
+.main.has-nav > .navbar .nav-more:hover{background:var(--paper-3);color:var(--ink);}
+body.nav-min .main.has-nav > .navbar .nav-more{justify-content:center;padding:8px 0;font-size:0;}
+body.nav-min .main.has-nav > .navbar .nav-more .nm-t{display:none;}
+body.nav-min .main.has-nav > .navbar .nav-more::before{content:"\2026";font-size:14px;letter-spacing:1px;}
 
 /* 收起态：只剩图标一列 */
 body.nav-min .main.has-nav{grid-template-columns:56px minmax(0,1fr);}
@@ -4860,6 +4867,13 @@ table.rank tr.me td:first-child{box-shadow:inset 3px 0 0 var(--brand);}
 .dosx-roster .net-row .mini-btn{margin-left:auto; flex:none; padding:5px 10px;
   font-size:11.5px; border-radius:7px;}
 .dosx-roster .net-face{width:38px; height:49px;}
+/* V21-4：干部档案与人物档案卡统一布局 —— 档案条(.dz-head) → 身份区(.dz-id) → 分页(.dz-tabs) → 面板(.dz-panel) */
+.dosx-roster-grid{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; align-items:start;}
+.dosx-screen .dz-id{padding:14px 16px; background:#FDFCF8; border:1px solid var(--line); border-radius:var(--r-lg); box-shadow:var(--shadow-sm);}
+.dosx-screen .dz-tabs{background:transparent;}
+.dosx-screen .dosx-mets{margin:12px 0 0;}
+.dosx-screen .dz-panel > .dosx-main{display:flex; flex-direction:column; gap:18px;}
+@media(max-width:900px){.dosx-roster-grid{grid-template-columns:1fr;}}
 @media(max-width:767px){.dosx-roster .bond-name.link,.dosx-rels .bond-name.link{display:inline-flex;align-items:center;min-height:32px;padding:4px 8px;margin:-4px -8px;}}
 
 /* 中央领导：届次读数在上，席位名单与定调桌子分左右两栏 */
@@ -45612,6 +45626,12 @@ function ecoEnsureCss(){
     ".eco-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 4px}",
     ".eco-tab{border:1px solid var(--line,#D8CFBB);background:#fff;color:var(--ink-3,#5F676E);border-radius:999px;padding:4px 12px;font-size:12.5px;cursor:pointer;transition:background-color .16s,color .16s,border-color .16s}",
     ".eco-tab.on{background:var(--ink,#27384B);border-color:var(--ink,#27384B);color:#fff;font-weight:600}",
+    ".eco-subtabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 2px}",
+    ".eco-subtab{border:1px solid var(--line,#D8CFBB);background:transparent;color:var(--ink-3,#5F676E);border-radius:8px;padding:3px 10px;font-size:12px;cursor:pointer}",
+    ".eco-subtab.on{background:var(--paper-3,#F1ECE0);color:var(--ink,#27384B);font-weight:600;border-color:var(--ink-3,#5F676E)}",
+    ".meet-att-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 6px}",
+    ".meet-att-q{flex:1 1 180px;min-width:0;max-width:280px;border:1px solid var(--line,#D8CFBB);border-radius:8px;padding:5px 9px;font-size:12.5px;background:#fff;color:var(--ink,#27384B)}",
+    ".meet-att-cnt{font-size:11.5px;color:var(--ink-3,#5F676E);white-space:nowrap}",
     "@media(max-width:640px){.eco-grid{grid-template-columns:1fr}.eco-radar{grid-template-columns:1fr}}"
   ].join("\n");
   (document.head||document.documentElement).appendChild(st);
@@ -45691,6 +45711,22 @@ function ecoSetTab(t){
   render();
   return false;
 }
+/* V21-4：经济页二级页签 —— 总览拆「概览 / 宏观账本 / 财政与地区」，企业拆「企业名录 / 供应链 / 涉外行为」，
+   一屏不再堆十来张表；同一套局部刷新，0 render。 */
+var ECO_SUB_DEF={over:["over","macro","fiscal"],ent:["list","labor","chain","foreign"]};
+function ecoSetSub(which,sub){
+  if(!G||!which)return false;
+  var allow=ECO_SUB_DEF[which];if(!allow||allow.indexOf(sub)<0)return false;
+  G.ecoUi=G.ecoUi||{};G.ecoUi.sub=G.ecoUi.sub||{};
+  var cur=G.ecoUi.sub[which]||allow[0];
+  if(cur===sub)return false;
+  G.ecoUi.sub[which]=sub;
+  if(G.screen==="economy"){
+    if(refreshEcoTabLocal())return true;
+  }
+  render();
+  return false;
+}
 function economyHtml(){
   if(!G||!G.juris||!G.juris.prov)return gameHtml();
   /* 名录上每家企业都要有人名：新设、招商落地的那些在这里补老板 */
@@ -45703,6 +45739,14 @@ function economyHtml(){
   ecoEnsureCss();
   G.ecoUi=G.ecoUi||{};
   var ecoTab=G.ecoUi.tab||"over";
+  var ecoSubState=(G.ecoUi.sub&&typeof G.ecoUi.sub==="object")?G.ecoUi.sub:{};
+  var subOver=(ECO_SUB_DEF.over.indexOf(ecoSubState.over)>=0)?ecoSubState.over:"over";
+  var subEnt=(ECO_SUB_DEF.ent.indexOf(ecoSubState.ent)>=0)?ecoSubState.ent:"list";
+  var ecoSubBar=function(which,items,cur){
+    return '<div class="eco-subtabs" data-sub-for="'+which+'">'+items.map(function(x){
+      return '<button type="button" class="eco-subtab'+(cur===x[0]?" on":"")+'" aria-pressed="'+(cur===x[0]?"true":"false")+'" onclick="ecoSetSub(\''+which+'\',\''+x[0]+'\')">'+x[1]+'</button>';
+    }).join("")+'</div>';
+  };
   var ecoTabBar=function(){
     var ts=[["over","总览"],["ent","企业"],["zs","招商"],["xchain","跨省链"]];
     return '<div class="eco-tabs">'+ts.map(function(x){return '<button class="eco-tab'+(ecoTab===x[0]?" on":"")+'" data-et="'+x[0]+'" aria-pressed="'+(ecoTab===x[0]?"true":"false")+'" onclick="ecoSetTab(\''+x[0]+'\')">'+x[1]+'</button>';}).join("")+'</div>';
@@ -45743,10 +45787,12 @@ function economyHtml(){
       +(rg>0?'（每年给全省 GDP 添 <b>'+resGrowthPct(rk)+'</b> 自然增速）':'')+'。</div>';
     body+=devGuideHtml("企业报告 · 相关入口",[["scr:economy","企业名录","ecoSetTab('ent')","econ"],["scr:bank","个人财务","openScreen('bank')","econ"],["scr:stock","证券账户","openScreen('stock')","econ"],["scr:map","全国地图","openScreen('map')","econ"],["scr:news","新闻中心","openScreen('news')","econ"]]);
     body+=ecoTabBar();
+    if(ecoTab==="over")body+=ecoSubBar("over",[["over","概览"],["macro","宏观账本"],["fiscal","财政与地区"]],subOver);
+    if(ecoTab==="ent")body+=ecoSubBar("ent",[["list","企业名录"],["labor","用工与培训"],["chain","供应链"],["foreign","涉外行为"]],subEnt);
     if(ecoTab==="xchain"&&window.HX&&HX.xChain){ try{ body+=HX.xChain.panelHtml(G,meProv); }catch(eXCUI){ body+='<div class="stat-help">跨省链面板暂不可用</div>'; } }
-    if(ecoTab==="ent"&&window.HX&&HX.labFactor){ try{ body+=HX.labFactor.panelHtml(G,meProv); }catch(eLFUI){ } }
+    if(ecoTab==="ent"&&subEnt==="labor"&&window.HX&&HX.labFactor){ try{ body+=HX.labFactor.panelHtml(G,meProv); }catch(eLFUI){ } }
     /* 本省走势：GDP、财政收入、债务率、常住人口 —— 取自 P.history 每年快照 */
-    if(ecoTab==="over"){
+    if(ecoTab==="over"&&subOver==="over"){
     var eHist=(prow.yHist||[]).slice(-12);
     var ePts=function(k){return eHist.map(function(x){return {t:(x.absY||absYearOf(x.y))+"年",v:fin(x[k],0)};});};
     var eLast=eHist.length?eHist[eHist.length-1]:null;
@@ -45782,7 +45828,7 @@ function economyHtml(){
       }
     }catch(eRd){}
     }
-    if(ecoTab==="over"&&mMV){
+    if(ecoTab==="over"&&subOver==="macro"&&mMV){
       body+='<div class="sec-t" style="margin-top:14px">宏观账本 <span class="pill">CPI · 就业 · 进出口 · 投资消费</span></div>'
         +'<div class="result"><div class="scene-text" style="font-size:12.5px">'
         +'CPI <b>'+(mMV.cpi||100).toFixed(1)+'</b>（同比 <b>'+(mMV.inflation||0).toFixed(2)+'%</b>），'
@@ -45834,7 +45880,7 @@ function economyHtml(){
     }
     body+='</div>';
     /* 企业明细表 */
-    if(ecoTab==="ent"){
+    if(ecoTab==="ent"&&subEnt==="list"){
     var ents=(prow.enterprises||[]).slice().sort(function(a,b){
       return (b.status==="active"?1:0)-(a.status==="active"?1:0)||b.revenue-a.revenue;
     });
@@ -45921,7 +45967,7 @@ function economyHtml(){
         body+='</tbody></table></div>';
       }else body+='<div class="stat-help">台账还是空的，一条线索都没有。点「新增招商线索」起个头，或者直接找人坐下来谈——谈成的那一天，才轮到签。</div>';
       }
-      if(ecoTab==="ent"){
+      if(ecoTab==="ent"&&subEnt==="chain"){
       var sv=HX.macro.supplyView(G,meProv);
       body+='<div class="sec-t" style="margin-top:18px">供应链 <span class="pill">'+sv.total+' 条链接 · 正常 '+sv.active+' · 断供预警 '+sv.disrupted+'</span></div>';
       if(sv.links.length){
@@ -45937,6 +45983,8 @@ function economyHtml(){
           +'<div class="stat-help" style="margin-top:8px">同省企业按行业上下游（能源/农业/制造/科技→制造/服务/科技）确定性建链；'
           +'上游破产、被并购、困难限产或资金链紧张时，下游当年记入断供，下一年营收增速受罚、风险抬升。</div>';
       }else body+='<div class="stat-help">上下游还没接上——厂子多了，供货的关系才牵得起来，每年开春会自动结几条。</div>';
+      }
+      if(ecoTab==="ent"&&subEnt==="foreign"){
       var cvw=HX.macro.corpView(G,meProv);
       body+='<div class="sec-t" style="margin-top:18px">企业涉外行为 <span class="pill">外资进入 '+(cvw.counts.fdi||0)+' · 合资 '+(cvw.counts.jv||0)+' · 并购 '+(cvw.counts.mna||0)+' · 撤资 '+(cvw.counts.divest||0)+'</span></div>'
         +'<div class="stat-help">在企业详情页可对单家企业「引进外资 / 推动合资 / 实施并购 / 有序撤资」，每年还会按口岸、开放度与经营状况自动发生。'
@@ -45951,7 +45999,7 @@ function economyHtml(){
   }
   /* 本级财政：你任职这一级的收支与债务，与预算页同一本账 */
   var srow=selfJurisRow(),sl=selfJurisLedger();
-  if(ecoTab==="over"&&srow&&sl){
+  if(ecoTab==="over"&&subOver==="fiscal"&&srow&&sl){
     body+='<div class="sec-t" style="margin-top:16px">本级财政账 <span class="pill">'+esc(srow.name)+'</span></div>'
       +'<div class="result"><div class="scene-text" style="font-size:13px">'
       +'收入 <b>'+fmtWan(sl.revenue||0)+'</b>，支出 <b>'+fmtWan(sl.expenditure||0)+'</b>，'
@@ -45965,7 +46013,7 @@ function economyHtml(){
   }
   /* 市级财政：本省每个地市一本账，重点企业归属到市 */
   var cityRows=(G.juris.city&&G.juris.city.list||[]).filter(function(x){return !x.isNation;});
-  if(ecoTab==="over"&&cityRows.length){
+  if(ecoTab==="over"&&subOver==="fiscal"&&cityRows.length){
     body+='<div class="sec-t" style="margin-top:18px">市级财政 <span class="pill">'+cityRows.length+' 个地市 · 本级账</span></div>'
       +'<div style="overflow-x:auto"><table class="rank-tbl" style="width:100%;font-size:12.5px">'
       +'<thead><tr><th style="text-align:left">地市</th><th>GDP(亿)</th><th>收入</th><th>支出</th><th>结余</th><th>债务</th><th>在营企业</th></tr></thead><tbody>';
@@ -45985,7 +46033,7 @@ function economyHtml(){
   }
   /* 本市重点企业 */
   var cv=(HX.economy&&WORLD.city)?HX.economy.cityView(G.juris,meProv,WORLD.city):null;
-  if(ecoTab==="ent"&&cv&&cv.enterprises.length){
+  if(ecoTab==="ent"&&subEnt==="list"&&cv&&cv.enterprises.length){
     body+='<div class="sec-t" style="margin-top:18px">'+esc(WORLD.city)+'重点企业 <span class="pill">'+cv.alive+' 家在营 · 就业 '+cv.employees+' 人</span></div>'
       +'<div style="overflow-x:auto"><table class="rank-tbl" style="width:100%;font-size:12.5px">'
       +'<thead><tr><th style="text-align:left">企业</th><th>行业</th><th>阶段</th><th>员工</th><th>营收(万)</th><th>纳税(万)</th></tr></thead><tbody>';
@@ -45997,7 +46045,7 @@ function economyHtml(){
     body+='</tbody></table></div>';
   }
   /* 全国各省企业分布 */
-  if(ecoTab==="over"){
+  if(ecoTab==="over"&&subOver==="fiscal"){
   body+='<div class="sec-t" style="margin-top:18px">各省企业分布</div>'
     +'<div style="overflow-x:auto"><table class="rank-tbl" style="width:100%;font-size:12.5px">'
     +'<thead><tr><th style="text-align:left">省份</th><th>在营</th><th>本年新设/破产</th><th>就业</th><th>企业税(万)</th><th>经济活力</th></tr></thead><tbody>';
@@ -62978,8 +63026,24 @@ function nbBtn(o){
     +'<div class="nbt">'+iconFor(o.icon)+'<span class="nbl">'+o.label+'</span></div>'
     +'<div class="nbd">'+o.desc+'</div>'+(o.badge||"")+'</button>';
 }
-function navGrp(title,btns){
-  return '<div class="nav-grp"><div class="nav-gh">'+title+'</div>'+btns.join("")+'</div>';
+function navGrp(title,btns,cls){
+  return '<div class="nav-grp'+(cls?" "+cls:"")+'"><div class="nav-gh">'+title+'</div>'+btns.join("")+'</div>';
+}
+/* V21-4：低频入口收纳 —— 「世界与史料」「案头与制度」默认折起，点「更多」展开；
+   按钮仍在导航 DOM 里（可访问、可被全部功能抽屉列出），只改露出，不删入口。 */
+function navFoldOn(){
+  try{return localStorage.getItem("hx-nav-fold")!=="0";}catch(e){return true;}
+}
+function navFoldToggle(){
+  try{
+    var nb=document.getElementById("navbar");if(!nb)return;
+    var unfold=!nb.classList.contains("nav-unfold");
+    nb.classList.toggle("nav-unfold",unfold);
+    try{localStorage.setItem("hx-nav-fold",unfold?"0":"1");}catch(e0){}
+    var b=nb.querySelector(".nav-more");
+    if(b){b.setAttribute("aria-expanded",unfold?"true":"false");var t=b.querySelector(".nm-t");if(t)t.textContent=unfold?"收起低频入口":"更多 · 史料与案头";}
+    if(typeof navTipHide==="function")navTipHide();
+  }catch(e){}
 }
 function navbarHtml(){
   var meetBadge=meetingDue()?'<span class="badge">会</span>':"";
@@ -63068,12 +63132,16 @@ function navbarHtml(){
         desc:esc(p.tag)+" · 均值 "+avg+(bad?(" · "+bad+" 项低于警戒线"):"")}));
     }
   }
-  return '<div class="navbar" id="navbar">'+toggle
+  var navFold=navFoldOn();
+  var navMore='<button type="button" class="nav-more" onclick="navFoldToggle()" aria-expanded="'+(navFold?"false":"true")+'" title="低频入口分类收纳 · 点开看全部">'
+    +'<span class="nm-t">'+(navFold?("更多 · 史料与案头（"+(world.length+desk.length)+"）"):"收起低频入口")+'</span></button>';
+  return '<div class="navbar'+(navFold?" nav-folded":"")+'" id="navbar">'+toggle
     +navGrp("会务与日常",seat)
     +navGrp("治理与调度",gov)
     +navGrp("人与格局",folk)
-    +navGrp("世界与史料",world)
-    +navGrp("案头与制度",desk)
+    +navMore
+    +navGrp("世界与史料",world,"nav-low")
+    +navGrp("案头与制度",desk,"nav-low")
     +'</div>';
 }
 function skipToMain(){var m=document.getElementById("main");if(!m)return;if(!m.hasAttribute("tabindex"))m.setAttribute("tabindex","-1");try{m.focus({preventScroll:true});}catch(e){try{m.focus();}catch(e0){}}try{m.scrollIntoView({block:"start"});}catch(e2){}}
@@ -66092,6 +66160,8 @@ function meetAttLocal(f){
     var lb=tabsEl.querySelectorAll("button"),fb=fTabs.querySelectorAll("button");
     if(lb.length!==fb.length)return false;
     for(var i=0;i<lb.length;i++){lb[i].className=fb[i].className;lb[i].setAttribute("aria-pressed",fb[i].getAttribute("aria-pressed")||"false");}
+    var lCnt=sc.querySelector(".meet-att-cnt"),fCnt=tmp.querySelector(".meet-att-cnt");
+    if(lCnt&&fCnt)lCnt.textContent=fCnt.textContent;
     var sy=(window.scrollY||window.pageYOffset||0),scy=sc.scrollTop||0;
     listEl.innerHTML=fList.innerHTML;
     armClickables(listEl);armLandmarks(listEl);
@@ -66105,6 +66175,15 @@ function meetAttFilter(f){
   G.meetState.attFilter=f;
   if(prev===f&&G.screen==="meeting"&&document.querySelector(".meet-att-tabs .eco-tab.on"))return;
   if(meetAttLocal(f))return;
+  render();
+}
+/* V21-4：会议与会人员按姓名/职务/派系/关注口关键词筛人；与四档态度筛选叠加，局部刷新不整屏重绘 */
+function meetAttQuery(v){
+  if(!G||!G.meetState)return;
+  var q=String(v==null?"":v).slice(0,24);
+  if((G.meetState.attQuery||"")===q&&G.screen==="meeting")return;
+  G.meetState.attQuery=q;
+  if(meetAttLocal())return;
   render();
 }
 function meetingHtml(){
@@ -66134,7 +66213,7 @@ function meetingHtml(){
       if(!here[id]){var _ah='<div class="att gone"><div class="att-top"><div class="att-por" style="--sc:#B4AC9B">'+(typeof npcPortraitHtml==="function"?npcPortraitHtml(n,{raw:true,w:42}):"")+'</div><div class="att-top-txt"><div class="att-name">'+esc(n.name)+'</div>'
         +'<div class="att-role">'+esc(n.title)+'</div><span class="att-stance-mini">未到会</span></div></div>'
         +'<div class="att-st"><span class="dot2" style="background:#CFC5AC"></span>'
-        +'<span class="net-chip">未到会</span></div></div>';_an.mid++;_ac.push({g:"mid",h:_ah});return _ah;}
+        +'<span class="net-chip">未到会</span></div></div>';_an.mid++;_ac.push({g:"mid",h:_ah,q:(n.name+" "+n.title+" 未到会").toLowerCase()});return _ah;}
       ensureMeetProfile(n);
       var f=factionOf(n),b=bottomOf(n);
       var rel=getRel(id);
@@ -66174,11 +66253,13 @@ function meetingHtml(){
         +'<span class="net-chip '+(tagCls==="good"?"good":tagCls==="bad"?"bad":"")+'">'+esc(tag)+'</span></div>'
         +(canLobby?'<button class="ibtn" style="margin-top:6px;width:100%" onclick="lobbyAttendee(\''+id+'\')">'+esc(btnTxt)+'</button>'
           :'<div class="att-why" style="color:'+(untouch?"var(--seal)":"var(--ink-3)")+'">'+esc(btnTxt)+'</div>')
-        +'</div>';_ac.push({g:_g,h:_ch});return _ch;
+        +'</div>';_ac.push({g:_g,h:_ch,q:(n.name+" "+n.title+" "+f.n+" "+((n.focus||f.focus).map(statName).join(" "))).toLowerCase()});return _ch;
     }).join("");
     var _flt=ms.attFilter||"all";
-    var atts=_ac.filter(function(x){return _flt==="all"||x.g===_flt;}).map(function(x){return x.h;}).join("");
-    if(!atts)atts='<div class="stat-help">这一档眼下没有人。</div>';
+    var _q=String(ms.attQuery||"").replace(/^\s+|\s+$/g,"").toLowerCase();
+    var _shown=_ac.filter(function(x){return (_flt==="all"||x.g===_flt)&&(!_q||String(x.q||"").indexOf(_q)>=0);});
+    var atts=_shown.map(function(x){return x.h;}).join("");
+    if(!atts)atts='<div class="stat-help">'+(_q?("没有符合「"+esc(String(ms.attQuery||""))+"」的人，换个字或点「全部」看看。"):"这一档眼下没有人。")+'</div>';
     var delegHtml=meetDelegHtml(ms,here,ag);
     var cost=lobbyCostNow();
     var lobbyMsg='<div class="stat-help" style="margin-bottom:10px">'
@@ -66219,6 +66300,8 @@ function meetingHtml(){
       +meetActsHtml()
       +delegHtml
       +'<div class="sec-t">与会人员 <span class="pill">会前沟通可改变立场 · 别人也在谈</span></div>'
+      +'<div class="meet-att-bar"><input class="meet-att-q" id="meetAttQ" type="search" placeholder="按姓名、职务、派系筛人…" value="'+esc(String(ms.attQuery||""))+'" oninput="meetAttQuery(this.value)" aria-label="筛选与会人员">'
+      +'<span class="meet-att-cnt">显示 '+_shown.length+' / 共 '+_ac.length+' 人</span></div>'
       +'<div class="eco-tabs meet-att-tabs" style="margin:0 0 10px">'
       +['all','good','mid','bad'].map(function(k){
         var lab={all:"全部",good:"靠拢",mid:"不明",bad:"反对"}[k];
@@ -74672,20 +74755,22 @@ function dossierScreenHtml(){
   var appraisal=computeAppraisal();
   var rankTxt=me?("第"+me.rank+" / "+G.juris[boardKey()].list.length):"—";
   function met(k,v){return '<div class="dosx-m"><span>'+k+'</span><b>'+v+'</b></div>';}
-  var hero='<div class="dos-head dosx-hero">'
-    +'<div class="dosx-por">'+officialPortraitHtml(G.rank,{age:G.age,label:false})
+  /* V21-4：与人物档案卡（.dz）同一套版式：档案条 → 身份区 → 分页 → 面板；不再另起一套封面。 */
+  var hero='<div class="dz-head"><span class="dz-code">档案 № HX-PC-'+String(G.seed||0).slice(-5).padStart(5,"0")+' · 更新于 '+esc(absYear()+'年'+G.month+'月')+'</span><span class="dz-stamp">在册</span></div>'
+    +'<div class="dz-id">'
+    +'<div class="dz-por">'+officialPortraitHtml(G.rank,{age:G.age,label:false})
       +'<div class="por-tag">'+esc(insigniaOf(role.grade))+' · '+esc(porTrackShort(curTrackKey()))+'制服</div></div>'
-    +'<div class="dosx-id">'
-      +'<div class="dosx-k">在册 '+absYear()+' 年</div>'
-      +'<div class="dosx-name">'+esc(G.pcName||"—")+'</div>'
-      +'<div class="dosx-post">'+esc(titleOf(G.rank))+'<span>'+esc(placeOf(G.rank))+'</span></div>'
+    +'<div class="dz-idmain">'
+      +'<div class="dz-name">'+esc(G.pcName||"—")+'</div>'
+      +'<div class="dz-office">'+esc(titleOf(G.rank))+' <span style="font-size:12px;color:var(--ink-3)">'+esc(placeOf(G.rank))+'</span></div>'
       +'<div class="dosx-tags"><span class="dosx-tag">'+esc(trackName(curTrackKey()))+(curDeptKey()?(" · "+esc(deptName(curDeptKey()))):"")+'</span>'
         +'<span class="dosx-tag sub">出生 '+esc(homeProv)+(hr?' · '+esc(hr.tag):"")+'</span></div>'
+      +'<div class="dz-meta">在册 '+absYear()+' 年 · 考核预估 '+esc(appraisal+"（"+ratingOf(appraisal)+"）")+'</div>'
+    +'</div>'
     +'</div>'
     +'<div class="dosx-mets">'+met("考核预估",esc(appraisal+"（"+ratingOf(appraisal)+"）"))
       +met("辖区排名",rankTxt)+met("年龄",G.age+" 岁")
-      +met("任现职",(G.tenure+1)+" 年")+met("在册年份",absYear()+" 年")+'</div>'
-    +'</div>';
+      +met("任现职",(G.tenure+1)+" 年")+met("在册年份",absYear()+" 年")+'</div>';
   var main=''
     +'<section class="dosx-sec"><div class="sec-t">任职履历 <span class="pill">'+G.history.length+' 站</span></div>'
       +mapFileBar("",archiveNo("中央组织部","干",G.history.length))+hist+'</section>'
@@ -74693,19 +74778,50 @@ function dossierScreenHtml(){
     +'<section class="dosx-sec"><div class="sec-t">未结隐患 <span class="pill">'+G.facts.length+' 笔</span></div><div class="clues">'+facts+'</div></section>'
     +'<section class="dosx-sec"><div class="sec-t">已结事项 <span class="pill">'+G.fired.length+' 件</span></div><div class="log">'+fired+'</div></section>'
     +(typeof h4DossierBlock==="function"?h4DossierBlock():"")
-    +(typeof rhpDossierBlock==="function"?rhpDossierBlock():"")
-    +'<section class="dosx-sec"><div class="sec-t">身边人关系 <span class="pill">'+relN+' 人</span></div>'
+    +(typeof rhpDossierBlock==="function"?rhpDossierBlock():"");
+  var relSec='<section class="dosx-sec"><div class="sec-t">身边人关系 <span class="pill">'+relN+' 人</span></div>'
       +'<div class="dosx-rels">'+rels+'</div></section>';
-  var side='<aside class="dosx-side">'
-    +'<div class="dosx-card">'+homeBlock+'</div>'
+  var side='<div class="dosx-roster-grid">'
     +'<div class="dosx-card"><div class="sec-t">同层级干部名录 <span class="pill">'+esc(tierNameOf(tier))+' · '+world.length+' 人可见</span></div>'
       +'<div class="dosx-roster">'+(worldRows||'<div class="empty">这一层还没有你能搭得上话的干部。</div>')+'</div></div>'
-    +'</aside>';
+    +'<div class="dosx-card">'+homeBlock+'</div>'
+    +'</div>';
+  var dosDefs=[["over","概览",G.history.length+" 站"],["rel","身边人",relN+" 人"],["roster","名录与出身",world.length+" 人"]];
+  var dosCur="over";
+  try{if(window._dosTab&&dosDefs.some(function(t){return t[0]===window._dosTab;}))dosCur=window._dosTab;}catch(e0){}
+  var dosTabs='<div class="dz-tabs" role="tablist">'+dosDefs.map(function(t){
+    return '<button type="button" class="dz-tab'+(t[0]===dosCur?" on":"")+'" role="tab" aria-selected="'+(t[0]===dosCur?"true":"false")+'" data-dz-tab="'+t[0]+'" onclick="dosTab(\''+t[0]+'\')">'+t[1]+'<em>'+t[2]+'</em></button>';
+  }).join("")+'</div>';
+  var dosPanel=function(name,inner){return '<div class="dz-panel'+(name===dosCur?" on":"")+'" data-dz-panel="'+name+'">'+inner+'</div>';};
   var _dg=devGuideHtml("干部管理 · 相关入口",[["scr:admin","政务运行","openScreen('admin')","cadre"],["scr:factions","派系格局","openScreen('factions')","cadre"],["scr:visit","拜访","openScreen('visit')","cadre"],["scr:leadership","中央领导","openScreen('leadership')","cadre"],["scr:news","新闻中心","openScreen('news')","cadre"]]);
-  var body=hero+_dg+'<div class="dosx-cols"><div class="dosx-main">'+main+'</div>'+side+'</div>';
-  return '<div class="screen"><div class="screen-in">'
+  var body=hero+_dg+dosTabs
+    +dosPanel("over",'<div class="dosx-main">'+main+'</div>')
+    +dosPanel("rel",'<div class="dosx-main">'+relSec+'</div>')
+    +dosPanel("roster",side);
+  return '<div class="screen dosx-screen"><div class="screen-in">'
     +screenTop("干部档案",absYear()+'年'+G.month+'月 · '+esc(titleOf(G.rank)),'<button class="icon-btn" onclick="closeScreen()">返回</button>')
     +'<div class="screen-body">'+((window.HX&&HX.assets)?HX.assets.archiveBanner():"")+body+'</div></div></div>';
+}
+/* 干部档案分页切换：只切面板显示，不整屏重绘 */
+function dosTab(name){
+  try{
+    if(!name)return false;
+    window._dosTab=name;
+    var sc=document.querySelector(".screen.dosx-screen")||document.querySelector(".screen");
+    if(!sc)return false;
+    var tabs=sc.querySelectorAll(".dz-tabs .dz-tab"),panels=sc.querySelectorAll(".dz-panel");
+    if(!tabs.length||!panels.length)return false;
+    for(var i=0;i<tabs.length;i++){
+      var on=tabs[i].getAttribute("data-dz-tab")===name;
+      tabs[i].classList.toggle("on",on);
+      tabs[i].setAttribute("aria-selected",on?"true":"false");
+    }
+    for(var j=0;j<panels.length;j++){
+      panels[j].classList.toggle("on",panels[j].getAttribute("data-dz-panel")===name);
+    }
+    try{sc.scrollTop=0;}catch(e1){}
+    return true;
+  }catch(e){return false;}
 }
 
 /* ============================================================
