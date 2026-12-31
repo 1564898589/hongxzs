@@ -63191,12 +63191,44 @@ function decTodoHtml(){
   h+='</div></div>';
   return h;
 }
+/* V21 智能托管：普通例会（专题会/观摩会等非表决性会议）自动按稳妥口径办结并留痕；
+   换届、人事表决、常委会/政府常务会/全体会/预算类会议与任何含 elect 议程的会仍停给玩家。 */
+function paceAutoMeeting(){
+  if(!G||G.ended||typeof paceKey!=="function"||paceKey()!=="full")return false;
+  if(typeof meetingDue!=="function"||!meetingDue())return false;
+  var list=null;try{list=meetingAvailable();}catch(e){return false;}
+  if(!list||!list.length)return false;
+  var routine=["special","demo","report"];
+  var key=null;
+  for(var i=0;i<list.length;i++){ if(routine.indexOf(list[i])>=0){ key=list[i]; break; } }
+  if(!key)return false;
+  try{ openMeeting(key); }catch(e){ return false; }
+  if(!G||G.screen!=="meeting"||!G.meetState)return false;
+  var ms=G.meetState;
+  for(var a=0;a<(ms.agendas||[]).length;a++){
+    var ag=ms.agendas[a];
+    if(ag&&(ag.kind==="elect"||ag.kind==="vote"||ag.kind==="person"||ag.kind==="budget"||ag.elect)){
+      G.paceNote="智能托管：这场会含关键议程，仍由你主持";return true;
+    }
+  }
+  var guard=0;
+  while(G&&G.screen==="meeting"&&G.meetState&&guard++<80){
+    try{ simMeetDrive(); }catch(e){ break; }
+  }
+  try{ if(G.screen==="meeting"){ G.meetState=null; G.screen=null; } }catch(e){}
+  try{ if(typeof pushLog==="function")pushLog("智能托管：已按稳妥口径代办一场"+((typeof meetingTitle==="function"&&MEETINGS[key])?meetingTitle(key):"普通会议"),""); }catch(e){}
+  try{ G.paceNote="智能托管：已代办一场普通会议，关键会议仍会停下"; }catch(e){}
+  return true;
+}
 function decDecStopReason(){
   if(!G||G.ended)return "";
   if(G.screen)return "先办完当前界面";
   if(G.queue&&G.queue.length)return "有事件/待决要你定夺";
   if(G.pendingBudget)return "预算待编，先定预算";
-  if(typeof meetingDue==="function"&&meetingDue())return "本月会议到点了";
+  if(typeof meetingDue==="function"&&meetingDue()){
+    if(typeof paceAutoMeeting==="function"&&paceAutoMeeting()){ /* 已代办普通例会，继续往下 */ }
+    else return "本月会议到点了";
+  }
   if(decProjPendingGates().length)return "工程有关口待决";
   if(G.flow||G.meetState||G.pickState)return "有进行中的流程";
   if(!G.sched||G.sched.cur>=monthCellsN())return "已到月底";

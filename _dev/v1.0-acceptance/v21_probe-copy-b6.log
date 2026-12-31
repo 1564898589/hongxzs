@@ -1,0 +1,9 @@
+PASS 文案-2 在押 intl.canAct 提示为 这纸文件落不到你手里
+PASS 文案-2 在押 policy.canOp 提示为 这纸文件落不到你手里
+PASS 文案-1 在押 perform 提示为 这纸文件落不到你手里 且不扣精力
+PASS 文案-1 职级门禁 perform 显示真实 blockedReason（非 精神…）
+PASS 文案-1 纯精力不足仍提示 歇一格
+PASS 文案-3 落选提示改为 这一年的收尾按落选办 且无 考评不受影响
+PASS 基金专名/代码已去现实化（990301/990302/990303）
+PASS 基金 id 不变，旧口径仍可申购 f300
+SUMMARY 8/8
