@@ -1,0 +1,522 @@
+{
+ "at": "2026-12-31T14:16:38.324Z",
+ "base": "http://127.0.0.1:8871/index.html",
+ "pass": 6,
+ "total": 6,
+ "rows": [
+  {
+   "dk": "drc",
+   "yearsDone": 3,
+   "ended": null,
+   "rankEnd": 5,
+   "actsShown": 22,
+   "dp0": [
+    "dp_drc_plan",
+    "dp_drc_approve",
+    "dp_drc_coord"
+   ],
+   "dpNames": [
+    "编制五年规划盘子",
+    "审批重大项目投资",
+    "区域协调调度"
+   ],
+   "card0": true,
+   "task0": "排出年度重大项目盘子",
+   "need0": 3,
+   "doneN": 3,
+   "missN": 0,
+   "log": [
+    {
+     "y": 1,
+     "dk": "drc",
+     "idx": 0,
+     "p": 3,
+     "done": true,
+     "reward": "政绩 +4 · 上级信任 +2.5"
+    },
+    {
+     "y": 2,
+     "dk": "drc",
+     "idx": 0,
+     "p": 3,
+     "done": true,
+     "reward": "政绩 +4 · 上级信任 +2.5"
+    },
+    {
+     "y": 3,
+     "dk": "drc",
+     "idx": 1,
+     "p": 2,
+     "done": true,
+     "reward": "经济 +3 · 同僚关系 +2.5"
+    },
+    {
+     "y": 4,
+     "dk": "drc",
+     "idx": 0,
+     "p": 0,
+     "done": false,
+     "abandoned": true
+    }
+   ],
+   "statsDelta": {
+    "health": -33.8,
+    "integrity": 7.6,
+    "competence": 20.9,
+    "achievement": 51.5,
+    "trust": 4.6,
+    "popularity": 30.3,
+    "peers": -15.9,
+    "family": 30.6
+   },
+   "myActs": [
+    "dp_drc_plan",
+    "dp_drc_approve",
+    "dp_drc_coord"
+   ],
+   "afterDept": "mof",
+   "dpAfter": [
+    "dp_mof_budget",
+    "dp_mof_debt",
+    "dp_mof_tax"
+   ],
+   "taskAfter": "守住地方债务警戒线",
+   "cardAfter": true,
+   "dpNon": 0,
+   "cardNon": "",
+   "logs": [
+    {
+     "y": 2,
+     "p": 0,
+     "done": false,
+     "idx": 0,
+     "tasksDone": 1
+    },
+    {
+     "y": 3,
+     "p": 0,
+     "done": false,
+     "idx": 1,
+     "tasksDone": 2
+    },
+    {
+     "y": 4,
+     "p": 0,
+     "done": false,
+     "idx": 0,
+     "tasksDone": 3
+    }
+   ]
+  },
+  {
+   "dk": "mof",
+   "yearsDone": 3,
+   "ended": null,
+   "rankEnd": 5,
+   "actsShown": 22,
+   "dp0": [
+    "dp_mof_budget",
+    "dp_mof_debt",
+    "dp_mof_tax"
+   ],
+   "dpNames": [
+    "审编中央预算盘子",
+    "管控地方债务风险",
+    "组织税收征管调度"
+   ],
+   "card0": true,
+   "task0": "编好年度中央预算",
+   "need0": 2,
+   "doneN": 3,
+   "missN": 0,
+   "log": [
+    {
+     "y": 1,
+     "dk": "mof",
+     "idx": 0,
+     "p": 2,
+     "done": true,
+     "reward": "财政 +3.5 · 上级信任 +2.5"
+    },
+    {
+     "y": 2,
+     "dk": "mof",
+     "idx": 1,
+     "p": 2,
+     "done": true,
+     "reward": "财政 +2.5 · 政绩 +2.5"
+    },
+    {
+     "y": 3,
+     "dk": "mof",
+     "idx": 0,
+     "p": 2,
+     "done": true,
+     "reward": "财政 +3.5 · 上级信任 +2.5"
+    },
+    {
+     "y": 4,
+     "dk": "mof",
+     "idx": 1,
+     "p": 0,
+     "done": false,
+     "abandoned": true
+    }
+   ],
+   "statsDelta": {
+    "health": -68,
+    "integrity": 2.3,
+    "competence": 28.9,
+    "achievement": 33.7,
+    "trust": -2.5,
+    "popularity": 6.2,
+    "peers": -2.9,
+    "family": -3.1
+   },
+   "myActs": [
+    "dp_mof_budget",
+    "dp_mof_debt",
+    "dp_mof_tax"
+   ],
+   "afterDept": "drc",
+   "dpAfter": [
+    "dp_drc_plan",
+    "dp_drc_approve",
+    "dp_drc_coord"
+   ],
+   "taskAfter": "排出年度重大项目盘子",
+   "cardAfter": true,
+   "dpNon": 0,
+   "cardNon": "",
+   "logs": [
+    {
+     "y": 2,
+     "p": 0,
+     "done": false,
+     "idx": 1,
+     "tasksDone": 1
+    },
+    {
+     "y": 3,
+     "p": 0,
+     "done": false,
+     "idx": 0,
+     "tasksDone": 2
+    },
+    {
+     "y": 4,
+     "p": 0,
+     "done": false,
+     "idx": 1,
+     "tasksDone": 3
+    }
+   ]
+  },
+  {
+   "dk": "mohrss",
+   "yearsDone": 3,
+   "ended": null,
+   "rankEnd": 5,
+   "actsShown": 22,
+   "dp0": [
+    "dp_org_exam",
+    "dp_org_quota",
+    "dp_org_team"
+   ],
+   "dpNames": [
+    "带队考察地方班子",
+    "核定机构编制职数",
+    "抓干部队伍作风建设"
+   ],
+   "card0": true,
+   "task0": "完成年度干部考察任务",
+   "need0": 2,
+   "doneN": 3,
+   "missN": 0,
+   "log": [
+    {
+     "y": 1,
+     "dk": "mohrss",
+     "idx": 0,
+     "p": 2,
+     "done": true,
+     "reward": "同僚关系 +3 · 上级信任 +2.5"
+    },
+    {
+     "y": 2,
+     "dk": "mohrss",
+     "idx": 1,
+     "p": 2,
+     "done": true,
+     "reward": "廉洁 +2.5 · 上级信任 +2.5"
+    },
+    {
+     "y": 3,
+     "dk": "mohrss",
+     "idx": 0,
+     "p": 2,
+     "done": true,
+     "reward": "同僚关系 +3 · 上级信任 +2.5"
+    },
+    {
+     "y": 4,
+     "dk": "mohrss",
+     "idx": 1,
+     "p": 0,
+     "done": false,
+     "abandoned": true
+    }
+   ],
+   "statsDelta": {
+    "health": -46.2,
+    "integrity": 8.9,
+    "competence": 28.1,
+    "achievement": 58.2,
+    "trust": 1.9,
+    "popularity": 29.5,
+    "peers": 7,
+    "family": 23.2
+   },
+   "myActs": [
+    "dp_org_exam",
+    "dp_org_quota",
+    "dp_org_team"
+   ],
+   "afterDept": "mof",
+   "dpAfter": [
+    "dp_mof_budget",
+    "dp_mof_debt",
+    "dp_mof_tax"
+   ],
+   "taskAfter": "守住地方债务警戒线",
+   "cardAfter": true,
+   "dpNon": 0,
+   "cardNon": "",
+   "logs": [
+    {
+     "y": 2,
+     "p": 0,
+     "done": false,
+     "idx": 1,
+     "tasksDone": 1
+    },
+    {
+     "y": 3,
+     "p": 0,
+     "done": false,
+     "idx": 0,
+     "tasksDone": 2
+    },
+    {
+     "y": 4,
+     "p": 0,
+     "done": false,
+     "idx": 1,
+     "tasksDone": 3
+    }
+   ]
+  },
+  {
+   "dk": "mofcom",
+   "yearsDone": 3,
+   "ended": null,
+   "rankEnd": 5,
+   "actsShown": 22,
+   "dp0": [
+    "dp_biz_trade",
+    "dp_biz_invest",
+    "dp_biz_fx"
+   ],
+   "dpNames": [
+    "推动对外经贸谈判",
+    "组织境外招商推介",
+    "会商涉外事务与风险"
+   ],
+   "card0": true,
+   "task0": "完成年度对外经贸谈判",
+   "need0": 2,
+   "doneN": 3,
+   "missN": 0,
+   "log": [
+    {
+     "y": 1,
+     "dk": "mofcom",
+     "idx": 0,
+     "p": 2,
+     "done": true,
+     "reward": "经济 +3 · 政绩 +2.5"
+    },
+    {
+     "y": 2,
+     "dk": "mofcom",
+     "idx": 1,
+     "p": 2,
+     "done": true,
+     "reward": "经济 +3.5 · 口碑 +2"
+    },
+    {
+     "y": 3,
+     "dk": "mofcom",
+     "idx": 0,
+     "p": 2,
+     "done": true,
+     "reward": "经济 +3 · 政绩 +2.5"
+    },
+    {
+     "y": 4,
+     "dk": "mofcom",
+     "idx": 1,
+     "p": 0,
+     "done": false,
+     "abandoned": true
+    }
+   ],
+   "statsDelta": {
+    "health": -34.8,
+    "integrity": 6.1,
+    "competence": 21.9,
+    "achievement": 49,
+    "trust": 5.2,
+    "popularity": 30.4,
+    "peers": -13.1,
+    "family": 30.8
+   },
+   "myActs": [
+    "dp_biz_trade",
+    "dp_biz_invest",
+    "dp_biz_fx"
+   ],
+   "afterDept": "mof",
+   "dpAfter": [
+    "dp_mof_budget",
+    "dp_mof_debt",
+    "dp_mof_tax"
+   ],
+   "taskAfter": "守住地方债务警戒线",
+   "cardAfter": true,
+   "dpNon": 0,
+   "cardNon": "",
+   "logs": [
+    {
+     "y": 2,
+     "p": 0,
+     "done": false,
+     "idx": 1,
+     "tasksDone": 1
+    },
+    {
+     "y": 3,
+     "p": 0,
+     "done": false,
+     "idx": 0,
+     "tasksDone": 2
+    },
+    {
+     "y": 4,
+     "p": 0,
+     "done": false,
+     "idx": 1,
+     "tasksDone": 3
+    }
+   ]
+  },
+  {
+   "dk": "most",
+   "yearsDone": 3,
+   "ended": null,
+   "rankEnd": 5,
+   "actsShown": 20,
+   "dp0": [
+    "dp_most_1"
+   ],
+   "dpNames": [
+    "组织关键技术攻关"
+   ],
+   "card0": true,
+   "task0": "攻克年度关键技术",
+   "need0": 2,
+   "doneN": 3,
+   "missN": 0,
+   "log": [
+    {
+     "y": 1,
+     "dk": "most",
+     "idx": 0,
+     "p": 2,
+     "done": true,
+     "reward": "能力 +3 · 经济 +1.5"
+    },
+    {
+     "y": 2,
+     "dk": "most",
+     "idx": 0,
+     "p": 2,
+     "done": true,
+     "reward": "能力 +3 · 经济 +1.5"
+    },
+    {
+     "y": 3,
+     "dk": "most",
+     "idx": 0,
+     "p": 2,
+     "done": true,
+     "reward": "能力 +3 · 经济 +1.5"
+    },
+    {
+     "y": 4,
+     "dk": "most",
+     "idx": 0,
+     "p": 0,
+     "done": false,
+     "abandoned": true
+    }
+   ],
+   "statsDelta": {
+    "health": -67.2,
+    "integrity": 2,
+    "competence": 34.8,
+    "achievement": 34.5,
+    "trust": -2.8,
+    "popularity": 0.7,
+    "peers": -1.2,
+    "family": -8.3
+   },
+   "myActs": [
+    "dp_most_1"
+   ],
+   "afterDept": "mof",
+   "dpAfter": [
+    "dp_mof_budget",
+    "dp_mof_debt",
+    "dp_mof_tax"
+   ],
+   "taskAfter": "守住地方债务警戒线",
+   "cardAfter": true,
+   "dpNon": 0,
+   "cardNon": "",
+   "logs": [
+    {
+     "y": 2,
+     "p": 0,
+     "done": false,
+     "idx": 0,
+     "tasksDone": 1
+    },
+    {
+     "y": 3,
+     "p": 0,
+     "done": false,
+     "idx": 0,
+     "tasksDone": 2
+    },
+    {
+     "y": 4,
+     "p": 0,
+     "done": false,
+     "idx": 0,
+     "tasksDone": 3
+    }
+   ]
+  }
+ ]
+}

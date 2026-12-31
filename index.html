@@ -14769,6 +14769,225 @@ function actionGate(a,ctx){
      hidden —— 被筛掉但**有理由**的行动（供"为什么没有这一格"的说明区用）
    ★ 关键：被筛掉的不静默丢弃，而是带 blockedReason 返回。
      这样界面上可以给玩家一句人话，而不是让格子凭空消失。 */
+/* ================= V21-3 中央部门差异化：本部专属行动 + 年度任务 =================
+   只对部委阶段（rank 9 副部长 / rank 10 部长）且已分配部门（curDeptKey）的玩家生效；
+   专属行动不进 ACTIONS 本体，由 deptActions() 动态生成，调任/平调到别的部后行动集立刻换成新部门的；
+   年度任务存在 G.deptTask（旧档没有则按需创建），年底结算奖励/未完成记录，主屏「本部要务」卡随部门与任务动态变化。 */
+var DEPT_PLAY={
+  drc:{acts:[
+    {key:"dp_drc_plan",name:"编制五年规划盘子",cost:6,fx:{achievement:[2,4],economy:[2,4]},
+     desc:"各地报上来的项目堆了半张桌子，过一遍筛子，排出五年规划的盘子。",
+     effects:"规划盘子报上去，几个省的名次往后挪了半格。"},
+    {key:"dp_drc_approve",name:"审批重大项目投资",cost:7,fx:{economy:[3,5],achievement:[2,3],integrity:[-2,0]},
+     desc:"一个上百亿的项目卡在可研报告上，签不签字都有人盯着。",
+     effects:"批文盖了章，项目所在的市连夜开了动员会。"},
+    {key:"dp_drc_coord",name:"区域协调调度",cost:5,fx:{peers:[2,4],economy:[1,3],trust:[1,2]},
+     desc:"几个省为一条产业带争得不可开交，把人都叫到部里谈。",
+     effects:"协调纪要发了出去，两省各让了一步。"}
+  ],tasks:[
+    {id:"drc_t1",n:"排出年度重大项目盘子",d:"办理本部专属行动满 3 次，把年度投资计划落地。",need:3,reward:{achievement:[3,5],trust:[2,3]}},
+    {id:"drc_t2",n:"完成区域发展规划评估",d:"办理本部专属行动满 2 次，交出年度评估报告。",need:2,reward:{economy:[2,4],peers:[2,3]}}
+  ]},
+  mof:{acts:[
+    {key:"dp_mof_budget",name:"审编中央预算盘子",cost:6,fx:{finance:[2,4],economy:[1,3],integrity:[1,2]},
+     desc:"各部报来的预算一个比一个能开口，手里的盘子只有这么大。",
+     effects:"预算盘子排定，几个部的项目被砍回了原形。"},
+    {key:"dp_mof_debt",name:"管控地方债务风险",cost:6,fx:{finance:[2,4],safety:[1,2],achievement:[1,3]},
+     desc:"几个省的债务率越过警戒线，把省长叫来当面核账。",
+     effects:"风险名单更新了，被点名的省连夜开了调度会。"},
+    {key:"dp_mof_tax",name:"组织税收征管调度",cost:5,fx:{finance:[2,4],economy:[1,2],peers:[1,2]},
+     desc:"税源外流的地方各有各的难处，坐下来把征管口径对齐。",
+     effects:"征管调度令下发，几个重点税源户被重新核定。"}
+  ],tasks:[
+    {id:"mof_t1",n:"编好年度中央预算",d:"办理本部专属行动满 2 次，把中央预算盘子定下来。",need:2,reward:{finance:[3,4],trust:[2,3]}},
+    {id:"mof_t2",n:"守住地方债务警戒线",d:"办理本部专属行动满 2 次，把重点省份债务风险压回线内。",need:2,reward:{finance:[2,3],achievement:[2,3]}}
+  ]},
+  mohrss:{acts:[
+    {key:"dp_org_exam",name:"带队考察地方班子",cost:6,fx:{peers:[2,4],trust:[2,3],integrity:[1,2]},
+     desc:"下去谈一圈人、翻一遍材料，谁上谁下先从你这份考察报告里看出来。",
+     effects:"考察报告封了档，几个名字被圈了出来。"},
+    {key:"dp_org_quota",name:"核定机构编制职数",cost:5,fx:{peers:[2,3],trust:[1,2],integrity:[1,3]},
+     desc:"各部各地方都喊着缺人缺编，编制这本账只能一笔一笔核。",
+     effects:"编制批复下了，超编的几个单位被点名整改。"},
+    {key:"dp_org_team",name:"抓干部队伍作风建设",cost:5,fx:{integrity:[1,3],peers:[1,3],popularity:[1,2]},
+     desc:"队伍里几件事传得不好听，趁早抓一抓。",
+     effects:"通报发了下去，系统里的风气紧了一扣。"}
+  ],tasks:[
+    {id:"org_t1",n:"完成年度干部考察任务",d:"办理本部专属行动满 2 次，把年度考察材料交上去。",need:2,reward:{peers:[2,4],trust:[2,3]}},
+    {id:"org_t2",n:"压减超编机构与职数",d:"办理本部专属行动满 2 次，把超编单位压回限额。",need:2,reward:{integrity:[2,3],trust:[2,3]}}
+  ]},
+  mofcom:{acts:[
+    {key:"dp_biz_trade",name:"推动对外经贸谈判",cost:6,fx:{economy:[2,4],finance:[1,3],achievement:[2,3]},
+     desc:"对面的代表团把条件咬得很死，谈到半夜才松了口。",
+     effects:"谈判纪要签了字，出口企业的单子多了几成。"},
+    {key:"dp_biz_invest",name:"组织境外招商推介",cost:6,fx:{economy:[2,4],popularity:[1,2],achievement:[1,3]},
+     desc:"带着一队企业家出去，见谁、谈什么，稿子都得先过你这一关。",
+     effects:"签约意向书摞了一沓，落地还得看后面。"},
+    {key:"dp_biz_fx",name:"会商涉外事务与风险",cost:5,fx:{peers:[2,3],safety:[1,3],trust:[1,2]},
+     desc:"海外几个项目同时出了岔子，把外事、商务的人叫来对口径。",
+     effects:"涉外风险提示发了出去，几家企业的预案改了。"}
+  ],tasks:[
+    {id:"biz_t1",n:"完成年度对外经贸谈判",d:"办理本部专属行动满 2 次，把年度谈判成果报上去。",need:2,reward:{economy:[2,4],achievement:[2,3]}},
+    {id:"biz_t2",n:"落地境外招商项目",d:"办理本部专属行动满 2 次，把签约项目跟到落地。",need:2,reward:{economy:[3,4],popularity:[1,3]}}
+  ]},
+  miit:{acts:[{name:"调度产业链供应链",cost:5,fx:{economy:[2,4],competence:[1,3]},
+    desc:"一条产业链上的企业都喊着缺芯缺料，把上下游叫来逐段对账。",effects:"保供清单发了下去，两条产线先恢复了运转。"}],
+    tasks:[{n:"稳住重点产业链",d:"办理本部专属行动满 2 次，把断点接上。",need:2,reward:{economy:[2,4],competence:[1,2]}}]},
+  mca:{acts:[{name:"督查民生救助落实",cost:5,fx:{livelihood:[2,4],popularity:[2,3]},
+    desc:"低保、养老、救助的钱到没到户，抽查几个县就看得出来。",effects:"抽查通报发了出去，几个县的台账连夜补齐。"}],
+    tasks:[{n:"兜住基本民生底线",d:"办理本部专属行动满 2 次，把救助政策落到户。",need:2,reward:{livelihood:[2,4],popularity:[2,3]}}]},
+  mee:{acts:[{name:"督察生态环境保护",cost:5,fx:{environment:[3,5],integrity:[1,2]},
+    desc:"几条河的水色不对，督察组下去不打招呼，直接取水样。",effects:"督察反馈意见反馈到了省里，几家企业的整改期限定了。"}],
+    tasks:[{n:"抓牢年度环保督察",d:"办理本部专属行动满 2 次，把突出环境问题挂账督办。",need:2,reward:{environment:[3,4],achievement:[2,3]}}]},
+  mot:{acts:[{name:"调度重点路网工程",cost:5,fx:{economy:[2,3],safety:[1,3]},
+    desc:"两条高速卡在征拆上，工期一天天往后拖。",effects:"现场办公会开完，征拆的节点表重新排了。"}],
+    tasks:[{n:"打通交通重点节点",d:"办理本部专属行动满 2 次，把卡壳工程推起来。",need:2,reward:{economy:[2,3],safety:[1,3]}}]},
+  mara:{acts:[{name:"核查粮食安全底数",cost:5,fx:{livelihood:[2,4],safety:[1,2]},
+    desc:"耕地红线、粮食储备，报表上一个数，田里又是一个数。",effects:"核查报告报了上去，两个县的红线问题被点了名。"}],
+    tasks:[{n:"守牢粮食安全底线",d:"办理本部专属行动满 2 次，把耕地与储备核清。",need:2,reward:{livelihood:[2,4],safety:[1,2]}}]},
+  mem:{acts:[{name:"组织应急处置调度",cost:5,fx:{safety:[3,5],petition:[1,2]},
+    desc:"一处化工厂冒了烟，先调力量，再问责任。",effects:"应急响应启动，明火扑灭，现场移交调查。"}],
+    tasks:[{n:"压降重特大事故",d:"办理本部专属行动满 2 次，把隐患排查抓到位。",need:2,reward:{safety:[3,4],trust:[1,2]}}]},
+  edu:{acts:[{name:"推进教育综合改革",cost:5,fx:{popularity:[2,4],competence:[1,3]},
+    desc:"几个省的中考方案各改各的，家长的意见已经递到了部里。",effects:"改革指导意见下发，试点省份定了三个。"}],
+    tasks:[{n:"落地年度教改试点",d:"办理本部专属行动满 2 次，把试点方案推下去。",need:2,reward:{popularity:[2,4],competence:[1,2]}}]},
+  nhc:{acts:[{name:"督导公共卫生保障",cost:5,fx:{livelihood:[2,4],safety:[1,2]},
+    desc:"基层卫生院的床位和药，报表上有，去了才知道缺在哪。",effects:"督导意见反馈各地，几项保障指标补了缺口。"}],
+    tasks:[{n:"补齐基层医疗短板",d:"办理本部专属行动满 2 次，把基层保障补起来。",need:2,reward:{livelihood:[2,4],safety:[1,2]}}]},
+  mohurd:{acts:[{name:"调控房地产市场",cost:5,fx:{livelihood:[1,3],finance:[2,3]},
+    desc:"几个城市的房价又冒了头，调控的尺子松一点紧一点都有人说话。",effects:"调控口径发了出去，几个热点城市收紧了限购。"}],
+    tasks:[{n:"稳住房地产市场预期",d:"办理本部专属行动满 2 次，把市场预期稳下来。",need:2,reward:{livelihood:[1,3],finance:[2,3]}}]},
+  mwr:{acts:[{name:"调度防汛抗旱",cost:5,fx:{safety:[2,4],environment:[1,3]},
+    desc:"上游来水超了警戒线，水库怎么调，几个省等着部里一句话。",effects:"调度令下了，洪峰平稳过境。"}],
+    tasks:[{n:"守住年度防汛安全",d:"办理本部专属行动满 2 次，把重点河段守住。",need:2,reward:{safety:[2,4],environment:[1,2]}}]},
+  mct:{acts:[{name:"推动文旅产业发展",cost:5,fx:{popularity:[2,4],economy:[1,3]},
+    desc:"几处古迹的修缮款和周边商户的生计搅在一起，得有个说法。",effects:"文旅融合方案发了出去，几个景区开始改造。"}],
+    tasks:[{n:"办成年度文旅重点活动",d:"办理本部专属行动满 2 次，把活动办出影响。",need:2,reward:{popularity:[2,4],economy:[1,3]}}]},
+  most:{acts:[{name:"组织关键技术攻关",cost:5,fx:{competence:[2,4],economy:[1,3]},
+    desc:"一项卡脖子技术立了三年还没过关，专家意见分成两派。",effects:"攻关方案定了牵头单位，经费跟着拨了下去。"}],
+    tasks:[{n:"攻克年度关键技术",d:"办理本部专属行动满 2 次，把攻关节点往前推。",need:2,reward:{competence:[2,4],economy:[1,2]}}]}
+};
+(function(){
+  Object.keys(DEPT_PLAY).forEach(function(dk){
+    var P=DEPT_PLAY[dk];
+    (P.acts||[]).forEach(function(a,i){
+      if(!a.key)a.key="dp_"+dk+"_"+(i+1);
+      a.time=a.time||"day";a.cost=a.cost||5;
+      a.requiredDepartment=dk;a.requiredRank=9;a.maxRank=10;a.deptAct=true;
+    });
+    (P.tasks||[]).forEach(function(t,i){
+      if(!t.id)t.id=dk+"_t"+(i+1);
+      t.need=t.need||2;if(!t.reward)t.reward={achievement:[2,3]};
+    });
+  });
+})();
+var DEPT_FX_CN={achievement:"政绩",trust:"上级信任",peers:"同僚关系",integrity:"廉洁",competence:"能力",popularity:"口碑",finance:"财政",economy:"经济",livelihood:"民生",safety:"安全",petition:"信访",environment:"生态"};
+function deptActions(){
+  if(typeof G==="undefined"||!G||G.ended)return [];
+  if(G.rank<9||G.rank>10)return [];
+  var dk=(typeof curDeptKey==="function")?curDeptKey():null;
+  if(!dk)return [];
+  var P=DEPT_PLAY[dk];
+  return (P&&P.acts)?P.acts:[];
+}
+function deptTaskEnsure(){
+  if(typeof G==="undefined"||!G||G.ended)return null;
+  if(G.rank<9||G.rank>10)return null;
+  var dk=(typeof curDeptKey==="function")?curDeptKey():null;
+  if(!dk)return null;
+  var P=DEPT_PLAY[dk];if(!P||!P.tasks||!P.tasks.length)return null;
+  var D=G.deptTask;
+  if(!D||typeof D!=="object")D=G.deptTask={y:G.year,dk:dk,idx:0,p:0,done:false,m0:G.month,log:[]};
+  if(!D.log||typeof D.log.push!=="function")D.log=[];
+  if(D.dk!==dk||D.y!==G.year){
+    if(D.dk&&D.dk!==dk){
+      D.log.push({y:G.year,dk:D.dk,idx:D.idx,p:D.p||0,done:!!D.done,abandoned:true});
+      if(D.log.length>12)D.log.shift();
+    }
+    D.dk=dk;D.y=G.year;D.p=0;D.done=false;D.m0=G.month;
+    D.idx=Math.abs((G.year||0)+(dk.charCodeAt(0)||0))%(P.tasks.length||1);
+  }
+  return D;
+}
+function deptTaskCur(){
+  var D=deptTaskEnsure();if(!D)return null;
+  var P=DEPT_PLAY[D.dk];if(!P)return null;
+  var t=P.tasks[D.idx]||P.tasks[0];
+  return t?{D:D,t:t,dk:D.dk,P:P}:null;
+}
+function deptTaskOnAct(a){
+  if(!a||!a.deptAct)return;
+  var c=deptTaskCur();if(!c)return;
+  if(a.requiredDepartment!==c.dk)return;
+  if(c.D.done)return;
+  c.D.p=Math.min(c.t.need,(c.D.p||0)+1);
+  if(c.D.p>=c.t.need){
+    c.D.done=true;
+    try{pushLog("本部年度任务完成：「"+c.t.n+"」（"+deptName(c.dk)+"）","up");}catch(e){}
+  }
+}
+function deptFxText(fx){
+  var out=[];if(!fx)return "";
+  Object.keys(fx).forEach(function(k){
+    var v=fx[k],d=Array.isArray(v)?(v[0]+v[1])/2:v;
+    if(typeof d==="number"&&d)out.push((DEPT_FX_CN[k]||k)+" +"+(Math.round(d*10)/10));
+  });
+  return out.join(" · ");
+}
+function deptTaskApplyFx(fx){
+  if(!fx||!G)return;
+  Object.keys(fx).forEach(function(k){
+    var v=fx[k],d=Array.isArray(v)?(v[0]+v[1])/2:v;
+    if(typeof d!=="number"||!d)return;
+    if(G.stats&&G.stats[k]!==undefined)G.stats[k]=clamp(G.stats[k]+d,0,100);
+    else if(G.local&&G.local[k]!==undefined)G.local[k]=clamp(G.local[k]+d,0,100);
+  });
+}
+function deptTaskYearEnd(){
+  if(typeof G==="undefined"||!G||!G.deptTask)return;
+  var D=G.deptTask;
+  if(!D||typeof D!=="object"||!D.dk)return;
+  var P=DEPT_PLAY[D.dk];
+  var t=P&&P.tasks?P.tasks[D.idx]:null;
+  if(!t){G.deptTask=null;return;}
+  if(D.done){
+    deptTaskApplyFx(t.reward);
+    D.log.push({y:G.year,dk:D.dk,idx:D.idx,p:D.p||0,done:true,reward:deptFxText(t.reward)});
+    if(D.log.length>12)D.log.shift();
+    try{pushLog("本部年度任务「"+t.n+"」完成，兑现："+deptFxText(t.reward),"up");}catch(e){}
+  }else{
+    var fullYear=!(D.m0&&D.m0>=7);
+    if(fullYear){deptTaskApplyFx({trust:[-1.5,-0.5],achievement:[-1.5,-0.5]});}
+    D.log.push({y:G.year,dk:D.dk,idx:D.idx,p:D.p||0,done:false,miss:true,penalty:fullYear});
+    if(D.log.length>12)D.log.shift();
+    try{pushLog("本部年度任务「"+t.n+"」未完成（进度 "+(D.p||0)+"/"+t.need+"）"+(fullYear?"，考核记了一笔":"（到任未满半年，不记过）"),"warn");}catch(e){}
+  }
+  /* 新一年重新领题：G.year 紧接着 +1，这里先把年份对齐 */
+  D.y=G.year+1;D.p=0;D.done=false;D.m0=1;
+  D.idx=Math.abs((G.year+1)+(D.dk.charCodeAt(0)||0))%(P.tasks.length||1);
+}
+function deptTaskCardHtml(){
+  if(typeof G==="undefined"||!G||G.ended)return "";
+  if(G.rank<9||G.rank>10)return "";
+  var dk=(typeof curDeptKey==="function")?curDeptKey():null;
+  if(!dk)return "";
+  var d=(typeof DEPT_MAP!=="undefined")?DEPT_MAP[dk]:null;
+  if(!d)return "";
+  var c=deptTaskCur();
+  if(!c)return "";
+  var acts=(c.P.acts||[]).map(function(a){return a.name;}).join(" · ");
+  var pct=c.t.need?Math.min(100,Math.round((c.D.p||0)*100/c.t.need)):0;
+  return '<div class="card dept-card" id="deptTask"><div class="card-h"><h2>本部要务 · '+esc(d.n)+'</h2>'
+    +'<span class="tagline">'+esc(d.tone)+'</span></div>'
+    +'<div class="card-b"><div class="scene-text" style="font-size:13px">年度任务：<b>'+esc(c.t.n)+'</b> '
+    +'<span class="pill">'+(c.D.done?"已完成":("进度 "+(c.D.p||0)+"/"+c.t.need))+'</span></div>'
+    +'<div class="sched-pg" title="年度任务进度 '+pct+'%"><i style="width:'+pct+'%"></i></div>'
+    +'<div class="dec-rc-lines">'
+    +'<div><span class="dec-k">任务说明</span><span>'+esc(c.t.d)+'</span></div>'
+    +'<div><span class="dec-k">本部专属行动</span><span>'+esc(acts)+'</span></div>'
+    +'<div><span class="dec-k">完成奖励</span><span>'+esc(deptFxText(c.t.reward))+'</span></div>'
+    +'</div></div></div>';
+}
 function getAvailableActions(context){
   var ctx=context||actionContext();
   var tt=ctx.currentMode||"day";
@@ -14786,6 +15005,10 @@ function getAvailableActions(context){
      闸门仍然由 actionGate 判 —— 生成器只负责"这一摊叫什么"。 */
   if(typeof agendaActions==="function"){
     try{ agendaActions().forEach(function(m){pool.push(m);}); }catch(e){}
+  }
+  /* V21-3 中央部门专属行动：只在部委阶段且属于当前部门时生成，调任后自动换一批 */
+  if(typeof deptActions==="function"){
+    try{ deptActions().forEach(function(m){pool.push(m);}); }catch(e){}
   }
   /* ★ 专项格（接不接这摊、这一季交不交账、亮点做不做）走的同一套路：
      动态生成、不进 ACTIONS 本体，旧存档与 240 局序列都不受影响。 */
@@ -35222,7 +35445,10 @@ function findAction(key){
          if(c)return c; }catch(e){}
   }
   if(typeof agendaActions==="function"){
-    try{ return agendaActions().filter(function(x){return x.key===key;})[0]||null; }catch(e){return null;}
+    try{ var ag=agendaActions().filter(function(x){return x.key===key;})[0]; if(ag)return ag; }catch(e){}
+  }
+  if(typeof deptActions==="function"){
+    try{ var da=deptActions().filter(function(x){return x.key===key;})[0]; if(da)return da; }catch(e){}
   }
   return null;
 }
@@ -35284,6 +35510,9 @@ function perform(key){
      放在 applyFx 之后、topActionAfter 之前 —— 专属行动的大牌后果
      由 topActionAfter 自己补记，这里不重复算。 */
   if(typeof behavAction==="function"){try{behavAction(a);behavFromFx(a.fx);}catch(e){}}
+  /* V21-3：本部专属行动推年度任务进度 */
+  if(a.deptAct&&typeof deptTaskOnAct==="function"){try{deptTaskOnAct(a);}catch(eDT){}}
+
   /* 正国级专属行动：先记账（本月这项职权已经营过 / 本任期这张大牌已打出去），
      再触发"大牌"的真实后果（动地方指标 / 动关系网 / 动派系路线）。 */
   if(a.top&&typeof topActionAfter==="function")topActionAfter(a,r);
@@ -36816,7 +37045,7 @@ function advanceMonth(){
   if(typeof letterMonthResolve==="function"){try{letterMonthResolve();}catch(eLT){}}
   /* 跨年那一月拿不到下面 livingTickMonth 的末段（直接 return），资金月结在这里补一次，
      否则每年一月没有工资、没有结息、没有月供，一年凭空少记十二分之一。 */
-  if(G.month>12){G.month=1;G.year++;G.age++;livingTickYear();if(window.HX&&HX.wealth){try{HX.wealth.monthTick(G);}catch(eBW){}}if(window.HX&&HX.stock){try{HX.stock.tick(G);}catch(eSt){}}if(window.HX&&HX.familyBiz){try{HX.familyBiz.monthTick(G);}catch(eFB){}}yearEnd();try{if(_dcPrev&&typeof decMonthRecapFinish==="function")decMonthRecapFinish(_dcPrev,JSON.parse(JSON.stringify(G.stats||{})));}catch(eR1){}return;}
+  if(G.month>12){try{if(typeof deptTaskYearEnd==="function")deptTaskYearEnd();}catch(eDTY){}G.month=1;G.year++;G.age++;livingTickYear();if(window.HX&&HX.wealth){try{HX.wealth.monthTick(G);}catch(eBW){}}if(window.HX&&HX.stock){try{HX.stock.tick(G);}catch(eSt){}}if(window.HX&&HX.familyBiz){try{HX.familyBiz.monthTick(G);}catch(eFB){}}yearEnd();try{if(_dcPrev&&typeof decMonthRecapFinish==="function")decMonthRecapFinish(_dcPrev,JSON.parse(JSON.stringify(G.stats||{})));}catch(eR1){}return;}
   if(digest)G.queue.push({endMonthConfirm:true,remain:0,digest:digest});
   startOfMonth();
   /* 地方账与世界动态带出来的视察：放在月初，和年度触发共用冷却与去重 */
@@ -63567,6 +63796,7 @@ function gameHtml(){
    +'<div class="layout"><div class="main has-nav">'
     +navbarHtml()
     +paceCard
+    +((typeof deptTaskCardHtml==="function")?deptTaskCardHtml():"")
     +'<div class="dec-top-grid'+(_ovAny?' dec-ov-expanded':'')+'">'+todoCard+ovCard+'</div>'
     +primaryCard
     +((window.HX&&HX.admin&&HX.admin.panelHtml)?HX.admin.panelHtml():"")
