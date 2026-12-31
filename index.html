@@ -38999,7 +38999,7 @@ function publicWord(n,ag){
   if(n.pulled)return "有人先找他谈过，这一题他当众会讲另一套";
   if(n.closeTag==="boss")return "他一反对，摇摆的那几张就把手缩回去";
   if(n.closeTag==="rival")return "同职的对手，这一题他总要跟你反着来一次";
-  if(n.closeTag==="appointee")return "你提上来的人，当众不会驳你";
+  if(n.closeTag==="appointee"||n.appointedByPc)return "你提上来的人，当众不会驳你";
   var rel=getRel(n.id);
   if(fin(rel.favor,0)>=2)return "受过你的事，台面上给你留着几分";
   if(fin(rel.like,0)<=-15)return "对你没好脸，举手也要当众犹豫一下";
@@ -47221,7 +47221,7 @@ function applyAmbRung(p,g,out){
   var before=npcGradeRank(p);
   /* 顶替：走到那个位子时把现任请下去（只给副国级这种一个萝卜一个坑的位子用） */
   if(g.displace){
-    var cur=G.world.npcs.filter(function(x){return x.tier===g.tier&&x.title===g.displace&&x.alive&&x!==p;})[0];
+    var cur=G.world.npcs.filter(function(x){return x.tier===g.tier&&x.title===g.displace&&x.alive&&x.status==="active"&&x!==p;})[0];
     if(cur){cur.status="retire";cur.note=absYear()+"年离任";cur.close=false;}
   }
   p.tier=g.tier;p.title=g.title;
@@ -49635,6 +49635,68 @@ function pickFreshSay(rel,pool,r){
 /* ============================================================
    二十一、引擎 · 关系互动与长线谋划
    ============================================================ */
+/* 正式人事/立案管辖判据（纯函数，返回 null 表示有权管，否则返回代码既有原因串）：
+   ① 职级刻度（npcGradeRank，与玩家 0~14 同尺）必须严格低于玩家，且层级不在玩家之上；
+   ② 与玩家同一任职层级时，必须是本辖区/本机关在册的人（jur 与玩家本级一致）——交流到外县的不归你直接管。
+   只用现成提示句，不新增字句。 */
+function formalPowerWhy(n,kind){
+  if(!n)return "他眼下不在位子上，这名分落不下去";
+  var myTL=TIER_LEVEL[postTier(G.rank)]||0;
+  if(npcGradeRank(n)>=G.rank||(TIER_LEVEL[n.tier]||0)>myTL)
+    return kind==="suppress"?"他与你平级或更高，你压不动他":"你的位子还不够高，安排不了这种罪名";
+  if(!n.close&&n.jur&&W_PLACE[n.tier]&&n.jur!==W_PLACE[n.tier])return "不是你管的那个口子";
+  return null;
+}
+/* 私下提拔能落子的空位（纯函数，不抽骰子，need 与 done 共用同一份结果）：
+   候选职级 cg 必须严格高于目标现职级、严格低于玩家职级（不把自己的同级位子送人），
+   且岗位层级不高于玩家任职层级；先同层后紧邻上一层（跨层最多高 1~2 档），按职级升幅排序；
+   只挑当前无 active 持有人的位子（seatHolder 口径，与年末补位一致），不顶人、不造双黄蛋。 */
+function appointTargetPost(n){
+  if(!n||n.status!=="active"||!G||typeof G.rank!=="number")return null;
+  var curG=npcGradeRank(n),myTL=TIER_LEVEL[postTier(G.rank)]||0;
+  var cand=[];
+  function pushTier(tier,isCross){
+    var T=W_TITLES[tier];if(!T)return;
+    var pool=[],seen={};
+    (T.vice||[]).forEach(function(t){if(!seen[t]){seen[t]=1;pool.push({tier:tier,title:t,ord:0});}});
+    (T.chiefs||[]).forEach(function(t){if(!seen[t]){seen[t]=1;pool.push({tier:tier,title:t,ord:1});}});
+    (T.depts||[]).forEach(function(t){if(!seen[t]){seen[t]=1;pool.push({tier:tier,title:t,ord:2});}});
+    pool.forEach(function(c){
+      if(c.tier===n.tier&&c.title===n.title)return;
+      var cg=npcGradeRank({tier:c.tier,title:c.title});
+      if(cg<=curG||cg>=G.rank)return;
+      if((TIER_LEVEL[c.tier]||0)>myTL)return;
+      if(isCross&&(cg-curG>2))return;
+      c.g=cg;c.cross=isCross?1:0;
+      cand.push(c);
+    });
+  }
+  pushTier(n.tier,false);
+  var ti=TIER_ORDER.indexOf(n.tier);
+  if(ti>=0&&ti+1<TIER_ORDER.length)pushTier(TIER_ORDER[ti+1],true);
+  cand.sort(function(a,b){
+    if(a.cross!==b.cross)return a.cross-b.cross;
+    if(a.g!==b.g)return a.g-b.g;
+    if(a.ord!==b.ord)return a.ord-b.ord;
+    return 0;
+  });
+  for(var i=0;i<cand.length;i++){
+    if(!seatHolder(cand[i].tier,cand[i].title))return {tier:cand[i].tier,title:cand[i].title};
+  }
+  return null;
+}
+/* 私下动作写进对方记忆时的类别（全部取自 MEM_META 现成类别码，不改 act.name 字句）：
+   返回 null 表示这件事对方根本没经历/不该由通用层再记一笔。 */
+function interactMemCls(key,ok){
+  if(key==="appoint")return ok?null:"";
+  if(key==="praise"&&!ok)return null;
+  if(key==="investigate")return ok?null:"scheme";
+  if(key==="suppress"||key==="frame")return ok?"grievance":"bad";
+  if(key==="warn")return ok?"warn":"bad";
+  if(key==="probe")return ok?"good":"scheme";
+  if(key==="boundary")return "";
+  return ok?"good":"";
+}
 var INTERACT=[
  {key:"visit", grp:"联络", time:"day", cost:5, name:"私下走动",
   desc:"找个由头单独坐坐，喝杯茶聊聊，联络感情。",
@@ -49802,7 +49864,7 @@ var INTERACT=[
   rate:function(n,rel){return clamp(18+(G.rank-npcRankFine(n))*42+rel.fear*.25+G.stats.peers*.15-(n.probity>0.6?12:0),4,85);},
   need:function(n,rel){if(G.rank<4)return "你现在位子不够，还没有排挤人的本钱";
     if(n.status!=="active")return "他已经不在原来的位子上了，再压也压不出结果";
-    if(npcRankFine(n)>=G.rank&&n.tier===postTier())return "他与你平级或更高，你压不动他";return null;},
+    var fpw=formalPowerWhy(n,"suppress");if(fpw)return fpw;return null;},
   done:function(n,rel,r,ok){
     if(ok){n.status="transfer";n.note=absYear()+"年被调往闲职";
       rel.fear=clamp(rel.fear+18,0,100);rel.like=clamp(rel.like-25,-100,100);
@@ -49824,7 +49886,8 @@ var INTERACT=[
   rate:function(n,rel){return clamp(12+(G.rank-npcRankFine(n))*30+(1-n.probity)*30+G.stats.competence*.1,4,75);},
   need:function(n,rel){if(G.rank<5)return "你的位子还不够高，安排不了这种罪名";
     if(n.status==="investigate"||n.status==="removed")return "他已经立了案，再往案子里添东西只会引火烧身";
-    if(n.status!=="active")return "他已经不在位子上了，安排罪名也落不到实处";return null;},
+    if(n.status!=="active")return "他已经不在位子上了，安排罪名也落不到实处";
+    var fpw=formalPowerWhy(n,"frame");if(fpw)return fpw;return null;},
   done:function(n,rel,r,ok){
     if(ok){n.status="investigate";n.caseBy="power";n.caseUntil=(G.year*12+G.month)+r.range(2,4);
       G.stats.integrity=clamp(G.stats.integrity-8,0,100);
@@ -49839,16 +49902,25 @@ var INTERACT=[
   desc:"把他推到关键岗位上。他欠你一个前程，从此也绑在你这头。",
   rate:function(n,rel){return clamp(35+rel.like*.3+rel.trust*.2+G.stats.peers*.12,5,90);},
   need:function(n,rel){if(G.rank<4)return "你现在位子不够，没有提拔人的本钱";
-    if(n.closeTag==="appointee")return "他已经是你提拔上来的人，再提一次也还是这一位";
+    if(n.appointedByPc||n.closeTag==="appointee")return "他已经是你提拔上来的人，再提一次也还是这一位";
     if(n.status!=="active")return "他已经不在原来的位子上了，这一手落不下去";
     if(npcRankFine(n)>=G.rank)return "他不在你的下级位子上，这个位子你给不了";
+    if(!appointTargetPost(n))return "他不在你的下级位子上，这个位子你给不了";
     if(rel.trust<30)return "他还不够信任你，不会接这烫手山芋";return null;},
   done:function(n,rel,r,ok){
-    if(ok){rel.like=clamp(rel.like+18,-100,100);rel.trust=clamp(rel.trust+15,0,100);rel.favor+=2;
+    var post=ok?appointTargetPost(n):null;
+    if(post){
+      var out=[];
+      applyAmbRung(n,{tier:post.tier,title:post.title},out);
+      n.appointedByPc=true;
+      rel.like=clamp(rel.like+18,-100,100);rel.trust=clamp(rel.trust+15,0,100);rel.favor+=2;
       G.stats.peers=clamp(G.stats.peers+2,0,100);
-      n.closeTag=n.closeTag||"appointee";n.note=absYear()+"年受你提携";
+      n.closeTag=n.closeTag||"appointee";
       remember(n,"受过你的提携，欠你一份前程。","good");
+      out.forEach(function(x){pushRumor(x.kind,x.text,x.depth,x.related);});
+      if(typeof gazettePersonnel==="function")gazettePersonnel(out);
       return n.name+"被你扶了上去。从今往后，他的前程和你的每一步都绑在了一起。";}
+    if(ok)return "他不在你的下级位子上，这个位子你给不了";
     rel.like=clamp(rel.like-3,-100,100);
     return "风声走漏，你还没扶成，就被说成“结党营私”。这事黄了，还惹了一身骚。";},
   sayCtx:"formal",
@@ -49940,7 +50012,8 @@ var GRAVE_COST={
   plant: {susp:13,disc:9, leak:0.08}
 };
 function startScheme(key,tid,other){
-  if(!G||G.ended||playerCustody())return;
+  if(!G||G.ended)return;
+  if(playerCustody()){toast("这纸文件落不到你手里");return;}
   if(!G.schemes)G.schemes=[];
   if(G.schemes.some(function(s){return s.status==="active"&&s.target===tid;})){enqueueTip("已有谋划","你对这个人已有一计在施，别多头分心。",false);return;}
   var def=SCHEME_TYPES.filter(function(d){return d.key===key;})[0],n=findNpc(tid),rel=getRel(tid);
@@ -50318,12 +50391,12 @@ function schemeThird(s){
   try{
     (typeof bondsOf==="function"?bondsOf(t.id):[]).forEach(function(b){
       var o=otherOf(b,t.id);if(o===PC_ID||o===t.id)return;
-      var n=findNpc(o);if(n&&n.alive)cands.push(n);
+      var n=findNpc(o);if(n&&n.alive!==false&&n.status==="active")cands.push(n);
     });
   }catch(e){}
   if(!cands.length){
     G.world.npcs.forEach(function(n){
-      if(n&&n.alive&&n.id!==t.id&&n.id!==PC_ID&&n.faction&&n.faction===t.faction)cands.push(n);
+      if(n&&n.alive!==false&&n.status==="active"&&n.id!==t.id&&n.id!==PC_ID&&n.faction&&n.faction===t.faction)cands.push(n);
     });
   }
   return cands.length?cands[0]:null;
@@ -50767,7 +50840,8 @@ function openPerson(id){
 }
 function closePerson(){G.personView=null;G.sowPick=null;var pback=G._personBack||null;if(pback){G.screen=pback;G._personBack=null;}try{clearTimeout(_hxBackTimer);_hxBackTimer=0;var st=history.state||{};if(pback){history.replaceState({hxScreen:pback},"",location.href);}else if(st.hxPerson){hxHistoryArmBack();}}catch(eH){}save();render();}
 function interact(id,key){
-  if(!G||G.ended||playerCustody())return;
+  if(!G||G.ended)return;
+  if(playerCustody()){toast("这纸文件落不到你手里");return;}
   /* 手上有事没看完就点了按钮：给一句话，不要静默吞掉这一次点击 */
   if(G.queue.length||G.screen){toast("先把手头这一件事看完，再来找他");return;}
   var n=findNpc(id),act=INTERACT.filter(function(a){return a.key===key;})[0],rel=getRel(id);
@@ -50813,7 +50887,8 @@ function interact(id,key){
   /* 打交道会累积"了解度"：这是解锁对方内情（廉洁倾向、真实诉求）的唯一途径。
      成功一次算 2 点，被挡回来也算 1 点——碰过壁同样是信息。 */
   rel.known=clamp((rel.known||0)+(ok?2:1),0,100);
-  remember(n,act.name+(ok?"":"（似乎有所保留）"),ok?"good":"");
+  var _mCls=interactMemCls(act.key,ok);
+  if(_mCls!==null)remember(n,act.name+(ok?"":"（似乎有所保留）"),_mCls);
   G.sched.cells[G.sched.cur]={key:"interact",name:act.name+"·"+n.name.slice(0,2)};
   /* 近况这一条也要带结果：只记「私下走动（张明远）」等于没记 ——
      办完留下了什么，done() 那一句已经说清楚了，直接接在后面。 */
@@ -63928,7 +64003,9 @@ function polPressure(G){
 }
 function polCheck(G,n,kind){
   var def=polActDef(kind); if(!def||!n)return {ok:false,why:"这一项做不了"};
+  if(!G||G.ended||(typeof playerCustody==="function"&&playerCustody()))return {ok:false,why:"这纸文件落不到你手里"};
   if(n.alive===false)return {ok:false,why:"这个人已经不在了"};
+  if(n.status==="jailed"||n.status==="convicted"||n.status==="investigate"||n.status==="removed")return {ok:false,why:"他眼下不在位子上，这名分落不下去"};
   if(kind!=="shelter"&&n.status!=="active")return {ok:false,why:"他眼下不在位子上，这名分落不下去"};
   if(typeof reachOf==="function"&&reachOf(n)>=2&&!(window.HX&&HX.reach&&HX.reach.canTouch(n)))return {ok:false,why:"以你现在的位子，够不着他"};
   var rel=getRel(n.id),ym=pcMonthIdx();
@@ -64110,9 +64187,11 @@ function personMenuHtml(){
   var blocks=groups.map(function(g){
     var items=INTERACT.filter(function(a){return a.grp===g;}).map(function(a){
       var reasons=[];
+      if(G.ended||playerCustody())reasons.push("这纸文件落不到你手里");
       if(a.time!==tt)reasons.push(a.time==="night"?"须在晚上":"须在白天");
       if(G.energy<a.cost)reasons.push("眼下的精力不够");
       var nm=a.need?a.need(n,rel):null;if(nm)reasons.push(nm);
+      if(!reasons.length&&typeof reachOf==="function"&&reachOf(n)>=2&&!(window.HX&&HX.reach&&HX.reach.canTouch(n)))reasons.push("以你现在的位子，够不着他");
       var dis=reasons.length>0,rate=interactRate(a,n,rel);
       /* 这一件事现在做意味着什么：由他的位子、性情和你们的关系写一句（V10.1-T） */
       var hint="";
@@ -64249,7 +64328,8 @@ function schemeLaunchBlock(n){
   if(busy)rows='<div class="pgrp-t" style="margin:0">对他已有一计在施</div>';
   else rows='<div class="pgrp-t">长线谋划</div>'+SCHEME_TYPES.map(function(d){
     var rel=getRel(n.id),pw=clamp(Math.round(d.power(n,rel)),5,95);
-    var ok=!d.req||d.req(n,rel);
+    var noPower=!G||G.ended||playerCustody();
+    var ok=!noPower&&(!d.req||d.req(n,rel));
     /* 离间不直接动手：先展开他的关系网，让玩家挑一条线 */
     var act=(d.key==="sow")
       ? ('openSowPick(\''+n.id+'\')')
@@ -64258,7 +64338,7 @@ function schemeLaunchBlock(n){
     return '<button class="pact launch'+(d.evil?' evil':'')+(d.grave?' grave':'')+(ok?'':' locked')+'" '
       +(ok?'onclick="'+act+'" ':'')
       +'><div class="pact-top"><span class="pact-name">'+esc(d.name)+'</span>'
-      +'<span class="pact-rate">'+(ok?rate:esc(d.lockShort||"条件不足"))+'</span></div>'
+      +'<span class="pact-rate">'+(noPower?esc("这纸文件落不到你手里"):(ok?rate:esc(d.lockShort||"条件不足")))+'</span></div>'
       +'<div class="pact-desc">'+esc(d.desc)+'</div>'
       +(d.grave?'<div class="pact-warn">'+esc(ok?(d.riskTxt||"重罪，后果不可逆"):(d.reqTxt||""))+'</div>':'')
       +'</button>';
@@ -105372,6 +105452,7 @@ function letterDocStep(delta){
     var body = groups.map(function (g) {
       var items = (window.INTERACT || []).filter(function (a) { return a.grp === g; }).map(function (a) {
         var reasons = [];
+        if (window.G && (window.G.ended || (typeof window.playerCustody === "function" && window.playerCustody()))) reasons.push("这纸文件落不到你手里");
         if (a.time !== tt) reasons.push(a.time === "night" ? "须在晚上" : "须在白天");
         if (window.G && window.G.energy < a.cost) reasons.push("精力不足");
         var nm = a.need ? a.need(n, rel) : null; if (nm) reasons.push(nm);

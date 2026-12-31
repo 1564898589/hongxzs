@@ -1,0 +1,471 @@
+{
+  "base": "http://127.0.0.1:8791/_dev/_ckpt/pre_b2_head.html",
+  "pass": 6,
+  "total": 30,
+  "checks": [
+    {
+      "name": "appoint 成功真正落子晋升且预览与落子一致",
+      "ok": false,
+      "detail": {
+        "oldTitle": "议会主席",
+        "newTitle": "议会主席",
+        "newTier": "town",
+        "prePost": null,
+        "terms": [
+          {
+            "y": -1,
+            "title": "议会主席"
+          }
+        ],
+        "energy": 92
+      }
+    },
+    {
+      "name": "appoint 落子可被查座且不占双黄蛋/有生平与邸报风闻/建门生边",
+      "ok": false,
+      "detail": {
+        "holders": 2,
+        "rumorHit": false,
+        "pubWord": "受过你的事，台面上给你留着几分",
+        "closeTag": "staff"
+      }
+    },
+    {
+      "name": "appoint 落子结果持久化字段不丢且 done 只写一条具体提携记忆",
+      "ok": false,
+      "detail": {
+        "mem": [
+          "good:受过你的提携，欠你一份前程。",
+          "good:提拔亲信"
+        ]
+      }
+    },
+    {
+      "name": "appoint 同一 NPC 终身只提一次（防 closeTag 非空无限刷属性）",
+      "ok": false,
+      "detail": {
+        "before": {
+          "title": "议会主席",
+          "like": 29,
+          "trust": 68,
+          "peers": 22.6,
+          "terms": 1,
+          "favor": 2
+        },
+        "after": {
+          "title": "议会主席",
+          "like": 48,
+          "trust": 84,
+          "peers": 24.6,
+          "terms": 1,
+          "favor": 4
+        },
+        "energy": 92,
+        "toasts": []
+      }
+    },
+    {
+      "name": "appoint 无低于自身的合规空位时 need 拦截且不消费精力不改职",
+      "ok": false,
+      "detail": {
+        "need": false,
+        "title": "议会主任",
+        "energy": 92,
+        "toasts": []
+      }
+    },
+    {
+      "name": "appoint D20 未过时不变职位且失败记忆不是恩情",
+      "ok": true,
+      "detail": {
+        "mem": [
+          {
+            "text": "提拔亲信（似乎有所保留）",
+            "cls": "",
+            "k": "往来",
+            "w": 28,
+            "att": "看在眼里",
+            "imp": 0,
+            "pl": "中浦镇",
+            "loc": "岭山区人民政府",
+            "persp": "",
+            "role": "",
+            "res": "",
+            "who": "pc",
+            "year": 1,
+            "month": 1,
+            "y": 1,
+            "m": 1,
+            "y0": 1,
+            "m0": 1
+          }
+        ],
+        "title": "议会主席"
+      }
+    },
+    {
+      "name": "suppress 对跨 tier 平级/上级对象 need 与执行双拦截（不消费精力不改状态）",
+      "ok": false,
+      "detail": {
+        "needBefore": null,
+        "status": "transfer",
+        "energy": 92,
+        "toasts": []
+      }
+    },
+    {
+      "name": "suppress 对同层级外辖区（jur 外县）对象按「不是你管的那个口子」拦截",
+      "ok": false,
+      "detail": {
+        "needBefore": null,
+        "status": "transfer",
+        "energy": 92,
+        "toasts": []
+      }
+    },
+    {
+      "name": "suppress 对本辖区下级保留正式人事权（去闲职+结梁子），且记 grievance 而非 good",
+      "ok": false,
+      "detail": {
+        "needBefore": null,
+        "status": "transfer",
+        "mem": [
+          "good:打压排挤:7"
+        ]
+      }
+    },
+    {
+      "name": "suppress 失败分支记 bad 冲突且不写 good",
+      "ok": false,
+      "detail": [
+        {
+          "text": "打压排挤（似乎有所保留）",
+          "cls": "",
+          "k": "往来",
+          "w": 28,
+          "att": "看在眼里",
+          "imp": 0,
+          "pl": "岭山区",
+          "loc": "岭山区人民政府",
+          "persp": "",
+          "role": "",
+          "res": "",
+          "who": "pc",
+          "year": 1,
+          "month": 1,
+          "y": 1,
+          "m": 1,
+          "y0": 1,
+          "m0": 1
+        }
+      ]
+    },
+    {
+      "name": "frame 对平级对象拦截（不立案、不扣精力、不损操守）",
+      "ok": false,
+      "detail": {
+        "status": "investigate",
+        "energy": 90,
+        "toasts": []
+      }
+    },
+    {
+      "name": "frame 对本级下级成功仅进入 investigate（2–4月调查期），记积怨/结梁子而非恩情",
+      "ok": false,
+      "detail": {
+        "status": "investigate",
+        "caseBy": "power",
+        "span": 3,
+        "mem": [
+          "good"
+        ],
+        "integrity": 54
+      }
+    },
+    {
+      "name": "frame 对已立案对象重复发动被拦截（不重复扣精力）",
+      "ok": true,
+      "detail": {
+        "toasts": [
+          "他已经立了案，再往案子里添东西只会引火烧身"
+        ],
+        "energy": 100
+      }
+    },
+    {
+      "name": "interact 暗中查访未惊动对方（ok）时不写对方记忆（且确实执行了查访）",
+      "ok": false,
+      "detail": {
+        "energy": 93,
+        "mem": [
+          {
+            "text": "暗中查访",
+            "cls": "good",
+            "k": "恩情",
+            "w": 78,
+            "att": "记着这份好",
+            "imp": 7,
+            "pl": "中浦镇",
+            "loc": "岭山区人民政府",
+            "persp": "",
+            "role": "",
+            "res": "",
+            "who": "pc",
+            "year": 1,
+            "month": 1,
+            "y": 1,
+            "m": 1,
+            "y0": 1,
+            "m0": 1
+          }
+        ],
+        "toasts": []
+      }
+    },
+    {
+      "name": "interact 暗中查访惊动对方（!ok）时记 scheme（imp<0）而非往来/恩情",
+      "ok": false,
+      "detail": {
+        "energy": 93,
+        "mem": [
+          {
+            "text": "暗中查访（似乎有所保留）",
+            "cls": "",
+            "k": "往来",
+            "w": 28,
+            "att": "看在眼里",
+            "imp": 0,
+            "pl": "中浦镇",
+            "loc": "岭山区人民政府",
+            "persp": "",
+            "role": "",
+            "res": "",
+            "who": "pc",
+            "year": 1,
+            "month": 1,
+            "y": 1,
+            "m": 1,
+            "y0": 1,
+            "m0": 1
+          }
+        ],
+        "toasts": []
+      }
+    },
+    {
+      "name": "interact 当面敲打成功记 warn 敲打类（MEM_META.warn，imp=-3）而非恩情",
+      "ok": false,
+      "detail": {
+        "energy": 94,
+        "mem": [
+          {
+            "text": "当面敲打",
+            "cls": "good",
+            "k": "恩情",
+            "w": 78,
+            "att": "记着这份好",
+            "imp": 7,
+            "pl": "中浦镇",
+            "loc": "岭山区人民政府",
+            "persp": "",
+            "role": "",
+            "res": "",
+            "who": "pc",
+            "year": 1,
+            "month": 1,
+            "y": 1,
+            "m": 1,
+            "y0": 1,
+            "m0": 1
+          }
+        ],
+        "toasts": []
+      }
+    },
+    {
+      "name": "interact 非摊骰子动作记忆映射纯函数口径正确（visit/praise/boundary 不误标）",
+      "ok": false,
+      "detail": "missing"
+    },
+    {
+      "name": "interact 日常走访不再出错标（只出现 good 或空 cls 往来）",
+      "ok": true,
+      "detail": [
+        {
+          "text": "私下走动",
+          "cls": "good",
+          "k": "恩情",
+          "w": 78,
+          "att": "记着这份好",
+          "imp": 7,
+          "pl": "中浦镇",
+          "loc": "岭山区人民政府",
+          "persp": "",
+          "role": "",
+          "res": "",
+          "who": "pc",
+          "year": 1,
+          "month": 1,
+          "y": 1,
+          "m": 1,
+          "y0": 1,
+          "m0": 1
+        }
+      ]
+    },
+    {
+      "name": "polCheck 阳性对照：非在押且关系/名分达标时 ask 与 shelter 均允许",
+      "ok": true,
+      "detail": {
+        "ask": {
+          "ok": true,
+          "def": {
+            "key": "ask",
+            "name": "请托办事",
+            "cost": 4,
+            "cd": 6,
+            "desc": "请盟友/靠山/门生替你递话、压一压审计或抬一手口碑；立刻见效，但你会欠下一份人情。"
+          }
+        },
+        "shelter": {
+          "ok": true,
+          "def": {
+            "key": "shelter",
+            "name": "危机庇护",
+            "cost": 5,
+            "cd": 12,
+            "desc": "纪检、审计或风闻压身时，请名分够硬的人出面说情挡一挡（纪律/审计/风闻各降一截），代价是折损这层关系。"
+          }
+        },
+        "pressure": {
+          "d": 40,
+          "a": 40,
+          "h": 40,
+          "su": 30,
+          "on": true
+        }
+      }
+    },
+    {
+      "name": "polAct 在押期间 ask/shelter 被统一门禁拦截：精力/纪律/审计/风闻/嫌疑/信任零改动",
+      "ok": false,
+      "detail": {
+        "before": {
+          "d": 40,
+          "a": 40,
+          "h": 40,
+          "su": 30,
+          "trust": 44,
+          "ach": 28,
+          "e": 100
+        },
+        "after": {
+          "d": 34,
+          "a": 32,
+          "h": 29,
+          "su": 24,
+          "trust": 46,
+          "ach": 30,
+          "e": 91
+        },
+        "why": "刚办过，还需 12 个月"
+      }
+    },
+    {
+      "name": "polMenuBlock 在押时全部按钮 disabled 且显示现成原因（UI 与执行同源）",
+      "ok": false,
+      "detail": {
+        "total": 5,
+        "enabled": 0
+      }
+    },
+    {
+      "name": "polCheck 对 jailed/convicted/investigate/removed 盟友的 shelter 一律拒绝且不扣账",
+      "ok": false,
+      "detail": [
+        "jailed:true",
+        "convicted:true",
+        "investigate:false",
+        "removed:false"
+      ]
+    },
+    {
+      "name": "polAct 非在押下在职盟友 shelter 与退休靠山非正式 shelter 保留、retire 的 ask 仍拒绝",
+      "ok": true,
+      "detail": {
+        "activeWorked": true,
+        "retWorked": true,
+        "retAsk": {
+          "ok": false,
+          "why": "他眼下不在位子上，这名分落不下去"
+        }
+      }
+    },
+    {
+      "name": "在押下 personMenuHtml 职权按钮与 schemeLaunchBlock 全部锁定并显示现成停权句",
+      "ok": false,
+      "detail": {
+        "powerTotal": 18,
+        "powerEnabled": 7,
+        "schHasLock": false,
+        "schHasStart": true
+      }
+    },
+    {
+      "name": "在押下直接调 interact/startScheme 不生效且 toast 现成原因（不再静默吞点击）",
+      "ok": false,
+      "detail": {
+        "energy": 100,
+        "interactToasts": [],
+        "schemeToasts": [],
+        "schemes": 0
+      }
+    },
+    {
+      "name": "G.ended 终局下 polCheck 与 schemeLaunchBlock 同样锁定",
+      "ok": false,
+      "detail": {
+        "endedOk": false
+      }
+    },
+    {
+      "name": "G.ended 解除后正常名分与压力下 shelter 恢复可用（恢复阳性对照）",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "def": {
+          "key": "shelter",
+          "name": "危机庇护",
+          "cost": 5,
+          "cd": 12,
+          "desc": "纪检、审计或风闻压身时，请名分够硬的人出面说情挡一挡（纪律/审计/风闻各降一截），代价是折损这层关系。"
+        }
+      }
+    },
+    {
+      "name": "schemeThird 候选全是非 active（jailed/retire/investigate）时返回 null 而非服刑/退休者",
+      "ok": false,
+      "detail": {
+        "id": "pb2_1019",
+        "status": "jailed"
+      }
+    },
+    {
+      "name": "schemeThird 同派系存在 active 人选时正常挑出 active 第三方（阳性对照）",
+      "ok": false,
+      "detail": {
+        "id": "pb2_1019",
+        "status": "jailed"
+      }
+    },
+    {
+      "name": "applyAmbRung displace 只让 active 现任退位：jailed 档案不被误改 retire，真现任退位、新官落座",
+      "ok": false,
+      "detail": {
+        "oldJ": "retire",
+        "oldA": "active",
+        "mover": "政务院副总理"
+      }
+    }
+  ]
+}

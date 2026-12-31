@@ -113,13 +113,94 @@
 
 ---
 
-## 后续批次已定位、尚未修复的问题（转入 `BUG_TRACKER.md` 跟踪）
+## 批次 2：统一正式权力管辖矩阵、`appoint` 真落子防刷、记忆类别纠偏与档案卡真实入口接管（2026-12-31）
 
-> 以下问题已完成源码级定位，部分已确认调用链，但**尚未完成本批修复与运行时闭环验证**，不冒充已解决：
+**基线推进说明**：并行会话已将 1.4.2 正式提交（含我方批 1 `db7fce4`），批 2 基于新 HEAD `d8a7794`（`GAME_VERSION=1.4.2`、`build 2026-12-31.169`）开发与做阴性对照；批 2 未升版本号。
 
-1. **`appoint`（提拔亲信）假提拔（疑似 P1，结果文案与世界状态不符）**：`done`（原 49815–49822）只改 `rel.like/trust/favor`、`G.stats.peers`、`n.closeTag="appointee"`、`n.note` 与 `remember`，`applyInteractImpact138` 建门生边（`ensurePlayerTie(...,"patron",...,true)`，第 5 参方向已核实正确）；但 **`n.title`/`n.tier`/`npcRankFine`/`n.terms`/辖区职位 holder 全都没变**，结果文案却说「把他推到关键岗位上」/「被你扶了上去」并挂晋升叙事。代码库已有可复用的真实晋升函数 `npcMoveUp`（48960）与 `applyAmbRung`（47189，同步改 `tier/title/level/place/jur`、`terms`、`lifeEv`、邸报），下一批复用它们落地，并补目标层级/管辖权限上限。
-2. **`suppress`（打压排挤）跨层级跨辖区越权（疑似 P1）**：`need`（49772）只查 `G.rank>=4` 与 `n.status==="active"`，判「压不动」的条件是 `npcRankFine(n)>=G.rank && n.tier===postTier()`——若对方级别不低于你但 `tier` 不同（如相邻层级的副省长），`need` 放行；加 `reachOf` 对 `abs(tierGap)<=1` 无需引荐，县处级玩家可对不同辖区高官直接 `n.status="transfer"`。且 `done` 直接把对方状态改掉，缺正式任免权限矩阵与管辖关系约束。
-3. **`frame`（安排罪名）缺调查权限与目标层级上限（P1 待运行时验证失败/反噬闭环）**：`need` 只要求 `G.rank>=5` 与目标 `active`，高级别目标只降低 `rate` 而不设权限上限；虽有调查期与 `resolveInvestigation` 结案及构陷反噬分支（48539–48552，含 `caseBy==="fabricate"` 败露扣好感/恐惧/热度与结仇记忆），但仍需核对权限矩阵与「不能一键定命运」要求。
-4. **`schemeThird`（50283 一带）只查 `n.alive` 未查 `status`**：离间等后果挑第三方时可能把已退休/服刑者拉进来互动，待运行时复核后收紧。
-5. **`applyAmbRung` 的 `displace`（47193）把同职现任直接设 `retire`**：筛选只查 `x.tier===g.tier && x.title===g.displace && x.alive && x!==p` 未查 `x.status==="active"`，可能误改同名非在职档案，待核对。
-6. **`perform` 门禁失败提示误报为精力不足（文案类，待用户拍板）**：`perform`（35011 一带）在 `!canDo(a)` 时非休息动作一律 toast `"精神还没回过来，歇一格再看"`，导致职级不够、部门不符、月份不对、在押停权全部显示成精力不足。逻辑门禁本批已修，但**把提示语改成显示真实 `blockedReason` 属于界面提示文案修改，按用户规则须先给清单获批后再动**。
+**测试证据**：`probe-audit-b2.mjs`（30 项断言）在批 2 补丁版 **30/30**（`_dev/audit-b2-evidence.json`），在批 2 前纯 HEAD `d8a7794` **6/30**（`_dev/audit-b2-head-evidence.json`——24 项 bug 断言全部失败，通过的 6 项全部为预先设定的阳性对照）；批 1 永久回归 `probe-audit-b1.mjs` 复跑 **17/17** 无回退；`_audit_gates` GATES/DUPS/EVGATE 全 `ok:true`；`chk.mjs` 83 script 语法 0 失败、裸 LF 0。工作区 `index.html` 哈希与干净 HEAD 补丁 blob 完全一致（`1c01e13f...`），提交零混入并行改动。全程**零新增面向玩家的文案**。
+
+### B2-01 `appoint` 提拔亲信「假提拔」+ 同一人无限重复刷属性（BUG-012，P1）——已修复
+
+- **现象与基线运行时证据**：原 `done`（49846–49853）只加 `rel.like+18/trust+15/favor+2`、`G.stats.peers+2`、`n.closeTag=n.closeTag||"appointee"`、`n.note` 与一条 `good` 记忆，再靠 `applyInteractImpact138` 建门生边；**`n.tier/title/level/place/jur/terms/lifeEv` 完全没变**，返回文案却写「被你扶了上去」。另外当 `n.closeTag` 原本是 `"staff"`/`"peer"` 等非空值时，`n.closeTag||"appointee"` 保留原值，`need` 里 `n.closeTag==="appointee"` 永远为假 → 可无限重复提拔。基线探针实测：首提后职务原封不动，第二次 `interact` 再扣 8 精力，把 `like` 从 29 刷到 48、`trust` 68→84、`peers` 22.6→24.6、`favor` 2→4；且无任何邸报/风闻（`rumorHit:false`）。
+- **根因**：`INTERACT` 里 `appoint` 是早期写的「关系加成动作」，未接入后来成熟的世界阶梯晋升机制；防重复错用了「圈层标签 `closeTag`」（它身兼 `boss/peer/staff` 等多个含义）。
+- **修复**（复用成熟机制，零新文案）：
+  - 新增纯函数 **`appointTargetPost(n)`**（零随机消费，`need` 与 `done` 共用同一结果）：候选岗位来自运行期 `W_TITLES`，用全局统一尺 `npcGradeRank` 筛选「严格高于现职 `curG < cg`、且严格低于玩家职级 `cg < G.rank`、岗位层级不超过玩家 `myTierLevel()`」；排序先同层后紧邻上一层（跨层最多高 1–2 档），按职级升幅升序；只返回 `!seatHolder(tier,title)` 的空位（与 `fillWorldVacancies` 同一查座口径，不顶人、不造同名双 holder）。无合规空位返回 `null`。
+  - `need` 增加 `if(n.appointedByPc||n.closeTag==="appointee")return "他已经是你提拔上来的人，再提一次也还是这一位"`（原句）与 `if(!appointTargetPost(n))return "他不在你的下级位子上，这个位子你给不了"`（原句），保留原 `G.rank>=4`、active、下级与 `trust>=30` 门槛。
+  - `done` 成功时调用既有 **`applyAmbRung(n,{tier,title},out)`** 真实改写职务/层级/`place`/`jur`/`terms` 任期并写 `promotion` 生平；再照抄 `livingTickYear`/`cadreSettle` 的发布方式 `out.forEach(pushRumor)` + `gazettePersonnel(out)` 发风闻与邸报；设自有布尔字段 `n.appointedByPc=true`（不动原 `closeTag` 圈层标签，随档 JSON 持久化），保留原好感/信任/人情/`peers` 奖励、`done` 内原有的那一条具体提携记忆与门生边（因终身只能提一次，刷属性自然消失）。`done` 内对绕过 `need` 直接调且 `!post` 的情况也做了防御性拒绝。
+  - `publicWord`（39002）改为 `if(n.closeTag==="appointee"||n.appointedByPc)`，原句「你提上来的人，当众不会驳你」对提拔后仍保留 `staff` 标签的人也生效。
+  - 不调用重型 `fillWorldVacancies`：原单位空出的位子留给年末既有补位机制统一补人，避免单次私下操作带出无关新人风闻。
+- **回归**：A1–A4 共 5 组断言全 PASS（预览与落子完全一致、`terms` 新增一条当前年新任期、`jur/level` 同步、该座 active 持有人唯一且是他、`lifeEv` 有 promotion、`rumor` 含其新职务、门生边 `patron a===PC_ID` 建成、`publicWord` 命中、JSON 往返字段不丢且只有 1 条具体提携记忆；二次提拔属性/精力/任期零变化；无空位时不改职不扣精力；D20 失败不落子）。基线上前 5 组中 4 组失败（1 组「D20 未过」属两侧都应通过的阳性对照，基线正常通过）。
+
+### B2-02 `suppress` / `frame` 跨层级与跨辖区越权（BUG-013 / BUG-014，P1）——已修复
+
+- **现象与基线运行时证据**：
+  - `suppress.need` 原条件 `npcRankFine(n)>=G.rank && n.tier===postTier()` 含 `&& n.tier===postTier()`：目标级别不低于你、但 `tier` 与你不同即放行。且 `npcRankFine` 靠标题里有没有「副」字做 ±1 修正（`常务副县长` 被算成 2 而非 3），不如 `npcGradeRank` 精确。
+  - 对同 `tier` 但已交流到外辖区（`n.jur` 为外县地名）的人，原 `need` 也完全不管。基线实测：县长（`G.rank=4`）对跨 tier 的 `city` 副职对象与 `jur="外县探针县"` 的副县长执行 `interact` 均成功把对方改成 `status:"transfer"`、精力从 100 扣到 92。
+  - `frame.need` 原只查 `G.rank>=5` 与 `active`。基线实测 `G.rank=5` 对平级对象执行 `frame` 直接成功，把对方改成 `status="investigate"`、精力扣到 90。
+- **修复**：
+  - 新增纯函数 **`formalPowerWhy(n,kind)`** 返回 `null`（有权管）或现成提示串：
+    1. `npcGradeRank(n)>=G.rank` 或目标 `TIER_LEVEL[n.tier]` 高于玩家当前 `postTier` 的 `myTL` → `suppress` 返回原句 `他与你平级或更高，你压不动他`，`frame` 返回原句 `你的位子还不够高，安排不了这种罪名`；
+    2. 非 `close` 对象若 `n.jur` 与 `W_PLACE[n.tier]` 不一致（已被跨地区交流调出原单位）→ 返回 `actionGate` 既有原句 `不是你管的那个口子`。
+  - 两个 `need` 在原 `status==="active"`（及 `frame` 原有重复立案检查）之后接 `formalPowerWhy`，其余 D20 `rate`、精力成本、`done` 概率与后果**一概不改**：
+    - `suppress` 只对**本辖区正式下级**可把人调闲职（`transfer`）；
+    - `frame` 成功依然只进入 `status="investigate"`、`caseBy="power"`、`caseUntil = now + 2~4 月` 的调查期，**绝不当场定罪/撤职**，后续交由 `investigateTick → resolveInvestigation` 按目标自身廉洁概率判定，未查实有既有反噬。
+- **回归**：跨 tier 平级/上级、外辖区 `jur`、平级 `frame` 三组在基线全部越权成功、补丁版全部被 `need` 与 `interact` 双重拦截且不扣精力不改状态；本辖区下级 `suppress` 仍正常去闲职、`frame` 下级仍正常进入 2–4 月调查期（阳性对照不被误伤）；对已立案对象重复 `frame` 拦截。另实测边界：city 出身的 `rank 4` 走 `orgTrackPost`（市政府办公室主任，`postTier="city"`，`myTL=2`），所以判层级统一用 `TIER_LEVEL` 与 `postTier` 而不用静态 `ROLES` 猜。
+
+### B2-03 `polCheck` / `polAct` 在押可请托与「挡风洗案」，且服刑/一审盟友能出面挡风（BUG-023 / BUG-024，P1，批 2 新发现）——已修复
+
+- **现象与基线运行时证据**：`polCheck` 原完全不检查玩家 `G.ended` 或 `playerCustody()`。基线探针在设置 `crimeCase`（在押）后调用 `polAct`：先 `shelter` 再 `ask` 真实生效——纪律 `40→34`、审计 `40→32`、风闻 `40→29`、嫌疑 `30→24`（靠盟友把自己在押涉案的压力洗低），同时还 `trust:44→46`、`ach:28→30`（请托办事加政绩信任）、精力 `100→91`。此外 `polCheck` 原写 `if(kind!=="shelter"&&n.status!=="active")` 特意豁免了 `shelter` 的在职要求，基线实测 `jailed`（服刑中）与 `convicted`（一审已判）的盟友执行 `shelter` 均返回 `ok:true` 并真实削减玩家压力项。
+- **根因**：`polAct` 把 5 种动作当作「纯私人关系往来」处理，忽略了 `ask` 加的是组织信任/政绩、`shelter` 改的是官方纪律/审计/嫌疑指标（本质仍是借权力网络影响组织处理结果）；同时对帮忙出面的 `shelter` 方缺少「他本人在押/在查/已撤职就没有出面名分」的校验。
+- **修复**（只改 `polCheck` 一处，UI 与执行自动同源）：
+  - `polCheck` 在 `def/n` 检查后加 `if(!G||G.ended||(typeof playerCustody==="function"&&playerCustody()))return {ok:false,why:"这纸文件落不到你手里"};`（原串）。
+  - 新增 `if(n.status==="jailed"||n.status==="convicted"||n.status==="investigate"||n.status==="removed")return {ok:false,why:"他眼下不在位子上，这名分落不下去"};`（原句），保留原 `kind!=="shelter"&&n.status!=="active"`——因此非在押时退休 `retire` 老领导出面 `shelter`（个人威望、属非正式人脉）仍保留，与「退休留人脉不留正式行政权限」一致。
+  - 因 `polMenuBlock` 每个按钮都调 `polCheck` 画 `disabled` 和 `chk.why`、`polAct` 首行调 `polCheck` 拦截后才扣精力和写冷却，一处修复三处同步。
+- **回归**：非在押且关系达标时 `ask`/`shelter` 正常 `ok:true`（前置阳性对照 PASS）；进入在押后连点 `shelter`/`ask` 后精力、纪律、审计、风闻、嫌疑、信任、政绩与冷却表**全部零变化**、`polMenuBlock` 5 个按钮全 `disabled` 且显示现成原因；四种非自由/非在职状态的 `shelter` 全拒且不扣账，而同组全新盟友在 `active` 与 `retire`（非在押）下 `shelter` 正常生效、`retire` 的 `ask` 仍被拒。
+
+### B2-04 `interact` 把打压/构陷/敲打成功写成「恩情」，并给没经历事件的人写记忆（BUG-025，P1/P2，批 2 新发现）——已修复
+
+- **现象与基线运行时证据**：`interact` 末尾统一 `remember(n,act.name+(ok?"":"（似乎有所保留）"),ok?"good":"")`。基线实测：
+  - `suppress` 成功后目标记忆为 `["good:打压排挤:7"]`（`MEM_META.good`：`k:"恩情", w:78, att:"记着这份好", imp:+7`）——同一次操作刚给他 `like-25`、设了 `rival` 梁子，却在他心里记了一笔 `imp:+7` 的**恩情**！
+  - `investigate`（暗中查访）`ok`（叙事明写「没惊动/未抓到什么实据」的暗中调查成功分支）也照样给对方写 `cls:"good"` 恩情（`imp:7`）；
+  - `warn`（当面敲打成功 `like` 下降）写 `good` 恩情；`boundary`（划清界限）成功降好感也写 `good`；
+  - `praise`（替他美言）`!ok` 分支注释明写「话没递上去，他自然没有反应」，却也写一条「替他美言（似乎有所保留）」。
+  - 后果：代码本有成熟的负向记忆驱动链——`MEM_META.grievance`（`w:90, imp:-9`）满足 `hasGriev`/`hasGrievance`（`cls==="grievance"&&w>=45`）后，在谈话系统里 `calcVeil` 遮掩分 **+12**（对你更戒备）、`intentOf` 易转为 `yuan` 怨怼口风、低好感走 `COLD` 冷档；`npcStressYear` 统计近 3 年 `imp<0` 条数累加压力（每条 +2、最多 +8），压力 ≥60 触发 `TRAIT_DRIFT` 性格漂移。错写 `good` 让这套因果链对打压/构陷完全失效甚至反向生效。
+- **修复**：新增纯函数 `interactMemCls(key,ok)` 返回 `MEM_META` 现成的类别码（或 `null` 表示不写通用记忆），`act.name` 与记忆文本一字不改：
+  - `appoint`：`ok` 返回 `null`（`done` 已写具体提携记忆，不再叠一条通用「提拔亲信」），`!ok` 写 `""`（往来，imp 0）；
+  - `praise`：`ok` 写 `good`，`!ok` 跳过（话没递上去他不记得）；
+  - `investigate`：`ok` 跳过（暗中未惊动），`!ok` 写 `scheme`（算计/心里挂了号，`imp:-4`）；
+  - `suppress` / `frame`：`ok` 写 `grievance`（积怨，`imp:-9`），`!ok` 写 `bad`（冲突，`imp:-6`）；
+  - `warn`：`ok` 写 `warn`（敲打，`imp:-3`），`!ok` 写 `bad`；`probe`：`ok` 写 `good`，`!ok` 写 `scheme`；
+  - `boundary`：写 `""`（往来，`imp:0`，客气保持距离，不算恩情也不结死仇）；其余联络动作（`visit/dine/gift` 等）保持 `ok?"good":""` 不变。
+- **回归**：基线上「`investigate` ok 无记忆」「`investigate` !ok 有 `scheme`」「`warn` ok 有 `warn` 无 `good`」「`suppress`/`frame` ok 有 `grievance` 无 `good`」「纯函数映射含 `praise`/`boundary`」6 组全部失败；补丁版全部通过，且 `visit` 日常好感正向记忆阳性对照正常保留（基线也通过，证明没把好记忆一起关掉）。
+
+### B2-05 `schemeThird` 与 `applyAmbRung displace` 非在职者混入（BUG-015 / BUG-016，P2）——已修复
+
+- **证据**：基线实测 `schemeThird` 在 `t` 的盟友 `j1` 状态为 `jailed` 且 `alive:true` 时直接返回 `j1`（即使同派系也无 active 人选，返回一个 `jailed` 人）；`applyAmbRung` `displace` 在同名 `jailed`（排前）与 `active`（排后）并存时把 `jailed` 者改 `retire`、留下 `active` 旧现任与新官并存（`oldJ:"retire", oldA:"active"`）。
+- **修复**：`schemeThird` 两处候选过滤改 `n.alive!==false && n.status==="active"`（调用处原本就有 `if(third)` 空值保护）；`applyAmbRung` `displace` 现任筛选加 `&& x.status==="active"`。
+- **回归**：全非 active 时 `schemeThird` 返回 `null`、补入 active 同派系人时正常返回该 active 者；`displace` 后 `oldJ` 保持 `jailed`、`oldA` 变 `retire`、新官落座。三项在基线全 FAIL、补丁版全 PASS。
+
+### B2-06 档案卡被后置脚本接管 + 在押下按钮看似可点但点击静默（BUG-026，P2）——已修复
+
+- **现象与运行时证据**：批 2 首轮给旧 `function personMenuHtml`（64184）加了在押 `reasons` 后，探针在 `playerCustody()===true` 下调用 `personMenuHtml()`，仍测出 **18 个职权按钮中 8 个没有 `disabled`**。全文件检索发现：`index.html` **105607** 行 `takeover()` 用 `window.personMenuHtml = function(){ return dossierHtml(n, orig); }` 覆盖了它，真正出按钮的是 **`pactBlocks(n, rel)`（105425–105485）**，其 `reasons` 只判时段/精力/`a.need`，不查在押与终局。
+  - 同时 `schemeLaunchBlock` 原只按 `d.req` 决定 `ok` 与 `onclick`，在押下渲染带 `onclick="startScheme(...)"` 的可点按钮；而 `interact` 与 `startScheme` 批 1 的入口守卫是 `return` 静默返回——玩家在押点这些按钮**没有任何提示就被吞掉点击**（基线实测 `interactToasts:[]`、`schemeToasts:[]`）。`personMenuHtml` 也漏了「够不着（`reachOf>=2`）」的按钮禁用原因。
+- **修复**（全部复用现成串 `"这纸文件落不到你手里"` 与 `"以你现在的位子，够不着他"`）：
+  - 真实生效的 `pactBlocks` 与回落备份的旧 `personMenuHtml` 的 `reasons` 首位都加在押/终局原因；旧版同步补 `reachOf` 够不着原因（真实 `pactBlocks` 本身对 `reach>=2` 直接返回说明卡，本就有边界）。
+  - `schemeLaunchBlock` 增加 `var noPower=!G||G.ended||playerCustody();`，`noPower` 时 `ok=false`（不输出 `onclick`，`startScheme` 与 `sow` 的 `openSowPick` 全不出现）并在 `pact-rate` 位置显示 `这纸文件落不到你手里`。
+  - `interact` 与 `startScheme` 入口把在押改为 `if(playerCustody()){toast("这纸文件落不到你手里");return;}`（`G.ended` 仍直接 `return`），执行层不生效同时给出明确反馈。
+- **回归**：在押下 `personMenuHtml` 中 `interact(`/`polAct(` 按钮数恰为 `13+5=18` 且 18 个全带 `disabled`；`schemeLaunchBlock` 含现成停权句且无 `startScheme(`/`openSowPick(`；直接调用 `interact("...","visit")` 与 `startScheme` 在押零副作用且 `toast` 收到现成句；`G.ended` 下同样锁定，解除 `G.ended` 后恢复可用（恢复阳性对照 PASS）。
+
+### B2-07 测试环境注意：`personMenuHtml` 接管链与 `simSandbox` 边界（方法论沉淀）
+
+- 改界面按钮逻辑前必须先查 `window.<fn> =` / `takeover()` 是否有后置覆盖，并以运行时 `window.fn.toString()` 或按钮 HTML 实测为准（本批用探针实测抓出了 105607 接管层）。
+- `interact` 内 D20 检定走 `HX.d20.forInteract`（`INTERACT_DICE` 开启的 5 个 key）；探针通过临时替换 `forInteract` 并 `finally` 恢复，在 `simSandbox` 内确定性测试成功与失败两个分支（`visit/praise/boundary` 不在 `INTERACT_DICE` 中，探针对其用纯映射断言或高概率实跑，不写依赖运气的硬编码断言）。
+
+---
+
+## 后续批次已定位、尚未修复 / 待验证的问题（转入 `BUG_TRACKER.md` 跟踪）
+
+1. **`perform` 门禁失败提示误报为精力不足（BUG-017 / 文案-1，待用户拍板）**：`perform` 在 `!canDo(a)` 时非休息动作一律 toast `精神还没回过来，歇一格再看`，把职级不够、部门不符、月份不对、在押停权全说成精力不足。逻辑门禁批 1–2 已修好，改提示语属界面文案，须按用户规则获批后再动（拟复用 `actionGate` 现成 `blockedReason`）。
+2. **在押/终局子系统按钮显示后缀（BUG-018，部分已修）**：人物档案内 `interact`/`polAct`/`startScheme` 按钮在押已全禁用并显示现成原因；`HX.policy`/`HX.intl` 页面按钮的禁用后缀措辞留 Task #5 真实 UI 点击验收逐页核对（文案-2 一并待批）。
+3. **正式大会逐票关系/派系兑现与 `probe-meet` CALL 既有失败（BUG-020）**：`nomSeats`/`seatVoice` 的门生盟友加成已核实接通，但全部会议类型的逐票链路与 `CALL 点名摇摆者 no swing`（1.3.14 起基线既有）未在本批深审，排入 Task #4。
+4. **对手主动反制 AI 与跨年度政治报复强度**：`suppress`/`frame` 发动后的 `rival` 边、负向记忆、调查期与未查实反噬已核通；对手在调查期主动串联反告、派系集体施压的自动化强度未在本批做长局统计验证，排入 Task #4/#6。
+5. **长局存档体积与配额（BUG-019）**：100/300 年 `statusHistory`/`lifeEv`/`worldArc` 增长后的存档字符数、`SAVE_FAIL` 与读回一致性未测，排入 Task #6。
+6. **其余基线既有观察（BUG-021 / BUG-022）**：`_audit_events`/`probe-artmatch`/`_audit_events2` 的 200 条硬编码与 rank0 口径、`smoke.mjs` 收尾空 `G` 报错，待 Task #4/#5/#7 分别核查，不在本批冒然改动。

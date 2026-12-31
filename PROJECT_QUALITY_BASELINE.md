@@ -54,6 +54,20 @@
 | 同一探针阴性对照（精确 git HEAD `aac554b`） | `8791/_dev/_ckpt/pre_b1_head.html` | **SUMMARY 1/17**（16 组准确抓出旧 bug，唯一通过项是原有司法时钟推进） | `_dev/audit-b1-head-evidence.json` |
 | 基础回归 `_audit_gates.mjs` | `8791/index.html` | GATES `ok:true`（208/208 门控、0 issues）；DUPS `ok:true`（0 重复、0 坏条件）；EVGATE `ok:true` | 命令输出 |
 
+### 4.3 批 2 后实测（2026-12-31，含最新 HEAD 与防回退）
+
+> 批 1 提交 `db7fce4` 后，并行会话正式提交了 release **1.4.2**（新 HEAD `d8a7794`，含批 1 与并行改动，`build 2026-12-31.169`）。批 2 在保留 1.4.2 全部内容的前提下打补丁，基线快照导出为 `_dev/_ckpt/pre_b2_head.html`（`git show d8a7794:index.html`），批前工作区备份 `_dev/_ckpt/index_before_b2_work.html`。批 2 代码未升版本号（发版统一在 Task #8）。
+
+| 验证项 | 目标地址 | 结果 | 证据文件 |
+|---|---|---|---|
+| 语法与行尾 `chk.mjs`（批 2 后） | 工作区 `index.html` + `sw.js` | 83 script / 75 data-build，语法失败 **0**，CRLF 全量，裸 LF 0，版本 1.4.2 / build 2026-12-31.169 | 命令输出 |
+| `probe-audit-b2.mjs`（批 2 永久回归，30 项断言：24 bug 判据 + 6 阳性对照） | `8791/index.html`（批 2 补丁版） | **SUMMARY 30/30** | `_dev/audit-b2-evidence.json` |
+| 同一探针阴性对照（批 2 前纯 git HEAD `d8a7794`） | `8791/_dev/_ckpt/pre_b2_head.html` | **SUMMARY 6/30**（24 项 bug 断言全部在旧代码失败；通过的 6 项全部是预设阳性对照） | `_dev/audit-b2-head-evidence.json` |
+| 批 1 永久回归 `probe-audit-b1.mjs` 防回退 | `8791/index.html`（批 2 补丁版） | **SUMMARY 17/17** | `_dev/audit-b1-evidence.json` |
+| 基础回归 `_audit_gates.mjs`（批 2 后，`HX_BASE` 显式指向 8791） | `8791/index.html` | GATES `ok:true`（208/208、0 issues）；DUPS `ok:true`（0 重复/0 坏条件/0 孤儿）；EVGATE `ok:true` | 命令输出 |
+| 工作区代码与干净提交 blob 一致性 | `git hash-object index.html` vs `do_blob` | 两者均为 `1c01e13f83bf9a000be22dee0eaeb7664807ae0d`（字节级一致，提交零混入并行改动） | 命令输出 |
+| 本批新交付设计/审计文档 | 根目录 `POLITICAL_POWER_SYSTEM.md` | 已写清正式权力 vs 非正式影响力、运行期接管链（105607 `takeover`）、权限矩阵、反噬链证据与未验证项 | 文档本体 |
+
 ## 5. 尚未执行 / 明确未验证的范围（不得视为通过）
 
 - **完整内置自检 68 项全矩阵**：本批只实测了变更相关的 3 项自检 + 定向 17 组回归 + `_audit_gates`，未重跑全部 68 项（按省 token 开发期约定，统一验收阶段跑全矩阵）。
