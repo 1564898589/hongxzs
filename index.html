@@ -37532,7 +37532,8 @@ function planDecision(appr){
   var trW=trWeight(appr);
   /* 开局背景的推荐权重（1.3.14）：顶配出身在比较线上单独顶一截，与政绩、路子同一层量级 */
   var bgW=0;try{bgW=bgPromoEdge().edge;}catch(eBgW){}
-  var rivalScore=clamp(au.eff-Math.round(pd*0.6)-achW-styleW-waitW-voice-trW-bgW-r.range(-8,10),0,100);
+  var pushW=0,pushCh=0;try{var pe=peerPushEdge();if(pe){pushW=pe.score;pushCh=pe.chance;}}catch(ePe){}
+  var rivalScore=clamp(au.eff-Math.round(pd*0.6)-achW-styleW-waitW-voice-trW-bgW-pushW-r.range(-8,10),0,100);
   var eligible=G.tenure>=au.need&&appr>=au.apprFloor
     &&G.stats.trust>=(typeof patronTrustRelax==="function"?patronTrustRelax(au.trustFloor):au.trustFloor)
     &&G.stats.integrity>=au.integFloor&&!au.overAge;
@@ -37572,7 +37573,7 @@ function planDecision(appr){
        而"今年有没有坑"本来就不是同一件事。 */
     var trCut=trCohortCut();
     var bgChance=0;try{bgChance=bgPromoEdge().chance;}catch(eBgCh){}  /* 顶配背景：考察通过率略高 */
-    if(r.chance(clamp(BAL.promoChance-trCut+bgChance,0.1,0.97))){
+    if(r.chance(clamp(BAL.promoChance-trCut+bgChance+pushCh,0.1,0.97))){
       /* 骰子过了才轮到坑这一层。顺位册只回收已经落定的那一年：
          它不挪比较线，也不回头改你够不够格（见 _p10 十·F）。
          写在成功分支里面，是为了让这一道闸只吃本来已经到手的那一年。 */
@@ -51312,6 +51313,15 @@ function peerSeatWhy(pb){
   if(!pb)return "";
   return "今年这一格给了"+pb.who.name+"，他排在你前头";
 }
+/* 递上去的那一份材料不是白递：今年议到你时，比较线对你松 6 分、批下来的把握多半成。
+   只动晋升那一道闸（比较线与骰子），考核分、册子上的指标一概不沾。 */
+var PEER_PUSH_EDGE_SCORE=6;
+var PEER_PUSH_EDGE_CHANCE=0.12;
+function peerPushEdge(){
+  var L=peerLed();
+  if(L&&L.push===(G.year||0))return {score:PEER_PUSH_EDGE_SCORE,chance:PEER_PUSH_EDGE_CHANCE};
+  return {score:0,chance:0};
+}
 
 /* ---------- 册子上的两笔私下动作 ---------- */
 var PEER_INTERACT=[
@@ -51442,7 +51452,7 @@ function peerBoardHtml(){
   /* 当年的考察组回执：递过材料就一直摊在册子上，排位动了没有、谁压着，一句话对上号 */
   var rc=(L&&L.receipt&&L.receipt.y===G.year)?L.receipt:null;
   var rcTxt=rc?(rc.ok
-    ?('<b>考察组回执（'+rc.m+'月）</b>：材料收了，单子上从第 <b>'+rc.rank0+'</b> 排到第 <b>'+rc.rank1+'</b>，今年余下的日子按这个数走。')
+    ?('<b>考察组回执（'+rc.m+'月）</b>：材料收了，单子上从第 <b>'+rc.rank0+'</b> 排到第 <b>'+rc.rank1+'</b>。今年议到你时，比较线松 '+PEER_PUSH_EDGE_SCORE+' 分、通过把握多一成，册子上那两格也照数走。')
     :('<b>考察组回执（'+rc.m+'月）</b>：这一份归档了，答复是再看看——'
       +(rc.ahead>0?('前头还压着 <b>'+rc.ahead+'</b> 个人的年头，明年再算。'):'前头没人挡着，明年再算。'))):"";
   var atTop=!ROLES[G.rank+1];
@@ -51498,7 +51508,7 @@ function peerBoardHtml(){
     +(atTop?'<div class="map-note">上头再没有格子，这本册子到头了。</div>'
       :(canPush?('<div style="margin-top:10px"><button class="mini-btn" onclick="peerPushUp()">'
         +'把这一年的材料整一份递到考察组</button>'
-        +'<div class="map-note">递上去：占掉这一格时间，单子上往前两格，精力 −8；成不成，考察组都会留一句话。</div></div>')
+        +'<div class="map-note">递上去：占掉这一格时间，精力 −8。材料收下，单子上往前两格，今年议到你时比较线松 '+PEER_PUSH_EDGE_SCORE+' 分、通过把握多一成；答复是再看看的，就只留一句话。</div></div>')
         :'<div class="map-note">今年那一份已经递上去了。</div>'))
     +'</div></div>';
 }
