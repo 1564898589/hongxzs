@@ -1,0 +1,101 @@
+{
+  "passed": 6,
+  "total": 6,
+  "detail": {
+    "V22-Y1 2010 开局：新闻/直播/国际大事/编年/风闻/人物履历/邸报/档案/省账本年份全部 ≤ 2010 且与相对年换算一致": {
+      "sy": 2010,
+      "abs": 2010,
+      "yr": 1,
+      "mo": 1,
+      "eraLineN": 3,
+      "newsN": 295,
+      "newsMin": 2000,
+      "newsMax": 2010,
+      "newsYearMax": 2010,
+      "mismatch": 0,
+      "liveN": 23,
+      "liveMax": 2010,
+      "liveRMax": 2010,
+      "liveMin": 2001,
+      "intlN": 137,
+      "intlMax": 2010,
+      "intlMin": 2001,
+      "annN": 39,
+      "annMax": 2010,
+      "annGMax": 2010,
+      "terms": [
+        {
+          "idx": -2,
+          "absStart": 2000,
+          "absEnd": 2004,
+          "sy": -9
+        },
+        {
+          "idx": -1,
+          "absStart": 2005,
+          "absEnd": 2009,
+          "sy": -4
+        },
+        {
+          "idx": 0,
+          "absStart": 2010,
+          "absEnd": 2014,
+          "sy": 1
+        }
+      ],
+      "termsOk": true,
+      "lastTermAbs": 2010,
+      "rumMax": 2010,
+      "bondMax": 2010,
+      "npcLifeMax": 2010,
+      "npcTermMax": 2009,
+      "gazMax": 2010,
+      "waMax": 2010,
+      "yHistMax": 2009
+    },
+    "V22-Y2 2010 开局进入第二年（2011）：新稿新直播的绝对年与相对年换算都落在 2011": {
+      "absY": 2011,
+      "newsAbs": 2011,
+      "newsYearAbs": 2011,
+      "liveStartY": 2011,
+      "liveYearAbs": 2011
+    },
+    "V22-Y3 2025 沙盒开局：25 年推演新闻/直播/国际大事/编年/政策任期全部 ≤ 2025，届次线与任期数随年代变长": {
+      "sy": 2025,
+      "abs": 2025,
+      "yr": 1,
+      "eraLineN": 6,
+      "newsN": 420,
+      "newsMax": 2025,
+      "mismatch": 0,
+      "liveMax": 2025,
+      "intlMax": 2025,
+      "annMax": 2025,
+      "termsN": 6,
+      "termMax": 2025,
+      "lastTermAbs": 2025,
+      "termsOk": true
+    },
+    "V22-Y4 2000 标准开局不变：开局年 2000、1 届调子线、1 段任期、开局时没有预推演的历史新闻": {
+      "sy": 2000,
+      "abs": 2000,
+      "eraLineN": 1,
+      "termsN": 1,
+      "newsN": 0,
+      "newsMax": 0,
+      "newsMin": 0,
+      "relMax": 0
+    },
+    "V22-Y5 2010 开局存读档往返：仍为 2010 年 2 月，新闻最晚 2010 年、届次线与任期保留": {
+      "sy": 2010,
+      "abs": 2010,
+      "yr": 1,
+      "mo": 2,
+      "newsN": 271,
+      "newsMax": 2010,
+      "eraLineN": 3,
+      "termsN": 3
+    },
+    "V22-Y6 全程无 JS 运行时错误": []
+  }
+}

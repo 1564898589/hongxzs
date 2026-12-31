@@ -43,26 +43,30 @@ export default async function (page) {
     !a.err && a.muni.isMuni && a.muni.r6 === "正部级" && a.muni.r5 === "副部级" && a.muni.r4 === "正厅级" && a.muni.r3 === "副厅级"
     && !a.prov.isMuni && a.prov.r6 === "正厅级" && a.prov.r5 === "副厅级" && a.prov.r4 === "正处级" && a.prov.r3 === "副处级", a);
 
-  /* B. 明升暗降：省长(正部级)→副部长(副部级) 标为调任/级别下调，仪式写明「不是提拔」 */
+  /* B. 职级阶梯级别不倒挂：省长(正部级)→常务副部长(正部级) 为平级调动，仪式写明「平级调动」不写提拔；全程无级别下调 */
   const b = await page.eval(`(function(){
     try{
+      var ladder=[],drops=[];
+      for(var r=0;r<14;r++){ ladder.push([ROLES[r].title,ROLES[r].grade]); if(gradeLevelRaw(r+1)<gradeLevelRaw(r))drops.push(ROLES[r].title+"→"+ROLES[r+1].title); }
       G.queue.length=0; G.screen=null; G.autoPick=false;
       G.rank=8; G.tenure=3; G.ministry=null; G.dept=null; G.track="party"; G.trackHistory=["fiscal","party"]; G.trackPick={7:"party"};
-      var lv={old:gradeLevelRaw(8),next:gradeLevelRaw(9)};
+      var lv={old:gradeLevelRaw(8),next:gradeLevelRaw(9),oldG:gradeOf(8),nextG:gradeOf(9)};
       var log0=(G.log||[]).length;
       promote({trackPicked:"drc"});
       var lg=(G.log||[]).slice(0,Math.max(0,(G.log||[]).length-log0)).map(function(x){return (x.text||x.t||JSON.stringify(x));}).join("|");
       var cq=(G.queue||[]).filter(function(q){return q&&q.ceremony;})[0];
       var h=cq&&cq.ceremony;
       var html=h?ceremonyHtml(cq):"";
-      var out={lv:lv,rank:G.rank,grade:gradeOf(G.rank),down:!!(h&&h.gradeDown),note:h&&h.gradeNote,
-        hasTiaoren:lg.indexOf("调任")>=0, hasDownTxt:html.indexOf("这次是调任、不是提拔")>=0,
-        hasGradeRow:html.indexOf("级别变化")>=0, hasFocusRow:html.indexOf("考核主责")>=0};
+      var out={lv:lv,drops:drops,rank:G.rank,title:titleOf(G.rank),grade:gradeOf(G.rank),down:!!(h&&h.gradeDown),flat:!!(h&&h.gradeFlat),note:h&&h.gradeNote,
+        hasTiaoren:lg.indexOf("调任")>=0, hasFlatLog:lg.indexOf("平级调动")>=0, hasTisheng:lg.indexOf("晋升：")>=0,
+        hasFlatTxt:html.indexOf("这次是平级调动")>=0, hasDownTxt:html.indexOf("下调")>=0, hasGradeRow:html.indexOf("级别变化")>=0, hasFocusRow:html.indexOf("考核主责")>=0};
       return out;
     }catch(e){return {err:String(e)};}
   })()`);
-  rec("V22-B 省长→副部长按调任/级别下调提示（日志写调任、仪式写不是提拔与级别变化、列出考核主责）",
-    !b.err && b.down === true && b.hasTiaoren && b.hasDownTxt && b.hasGradeRow && b.hasFocusRow && /下调/.test(String(b.note || "")), b);
+  rec("V22-B 职级阶梯级别不倒挂：省长→常务副部长(正部级)按平级调动写日志与仪式（不写提拔、不写下调、列出级别变化与考核主责）",
+    !b.err && b.drops.length === 0 && b.lv.old === 8 && b.lv.next === 8 && b.rank === 9 && b.title === "常务副部长" && b.grade === "正部级"
+    && b.down === false && b.flat === true && b.hasTiaoren && b.hasFlatLog && b.hasTisheng === false
+    && b.hasFlatTxt && b.hasDownTxt === false && b.hasGradeRow && b.hasFocusRow && /平级/.test(String(b.note || "")), b);
 
   /* C. 任命仪式：阶段三~五折叠、按钮栏固定在底部(bottom:0)、跳过动画仍保留印章静置 */
   const c = await page.eval(`(function(){

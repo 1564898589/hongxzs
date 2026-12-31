@@ -6691,7 +6691,7 @@ var ROLES=[
    duty:"分管经济与民生", dutyTag:"经济 · 民生", focus:["economy","livelihood"]},
   {rank:8, title:"省长",       tier:"prov",  tenure:3, placeTpl:"{prov}人民政府",    grade:"正部级",
    duty:"主持省政府全面工作", dutyTag:"全省全面工作", focus:["achievement","finance"]},
-  {rank:9, title:"副部长",     tier:"nation",tenure:2, placeTpl:"政务院·{ministry}", grade:"副部级",
+  {rank:9, title:"常务副部长", tier:"nation",tenure:2, placeTpl:"政务院·{ministry}", grade:"正部级",
    duty:"分管一个领域的全国政策与监管", dutyTag:"行业政策 · 全国监管", focus:["economy","safety"]},
   {rank:10,title:"部长",       tier:"nation",tenure:2, placeTpl:"政务院·{ministry}", grade:"正部级",
    duty:"主持一个部委的全面工作", dutyTag:"部委全面工作", focus:["economy","livelihood"]},
@@ -11552,7 +11552,7 @@ function openCeremony(opt){
     rank:newRank,title:titleOf(newRank),place:rolePlace(newRank),
     unit:(typeof orgTrackPost==="function"&&orgTrackPost(newRank))?rolePlace(newRank):((typeof routePlaceText==="function")?routePlaceText(newTrack,newRank):rolePlace(newRank)),
     loc:(typeof orgTrackPost==="function"&&orgTrackPost(newRank))?rolePlace(newRank):((typeof routeLocality==="function")?routeLocality(newRank):rolePlace(newRank)),
-    track:newTrack,grade:gradeOf(newRank),gradeFrom:opt.gradeFrom||null,gradeDown:!!opt.gradeDown,
+    track:newTrack,grade:gradeOf(newRank),gradeFrom:opt.gradeFrom||null,gradeDown:!!opt.gradeDown,gradeFlat:!!opt.gradeFlat,
     from:titleOf(oldRank),
     gain:grid.gain.slice(0,6),lose:grid.lose.slice(0,6)};
   G.appointments.push(rec);
@@ -11582,8 +11582,9 @@ function openCeremony(opt){
        存整个对象就等于存一份会过期的快照。阶段五按 id 回读现值。 */
     ho:(opt.hoRecv||[]).map(function(p){return p.id;}),
     vis:opt.vis||visibleInfoGain(oldRank,newRank),
-    gradeNote:(opt.gradeDown&&opt.gradeFrom)?(opt.gradeFrom+" → "+gradeOf(newRank)+"（下调）"):"",
-    gradeDown:!!opt.gradeDown,
+    gradeNote:(opt.gradeDown&&opt.gradeFrom)?(opt.gradeFrom+" → "+gradeOf(newRank)+"（下调）")
+      :((opt.gradeFlat&&opt.gradeFrom)?(opt.gradeFrom+" → "+gradeOf(newRank)+"（平级调动）"):""),
+    gradeDown:!!opt.gradeDown,gradeFlat:!!opt.gradeFlat,
     fell:opt.fall||null,after:opt.after||resumeBudgetAfterQueue
   }});
   save();render();
@@ -11624,6 +11625,7 @@ function ceremonyHtml(head){
     +'<div class="cer-p">上一段的起止、考核档次、经手的事项，随这一纸任命一并移交。</div>'
     +'<div class="cer-p cer-hist">'+esc(c.history)+'</div>'
     +(c.gradeDown?'<div class="cer-p cer-warn">这次是调任、不是提拔：行政级别由 '+esc(rec.gradeFrom||"")+' 下调为 '+esc(rec.grade||"")+'。</div>':"")
+    +(c.gradeFlat?'<div class="cer-p">这次是平级调动：行政级别仍为 '+esc(rec.grade||"")+'，由'+esc(rec.from||"")+'调任'+esc(rec.title||"")+'。</div>':"")
     +((function(){
       /* 旧职的离任评价就是刚归档的那一页（0.38.0）：对不上原职的不画按钮，
          免得从一份旧文件里翻出上一段的评价。 */
@@ -35054,6 +35056,51 @@ function bgPromoEdge(){
 /* 0.93.144 可选开局年代的世界推演：按年调用 yearEnd 走 years 年（不渲染、不写档、不让玩家离场），
    再把玩家这一侧的属性、职级、辖区读数、履历与日志还原成刚报到时的样子；
    世界侧（省市账本、列国、班子、政策、人物生老、新闻编年）保留推演结果。 */
+/* V22：可选开局年代推演完后的「年份回移」。
+   推演期间世界按 START_YEAR 基准跑，各模块记进存档的年份有两种写法：
+   - 绝对年（新闻 abs、直播 startAbs/endAbs/createdAbs、编年 y、政策任期 absStart/absEnd 等）：推演时算出来的就是真实年份，不动；
+   - 相对年（G.year 口径，如新闻/直播/国际大事的 year、编年 g、人物履历与风闻的 y、企业开办年、账本 hist.y 等）：
+     推演期间记下的是 2..years+1，统一减去 years，变成相对所选开局年的年份（2001 年 = 2010 开局前 9 年，记 -8），
+     界面经 absYearOf 换算回 2001–2010。
+   只动整数值、且键名是年份口径的字段；政策任期序号 idx / termIdx 按 5 年一届整体回移。 */
+function rebaseAltEraYears(years){
+  if(!(years>0)||!G)return;
+  var hi=years+1;
+  var KEY=/^(y|year|yr|when|since|y0|y1|createdAt|entryYear|lastYear|startYear|endYear|.*Year|.*Since|lastY|lastElec|lastOffer|lastSummit|lastRollYear|sancY|winY|xSupY|toTerm)$/;
+  var EX={durationYears:1,lagYears:1,planYears:1,years:1,fxYearChg:1,closed:1,founded:1,mktFounded:1};
+  function sh(v){ return (typeof v==="number"&&isFinite(v)&&Math.floor(v)===v&&v>=1&&v<=hi)?v-years:v; }
+  function walk(o,path,depth){
+    if(!o||typeof o!=="object"||depth>10)return;
+    if(Array.isArray(o)){
+      for(var i=0;i<o.length;i++){ var v=o[i]; if(v&&typeof v==="object")walk(v,path+"[]",depth+1); }
+      return;
+    }
+    Object.keys(o).forEach(function(k){
+      var v=o[k];
+      if(v&&typeof v==="object"){walk(v,path+"."+k,depth+1);return;}
+      if(typeof v!=="number")return;
+      if(k==="g"){
+        if(/^G\.annals\[\]$/.test(path)||/^G\.policy(\.|$)/.test(path))o[k]=sh(v);
+        return;
+      }
+      if(k==="idx"||k==="termIdx"||k==="curIdx"){
+        if(/^G\.policy(\.|$)/.test(path)&&years%5===0)o[k]=v-Math.round(years/5);
+        return;
+      }
+      if(EX[k])return;
+      if(KEY.test(k))o[k]=sh(v);
+    });
+  }
+  walk(G,"G",0);
+  try{
+    var P=G.policy;
+    if(P&&Array.isArray(P.terms)){
+      P.terms.forEach(function(t){
+        if(t&&typeof t.idx==="number"&&typeof t.startYear==="number")t.idx=Math.floor((t.startYear-1)/5);
+      });
+    }
+  }catch(e){}
+}
 function prepAltEraWorld(years){
   if(!(years>0))return;
   var oR=window.render,oS=window.save,oE=window.endGame;
@@ -35063,6 +35110,12 @@ function prepAltEraWorld(years){
     expose:cl(G.expose),conn:G.conn,history:cl(G.history),log:cl(G.log),facts:cl(G.facts),fired:cl(G.fired),
     projects:cl(G.projects),queue:cl(G.queue),dynasty:cl(G.dynasty)};
   try{eraFillToNow();}catch(e0){}
+  /* V22：推演要落在所选开局年之前的真实年份里（2010 开局推演 2001–2010）。
+     推演期间把基准年暂时拨回 START_YEAR，否则各模块按 absYear() 记账会把推演出来的人和事
+     记成开局之后的未来年份（新闻中心/现场直播/国际大事/政策任期冒出 2011–2020 的稿子）；
+     推演完再把按相对年记账的字段统一回移 years 年，日历拨回所选开局年。 */
+  var base0=(G.startYear||START_YEAR);
+  G.startYear=base0-years;
   try{
     window.render=function(){};window.save=function(){};window.endGame=function(){};
     for(var i=0;i<years;i++){
@@ -35072,6 +35125,8 @@ function prepAltEraWorld(years){
   }finally{
     window.render=oR;window.save=oS;window.endGame=oE;
   }
+  try{rebaseAltEraYears(years);}catch(eRb){}
+  G.startYear=base0;G.year=1;G.month=1;
   G.stats=keep.stats;G.rank=keep.rank;G.tenure=keep.tenure;G.terms=keep.terms;G.stall=keep.stall;
   G.demoteCount=keep.demoteCount;G.flatCount=keep.flatCount;G.merit=keep.merit;G.prevRank=keep.prevRank;
   G.age=keep.age;G.energy=keep.energy;G.hidden=keep.hidden;G.local=keep.local;G.expose=keep.expose;
@@ -38296,6 +38351,10 @@ function promote(d){
      不能再说"提拔"，也不能闷着不吭声 —— 仪式和日志都按"调任、级别下调"写清楚。 */
   var gradeDown=(typeof gradeLevelRaw==="function"&&gradeLevelRaw(target)>=0&&gradeLevelRaw(oldRank)>=0
     &&gradeLevelRaw(target)<gradeLevelRaw(oldRank));
+  /* 省长（正部级）转任常务副部长（正部级）：级别没降，是平级调动进京，不写成"提拔"。
+     职级表 rank 9 已按正部级配，职级阶梯上不再出现"职级往上走、级别反而降一档"的倒挂。 */
+  var gradeFlat=!gradeDown&&oldRank===8&&target===9&&typeof gradeLevelRaw==="function"
+    &&gradeLevelRaw(target)>=0&&gradeLevelRaw(target)===gradeLevelRaw(oldRank);
   G.rank++;G.tenure=0;
   var role=(typeof orgTrackPost==="function"&&orgTrackPost(G.rank))||ROLES[G.rank];
   /* 县直轨道的头两步在本系统内往上走，路线跟着这条系统走（民政→民生线、住建→发改线） */
@@ -38353,6 +38412,9 @@ function promote(d){
   if(gradeDown){
     pushLog("调任："+role.title+"（级别由"+oldGradeT+"调整为"+newGradeT+"）","warn");
     toast("经组织研究，改任"+role.title+"（"+newGradeT+"）");
+  }else if(gradeFlat){
+    pushLog("调任："+role.title+"（"+newGradeT+"平级调动）","");
+    toast("经组织研究，平级调任"+role.title+"（"+newGradeT+"）");
   }else{
     pushLog("晋升："+role.title,"up");
     toast("经组织研究，提拔为"+role.title);
@@ -38391,7 +38453,7 @@ function promote(d){
      必须来自真实状态）。放在 promote 开头就只能显示"将要变成什么"。 */
   if(typeof openCeremony==="function"){
     openCeremony({oldRank:oldRank,newRank:G.rank,up:!gradeDown,hoRecv:hoRecv,
-      gradeFrom:oldGradeT,gradeDown:gradeDown,
+      gradeFrom:oldGradeT,gradeDown:gradeDown,gradeFlat:gradeFlat,
       tierChanged:role.tier!==oldTier,
       deptChanged:(typeof curDeptKey==="function")&&curDeptKey()!==oldDept,
       trackChanged:!!(G.track&&G.track!==oldTrack)});

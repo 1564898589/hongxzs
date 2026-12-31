@@ -17,3 +17,17 @@
 - 回归（1.6.0 + V22 补丁）：probe-v21-review 12/12、probe-pace-default 4/4、probe-decisiondesk 18/18、_probe_loops 28/28、probe-copy-b6 8/8、probe-accept-ui 6/6、probe-v21-ui 8/8、probe-eco-tabs 7/7、probe-v21-guide 9/9、probe-v21-usage 5/5、probe-v21-dept 6/6、probe-v21-stops 3/3、probe-annc 12/12。
 - 说明：REV-E 40 年模拟改按 1 年一段、每段前把主角健康补到 85（避免主角中途病故截断世界观测，口径与原有 5 年一段补健康一致）。
 - 未升版本号（仍 1.6.0 build .173），未动工作区 index.html（干净 blob 入库，基线 `9913be7`）。
+
+
+## 追补（同日 · 试玩反馈收尾）
+
+| 编号 | 反馈 | 改动 | 位置 |
+|---|---|---|---|
+| V22-8 | 2010 开局新闻中心/现场直播出现 2011–2020 的稿子 | `prepAltEraWorld()` 推演期间把基准年拨回 `START_YEAR`（2010 开局真正推演 2001–2010），推演完 `rebaseAltEraYears()` 把各模块按相对年记账的字段统一回移（新闻/直播/国际大事/编年/政策任期序号与起止/人物履历/风闻/企业开办年/账本 hist 等），再把日历拨回所选开局年；绝对年字段（新闻 abs、直播 startAbs、编年 y、任期 absStart）本就算对，不动 | `rebaseAltEraYears`、`prepAltEraWorld` |
+| V22-9 | 「哪个 ai 设计的等级」「明升明降」：职级表 rank 9 副部长是副部级，排在省长（正部级）之后，升上去反而降一档 | 职级表 rank 9 改「常务副部长」按正部级配，职级阶梯 0→14 级级别单调不降；`promote()` 对省长→常务副部长按平级调动落笔（日志「调任：常务副部长（正部级平级调动）」、仪式写「这次是平级调动」与「级别变化 正部级 → 正部级（平级调动）」）；原「级别下调」分支保留给降职类调任 | `ROLES[9]`、`promote()`、`openCeremony()`、`ceremonyHtml()` |
+
+## 验证（追补）
+- 新增 `_dev/v1.0-acceptance/probe-v22-altyear.mjs`：6/6（2010 家族长篇开局新闻/直播/国际大事/编年/风闻/人物履历/邸报/世界档案/省账本年份全 ≤2010 且相对年换算一致；次年新稿落 2011；2025 沙盒 25 年推演全 ≤2025、6 段任期、6 届调子线；2000 标准开局不变；2010 存读档往返一致；无 JS 错误）。
+- `probe-v22-feedback.mjs`：7/7（B 改为断言职级阶梯级别不倒挂 + 省长→常务副部长平级调动文案）。
+- `probe-p2-altEra` 8/8（含 P2-AE.3 届次线/任期数随年代变长）、`probe-decisiondesk` 18/18、`probe-pace-default` 4/4、`_probe_loops` 28/28。
+- 未升版本号（仍 1.6.0 build .173）。

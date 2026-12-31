@@ -18,17 +18,25 @@
         "r3": "副处级"
       }
     },
-    "V22-B 省长→副部长按调任/级别下调提示（日志写调任、仪式写不是提拔与级别变化、列出考核主责）": {
+    "V22-B 职级阶梯级别不倒挂：省长→常务副部长(正部级)按平级调动写日志与仪式（不写提拔、不写下调、列出级别变化与考核主责）": {
       "lv": {
         "old": 8,
-        "next": 7
+        "next": 8,
+        "oldG": "正部级",
+        "nextG": "正部级"
       },
+      "drops": [],
       "rank": 9,
-      "grade": "副部级",
-      "down": true,
-      "note": "正部级 → 副部级（下调）",
+      "title": "常务副部长",
+      "grade": "正部级",
+      "down": false,
+      "flat": true,
+      "note": "正部级 → 正部级（平级调动）",
       "hasTiaoren": true,
-      "hasDownTxt": true,
+      "hasFlatLog": true,
+      "hasTisheng": false,
+      "hasFlatTxt": true,
+      "hasDownTxt": false,
       "hasGradeRow": true,
       "hasFocusRow": true
     },
