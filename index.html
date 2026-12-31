@@ -40648,7 +40648,8 @@ function meetPromoElectFinish(ms){
 }
 function openMeetingPicker(){
   if(G.screen)return;
-  G.screen="meetpick";save();render();
+  try{devUseFxFlush();}catch(eU6){}
+  G.screen="meetpick";try{devUseEnter("scr:meetpick","上会议事");}catch(eU7){}save();render();
 }
 
 /* ============================================================
@@ -41417,7 +41418,8 @@ function budAdj(k,d){
 function openBudget(){
   if(!G||G.ended)return;
   if(!G.budget)G.budget=initBudget();
-  G.screen="budget";save();render();
+  try{devUseFxFlush();}catch(eU4){}
+  G.screen="budget";try{devUseEnter("scr:budget","财政预算");}catch(eU5){}save();render();
 }
 function confirmBudget(){
   var b=G.budget;if(!b)return;
@@ -45510,6 +45512,7 @@ function economyHtml(){
     var rk=regionKeyByName(meProv),rg=resGrowthOf(rk);
     body+='<div class="scene-text" style="font-size:12.5px;margin-top:6px">资源禀赋：<b>'+esc(resTextOf(rk))+'</b>'
       +(rg>0?'（每年给全省 GDP 添 <b>'+resGrowthPct(rk)+'</b> 自然增速）':'')+'。</div>';
+    body+=devGuideHtml("企业报告 · 相关入口",[["scr:economy","企业名录","ecoSetTab('ent')","econ"],["scr:bank","个人财务","openScreen('bank')","econ"],["scr:stock","证券账户","openScreen('stock')","econ"],["scr:map","全国地图","openScreen('map')","econ"],["scr:news","新闻中心","openScreen('news')","econ"]]);
     body+=ecoTabBar();
     if(ecoTab==="xchain"&&window.HX&&HX.xChain){ try{ body+=HX.xChain.panelHtml(G,meProv); }catch(eXCUI){ body+='<div class="stat-help">跨省链面板暂不可用</div>'; } }
     if(ecoTab==="ent"&&window.HX&&HX.labFactor){ try{ body+=HX.labFactor.panelHtml(G,meProv); }catch(eLFUI){ } }
@@ -51175,6 +51178,7 @@ function openPerson(id){
   }else G._personBack=null;
   var n0=findNpc(id);
   if(!n0)return;
+  try{devUseFxFlush();devUseEnter("entry:person","人物卡");}catch(eU8){}
   getRel(id);
   /* 记下"哪一个月头一回见到他"：人物卡上那句初次见面的话只在那个月里显示。
      够不着、又没有过往来的人，点开只是翻邸报名录，不能算见了面。 */
@@ -62739,6 +62743,7 @@ function iconFor(k,color){var key=ICONS[k]?k:(ICON_ALIAS[k]||"");var body=ICONS[
 function actIconColor(a){try{var k=String((a&&(a.icon||a.key))||"");if(/shield|emergency|crisis|risk|stabilize|security|accident|burst/.test(k))return "#A8442F";if(/nap|rest/.test(k))return "#9A7426";if(/leaf|green/.test(k))return "#2F6B52";if(/visit|follow|route|inspect_local|industry_visit|field_visit/.test(k))return "#2F5D7C";}catch(e){}return "#27384B";}
 
 function nbBtn(o){
+  try{var _dk=devUseKeyOfGo(o&&o.go);if(_dk)devUseDiscover(_dk,String((o&&o.label)||"").replace(/<[^>]*>/g,""));}catch(eD){}
   return '<button class="nb'+(o.hot?" hot":"")+'" onclick="'+o.go+'"'
     +' onmouseenter="navTipShow(this)" onmouseleave="navTipHide()" onfocus="navTipShow(this)" onblur="navTipHide()">'
     +'<div class="nbt">'+iconFor(o.icon)+'<span class="nbl">'+o.label+'</span></div>'
@@ -63485,6 +63490,7 @@ function decRecapHtml(){
       +'<div><span class="dec-k">没做完</span><span>'+esc(r.missFocus&&r.missFocus.length?r.missFocus.join("、"):"本月焦点都办完或自然了结")+'</span></div>'
       +'<div><span class="dec-k">关键数值</span><span>'+esc(r.delta&&r.delta.length?r.delta.join(" · "):"核心数值没有变动")+'</span></div>'
       +'<div><span class="dec-k">下月第一焦点</span><span>'+esc(r.next&&r.next.length?r.next.join("；"):"暂无必办，按建议推进即可")+'</span></div>'
+      +devGuideHtml("金融月结 · 相关入口",[["scr:bank","个人财务","openScreen('bank')","fin"],["scr:stock","证券账户","openScreen('stock')","fin"],["scr:estate","房与车","openScreen('estate')","fin"],["scr:familyBiz","家族产业","openScreen('familyBiz')","fin"]])
       +'</div></div>';
   }
   h+='</div>';
@@ -63836,8 +63842,90 @@ window.addEventListener("resize",function(){syncSideChrome();syncToTop();});
 })();
 var _hxBackTimer=0,_helpBack=null,_helpOpening=false;
 function hxHistoryArmBack(){if(_hxBackTimer)return;_hxBackTimer=setTimeout(function(){_hxBackTimer=0;try{if(history.state&&(history.state.hxScreen||history.state.hxPerson)&&!(G&&(G.screen||G.personView)))history.back();}catch(e){}},80);}
-function openScreen(name){if(!G||G.ended)return;if(name==="handbook"&&!_helpOpening)_helpBack=null;_sideOpen=false;var same=(G.screen===name);G.screen=name;try{clearTimeout(_hxBackTimer);_hxBackTimer=0;var st=history.state||{};if(st.hxScreen||st.hxPerson){history.replaceState({hxScreen:name},"",location.href);}else if(!same){history.pushState({hxScreen:name},"",location.href);}}catch(e){}render();}
-function closeScreen(){G.screen=null;G.flow=null;try{if(history.state&&history.state.hxScreen)hxHistoryArmBack();}catch(e){}render();}
+/* ================= V21-2 功能使用统计（内部，不入界面） =================
+   G.devUse.items[key] = {k,label,disc,first,n,fx,from,last,jumps}
+   · disc：首次发现（导航/入口第一次渲染到屏幕上）；first：首次使用（时间/年龄/职级/阶段）
+   · n：使用次数；fx：使用期间核心状态真变了（同月离开该屏时对比前后口径）；from：从哪来
+   · jumps：情境引导入口被点开次数；G.devUse.jumps：最近 80 次界面间跳转（含引导上下文）
+   只读只记，不渲染进任何界面；旧档没有该字段时按需创建，不破坏存档。 */
+var _devFxKey="",_devFxSig="",_devFxYm=0,_devPrev="home";
+function devUseStore(){
+  if(typeof G==="undefined"||!G)return null;
+  var D=G.devUse;
+  if(!D||typeof D!=="object")D=G.devUse={v:1,items:{},jumps:[]};
+  if(!D.items||typeof D.items!=="object")D.items={};
+  if(!D.jumps||typeof D.jumps.push!=="function")D.jumps=[];
+  return D;
+}
+function devUseWhere(){
+  try{
+    var t="";if(typeof postTier==="function"&&typeof tierNameOf==="function")t=tierNameOf(postTier(G.rank))||"";
+    return {y:(typeof absYear==="function")?absYear():G.year,m:G.month,age:G.age,rk:G.rank,t:t};
+  }catch(e){return {y:0,m:0,age:0,rk:0,t:""};}
+}
+function devUseSig(){
+  try{
+    var s=G.stats||{},l=G.local||{};
+    return [Math.round(G.money||0),G.rank,Math.round(s.trust||0),Math.round(s.achievement||0),Math.round(s.competence||0),Math.round(s.integrity||0),Math.round(s.popularity||0),Math.round(s.peers||0),Math.round(G.energy||0),G.year*12+(G.month||1),(G.projects||[]).length,(G.facts||[]).length,(G.fired||[]).length,(G.npc&&G.npc.peers?G.npc.peers.length:0),(G.history||[]).length,(G.log||[]).length,Math.round(l.economy||0),Math.round(l.finance||0),Math.round(l.livelihood||0),(G.ecoUi&&G.ecoUi.tab)||"",(G.news&&(G.news.view||G.news.tab))||""].join("|");
+  }catch(e){return "";}
+}
+function devUseKeyOfGo(go){
+  var s=String(go||""),m;
+  m=s.match(/openScreen\(['"]([A-Za-z0-9_]+)['"]\)/);if(m)return "scr:"+m[1];
+  if(/openBudget\(/.test(s))return "scr:budget";
+  if(/openMeetingPicker\(/.test(s))return "scr:meetpick";
+  if(/charterOpen\(/.test(s))return "scr:charter";
+  if(/HX\.announce\.open/.test(s))return "entry:announce";
+  if(/HX\.termQuest\./.test(s))return "entry:termQuest";
+  if(/HX\.succession\./.test(s))return "entry:succession";
+  return "";
+}
+function devUseDiscover(key,label){
+  var D=devUseStore();if(!D||!key)return;
+  var it=D.items[key];
+  if(!it)D.items[key]=it={k:key,label:label||"",disc:devUseWhere(),first:null,n:0,fx:0,from:"",last:null,jumps:0};
+  else if(label&&!it.label)it.label=label;
+}
+function devUseFxFlush(){
+  try{
+    if(!_devFxKey||!G)return;
+    if((G.year*12+(G.month||1))!==_devFxYm){_devFxKey="";return;}
+    var s=devUseSig();
+    if(s&&_devFxSig&&s!==_devFxSig){
+      var D=devUseStore(),it=D&&D.items[_devFxKey];
+      if(it)it.fx=(it.fx||0)+1;
+    }
+  }catch(e){}
+}
+function devUseEnter(key,label){
+  var D=devUseStore();if(!D||!key)return;
+  var wh=devUseWhere(),it=D.items[key];
+  if(!it)D.items[key]=it={k:key,label:label||"",disc:wh,first:null,n:0,fx:0,from:"",last:null,jumps:0};
+  if(!it.first)it.first=wh;
+  it.n=(it.n||0)+1;it.last=wh;it.from=_devPrev||"home";
+  if(label&&!it.label)it.label=label;
+  _devFxKey=key;_devFxSig=devUseSig();_devFxYm=G.year*12+(G.month||1);
+  _devPrev=key;
+}
+function devGuideHit(key,ctx){
+  try{
+    var D=devUseStore();if(!D)return;
+    D.jumps.push({f:_devPrev||"home",t:key,c:ctx||"",y:(typeof absYear==="function")?absYear():G.year,m:G.month});
+    if(D.jumps.length>80)D.jumps.shift();
+    var it=D.items[key];if(it)it.jumps=(it.jumps||0)+1;
+  }catch(e){}
+}
+function devGuideHtml(title,chips){
+  var h="";
+  for(var i=0;i<chips.length;i++){
+    var c=chips[i];if(!c||!c[0]||!c[2])continue;
+    h+='<button type="button" class="mini-btn" data-guide="'+esc(c[0])+'" onclick="devGuideHit(\''+c[0]+'\',\''+(c[3]||"")+'\');'+c[2]+'">'+esc(c[1])+'</button> ';
+  }
+  if(!h)return "";
+  return '<div class="dev-guide stat-help" data-guide-ctx="'+esc((chips[0]&&chips[0][3])||"")+'" style="margin:8px 0;line-height:2.1"><b>'+esc(title)+'</b> '+h+'</div>';
+}
+function openScreen(name){if(!G||G.ended)return;if(name==="handbook"&&!_helpOpening)_helpBack=null;_sideOpen=false;try{devUseFxFlush();}catch(eU0){}var same=(G.screen===name);G.screen=name;try{devUseEnter("scr:"+name,"");}catch(eU1){}try{clearTimeout(_hxBackTimer);_hxBackTimer=0;var st=history.state||{};if(st.hxScreen||st.hxPerson){history.replaceState({hxScreen:name},"",location.href);}else if(!same){history.pushState({hxScreen:name},"",location.href);}}catch(e){}render();}
+function closeScreen(){try{devUseFxFlush();_devFxKey="";_devPrev="home";}catch(eU2){}G.screen=null;G.flow=null;try{if(history.state&&history.state.hxScreen)hxHistoryArmBack();}catch(e){}render();}
 window.addEventListener("popstate",function(ev){
   try{
     if(!G)return;
@@ -64842,7 +64930,8 @@ function npcBondHistHtml(n){
       +'<span class="bd-w">'+x.w0+'%→'+x.w1+'%</span>'
       +'<span class="bd-why">'+esc(x.why||"")+'</span></div>';
   }).join("");
-  return '<div class="pgrp"><div class="pgrp-t">关系怎么变的 '+srcTag("eye")+'</div>'+html+'</div>';
+  var _g=devGuideHtml("关系变化 · 相关入口",[["scr:dossier","看关系网","closePerson();openScreen('dossier')","rel"],["scr:factions","派系格局","closePerson();openScreen('factions')","rel"],["scr:visit","登门拜访","closePerson();openScreen('visit')","rel"]]);
+  return '<div class="pgrp"><div class="pgrp-t">关系怎么变的 '+srcTag("eye")+'</div>'+html+_g+'</div>';
 }
 /* 人生时间线（V17 十一）：任职、家事、关系、与你的旧事、最终去向，按年排在一处。
    可按年代筛；点人名直接翻到他的档案——中间那几页本来就是同一段历史。 */
@@ -70356,6 +70445,7 @@ function hxFacTick(){
           return '<div class="al-ev" data-kind="' + esc(e.kind) + '" data-id="' + esc(e.who) + '" style="font-size:12px;line-height:1.7;color:#27384B">'
             + esc(e.ay) + ' 年 ' + esc(e.m) + ' 月 · <b>' + esc(EVK[e.kind] || e.kind) + '</b> · ' + esc(e.name) + '：' + esc(e.text) + '</div>';
         }).join('')
+      + devGuideHtml("关系变化 · 相关入口", [["scr:dossier","看关系网","HX.arcLight.closeDom();openScreen('dossier')","rel"],["scr:factions","派系格局","HX.arcLight.closeDom();openScreen('factions')","rel"]])
       + '</div>';
   }
 
@@ -74381,7 +74471,8 @@ function dossierScreenHtml(){
     +'<div class="dosx-card"><div class="sec-t">同层级干部名录 <span class="pill">'+esc(tierNameOf(tier))+' · '+world.length+' 人可见</span></div>'
       +'<div class="dosx-roster">'+(worldRows||'<div class="empty">这一层还没有你能搭得上话的干部。</div>')+'</div></div>'
     +'</aside>';
-  var body=hero+'<div class="dosx-cols"><div class="dosx-main">'+main+'</div>'+side+'</div>';
+  var _dg=devGuideHtml("干部管理 · 相关入口",[["scr:admin","政务运行","openScreen('admin')","cadre"],["scr:factions","派系格局","openScreen('factions')","cadre"],["scr:visit","拜访","openScreen('visit')","cadre"],["scr:leadership","中央领导","openScreen('leadership')","cadre"],["scr:news","新闻中心","openScreen('news')","cadre"]]);
+  var body=hero+_dg+'<div class="dosx-cols"><div class="dosx-main">'+main+'</div>'+side+'</div>';
   return '<div class="screen"><div class="screen-in">'
     +screenTop("干部档案",absYear()+'年'+G.month+'月 · '+esc(titleOf(G.rank)),'<button class="icon-btn" onclick="closeScreen()">返回</button>')
     +'<div class="screen-body">'+((window.HX&&HX.assets)?HX.assets.archiveBanner():"")+body+'</div></div></div>';
@@ -143358,7 +143449,7 @@ var HX_GD = (function () {
     var total = (N.items || []).length;
     return '<div class="screen"><div class="screen-in">'
       + (typeof root.screenTop === "function" ? root.screenTop("新闻中心", "中枢通讯 · 今日 " + absY(G.year) + " 年 " + fin(G.month, 1) + " 月 · 累计 " + total + " 条", '<button class="icon-btn" onclick="closeScreen()">返回</button>') : "")
-      + '<div class="screen-body"><div class="nws-wrap">' + tickHtml + watchListHtml(G, N) + ((root.HX && root.HX.multiVoice) ? root.HX.multiVoice.newsBarHtml(G) : '') + '<div class="nws-search-slot">' + searchBar + '</div><div class="nws-tabs">' + tabs + '</div><div class="nws-body-slot">' + body + '</div>'
+      + '<div class="screen-body"><div class="nws-wrap">' + tickHtml + watchListHtml(G, N) + ((root.HX && root.HX.multiVoice) ? root.HX.multiVoice.newsBarHtml(G) : '') + '<div class="nws-search-slot">' + searchBar + '</div><div class="nws-tabs">' + tabs + '</div><div class="nws-body-slot">' + body + '</div>' + ((typeof root.devGuideHtml === "function") ? root.devGuideHtml("重要新闻 · 相关入口", [["scr:economy","经济企业","openScreen('economy')","news"],["scr:map","全国地图","openScreen('map')","news"],["scr:intl","国际世界","openScreen('intl')","news"],["scr:live","现场直播","openScreen('live')","news"],["scr:command","运行总览","openScreen('command')","news"]]) : '')
       + '<div class="stat-help" style="margin-top:12px">所有稿件均由游戏内真实状态生成：经济、财政、企业、政策台账、年度公报与涉外事件；同一事件的不同媒体视角共用同一组事实。每条稿都标明来源与可信度：官方通稿（高）、部门通报与记者走访与驻外电讯（较高）、外媒转引（待核实）、坊间传闻（未证实）。</div>'
       + '</div></div></div></div>';
   }

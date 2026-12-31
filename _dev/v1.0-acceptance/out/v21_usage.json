@@ -1,0 +1,1958 @@
+{
+ "at": "2026-12-31T14:07:31.890Z",
+ "base": "http://127.0.0.1:8871/index.html",
+ "out": [
+  {
+   "style": "promotion",
+   "ended": null,
+   "rankEnd": 2,
+   "yearsRun": 8,
+   "discovered": 33,
+   "used": 7,
+   "effect": 1,
+   "guideHits": 4,
+   "once": 0,
+   "steady": 7,
+   "jumps": 32,
+   "items": {
+    "scr:meetpick": {
+     "label": "上会议事",
+     "disc": true,
+     "first": {
+      "y": 2000,
+      "m": 2,
+      "age": 25,
+      "rk": 0,
+      "t": "县市级"
+     },
+     "n": 50,
+     "fx": 0,
+     "from": "home",
+     "jumps": 0
+    },
+    "scr:admin": {
+     "label": "政务运行",
+     "disc": true,
+     "first": {
+      "y": 2001,
+      "m": 1,
+      "age": 26,
+      "rk": 0,
+      "t": "县市级"
+     },
+     "n": 8,
+     "fx": 1,
+     "from": "home",
+     "jumps": 8
+    },
+    "scr:live": {
+     "label": "现场直播",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:news": {
+     "label": "新闻中心",
+     "disc": true,
+     "first": {
+      "y": 2001,
+      "m": 1,
+      "age": 26,
+      "rk": 0,
+      "t": "县市级"
+     },
+     "n": 8,
+     "fx": 0,
+     "from": "home",
+     "jumps": 8
+    },
+    "scr:budget": {
+     "label": "财政预算",
+     "disc": true,
+     "first": {
+      "y": 2001,
+      "m": 1,
+      "age": 26,
+      "rk": 0,
+      "t": "县市级"
+     },
+     "n": 8,
+     "fx": 0,
+     "from": "home",
+     "jumps": 0
+    },
+    "scr:economy": {
+     "label": "经济企业",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:command": {
+     "label": "运行总览",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:map": {
+     "label": "全国地图",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:rank": {
+     "label": "县区排名",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:dossier": {
+     "label": "干部档案",
+     "disc": true,
+     "first": {
+      "y": 2001,
+      "m": 1,
+      "age": 26,
+      "rk": 0,
+      "t": "县市级"
+     },
+     "n": 8,
+     "fx": 0,
+     "from": "home",
+     "jumps": 8
+    },
+    "scr:bank": {
+     "label": "个人财务¥12,000",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:stock": {
+     "label": "证券账户",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:globe": {
+     "label": "全球经济",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:estate": {
+     "label": "房与车",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:familyBiz": {
+     "label": "家族产业",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:poker": {
+     "label": "牌桌",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:items": {
+     "label": "物件",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:leadership": {
+     "label": "中央领导",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:factions": {
+     "label": "派系格局",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:policy": {
+     "label": "时代政策",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:family": {
+     "label": "家与婚姻",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:intl": {
+     "label": "国际世界",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:travel": {
+     "label": "出行",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:visit": {
+     "label": "拜访",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:timeline": {
+     "label": "历史年表",
+     "disc": true,
+     "first": {
+      "y": 2001,
+      "m": 1,
+      "age": 26,
+      "rk": 0,
+      "t": "县市级"
+     },
+     "n": 8,
+     "fx": 0,
+     "from": "home",
+     "jumps": 8
+    },
+    "scr:annals": {
+     "label": "国家编年史",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:worldarc": {
+     "label": "世界档案",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:history": {
+     "label": "国家历史档案",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:memoir": {
+     "label": "人生纪事",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "entry:announce": {
+     "label": "官方公告",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:handbook": {
+     "label": "应知应会",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:music": {
+     "label": "音乐鉴赏室",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "entry:person": {
+     "label": "人物卡",
+     "disc": true,
+     "first": {
+      "y": 2001,
+      "m": 1,
+      "age": 26,
+      "rk": 0,
+      "t": "县市级"
+     },
+     "n": 8,
+     "fx": 0,
+     "from": "home",
+     "jumps": 0
+    }
+   },
+   "log": []
+  },
+  {
+   "style": "economy",
+   "ended": null,
+   "rankEnd": 3,
+   "yearsRun": 8,
+   "discovered": 32,
+   "used": 10,
+   "effect": 1,
+   "guideHits": 4,
+   "once": 0,
+   "steady": 10,
+   "jumps": 32,
+   "items": {
+    "scr:meetpick": {
+     "label": "上会议事",
+     "disc": true,
+     "first": {
+      "y": 2000,
+      "m": 2,
+      "age": 25,
+      "rk": 0,
+      "t": "乡镇"
+     },
+     "n": 31,
+     "fx": 0,
+     "from": "home",
+     "jumps": 0
+    },
+    "scr:admin": {
+     "label": "政务运行",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:live": {
+     "label": "现场直播",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:news": {
+     "label": "新闻中心",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:budget": {
+     "label": "财政预算",
+     "disc": true,
+     "first": {
+      "y": 2001,
+      "m": 1,
+      "age": 26,
+      "rk": 0,
+      "t": "乡镇"
+     },
+     "n": 8,
+     "fx": 0,
+     "from": "home",
+     "jumps": 0
+    },
+    "scr:economy": {
+     "label": "经济企业",
+     "disc": true,
+     "first": {
+      "y": 2001,
+      "m": 1,
+      "age": 26,
+      "rk": 0,
+      "t": "乡镇"
+     },
+     "n": 8,
+     "fx": 1,
+     "from": "home",
+     "jumps": 0
+    },
+    "scr:command": {
+     "label": "运行总览",
+     "disc": true,
+     "first": {
+      "y": 2001,
+      "m": 1,
+      "age": 26,
+      "rk": 0,
+      "t": "乡镇"
+     },
+     "n": 8,
+     "fx": 0,
+     "from": "home",
+     "jumps": 0
+    },
+    "scr:map": {
+     "label": "全国地图",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:rank": {
+     "label": "乡镇排名",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:dossier": {
+     "label": "干部档案",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:bank": {
+     "label": "个人财务¥12,000",
+     "disc": true,
+     "first": {
+      "y": 2001,
+      "m": 1,
+      "age": 26,
+      "rk": 0,
+      "t": "乡镇"
+     },
+     "n": 8,
+     "fx": 0,
+     "from": "home",
+     "jumps": 8
+    },
+    "scr:stock": {
+     "label": "证券账户",
+     "disc": true,
+     "first": {
+      "y": 2001,
+      "m": 1,
+      "age": 26,
+      "rk": 0,
+      "t": "乡镇"
+     },
+     "n": 8,
+     "fx": 0,
+     "from": "home",
+     "jumps": 8
+    },
+    "scr:globe": {
+     "label": "全球经济",
+     "disc": true,
+     "first": {
+      "y": 2001,
+      "m": 1,
+      "age": 26,
+      "rk": 0,
+      "t": "乡镇"
+     },
+     "n": 8,
+     "fx": 0,
+     "from": "home",
+     "jumps": 0
+    },
+    "scr:estate": {
+     "label": "房与车",
+     "disc": true,
+     "first": {
+      "y": 2001,
+      "m": 1,
+      "age": 26,
+      "rk": 0,
+      "t": "乡镇"
+     },
+     "n": 8,
+     "fx": 0,
+     "from": "home",
+     "jumps": 8
+    },
+    "scr:familyBiz": {
+     "label": "家族产业",
+     "disc": true,
+     "first": {
+      "y": 2001,
+      "m": 1,
+      "age": 26,
+      "rk": 0,
+      "t": "乡镇"
+     },
+     "n": 8,
+     "fx": 0,
+     "from": "home",
+     "jumps": 8
+    },
+    "scr:poker": {
+     "label": "牌桌",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:items": {
+     "label": "物件",
+     "disc": true,
+     "first": {
+      "y": 2001,
+      "m": 1,
+      "age": 26,
+      "rk": 0,
+      "t": "乡镇"
+     },
+     "n": 8,
+     "fx": 0,
+     "from": "home",
+     "jumps": 0
+    },
+    "scr:leadership": {
+     "label": "中央领导",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:factions": {
+     "label": "派系格局",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:policy": {
+     "label": "时代政策",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:family": {
+     "label": "家与婚姻",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:intl": {
+     "label": "国际世界",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:travel": {
+     "label": "出行",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:visit": {
+     "label": "拜访",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:timeline": {
+     "label": "历史年表",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:annals": {
+     "label": "国家编年史",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:worldarc": {
+     "label": "世界档案",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:history": {
+     "label": "国家历史档案",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:memoir": {
+     "label": "人生纪事",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "entry:announce": {
+     "label": "官方公告",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:handbook": {
+     "label": "应知应会",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:music": {
+     "label": "音乐鉴赏室",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    }
+   },
+   "log": []
+  },
+  {
+   "style": "relations",
+   "ended": null,
+   "rankEnd": 3,
+   "yearsRun": 8,
+   "discovered": 33,
+   "used": 8,
+   "effect": 0,
+   "guideHits": 2,
+   "once": 0,
+   "steady": 8,
+   "jumps": 16,
+   "items": {
+    "scr:meetpick": {
+     "label": "上会议事",
+     "disc": true,
+     "first": {
+      "y": 2000,
+      "m": 2,
+      "age": 23,
+      "rk": 0,
+      "t": "乡镇"
+     },
+     "n": 34,
+     "fx": 0,
+     "from": "home",
+     "jumps": 0
+    },
+    "scr:admin": {
+     "label": "政务运行",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:live": {
+     "label": "现场直播",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:news": {
+     "label": "新闻中心",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:budget": {
+     "label": "财政预算",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:economy": {
+     "label": "经济企业",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:command": {
+     "label": "运行总览",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:map": {
+     "label": "全国地图",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:rank": {
+     "label": "乡镇排名",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:dossier": {
+     "label": "干部档案",
+     "disc": true,
+     "first": {
+      "y": 2001,
+      "m": 1,
+      "age": 24,
+      "rk": 0,
+      "t": "乡镇"
+     },
+     "n": 8,
+     "fx": 0,
+     "from": "home",
+     "jumps": 0
+    },
+    "scr:bank": {
+     "label": "个人财务¥12,000",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:stock": {
+     "label": "证券账户",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:globe": {
+     "label": "全球经济",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:estate": {
+     "label": "房与车",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:familyBiz": {
+     "label": "家族产业",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:poker": {
+     "label": "牌桌",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:items": {
+     "label": "物件",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:leadership": {
+     "label": "中央领导",
+     "disc": true,
+     "first": {
+      "y": 2001,
+      "m": 1,
+      "age": 24,
+      "rk": 0,
+      "t": "乡镇"
+     },
+     "n": 8,
+     "fx": 0,
+     "from": "home",
+     "jumps": 0
+    },
+    "scr:factions": {
+     "label": "派系格局",
+     "disc": true,
+     "first": {
+      "y": 2001,
+      "m": 1,
+      "age": 24,
+      "rk": 0,
+      "t": "乡镇"
+     },
+     "n": 8,
+     "fx": 0,
+     "from": "home",
+     "jumps": 8
+    },
+    "scr:policy": {
+     "label": "时代政策",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:family": {
+     "label": "家与婚姻",
+     "disc": true,
+     "first": {
+      "y": 2001,
+      "m": 1,
+      "age": 24,
+      "rk": 0,
+      "t": "乡镇"
+     },
+     "n": 8,
+     "fx": 0,
+     "from": "home",
+     "jumps": 0
+    },
+    "scr:intl": {
+     "label": "国际世界",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:travel": {
+     "label": "出行",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:visit": {
+     "label": "拜访",
+     "disc": true,
+     "first": {
+      "y": 2001,
+      "m": 1,
+      "age": 24,
+      "rk": 0,
+      "t": "乡镇"
+     },
+     "n": 8,
+     "fx": 0,
+     "from": "home",
+     "jumps": 8
+    },
+    "scr:timeline": {
+     "label": "历史年表",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:annals": {
+     "label": "国家编年史",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:worldarc": {
+     "label": "世界档案",
+     "disc": true,
+     "first": {
+      "y": 2001,
+      "m": 1,
+      "age": 24,
+      "rk": 0,
+      "t": "乡镇"
+     },
+     "n": 8,
+     "fx": 0,
+     "from": "home",
+     "jumps": 0
+    },
+    "scr:history": {
+     "label": "国家历史档案",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:memoir": {
+     "label": "人生纪事",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "entry:announce": {
+     "label": "官方公告",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:handbook": {
+     "label": "应知应会",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:music": {
+     "label": "音乐鉴赏室",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "entry:person": {
+     "label": "人物卡",
+     "disc": true,
+     "first": {
+      "y": 2001,
+      "m": 1,
+      "age": 24,
+      "rk": 0,
+      "t": "乡镇"
+     },
+     "n": 16,
+     "fx": 0,
+     "from": "entry:person",
+     "jumps": 0
+    }
+   },
+   "log": []
+  },
+  {
+   "style": "politics",
+   "ended": null,
+   "rankEnd": 2,
+   "yearsRun": 8,
+   "discovered": 33,
+   "used": 9,
+   "effect": 0,
+   "guideHits": 6,
+   "once": 0,
+   "steady": 9,
+   "jumps": 48,
+   "items": {
+    "scr:meetpick": {
+     "label": "上会议事",
+     "disc": true,
+     "first": {
+      "y": 2000,
+      "m": 2,
+      "age": 25,
+      "rk": 0,
+      "t": "县市级"
+     },
+     "n": 50,
+     "fx": 0,
+     "from": "home",
+     "jumps": 0
+    },
+    "scr:admin": {
+     "label": "政务运行",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:live": {
+     "label": "现场直播",
+     "disc": true,
+     "first": {
+      "y": 2001,
+      "m": 1,
+      "age": 26,
+      "rk": 0,
+      "t": "县市级"
+     },
+     "n": 8,
+     "fx": 0,
+     "from": "home",
+     "jumps": 8
+    },
+    "scr:news": {
+     "label": "新闻中心",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:budget": {
+     "label": "财政预算",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:economy": {
+     "label": "经济企业",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:command": {
+     "label": "运行总览",
+     "disc": true,
+     "first": {
+      "y": 2001,
+      "m": 1,
+      "age": 26,
+      "rk": 0,
+      "t": "县市级"
+     },
+     "n": 8,
+     "fx": 0,
+     "from": "home",
+     "jumps": 8
+    },
+    "scr:map": {
+     "label": "全国地图",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:rank": {
+     "label": "县区排名",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:dossier": {
+     "label": "干部档案",
+     "disc": true,
+     "first": {
+      "y": 2001,
+      "m": 1,
+      "age": 26,
+      "rk": 0,
+      "t": "县市级"
+     },
+     "n": 8,
+     "fx": 0,
+     "from": "home",
+     "jumps": 8
+    },
+    "scr:bank": {
+     "label": "个人财务¥12,000",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:stock": {
+     "label": "证券账户",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:globe": {
+     "label": "全球经济",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:estate": {
+     "label": "房与车",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:familyBiz": {
+     "label": "家族产业",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:poker": {
+     "label": "牌桌",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:items": {
+     "label": "物件",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:leadership": {
+     "label": "中央领导",
+     "disc": true,
+     "first": {
+      "y": 2001,
+      "m": 1,
+      "age": 26,
+      "rk": 0,
+      "t": "县市级"
+     },
+     "n": 8,
+     "fx": 0,
+     "from": "home",
+     "jumps": 8
+    },
+    "scr:factions": {
+     "label": "派系格局",
+     "disc": true,
+     "first": {
+      "y": 2001,
+      "m": 1,
+      "age": 26,
+      "rk": 0,
+      "t": "县市级"
+     },
+     "n": 8,
+     "fx": 0,
+     "from": "home",
+     "jumps": 0
+    },
+    "scr:policy": {
+     "label": "时代政策",
+     "disc": true,
+     "first": {
+      "y": 2001,
+      "m": 1,
+      "age": 26,
+      "rk": 0,
+      "t": "县市级"
+     },
+     "n": 8,
+     "fx": 0,
+     "from": "home",
+     "jumps": 8
+    },
+    "scr:family": {
+     "label": "家与婚姻",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:intl": {
+     "label": "国际世界",
+     "disc": true,
+     "first": {
+      "y": 2001,
+      "m": 1,
+      "age": 26,
+      "rk": 0,
+      "t": "县市级"
+     },
+     "n": 8,
+     "fx": 0,
+     "from": "home",
+     "jumps": 8
+    },
+    "scr:travel": {
+     "label": "出行",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:visit": {
+     "label": "拜访",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:timeline": {
+     "label": "历史年表",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:annals": {
+     "label": "国家编年史",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:worldarc": {
+     "label": "世界档案",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:history": {
+     "label": "国家历史档案",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:memoir": {
+     "label": "人生纪事",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "entry:announce": {
+     "label": "官方公告",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:handbook": {
+     "label": "应知应会",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:music": {
+     "label": "音乐鉴赏室",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "entry:person": {
+     "label": "人物卡",
+     "disc": true,
+     "first": {
+      "y": 2001,
+      "m": 1,
+      "age": 26,
+      "rk": 0,
+      "t": "县市级"
+     },
+     "n": 8,
+     "fx": 0,
+     "from": "home",
+     "jumps": 0
+    }
+   },
+   "log": []
+  },
+  {
+   "style": "explorer",
+   "ended": null,
+   "rankEnd": 2,
+   "yearsRun": 8,
+   "discovered": 33,
+   "used": 32,
+   "effect": 2,
+   "guideHits": 30,
+   "once": 0,
+   "steady": 32,
+   "jumps": 80,
+   "items": {
+    "scr:meetpick": {
+     "label": "上会议事",
+     "disc": true,
+     "first": {
+      "y": 2000,
+      "m": 2,
+      "age": 25,
+      "rk": 0,
+      "t": "县市级"
+     },
+     "n": 50,
+     "fx": 0,
+     "from": "home",
+     "jumps": 0
+    },
+    "scr:admin": {
+     "label": "政务运行",
+     "disc": true,
+     "first": {
+      "y": 2001,
+      "m": 1,
+      "age": 26,
+      "rk": 0,
+      "t": "县市级"
+     },
+     "n": 8,
+     "fx": 1,
+     "from": "home",
+     "jumps": 8
+    },
+    "scr:live": {
+     "label": "现场直播",
+     "disc": true,
+     "first": {
+      "y": 2001,
+      "m": 1,
+      "age": 26,
+      "rk": 0,
+      "t": "县市级"
+     },
+     "n": 8,
+     "fx": 0,
+     "from": "home",
+     "jumps": 8
+    },
+    "scr:news": {
+     "label": "新闻中心",
+     "disc": true,
+     "first": {
+      "y": 2001,
+      "m": 1,
+      "age": 26,
+      "rk": 0,
+      "t": "县市级"
+     },
+     "n": 8,
+     "fx": 0,
+     "from": "home",
+     "jumps": 8
+    },
+    "scr:budget": {
+     "label": "财政预算",
+     "disc": true,
+     "first": {
+      "y": 2001,
+      "m": 1,
+      "age": 26,
+      "rk": 0,
+      "t": "县市级"
+     },
+     "n": 8,
+     "fx": 0,
+     "from": "home",
+     "jumps": 8
+    },
+    "scr:economy": {
+     "label": "经济企业",
+     "disc": true,
+     "first": {
+      "y": 2001,
+      "m": 1,
+      "age": 26,
+      "rk": 0,
+      "t": "县市级"
+     },
+     "n": 8,
+     "fx": 1,
+     "from": "home",
+     "jumps": 8
+    },
+    "scr:command": {
+     "label": "运行总览",
+     "disc": true,
+     "first": {
+      "y": 2001,
+      "m": 1,
+      "age": 26,
+      "rk": 0,
+      "t": "县市级"
+     },
+     "n": 8,
+     "fx": 0,
+     "from": "home",
+     "jumps": 8
+    },
+    "scr:map": {
+     "label": "全国地图",
+     "disc": true,
+     "first": {
+      "y": 2001,
+      "m": 1,
+      "age": 26,
+      "rk": 0,
+      "t": "县市级"
+     },
+     "n": 8,
+     "fx": 0,
+     "from": "home",
+     "jumps": 8
+    },
+    "scr:rank": {
+     "label": "县区排名",
+     "disc": true,
+     "first": {
+      "y": 2001,
+      "m": 1,
+      "age": 26,
+      "rk": 0,
+      "t": "县市级"
+     },
+     "n": 8,
+     "fx": 0,
+     "from": "home",
+     "jumps": 8
+    },
+    "scr:dossier": {
+     "label": "干部档案",
+     "disc": true,
+     "first": {
+      "y": 2001,
+      "m": 1,
+      "age": 26,
+      "rk": 0,
+      "t": "县市级"
+     },
+     "n": 8,
+     "fx": 0,
+     "from": "home",
+     "jumps": 8
+    },
+    "scr:bank": {
+     "label": "个人财务¥12,000",
+     "disc": true,
+     "first": {
+      "y": 2001,
+      "m": 1,
+      "age": 26,
+      "rk": 0,
+      "t": "县市级"
+     },
+     "n": 8,
+     "fx": 0,
+     "from": "home",
+     "jumps": 8
+    },
+    "scr:stock": {
+     "label": "证券账户",
+     "disc": true,
+     "first": {
+      "y": 2001,
+      "m": 1,
+      "age": 26,
+      "rk": 0,
+      "t": "县市级"
+     },
+     "n": 8,
+     "fx": 0,
+     "from": "home",
+     "jumps": 8
+    },
+    "scr:globe": {
+     "label": "全球经济",
+     "disc": true,
+     "first": {
+      "y": 2001,
+      "m": 1,
+      "age": 26,
+      "rk": 0,
+      "t": "县市级"
+     },
+     "n": 8,
+     "fx": 0,
+     "from": "home",
+     "jumps": 8
+    },
+    "scr:estate": {
+     "label": "房与车",
+     "disc": true,
+     "first": {
+      "y": 2001,
+      "m": 1,
+      "age": 26,
+      "rk": 0,
+      "t": "县市级"
+     },
+     "n": 8,
+     "fx": 0,
+     "from": "home",
+     "jumps": 8
+    },
+    "scr:familyBiz": {
+     "label": "家族产业",
+     "disc": true,
+     "first": {
+      "y": 2001,
+      "m": 1,
+      "age": 26,
+      "rk": 0,
+      "t": "县市级"
+     },
+     "n": 8,
+     "fx": 0,
+     "from": "home",
+     "jumps": 8
+    },
+    "scr:poker": {
+     "label": "牌桌",
+     "disc": true,
+     "first": {
+      "y": 2001,
+      "m": 1,
+      "age": 26,
+      "rk": 0,
+      "t": "县市级"
+     },
+     "n": 8,
+     "fx": 0,
+     "from": "home",
+     "jumps": 8
+    },
+    "scr:items": {
+     "label": "物件",
+     "disc": true,
+     "first": {
+      "y": 2001,
+      "m": 1,
+      "age": 26,
+      "rk": 0,
+      "t": "县市级"
+     },
+     "n": 8,
+     "fx": 0,
+     "from": "home",
+     "jumps": 8
+    },
+    "scr:leadership": {
+     "label": "中央领导",
+     "disc": true,
+     "first": {
+      "y": 2001,
+      "m": 1,
+      "age": 26,
+      "rk": 0,
+      "t": "县市级"
+     },
+     "n": 8,
+     "fx": 0,
+     "from": "home",
+     "jumps": 8
+    },
+    "scr:factions": {
+     "label": "派系格局",
+     "disc": true,
+     "first": {
+      "y": 2001,
+      "m": 1,
+      "age": 26,
+      "rk": 0,
+      "t": "县市级"
+     },
+     "n": 8,
+     "fx": 0,
+     "from": "home",
+     "jumps": 8
+    },
+    "scr:policy": {
+     "label": "时代政策",
+     "disc": true,
+     "first": {
+      "y": 2001,
+      "m": 1,
+      "age": 26,
+      "rk": 0,
+      "t": "县市级"
+     },
+     "n": 8,
+     "fx": 0,
+     "from": "home",
+     "jumps": 8
+    },
+    "scr:family": {
+     "label": "家与婚姻",
+     "disc": true,
+     "first": {
+      "y": 2001,
+      "m": 1,
+      "age": 26,
+      "rk": 0,
+      "t": "县市级"
+     },
+     "n": 8,
+     "fx": 0,
+     "from": "home",
+     "jumps": 8
+    },
+    "scr:intl": {
+     "label": "国际世界",
+     "disc": true,
+     "first": {
+      "y": 2001,
+      "m": 1,
+      "age": 26,
+      "rk": 0,
+      "t": "县市级"
+     },
+     "n": 8,
+     "fx": 0,
+     "from": "home",
+     "jumps": 8
+    },
+    "scr:travel": {
+     "label": "出行",
+     "disc": true,
+     "first": {
+      "y": 2001,
+      "m": 1,
+      "age": 26,
+      "rk": 0,
+      "t": "县市级"
+     },
+     "n": 8,
+     "fx": 0,
+     "from": "home",
+     "jumps": 8
+    },
+    "scr:visit": {
+     "label": "拜访",
+     "disc": true,
+     "first": {
+      "y": 2001,
+      "m": 1,
+      "age": 26,
+      "rk": 0,
+      "t": "县市级"
+     },
+     "n": 8,
+     "fx": 0,
+     "from": "home",
+     "jumps": 8
+    },
+    "scr:timeline": {
+     "label": "历史年表",
+     "disc": true,
+     "first": {
+      "y": 2001,
+      "m": 1,
+      "age": 26,
+      "rk": 0,
+      "t": "县市级"
+     },
+     "n": 8,
+     "fx": 0,
+     "from": "home",
+     "jumps": 8
+    },
+    "scr:annals": {
+     "label": "国家编年史",
+     "disc": true,
+     "first": {
+      "y": 2001,
+      "m": 1,
+      "age": 26,
+      "rk": 0,
+      "t": "县市级"
+     },
+     "n": 8,
+     "fx": 0,
+     "from": "home",
+     "jumps": 8
+    },
+    "scr:worldarc": {
+     "label": "世界档案",
+     "disc": true,
+     "first": {
+      "y": 2001,
+      "m": 1,
+      "age": 26,
+      "rk": 0,
+      "t": "县市级"
+     },
+     "n": 8,
+     "fx": 0,
+     "from": "home",
+     "jumps": 8
+    },
+    "scr:history": {
+     "label": "国家历史档案",
+     "disc": true,
+     "first": {
+      "y": 2001,
+      "m": 1,
+      "age": 26,
+      "rk": 0,
+      "t": "县市级"
+     },
+     "n": 8,
+     "fx": 0,
+     "from": "home",
+     "jumps": 8
+    },
+    "scr:memoir": {
+     "label": "人生纪事",
+     "disc": true,
+     "first": {
+      "y": 2001,
+      "m": 1,
+      "age": 26,
+      "rk": 0,
+      "t": "县市级"
+     },
+     "n": 8,
+     "fx": 0,
+     "from": "home",
+     "jumps": 8
+    },
+    "entry:announce": {
+     "label": "官方公告",
+     "disc": true,
+     "first": null,
+     "n": 0,
+     "fx": 0,
+     "from": "",
+     "jumps": 0
+    },
+    "scr:handbook": {
+     "label": "应知应会",
+     "disc": true,
+     "first": {
+      "y": 2001,
+      "m": 1,
+      "age": 26,
+      "rk": 0,
+      "t": "县市级"
+     },
+     "n": 8,
+     "fx": 0,
+     "from": "home",
+     "jumps": 8
+    },
+    "scr:music": {
+     "label": "音乐鉴赏室",
+     "disc": true,
+     "first": {
+      "y": 2001,
+      "m": 1,
+      "age": 26,
+      "rk": 0,
+      "t": "县市级"
+     },
+     "n": 8,
+     "fx": 0,
+     "from": "home",
+     "jumps": 8
+    },
+    "entry:person": {
+     "label": "人物卡",
+     "disc": true,
+     "first": {
+      "y": 2001,
+      "m": 1,
+      "age": 26,
+      "rk": 0,
+      "t": "县市级"
+     },
+     "n": 16,
+     "fx": 0,
+     "from": "entry:person",
+     "jumps": 0
+    }
+   },
+   "log": []
+  }
+ ]
+}
