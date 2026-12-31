@@ -16192,7 +16192,7 @@ if(typeof ACTIONS!=="undefined"){
 var EVENTS=[
 {id:"land_promise", tier:["town","county"], may:"invest", w:10,
  title:"先签约，后补手续？",
- text:"一家企业看中城郊那块地，老板带着规划图来，说先签个框架协议，立项、环评这些手续边干边补。临走时撂下一句：“您点个头，年底厂房就能起来，税收当年见。”",
+ text:"一家企业看中了一块地，老板带着规划图来，说先签个框架协议，立项、环评这些手续边干边补。临走时撂下一句：“您点个头，年底厂房就能起来，税收当年见。”",
  choices:[
   {t:"先签框架协议，手续后面再补", d:"年底开工有指望，手续欠着也是事", fx:{achievement:[7,10],trust:[2,4],integrity:[-6,-4]}, fact:{id:"land_promise",title:"先签约后论证的地块",detail:"为赶进度承诺土地，手续后补",kind:"economic",arm:[2,4]}},
   {t:"手续走完再谈签约", d:"晚了半年，对方可能去邻县", fx:{integrity:[3,5],achievement:[-2,-1],trust:[-2,-1]}},
@@ -16370,7 +16370,7 @@ var EVENTS=[
 /* ---------- 新增事件 ---------- */
 {id:"env_protest", tier:["town","county","city"], w:7,
  title:"河边的味道",
- text:"上游几家小厂排下来的水又黑又臭，沿河几个村的人把瓶子装的水摆到镇政府门口。有人拍了视频发到网上，说一到夏天窗户都不敢开。",
+ text:"上游几家小厂排下来的水又黑又臭，沿河几个村的人把瓶子装的水摆到了政府大门口。有人拍了视频发到网上，说一到夏天窗户都不敢开。",
  choices:[
   {t:"带着环保的人去河边看，限期整改", d:"鞋上沾点泥，比在办公室开会管用", fx:{environment:[6,9],popularity:[4,7],petition:[-5,-2]}},
   {t:"先取样检测，查清是哪几家", d:"报告出来还得等，味道不会等", fx:{environment:[3,5],competence:[2,3]}},
@@ -16479,7 +16479,7 @@ var EVENTS=[
 
 {id:"capital_pilot_task", tier:["town","county","city","prov"], w:6, cd:{months:24}, cond:{talent:["capital"]},
  title:"试点任务落到你头上",
- text:"一项全国改革试点点名让本地先试，三个月内要报方案，验收时还得拿得出能复制推广的办法。市里话说得很满，人手和钱却让区里自己想办法。",
+ text:"一项全国改革试点点名让本地先试，三个月内要报方案，验收时还得拿得出能复制推广的办法。上面话说得很满，人手和钱却让本地自己想办法。",
  choices:[
   {t:"接，抽几个能干的人组成专班", d:"专班立了，原来的活还得原班人干", fx:{achievement:[7,11],trust:[3,6],competence:[2,4],peers:[-3,-1]}},
   {t:"接，但把试点范围压到最小", d:"稳妥是稳妥，会上被说放不开手脚", fx:{achievement:[3,5],trust:[-1,2],integrity:[1,3]}},
@@ -16495,7 +16495,7 @@ var EVENTS=[
 
 {id:"populous_labor_back", tier:["town","county","prov"], w:6, cd:{months:30}, cond:{talent:["populous"]},
  title:"返乡的人比去年多",
- text:"沿海厂子订单少，县里出去打工的人回来了好几百。火车站广场上，有人拎着编织袋问哪里招工，乡镇报上来的待业人数一个月涨了一截。",
+ text:"沿海厂子订单少，出去打工的人回来了好几百。火车站广场上，有人拎着编织袋问哪里招工，乡镇报上来的待业人数一个月涨了一截。",
  choices:[
   {t:"先开公益岗，再办几期培训", d:"工钱不多，够稳住一批人", fx:{livelihood:[5,9],petition:[-6,-2],finance:[-5,-2],popularity:[3,6]}},
   {t:"引进几个用工多的厂子", d:"人进了厂，环保投诉也跟着来", fx:{economy:[4,8],achievement:[3,6],environment:[-3,-1],finance:[-2,1]}},
@@ -16543,7 +16543,7 @@ var EVENTS=[
 
 {id:"island_port_upgrade", tier:["town","county","city"], w:5, cd:{months:30}, cond:{talent:["island"]},
  title:"渔港改造的钱只够一半",
- text:"渔港改造报告批了三年，今年终于立项，可拨下来的钱只够修一半。剩下那一半，要么县里自己筹，要么再等下一批资金。台风季眼看就到了。",
+ text:"渔港改造报告批了三年，今年终于立项，可拨下来的钱只够修一半。剩下那一半，要么本地自己筹，要么再等下一批资金。台风季眼看就到了。",
  choices:[
   {t:"引进企业合建，先把码头修起来", d:"堤是修起来了，合同上也多了别人的名字", fx:{economy:[4,8],finance:[-2,2],achievement:[3,5],audit:[2,5],integrity:[-3,-1]}},
   {t:"钱少就分期干，先修避风堤", d:"台风来的那晚，船都进了港", fx:{safety:[4,7],finance:[-3,-1],livelihood:[2,4],competence:[2,3]}},
@@ -16559,7 +16559,7 @@ var EVENTS=[
 
 {id:"tech_talent_gap", tier:["town","county","city","prov"], w:5, cd:{months:30}, cond:{talent:["tech"]},
  title:"人才公寓还没影",
- text:"县里今年招来一批年轻研究员，住在临时招待所，两个人的房间挤三个人。家属工作和孩子上学都没着落，人事口说编制要等，已经有人去邻省看房了。",
+ text:"今年招来一批年轻研究员，住在临时招待所，两个人的房间挤三个人。家属工作和孩子上学都没着落，人事口说编制要等，已经有人去邻省看房了。",
  choices:[
   {t:"先租一栋楼当周转宿舍", d:"人住下来了，账上多了一笔租金", fx:{livelihood:[3,6],finance:[-4,-1],competence:[2,4]}},
   {t:"协调家属工作和孩子入学", d:"走的比预想少，就是跑起来琐碎", fx:{livelihood:[3,6],peers:[1,3],finance:[-2,0]}},
@@ -16569,7 +16569,7 @@ var EVENTS=[
  title:"粮站门口排起了队",
  text:"秋粮丰收，粮站门口送粮的车排到了大路上。收储资金只到位一半，粮站站长说再收下去就得打白条，价格要是压低了，明年种粮的人就要减面积。",
  choices:[
-  {t:"县财政先垫钱收粮", d:"农民拿到现钱，财政紧一阵", fx:{livelihood:[4,7],finance:[-5,-2],popularity:[2,4]}},
+  {t:"财政先垫钱收粮", d:"农民拿到现钱，财政紧一阵", fx:{livelihood:[4,7],finance:[-5,-2],popularity:[2,4]}},
   {t:"联系外地粮商来收", d:"车走了，价也稳住了", fx:{economy:[3,6],livelihood:[2,5],peers:[1,3]}},
   {t:"放开市场，随行就市", d:"价一跌，村里怨气就上来了", fx:{economy:[1,3],livelihood:[-4,-1],petition:[2,5]}}]},
 
@@ -16593,7 +16593,7 @@ var EVENTS=[
  title:"老宅子的梁歪了",
  text:"镇上一处挂牌保护的老宅，最近漏雨漏得厉害，梁柱都歪了。修缮要几十万，老宅的产权还在四五户人手里，各人都有各人的理，谁也不肯先出钱。",
  choices:[
-  {t:"县里先出钱修，产权以后再说", d:"房子保住了，账挂在文化口", fx:{environment:[3,6],finance:[-5,-2],popularity:[2,4]}},
+  {t:"财政先出钱修，产权以后再说", d:"房子保住了，账挂在文化口", fx:{environment:[3,6],finance:[-5,-2],popularity:[2,4]}},
   {t:"让几户产权人一起凑钱", d:"扯了半年，只修好半边屋顶", fx:{finance:[-2,1],competence:[1,3],popularity:[-2,0]}},
   {t:"先把老宅围起来，别让人进去", d:"围挡立了三年，草长到门口", fx:{safety:[2,4],economy:[-2,0],trust:[-2,1]}}]},
 
@@ -16615,7 +16615,7 @@ var EVENTS=[
 
 {id:"rich_fund_pull", tier:["county","city","prov"], w:6, cd:{months:30}, cond:{talent:["rich"]},
  title:"产业基金有人来要",
- text:"县里产业基金刚挂牌，办公室门槛就被踏破了。几家本地企业递来方案，项目有大有小，老板们来的时候都带着一句：某领导说我这项目不错。",
+ text:"产业基金刚挂牌，办公室门槛就被踏破了。几家本地企业递来方案，项目有大有小，老板们来的时候都带着一句：某领导说我这项目不错。",
  choices:[
   {t:"公开评审，按产业方向打分", d:"慢是慢一点，背后没人说闲话", fx:{economy:[4,8],finance:[2,4],integrity:[2,4]}},
   {t:"先扶几家龙头企业", d:"见效快，配套的小厂也跟上来了", fx:{economy:[5,9],achievement:[3,5],peers:[2,4]}},
@@ -17671,6 +17671,11 @@ function condFail(cond){
   if(cond.alive){
     var lv=(typeof liveParents==="function")?liveParents():[];
     if(cond.alive==="any"){ if(!lv.length)return "no-parent-alive"; }
+    else if(Array.isArray(cond.alive)){
+      for(var ai=0;ai<cond.alive.length;ai++){
+        if(!lv.some(function(p){return p.rel===cond.alive[ai];}))return "alive="+cond.alive[ai];
+      }
+    }
     else if(!lv.some(function(p){return p.rel===cond.alive;}))return "alive="+cond.alive;
   }
   if(cond.gender&&cond.gender!==G.gender)return "gender="+G.gender;
@@ -18031,20 +18036,26 @@ var EVENT_GATES={
 var EVENT_RANK={
   /* 乡镇与县域：一手的事，从"能点头"的那个人开始找他 */
   land_promise:[1,4],    envelope:[1,6],     petition_land:[0,4],
-  site_hazard:[1,6],     flood:[0,6],        village_bully:[1,2],
-  family_business:[1,6], peer_compete:[1,8], faction:[2,4],
-  accident:[0,4],        aid_disaster:[1,4], media:[2,8,"town,county,city,prov"],
-  pay_arrears:[2,4],     env_protest:[1,4],  invest_burst:[0,6],
+  site_hazard:[1,6],     flood:[1,6],        village_bully:[1,2],
+  family_business:[2,6], peer_compete:[1,8], faction:[2,4],
+  accident:[0,4],        aid_disaster:[3,4,"county"], media:[2,8,"town,county,city,prov"],
+  pay_arrears:[3,4],     env_protest:[1,4],  invest_burst:[0,6],
   old_case:[0,14],       inspection:[0,10],  discipline_talk:[0,14],
   /* 家里的事不看级别，看年纪 */
   family_parent:[0,14],  family_child:[0,14],health_check:[0,14],
   spouse_transfer:[1,10],child_career:[3,10], nepotism_ask:[2,14],
   /* 省情禀赋那一组：管的是地方经济盘子，副镇长往上才轮得到你接话 */
   res_boom_expand:[2,8], res_price_collapse:[3,8],trade_order_shift:[3,8],
-  trade_forex_headwind:[3,8],market_boss_move:[2,8],capital_pilot_task:[2,8],
+  trade_forex_headwind:[3,4,"county"],market_boss_move:[2,8],capital_pilot_task:[2,8],
   capital_eyes_on_you:[3,8],populous_labor_back:[1,8],industry_plant_reform:[2,8],
   eco_cross_check:[3,8],  mountain_road_block:[1,6],mountain_talent_gone:[3,8],
   island_season_load:[1,8],island_port_upgrade:[1,6],
+  tech_spin_off:[3,8],   tech_talent_gap:[3,8,"county,city,prov"],
+  agri_harvest_price:[2,8],agri_land_idle:[2,6],
+  tour_peak_capacity:[2,7],tour_heritage_repair:[3,6,"county,city"],
+  outflow_job_return:[1,6],outflow_left_behind:[2,6],
+  rich_fund_pull:[3,8],  rich_upload_task:[3,4,"county"],
+  transfer_project_gap:[3,8],transfer_acceptance_fail:[3,4,"county"],
   /* 班子与同僚：得先是班子里的人 */
   team_conflict:[2,10],  young_cadre:[3,10],  reform:[3,14],
   press_interview:[4,14],whistle:[3,14],      biz_lobby:[3,4],
@@ -18056,7 +18067,7 @@ var EVENT_RANK={
   /* 政策口径：拟稿、拍板、承担后果的是同一层人 */
   y_policy_price:[4,8],  y_policy_cut:[3,8],  y_policy_merge:[3,6],
   cn_county_school:[3,4],ct_city_parking:[5,6],ct_city_water:[5,6],
-  ct_city_borrow:[4,8],  tw_town_second:[1,4],tw_town_banner:[1,2,"town"],
+  ct_city_borrow:[5,6,"city"],  tw_town_second:[1,2,"town"],tw_town_banner:[1,2,"town"],
   /* 省部级：厅里争章、同批提起来的排序，都是这一层才有的题 */
   pv_bureau_line:[7,8],  pv_sibling_rank:[7,8],pv_school_friend:[7,10],
   pv_inspect_down:[7,10],pv_three_guar:[7,10],
@@ -18098,15 +18109,15 @@ var EVENT_RANK={
      第二桩按你现在坐的位子排：那条路教的东西，要到十几年后才还得回去。 */
   o_town_door:[0,1],     o_town_voice:[5,10,"city,prov"],
   o_cty_minute:[0,1],    o_cty_pen:[3,8,"county,city,prov"],
-  o_stu_report:[0,1],    o_stu_stay:[0,3],
+  o_stu_report:[0,1],    o_stu_stay:[0,1],
   o_con_line:[0,1],      o_con_debt:[5,8,"city,prov"],
-  o_tech_sign:[0,1],     o_tech_line:[5,8,"city,prov"],
-  o_vet_desk:[0,1],      o_vet_shelf:[3,8,"county,city,prov"],
-  o_wrk_second:[0,1],    o_wrk_pay:[3,8,"county,city,prov"],   o_wrk_call:[0,4],
-  o_frm_lamp:[0,1],      o_frm_plot:[0,4],                     o_frm_eggs:[3,6,"county,city"],
-  o_tch_draft:[0,1],     o_tch_list:[3,8,"county,city,prov"],  o_tch_father:[0,4],
+  o_tech_sign:[0,0],     o_tech_line:[5,8,"city,prov"],
+  o_vet_desk:[0,0],      o_vet_shelf:[3,8,"county,city,prov"],
+  o_wrk_second:[0,0],    o_wrk_pay:[3,8,"county,city,prov"],   o_wrk_call:[0,4],
+  o_frm_lamp:[0,1],      o_frm_plot:[0,1],                     o_frm_eggs:[3,6,"county,city"],
+  o_tch_draft:[0,0],     o_tch_list:[3,8,"county,city,prov"],  o_tch_father:[0,4],
   o_ent_book:[0,1],      o_ent_first:[3,8,"county,city,prov"], o_ent_who:[0,4],
-  o_city_num:[0,1],      o_city_speech:[5,8,"city,prov"],      o_city_second:[3,6,"county,city"],
+  o_city_num:[0,0,"city"], o_city_speech:[0,0,"city"],        o_city_second:[0,0,"city"],
   /* 正国级收束二幕（_p6.txt）：只落在总理以上那三格。
      到没到那一步由 cond 判（到龄前那一两年 / 纪律记录起来没有），
      这张表只回答"这件事轮不轮到这一级的你"。 */
@@ -18148,7 +18159,7 @@ var EVENT_FOCUS={
   outflow_job_return:["economy","livelihood","popularity"],
   outflow_left_behind:["livelihood","popularity","safety"],
   rich_fund_pull:["finance","economy","achievement"],
-  rich_upload_task:["finance","economy"],
+  rich_upload_task:["finance","economy","achievement"],
   transfer_project_gap:["finance","economy","livelihood"],
   transfer_acceptance_fail:["achievement","finance","safety"],
   v_visit_ledger:["popularity","livelihood","petition"],
@@ -18257,7 +18268,15 @@ function lintEventGates(){
   if(typeof DEPT_MAP!=="undefined")Object.keys(DEPT_MAP).forEach(function(k){DEPT_K[k]=1;});
   /* 每个 tier 上有哪些 rank / track / focus —— focus 门控必须与该事件的 tier 有交集 */
   function ranksOf(tiers){
-    var rs=[];ROLES.forEach(function(r,i){if(!tiers||!tiers.length||tiers.indexOf(r.tier)>=0)rs.push(i);});
+    var rs=[];ROLES.forEach(function(r,i){
+      if(!tiers||!tiers.length||tiers.indexOf(r.tier)>=0){rs.push(i);return;}
+      /* 一级科员报到那一格跟着出身走：镇/县/市三档都有可能，
+         事件按其中任一级写 tier 都算数，不能当成永远碰不上。 */
+      if(i===0){
+        var bands=["town","county","city"];
+        for(var bi=0;bi<bands.length;bi++){if(tiers.indexOf(bands[bi])>=0){rs.push(i);break;}}
+      }
+    });
     return rs;
   }
   function focusUniverse(tiers){
@@ -18269,6 +18288,8 @@ function lintEventGates(){
       if(min!==undefined&&i<min)return;
       if(max!==undefined&&i>max)return;
       s[r.tier]=1;
+      /* 一级科员的层级随出身分镇/县/市，tier 写哪一级都算落得下 */
+      if(i===0){s.town=1;s.county=1;s.city=1;}
     });
     return Object.keys(s);
   }
@@ -27774,7 +27795,7 @@ EVENTS=EVENTS.concat([
 
 {id:"pv_school_friend", tier:["prov","nation"], w:7,
  title:"同学的电话",
- text:"读书时同组的老同学打来电话，先聊家常，然后说到他儿子在你辖区的一个系统里，“能不能不那么被当外人”。",
+ text:"读书时同组的老同学打来电话，先聊家常，然后说到他儿子在你管的系统里，“能不能不那么被当外人”。",
  once:true, cond:{tenureMin:2},
  choices:[
   {t:"明说这不办，请他以后别再打", d:"同学群里有人替你说了句坏话", fx:{integrity:[6,8],peers:[-4,-2]}},
@@ -28372,7 +28393,7 @@ EVENTS=EVENTS.concat([
 
 {id:"o_tech_line", tier:["city","prov"], w:10,
  title:"工期不等标准",
- text:"一条路的通车日期定了，定在一个要露脸的日子。你手上那份检测报告说，桩长还得再加两米，日期就得往后挪。",
+ text:"一条路的通车日期定了，定在一个要露脸的日子。桌上那份检测报告写着，桩长还得再加两米，日期就得往后挪。",
  cd:{months:96},
  cond:{origin:["tech"]},
  choices:[
@@ -28429,7 +28450,7 @@ EVENTS=EVENTS.concat([
  title:"家里打来的电话",
  text:"母亲在电话里说，厂里今年效益不好，父亲的班排得少了。说到一半她停住，问你手头紧不紧，又说没事，就是问问。",
  cd:{months:72},
- cond:{origin:["worker"]},
+ cond:{origin:["worker"],alive:["母","父"]},
  choices:[
   {t:"说手头宽裕，月底再寄一笔回去", d:"家里那头放心的声音，你听着也知道是自己撑的", fx:{family:[3,5],finance:[-3,-1],health:[-1,1]}},
   {t:"实话实说，自己的工资还没发利索", d:"母亲反过来劝你别省饭钱", fx:{family:[1,3],integrity:[1,2],popularity:[0,1]}},
@@ -28459,7 +28480,7 @@ EVENTS=EVENTS.concat([
  title:"母亲塞来的鸡蛋",
  text:"年后回单位，母亲照例往你箱子里塞了一兜煮鸡蛋。到了办公室才发现，兜底下还压着一个信封，里面是她攒的两千块钱。",
  cd:{months:96},
- cond:{origin:["farmer"]},
+ cond:{origin:["farmer"],alive:"母"},
  choices:[
   {t:"把钱原样寄回去，附一句话", d:"信封回来的时候又多了几个蛋", fx:{family:[3,5],integrity:[3,5],finance:[-1,0]}},
   {t:"收下，记在账上，年底添回去", d:"那笔钱在柜子里放了几个月，你也没动", fx:{family:[2,4],finance:[1,2],integrity:[1,2]}},
@@ -28482,14 +28503,14 @@ EVENTS=EVENTS.concat([
  cond:{origin:["teacher"]},
  choices:[
   {t:"不声张，把自己这份材料做得更扎实", d:"第二年名次往上挪了一行", fx:{competence:[2,4],integrity:[2,4],achievement:[1,2],popularity:[-1,1]}},
-  {t:"找科长问一句排名的依据", d:"问过之后，名单旁边多了一张说明", fx:{integrity:[3,5],trust:[-2,1],peers:[-2,0],competence:[1,2]}},
+  {t:"找负责考评的人问一句排名的依据", d:"问过之后，名单旁边多了一张说明", fx:{integrity:[3,5],trust:[-2,1],peers:[-2,0],competence:[1,2]}},
   {t:"认了，明年再来", d:"这一年过去，你把心思收回桌上", fx:{integrity:[1,3],health:[1,2],trust:[1,2]}}]},
 
 {id:"o_tch_father", tier:["town","county"], w:14,
  title:"父亲的叮嘱",
  text:"父亲从学校回来，听说你收了来访者一盒茶叶。他把茶杯放下，说这盒茶今晚就退回去，还是我陪你走一趟。",
  cd:{months:72},
- cond:{origin:["teacher"]},
+ cond:{origin:["teacher"],alive:"父"},
  choices:[
   {t:"当晚就把茶叶退回去", d:"退回去的时候，那人脸色不太好看", fx:{integrity:[4,6],peers:[-2,0],trust:[1,2]}},
   {t:"记在登记本上，按规定交公", d:"登记本上多了一行，事就清了", fx:{integrity:[3,5],audit:[-2,0],competence:[1,2],peers:[-1,1]}},
@@ -28499,7 +28520,7 @@ EVENTS=EVENTS.concat([
  title:"门市里来的那笔账",
  text:"家里的门市接了一笔机关的小单。父亲打电话问，这单能不能你去打个招呼，把款子早点收回来。",
  cd:{months:120},
- cond:{origin:["enterprise"]},
+ cond:{origin:["enterprise"],alive:"父"},
  choices:[
   {t:"让门市按正常程序排队，你不插手", d:"款子晚到，父亲在电话里叹了一声", fx:{integrity:[4,6],family:[-3,-1],finance:[-2,0]}},
   {t:"去问一句进度，不催不压", d:"进度没变，问话的人却记下了这一笔", fx:{integrity:[1,3],popularity:[1,2],suspicion:[1,2]}},
@@ -28509,7 +28530,7 @@ EVENTS=EVENTS.concat([
  title:"第一次有人托你办事",
  text:"饭局上一位老板非要送你一段路，临下车把一个纸袋放在后座。他说不是给你的，是给老爷子门市上周年庆添个彩头。",
  cd:{months:96},
- cond:{origin:["enterprise"]},
+ cond:{origin:["enterprise"],alive:"父"},
  choices:[
   {t:"当场请他拿回去", d:"纸袋拎走了，那顿饭也散了", fx:{integrity:[4,7],peers:[-2,0],finance:[-2,0]}},
   {t:"第二天交到廉政账户，留一张回执", d:"回执夹在笔记本里，事有了去处", fx:{integrity:[3,5],audit:[-2,0],competence:[1,2]}},
@@ -28519,7 +28540,7 @@ EVENTS=EVENTS.concat([
  title:"谁在替你父亲说话",
  text:"局里一个项目招标，有人在走廊上冲你笑，说老爷子前些天还跟他喝茶。你从没听父亲提过这个人。",
  cd:{months:84},
- cond:{origin:["enterprise"]},
+ cond:{origin:["enterprise"],alive:"父"},
  choices:[
   {t:"回家问清楚，劝父亲少跟这些人来往", d:"父亲放下茶杯，说以后不喝了", fx:{family:[2,4],integrity:[3,5],peers:[-2,0]}},
   {t:"在外头只说家里的事你不过问", d:"话说得圆，听的人各有各的记法", fx:{competence:[1,3],integrity:[2,3],trust:[-1,1]}},
@@ -54507,15 +54528,72 @@ function topPowerScreenHtml(){
      ⑤ 带 name 的是大型更新，name 就是这一批的名号；不带的是补丁。
    ============================================================ */
 
-var GAME_VERSION="1.3.12";
-var GAME_BUILD="2026-12-31.163";
+var GAME_VERSION="1.3.13";
+var GAME_BUILD="2026-12-31.164";
 /* 正式版对外版本号：玩家界面、公告、手册与关于页统一读这一格。
    自 1.0.0 起 GAME_VERSION 与玩家可见版本号一致；1.0.0 之前的 0.93.x
    条目保留在 PATCHNOTES 里作为内部开发档案，不再进入任何玩家可见界面。 */
-var GAME_RELEASE="1.3.12";
+var GAME_RELEASE="1.3.13";
 function playerVersion(){ return (typeof GAME_RELEASE!=="undefined"&&GAME_RELEASE)?GAME_RELEASE:GAME_VERSION; }
 /* <ANNOUNCEMENT_DATA_BEGIN> */
 var HX_ANNOUNCEMENTS=[
+  {
+    "id": "RL-1.3.13-20261231",
+    "version": "1.3.13",
+    "title": "《红线之上》1.3.13 版本更新说明",
+    "category": "update",
+    "date": "2026-12-31",
+    "summary": "事件触发按职位与身份重新校准，清理文本里写死的层级称谓，家庭相关事件补上双亲在世判断。",
+    "pinned": false,
+    "published": true,
+    "isNew": true,
+    "important": false,
+    "saveCompat": {
+      "status": "compatible",
+      "label": "存档兼容性说明",
+      "text": "本次更新与 1.0.0 至 1.3.12 正式版存档兼容，可继续读取原有存档，无需重新开局。"
+    },
+    "body": [
+      {
+        "quote": "各位玩家：\n感谢大家体验《红线之上》。这次重点清理事件里不合身份、不合逻辑的触发与读不懂的层级称谓，具体内容如下。"
+      },
+      {
+        "h": "一、问题修复"
+      },
+      {
+        "list": [
+          "事件触发按职位与身份重新校准：十二条带出身禀赋的事件补上职级窗口，不会在一级科员或不对口的高位上触发；「财政局长摊账本」「让各县报人数」「邻市来取经」「乡里四项硬任务」等把层级写死的事件，收回到真正轮得到这个位子的层级。",
+          "出身线的「处长」「市直机关」相关事件只在市级起点、科员阶段出现，不再在县级或省级岗位上冒出不合身份的场景。",
+          "四条往事回忆链的首件事按位子设门槛：要分管过、要带过队伍、要辖区有平台公司才会有人找上门，一级科员不会接到这类电话。",
+          "涉及父母的事件补上双亲在世判断：父母都已过世后，不会再出现母亲塞鸡蛋、父亲打电话问你的场景；父母只有一方在世时，也只触发对应那一方的内容。",
+          "涉水抢险事件只从副镇长及以上触发，一级科员不会再被要求当场拍板转移群众。"
+        ]
+      },
+      {
+        "h": "二、体验优化"
+      },
+      {
+        "list": [
+          "清理事件文本里写死的层级称谓：「镇政府门口」「全市第二」「省里通报」「县财政垫钱」等改为随玩家岗位自然成立的表述，在省级、市级、县级读起来都不出戏。",
+          "「先签约后补手续」不再限定「城郊那块地」，乡镇与县区岗位读起来都合理。"
+        ]
+      },
+      {
+        "h": "三、其他调整"
+      },
+      {
+        "list": [
+          "事件门控自检修正了一级科员层级的判断：科员按出身分镇、县、市三档，事件按其中任一级写层级都算可达，不再误报「永远不会出现」。"
+        ]
+      },
+      {
+        "h": "四、存档兼容性说明"
+      },
+      {
+        "p": "本次更新与 1.0.0 至 1.3.12 正式版存档兼容，可继续读取原有存档，无需重新开局。"
+      }
+    ]
+  },
   {
     "id": "RL-1.3.12-20261231",
     "version": "1.3.12",
@@ -120851,11 +120929,11 @@ var HX_GD = (function () {
   /* ---------- 连载事件 ---------- */
   var CHAIN_EVENTS = [
     /* ===== 甲 · 一张纸条（征地补偿名单） ===== */
-    { id: "hc_a1", mustAsk: true, tier: ["town", "county", "city"], once: true, w: 6, cd: { months: 24 },
+    { id: "hc_a1", mustAsk: true, tier: ["town", "county", "city"], cond: { rankMin: 2 }, once: true, w: 6, cd: { months: 24 },
       series: { name: "一张纸条", no: 1 },
       kicker: "征地补偿",
       title: "门房递上来一张纸",
-      text: "夜里十点，门房把一张折了两折的纸送上楼：南洼村征地补偿的名单，四十七户，最后一行拿铅笔圈了个圈。圈里那个人从前在你分管的口子上做过事。纸是从镇政府的信封里抽出来的，没有落款，也没写让谁看。",
+      text: "夜里十点，门房把一张折了两折的纸送上楼：南洼村征地补偿的名单，四十七户，最后一行拿铅笔圈了个圈。圈里那个人从前在你管的口子上做过事。纸是从镇政府的信封里抽出来的，没有落款，也没写让谁看。",
       intel: { energy: 6, ask: "把门房叫回来，问一句", hint: "谁送来的、想借你的手做什么，纸上一个字也没写。",
         say: "门房想起来了：送纸的是个骑摩托的年轻人，只说「给我们村的」。可这纸先过了镇党政办的收发登记——这院里，有人比你先看过它。" },
       fog: ["audit", "suspicion"],
@@ -120919,7 +120997,7 @@ var HX_GD = (function () {
       ] },
 
     /* ===== 乙 · 那顿饭（设备采购） ===== */
-    { id: "hc_b1", mustAsk: true, tier: ["town", "county", "city"], once: true, w: 5, cd: { months: 24 },
+    { id: "hc_b1", mustAsk: true, tier: ["town", "county", "city"], cond: { rankMin: 2 }, once: true, w: 5, cd: { months: 24 },
       series: { name: "那顿饭", no: 1 },
       kicker: "设备采购",
       title: "一个不谈事的电话",
@@ -120955,7 +121033,7 @@ var HX_GD = (function () {
       series: { name: "那顿饭", no: 2 },
       kicker: "设备采购",
       title: "同学一个人来了",
-      text: "第二周，老同学一个人来了，坐下就说：那家公司的老板找县里两位领导都打过招呼，「你要是为难，我不怪你，只是这顿饭我得替他把话带到。」",
+      text: "第二周，老同学一个人来了，坐下就说：那家公司的老板找上面两位领导都打过招呼，「你要是为难，我不怪你，只是这顿饭我得替他把话带到。」",
       choices: [
         { t: "把话说死：这个标，我一步不碰", d: "话说死了，同学情分也淡了", fx: { integrity: [5, 7], peers: [-3, -1] } },
         { t: "不答应，也不把门关死", d: "留半句，日后好相见", fx: { suspicion: [3, 6], peers: [1, 3] } },
@@ -120974,7 +121052,7 @@ var HX_GD = (function () {
       ] },
 
     /* ===== 丙 · 一句托付（老领导的内侄） ===== */
-    { id: "hc_c1", mustAsk: true, tier: ["town", "county", "city"], once: true, w: 5, cd: { months: 24 },
+    { id: "hc_c1", mustAsk: true, tier: ["town", "county", "city"], cond: { rankMin: 3 }, once: true, w: 5, cd: { months: 24 },
       series: { name: "一句托付", no: 1 },
       kicker: "人情往来",
       title: "退休后的第一通电话",
@@ -121014,7 +121092,7 @@ var HX_GD = (function () {
       ] },
 
     /* ===== 丁 · 两张带打听的日常卡（随机池里出） ===== */
-    { id: "hc_d1", tier: ["town", "county", "city"], once: true, w: 6, cd: { months: 20 },
+    { id: "hc_d1", tier: ["town", "county", "city"], cond: { rankMin: 2 }, once: true, w: 6, cd: { months: 20 },
       kicker: "收到一份没署名的东西",
       title: "牛皮纸信封",
       text: "桌上多了个牛皮纸信封，里面三页复印件：一笔工程款的签批单，签字栏是你的前任。最后一页的边角有个订书钉印，像是从整本卷宗里拆下来的。",
@@ -121030,7 +121108,7 @@ var HX_GD = (function () {
     { id: "hc_d2", tier: ["county", "city"], once: true, w: 6, cd: { months: 18 },
       kicker: "风从打印室出来",
       title: "半个月里，三个人都说你要动",
-      text: "半个月里三个人先后跟你提同一件事：你要动。版本不一样——有人说去市里，有人说去人大，有人说去一个更大也更远的地方。每个人说完都补一句：我也是听来的。",
+      text: "半个月里三个人先后跟你提同一件事：你要动。版本不一样——有人说往上走，有人说去人大，有人说去一个更大也更远的地方。每个人说完都补一句：我也是听来的。",
       intel: { energy: 5, ask: "托人把三个版本都核一遍", hint: "三个版本互相打架，总有一个离真话更近。",
         say: "核下来，最像真的那个版本是从组织部打印室传出来的。管打印的同志说，上周那台机器只出过两份任职材料，其中一份的单位空着，还没填。" },
       fog: ["trust", "peers", "achievement"],
@@ -142716,7 +142794,7 @@ var HX_GD = (function () {
     { id: "fac_st_dev_1", chainOnly: true, mustAsk: true, tier: [], once: true, w: 0,
       kicker: "招商签约", series: { name: "签约额", no: 1 },
       title: "一份注了水的签约清单",
-      text: "招商口的同志把季度签约清单放在你桌上，指着最后三行：三家公司名字各不相同，法人代表却是同一个人。他说，先把签约额报上去，资金到位是下一步的事——「发展派几位老同志都在看这个数，面上好看，市里也好交代。」",
+      text: "招商口的同志把季度签约清单放在你桌上，指着最后三行：三家公司名字各不相同，法人代表却是同一个人。他说，先把签约额报上去，资金到位是下一步的事——「发展派几位老同志都在看这个数，面上好看，上面也好交代。」",
       choices: [
         { t: "按实数上报，把这三家核掉", d: "数字难看，账是真的",
           fx: { integrity: [4, 6], competence: [2, 4], achievement: [-2, 0], peers: [-3, -1] },
@@ -142734,7 +142812,7 @@ var HX_GD = (function () {
     { id: "fac_st_dev_2", chainOnly: true, mustAsk: true, tier: [], once: true, w: 0,
       kicker: "招商签约", series: { name: "签约额", no: 2 },
       title: "通报出来以后",
-      text: "季度通报贴出来，签约额排在全市第二。没过半个月，省里转来一份核查函：名单上一家企业在邻市也被点过名，注册资本至今没有实缴，问的是「签约项目真实性」。招商口的人来打招呼：能不能统一口径，说成「框架协议，尚在履约」。",
+      text: "季度通报贴出来，签约额排在前列。没过半个月，上面转来一份核查函：名单上一家企业在邻市也被点过名，注册资本至今没有实缴，问的是「签约项目真实性」。招商口的人来打招呼：能不能统一口径，说成「框架协议，尚在履约」。",
       choices: [
         { t: "如实说明，该核减的核减", d: "核查函面前，口径救不了人",
           fx: { integrity: [4, 6], achievement: [-2, 0], audit: [-2, 0], peers: [-3, -1] },
@@ -142752,11 +142830,11 @@ var HX_GD = (function () {
     { id: "fac_st_dev_3", chainOnly: true, mustAsk: true, tier: [], once: true, w: 0,
       kicker: "招商签约", series: { name: "签约额", no: 3 },
       title: "年底核账",
-      text: "年底一核账，三家公司只有一笔资金到账，规划中的厂房还是一片空地。发展派的人说「明年一定补上」，务实派在会上要求按实际到位核减、全市通报。两边都等着你拍板。",
+      text: "年底一核账，三家公司只有一笔资金到账，规划中的厂房还是一片空地。发展派的人说「明年一定补上」，务实派在会上要求按实际到位核减、公开通报。两边都等着你拍板。",
       choices: [
-        { t: "按实际到位核减，全市通报", d: "面子丢了，底数实了",
+        { t: "按实际到位核减，公开通报", d: "面子丢了，底数实了",
           fx: { integrity: [3, 5], competence: [2, 4], achievement: [-1, 1], peers: [-2, 0] },
-          runKey: "fac.st.rec", arg: "dev|年底按实际到位核减签约额并全市通报" },
+          runKey: "fac.st.rec", arg: "dev|年底按实际到位核减签约额并公开通报" },
         { t: "再给半年宽限，到期再说", d: "把难题往后推半年",
           fx: { peers: [1, 3], achievement: [0, 1], audit: [2, 4] },
           runKey: "fac.st.rec", arg: "dev|给三家企业半年宽限，暂不核减签约额" },
@@ -142787,11 +142865,11 @@ var HX_GD = (function () {
     { id: "fac_st_stab_2", chainOnly: true, mustAsk: true, tier: [], once: true, w: 0,
       kicker: "安全隐患", series: { name: "隐患清单", no: 2 },
       title: "夜里的烟",
-      text: "一个月后的夜里，开发区车间冒起黑烟，消防车去了四辆。明火扑灭得快，没有人员死亡，两名工人吸入烟尘住了院。稳定派的人赶到现场，脸色很难看：「省里明天就要问，这个口子当初是谁松的。」",
+      text: "一个月后的夜里，开发区车间冒起黑烟，消防车去了四辆。明火扑灭得快，没有人员死亡，两名工人吸入烟尘住了院。稳定派的人赶到现场，脸色很难看：「上面明天就要问，这个口子当初是谁松的。」",
       choices: [
-        { t: "主动向省里报告，揽下责任", d: "自己先开口，比被问出来强",
+        { t: "主动向上级报告，揽下责任", d: "自己先开口，比被问出来强",
           fx: { integrity: [4, 6], trust: [-2, 0], suspicion: [-3, -1], peers: [-2, 0] },
-          runKey: "fac.st.rec", arg: "stab|车间起火后主动向省里报告并揽下监管责任",
+          runKey: "fac.st.rec", arg: "stab|车间起火后主动向上级报告并揽下监管责任",
           then: { id: "fac_st_stab_3", after: 1 } },
         { t: "先按事故程序处置，责任后说", d: "先救火，再论责",
           fx: { competence: [2, 4], audit: [2, 4], suspicion: [1, 3] },
@@ -142822,7 +142900,7 @@ var HX_GD = (function () {
     { id: "fac_st_live_1", chainOnly: true, mustAsk: true, tier: [], once: true, w: 0,
       kicker: "菜篮子", series: { name: "菜篮子", no: 1 },
       title: "菜市场里的账",
-      text: "民生派的几位干部带着一份报告来找你：城西三座老菜场，区里打算拆掉一座建商业综合体，周边两万户居民买菜要多走两公里。投资方是区里好不容易招来的。他们只求你在会上说一句：先建后拆。",
+      text: "民生派的几位干部带着一份报告来找你：城西三座老菜场，本地打算拆掉一座建商业综合体，周边两万户居民买菜要多走两公里。投资方是好不容易招来的。他们只求你在会上说一句：先建后拆。",
       choices: [
         { t: "答应先建后拆", d: "两万户的菜篮子，比工期要紧",
           fx: { popularity: [3, 5], petition: [-4, -1], achievement: [-2, 0], peers: [1, 3] },
@@ -142875,7 +142953,7 @@ var HX_GD = (function () {
     { id: "fac_st_eco_1", chainOnly: true, mustAsk: true, tier: [], once: true, w: 0,
       kicker: "排污口", series: { name: "排污口", no: 1 },
       title: "河边的取样瓶",
-      text: "环保派的人拎着一只取样瓶来找你：下游支流监测点化学需氧量连续两月超标，上游是一家化工园区，也是县里的支柱。他把瓶子放在你桌上：「红线就是红线。可你要真查，这个月的财政账就吃紧。」",
+      text: "环保派的人拎着一只取样瓶来找你：下游支流监测点化学需氧量连续两月超标，上游是一家化工园区，也是本地的支柱。他把瓶子放在你桌上：「红线就是红线。可你要真查，这个月的财政账就吃紧。」",
       choices: [
         { t: "连夜突击取样，按程序查封", d: "红线碰不得，账再紧也得查",
           fx: { integrity: [4, 6], popularity: [1, 3], achievement: [-2, 0], peers: [-2, 0] },
@@ -142911,7 +142989,7 @@ var HX_GD = (function () {
     { id: "fac_st_eco_3", chainOnly: true, mustAsk: true, tier: [], once: true, w: 0,
       kicker: "排污口", series: { name: "排污口", no: 3 },
       title: "督察组来了",
-      text: "省里环保督察组进驻，调阅这三十天的监测台账。环保派提前给你透了句话：「台账是死的，人是活的，怎么交，你定。」",
+      text: "上级环保督察组进驻，调阅这三十天的监测台账。环保派提前给你透了句话：「台账是死的，人是活的，怎么交，你定。」",
       choices: [
         { t: "台账全部如实交出", d: "经得起查的，才是自己的账",
           fx: { integrity: [4, 6], audit: [-2, 0], suspicion: [-3, -1], achievement: [-1, 1] },
