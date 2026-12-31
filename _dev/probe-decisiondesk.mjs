@@ -280,13 +280,13 @@ export default async function (page) {
   const d8b = await page.eval(`(function(){try{
     window.scrollTo(0,0);
     var el=document.getElementById('decOverview');
-    var row=el.querySelector('.dec-ov-row');
+    var row=el.querySelector('.dec-ov-item[data-id="project"] .dec-ov-row')||el.querySelector('.dec-ov-row');
     row.click();
     var one=document.querySelectorAll('.desk-cell').length;
     var openN=document.querySelectorAll('#decOverview .dec-ov-item.open').length;
     var dupIds=document.querySelectorAll('#desk-project').length;
     var syncOk=openN===1&&one===1&&dupIds===1;
-    row=document.querySelector('#decOverview .dec-ov-row');
+    row=document.querySelector('#decOverview .dec-ov-item[data-id="project"] .dec-ov-row')||document.querySelector('#decOverview .dec-ov-row');
     row.click();
     var d2ok=document.querySelectorAll('#decOverview .dec-ov-item.open').length===0&&document.querySelectorAll('.desk-cell').length===0;
     return {vw:innerWidth,sw:document.documentElement.scrollWidth,

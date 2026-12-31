@@ -5458,6 +5458,29 @@ table.rank tr.me td:first-child{box-shadow:inset 3px 0 0 var(--brand);}
 .dec-ov-body .desk-cell.foldable > .desk-fold-btn{display:none}
 .dec-ov-body .desk-cell.foldable > .card > .card-b{max-height:none;overflow:visible}
 .dec-ov-body .desk-cell.foldable > .card > .card-b:after{display:none}
+.dec-scope{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12px;color:#5F676E;padding:0 0 8px;margin-bottom:6px;border-bottom:1px dashed #E6DECB;line-height:1.6}
+.dec-scope-k{font-size:11px;font-weight:700;letter-spacing:1px;color:#8C3A2B;border:1px solid #E0C3B6;background:#FBF2EE;border-radius:9px;padding:1px 8px}
+.dec-scope-sep{color:#B9AE98}
+.dec-scope-tip{flex-basis:100%;font-size:11.5px;color:#8C8474}
+.dec-ti-rel,.dec-ov-rel{flex:none;font-size:10.5px;font-weight:700;letter-spacing:.5px;color:#8C3A2B;border:1px solid #E0C3B6;background:#FBF2EE;border-radius:8px;padding:0 6px;line-height:1.5}
+.dec-ov-rel{margin-right:-2px}
+.dec-ov-more{all:unset;cursor:pointer;display:block;margin-top:6px;font-size:12px;color:#8C3A2B;border-bottom:1px dotted #8C3A2B;padding:4px 2px}
+.dec-ov-drawer{display:none}
+.dec-ov-drawer.open{display:block}
+.dec-ov-more:focus-visible{outline:2px solid #B03A2E;outline-offset:2px}
+.ev-scope{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:#5F676E;margin:0 0 8px;padding:2px 9px;border-radius:10px;border:1px solid #E6DECB;background:#FBF8F1}
+.ev-scope-k{font-weight:700;color:#8C3A2B}
+.ev-scope-main{border-color:#E0C3B6;background:#FBF2EE}
+.ev-scope-far{color:#8C8474}
+.ev-skip-row{margin-top:10px;display:flex;justify-content:flex-end}
+.ev-skip-btn{font-size:12px}
+.act-focus-tag{font-size:10.5px;font-weight:700;color:#8C3A2B;border:1px solid #E0C3B6;background:#FBF2EE;border-radius:8px;padding:0 5px;margin-left:5px;vertical-align:1px}
+.pa-why2{margin-top:10px;padding:8px 10px;border:1px solid #E6DECB;border-radius:8px;background:#FBF8F1}
+.pa-why2-h{font-size:12.5px;font-weight:700;color:#27384B;margin-bottom:4px}
+.pa-why2-src{font-size:12px;color:#5F676E;line-height:1.9;margin-top:4px}
+.pa-chip{display:inline-block;font-size:11px;margin:0 4px 2px 0;padding:0 6px;border-radius:8px;border:1px solid #E6DECB;background:#fff;color:#4A5666;white-space:nowrap}
+.pa-chip.bad{color:#8C3A2B;border-color:#E0C3B6;background:#FBF2EE}
+
 @media(min-width:1040px){
   .dec-top-grid.dec-ov-expanded #desk-people .net-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px;align-items:start}
   .dec-top-grid.dec-ov-expanded #desk-people .net-sub{grid-column:1/-1;margin:6px 0 0}
@@ -30358,10 +30381,10 @@ function simRunYears(years,opt){
         var _ew=(typeof exitWindow==="function")?exitWindow():null;
         if(_ew&&_ew.renew){renewTerm();}
       }
-      if(G.sched.cur>=12){advanceMonth();}
+      if(G.sched.cur>=monthCellsN()){advanceMonth();}
       else if(simAdminDrive()){advanceSlot();}
       else if(!simStepAction()){advanceSlot();}   /* 这个时段无事可做：直接交出去 */
-      if(G.sched.cur>=12&&!G.queue.length&&!G.pendingBudget)advanceMonth();
+      if(G.sched.cur>=monthCellsN()&&!G.queue.length&&!G.pendingBudget)advanceMonth();
     }
     if(G.year>lastSnap){
       lastSnap=G.year;
@@ -35138,7 +35161,15 @@ function startGame(originKey,seedInput,homeKey,placeSel,traitKey,secKey,bgOpts,d
 
 /* ---------- 日程（4 周 × 上午/下午/晚上） ---------- */
 var SLOT_PART=["上午","下午","晚上"];
-function initSched(){G.sched={cur:0,cells:[]};for(var i=0;i<12;i++)G.sched.cells.push(null);}
+function monthCellsN(){return (G&&G.sched&&G.sched.cells&&G.sched.cells.length)||12;}
+function toggleShortMonth(){
+  if(!G)return;
+  G.shortMonth=!G.shortMonth;
+  try{if(typeof save==="function")save();}catch(e){}
+  try{if(typeof render==="function")render();}catch(e){}
+  try{toast(G.shortMonth?"下个月起改为每月 6 格（每天早/午/夜照旧）":"下个月起恢复每月 12 格");}catch(e){}
+}
+function initSched(){var _sn=(G&&G.shortMonth)?6:12;G.sched={cur:0,cells:[]};for(var i=0;i<_sn;i++)G.sched.cells.push(null);}
 function curPart(){return G.sched.cur%3;}
 function slotLabel(idx){return "第"+(Math.floor(idx/3)+1)+"周·"+SLOT_PART[idx%3];}
 function curTimeType(){return curPart()===2?"night":"day";}
@@ -35301,7 +35332,7 @@ function perform(key){
 }
 function advanceSlot(){
   G.sched.cur++;
-  if(G.sched.cur>=12){G.autoResting=false;advanceMonth();return;}
+  if(G.sched.cur>=monthCellsN()){G.autoResting=false;advanceMonth();return;}
   maybeSlotEvent();
   save();render();
   /* 自动排满模式：把后面的时段接着过完（遇到事件会自己停下，交回玩家） */
@@ -35336,7 +35367,7 @@ function riskOnlyOk(e){
 function askEndMonth(){
   if(!G||G.ended||G.queue.length||G.screen)return;
   var remain=0;
-  for(var i=G.sched.cur;i<12;i++){if(i%3!==2)remain++;}
+  for(var i=G.sched.cur;i<monthCellsN();i++){if(i%3!==2)remain++;}
   if(remain===0){advanceMonth();return;}
   G.queue.push({endMonthConfirm:true,remain:remain});
   save();render();
@@ -35365,7 +35396,7 @@ function autoFillRest(){
   if(_autoFilling)return;          /* 重入保护：避免 advanceSlot 回调层层嵌套 */
   _autoFilling=true;
   var guard=0;
-  while(G&&!G.ended&&G.sched.cur<12&&guard++<20){
+  while(G&&!G.ended&&G.sched.cur<monthCellsN()&&guard++<20){
     if((G.queue&&G.queue.length)||G.screen)break;   /* 弹了事件/界面，交回玩家 */
     /* 白天够日常就排日常，不够就歇一歇；晚上睡觉。
        判据用 actCostOf 算出来的实际点数，别在这里另写一个门槛数。 */
@@ -36018,7 +36049,7 @@ function paceSafeFallbackPick138(ev){
 function paceExecAuto138(ev,ci,logAuto,whyText){
   var before="";try{before=paceSnapText(paceSnapObj());}catch(eB){}
   if(logAuto){try{paceLogAuto(ev,ci);}catch(eL){}}
-  G.queue.unshift({event:ev});
+  if(!(G.queue[0]&&G.queue[0].event===ev))G.queue.unshift({event:ev});
   choose(ci);
   try{
     if(G){
@@ -36515,7 +36546,7 @@ function manualSkipSlot(){
 function paceDockHtml(){
   if(!G||G.ended||typeof location==="undefined"||location.hash!=="#/game")return "";
   var manual=paceKey()==="fine",L=(Array.isArray(G.paceLog)?G.paceLog[0]:null);
-  var pos=G.month+"月 · "+(G.sched?("第"+(fin(G.sched.cur,0)+1))+"/12格": "");
+  var pos=G.month+"月 · "+(G.sched?("第"+(fin(G.sched.cur,0)+1)+"/"+monthCellsN()+"格"):"");
   var lastTxt=L?(L.t+(L.w?(" · "+L.w):"")):(manual?"不会自动推进":"已就绪");
   var helpBtn=(G.screen&&G.screen!=="handbook"&&typeof SCREEN_HELP!=="undefined"&&SCREEN_HELP[G.screen])
     ?'<button type="button" class="hx-dock-btn hx-dock-help" onclick="openScreenHelp()" title="看这一屏怎么点">玩法</button>':"";
@@ -37685,7 +37716,20 @@ function planDecision(appr){
   /* 开局背景的推荐权重（1.3.14）：顶配出身在比较线上单独顶一截，与政绩、路子同一层量级 */
   var bgW=0;try{bgW=bgPromoEdge().edge;}catch(eBgW){}
   var pushW=0,pushCh=0;try{var pe=peerPushEdge();if(pe){pushW=pe.score;pushCh=pe.chance;}}catch(ePe){}
-  var rivalScore=clamp(au.eff-Math.round(pd*0.6)-achW-styleW-waitW-voice-trW-bgW-pushW-r.range(-8,10),0,100);
+  /* 暗处的手（1.5.0）：进度过半的暗账会顶上比较线，谁在动手也写出来让人防 */
+  var sabW=0,sabWho="";
+  try{
+    (G.hxNpcSchemes||[]).forEach(function(sb){
+      if(!sb||sb.status!=="active"||(sb.progress||0)<50)return;
+      var sbBy=(typeof findNpc==="function")?findNpc(sb.by):null;if(!sbBy)return;
+      sabW+=sb.grudge?3:2;
+      if(!sabWho)sabWho=sbBy.name;
+    });
+    sabW=Math.min(6,sabW);
+  }catch(eSab){}
+  var rivalScore=clamp(au.eff-Math.round(pd*0.6)-achW-styleW-waitW-voice-trW-bgW-pushW+sabW-r.range(-8,10),0,100);
+  au.sabW=sabW;au.sabWho=sabWho;au.rivalScore=rivalScore;au.pd=Math.round(pd*10)/10;
+  au.voiceW=voice;au.waitW=waitW;au.styleW=styleW;au.achW=achW;au.trW=trW;au.bgW=bgW;au.pushW=pushW;
   var eligible=G.tenure>=au.need&&appr>=au.apprFloor
     &&G.stats.trust>=(typeof patronTrustRelax==="function"?patronTrustRelax(au.trustFloor):au.trustFloor)
     &&G.stats.integrity>=au.integFloor&&!au.overAge;
@@ -37726,7 +37770,9 @@ function planDecision(appr){
     var trCut=trCohortCut();
     var bgChance=0;try{bgChance=bgPromoEdge().chance;}catch(eBgCh){}  /* 顶配背景：考察通过率略高 */
     var efMeet=(MEET_ELECT_RANKS[target]&&typeof electFailsFor==="function")?electFailsFor(target):0;
-    if(r.chance(clamp(BAL.promoChance-trCut+bgChance-efMeet*0.15+pushCh,0.08,0.97))){
+    var _promoChance=clamp(BAL.promoChance-trCut+bgChance-efMeet*0.15+pushCh,0.08,0.97);
+    au.chance=Math.round(_promoChance*100);au.cut=Math.round((trCut||0)*100);
+    if(r.chance(_promoChance)){
       /* 骰子过了才轮到坑这一层。顺位册只回收已经落定的那一年：
          它不挪比较线，也不回头改你够不够格（见 _p10 十·F）。
          写在成功分支里面，是为了让这一道闸只吃本来已经到手的那一年。 */
@@ -55266,7 +55312,7 @@ function topPowerScreenHtml(){
    ============================================================ */
 
 var GAME_VERSION="1.5.0";
-var GAME_BUILD="2026-12-31.171";
+var GAME_BUILD="2026-12-31.172";
 /* 正式版对外版本号：玩家界面、公告、手册与关于页统一读这一格。
    自 1.0.0 起 GAME_VERSION 与玩家可见版本号一致；1.0.0 之前的 0.93.x
    条目保留在 PATCHNOTES 里作为内部开发档案，不再进入任何玩家可见界面。 */
@@ -55303,7 +55349,13 @@ var HX_ANNOUNCEMENTS=[
           "**执行回执**：从待办里办完一件事后，会在待办区顶部留一条回执（办了什么、前后数值或状态变化），切换界面或重绘后仍在，方便回头确认刚才办成了什么。",
           "**本月焦点**：待办决策台顶部提炼本月两三件必办与可选之事，办成会打勾，月底结算时一并留痕。",
           "**月度收束复盘**：每月结束自动生成一页紧凑复盘：这个月完成了什么、哪些焦点没做完、关键数值前后变化、下月第一焦点；复盘可随时收起，不挡操作，也同步出现在月底确认卡里。",
-          "**手机底部推进条新增操作**：底部拇指条可以直接「推进一格」「下一决策」，与顶部推进区同源；同时保留手动、自动、暂停与换档。"
+          "**手机底部推进条新增操作**：底部拇指条可以直接「推进一格」「下一决策」，与顶部推进区同源；同时保留手动、自动、暂停与换档。",
+          "**岗位视角**：主屏与总览按现任职务和分管口排重点。待办决策台顶部写明「岗位视角」——现任职务、分管口、重点看哪几个指标；带「本职」标记的事排在前面，别的口子不删，只是折到后面；行动格里动到你分管那一面的，挂上「主责」标。",
+          "**总览按岗位排前五行**：与本岗相关或有变化的前五行先露出，其余折进「其他线 N 项（与本岗关系不大）」抽屉，点一下展开、再点收起，滚动位置不动。",
+          "**事件卡标明与你岗位的关系**：每张事件卡标出「与你岗位：本职 / 涉及身边人 / 旁及」；与本职无关且存在稳妥选项的卡，提供「略过这张卡（按稳妥口径代办）」按钮，按稳妥口径办掉，不用逐字读完。",
+          "**晋升被否写清卡在哪一关**：年度考核或晋升未通过时，评估页新增「这次卡在哪一关」——你的综合比较分与同批线的分差、由哪几笔凑成（在岗排队、有人说话、政绩硬通货、同批竞争、路子对口、近三年走势、出身推荐、同侪助推），以及今年这一道考察的过审概率与从哪补分。",
+          "**跟暗账的博弈看得见**：进度过半、针对你的暗账会实实在在抬高你晋升的比较线，并点名是谁在动手；「暗处的手」里每桩暗账写明进度是否过半、有没有实际影响，并新增「施压止损 8」按钮（耗精力 8，把进度压下去）；待办决策台也会出现「暗处有人动了手」一项。",
+          "**回合节奏可切换**：日常推进区新增「每月 12 格 → 改 6 格 / 每月 6 格 → 改 12 格」按钮，下个月起生效（每天仍是早、午、夜三格）；日程表、进度点与各处格数计数跟着变。"
         ]
       },
       {
@@ -55346,53 +55398,6 @@ var HX_ANNOUNCEMENTS=[
       },
       {
         "p": "本次更新与 1.0.0 至 1.4.2 正式版存档兼容，可继续读取原有存档，无需重新开局。"
-      },
-      {
-        "note": "自动收集自 git log -40，共 40 条；请改写为面向玩家的表述，删除内部函数名与开发细节，再发布。"
-      },
-      {
-        "list": [
-          "93050c1 · 1.0审计批4（金融与牌桌资金平衡，未升版本）",
-          "08d272f · fix 1.5.0 公告：清理发布稿残留的草稿占位与提交记录块",
-          "0a7c84c · release 1.5.0: 决策案头主屏（日常推进/待办决策台/总览11行/月结复盘/双端排版）、版本与公告 RL-1.5.0-20261231（40篇）、CHANGELOG/sw.js 同步",
-          "897e898 · feat 1.5.0 批E：主屏决策案头信息架构重做（日常推进/总览11行/待办决策台/月结复盘/双端排版），新增 probe-decisiondesk 18/18",
-          "b69969e · fix(audit-b3): 修世界主官双轨与异地班子断链、正职选举对手落座与落选账、补选池、政府一把手补位与点名方向 (b3 20/20, base 2/20, meet 12/12, b1 17/17, b2 30/30)",
-          "b1d7fd1 · feat 1.4.3: 配偶相关事件落真名与正确代词（住院卡、添丁卡），TA 代词不再覆盖 bind 值",
-          "cfa2f31 · feat: 事件卡头像旁补职务与和玩家的关系，V9事件代词按NPC性别用{TA}",
-          "626adb2 · feat: 递材料给考察组有实效——晋升比较线松6分、通过把握+12%，回执与按钮说明一致",
-          "f755657 · fix: 手机端同僚顺位表格不再横向滚动挤占手势、弹层锁只认可见层、关系阶段统一叫翻脸反水",
-          "70eb86b · audit b2: 统一正式权力管辖与appoint真落子、修正记忆错标与在押按钮一致性 (b2 30/30, head 6/30, b1 17/17)",
-          "d8a7794 · release 1.4.2: 信访压力数值修复、手动档本格建议与跳过本格、事件关闭不再断音乐、公告去NPC名",
-          "db7fce4 · fix(audit-b1): 修3项自检真实链路根因、NPC非active在职越权与在押/终局正式权力门禁",
-          "aac554b · release 1.4.1: 大会与选举的派系构成（含并行会话 1.4.0 人物关系白话化与陈嘉豪设定）",
-          "fc26fdc · release 1.3.15: 人情世故接入会议表决与各级选举",
-          "2abf06a · release 1.3.14: 三种起点晋升分轨与新增八个配图事件",
-          "0831297 · release 1.3.13: 事件触发按职位身份校准与文本去层级写死",
-          "28350fe · 1.3.12 事件卡长正文折叠展开",
-          "5ff9427 · 1.3.11 修复展开细目仍被裁切并加全部展开收起",
-          "9520884 · 1.3.10 智能决策评分与决策依据优化",
-          "46d33d3 · 1.3.9 侧栏长卡折叠减负",
-          "83b949e · 1.3.8 房车助益与政治名分、财政商情指挥中心重做、真实刑事判决链、主屏总览减负",
-          "539f6ac · 1.3.7 预算与事件池权重联动、登门同槽去死种子与带礼去重、配图精修",
-          "e5d263b · 1.3.6 立嗣年龄与辈分门控、预算授权当场编算提交、27 笔伏笔闭环、物价水位锚",
-          "f42a5f8 · 1.3.5 人口队列开局补二十二年、pvGrave 只认身边故人、会上表态按种子重拌",
-          "15ed484 · 1.3.4 派系剧情线加职级门槛并对外版本号对齐",
-          "5bd0687 · release 1.3.3: 修复旧版卡缓存不更新，联网优先取新版并自动刷新一次",
-          "ef48a77 · 1.3.2 修复场景库自检尺寸登记与五条家事事件配偶门控",
-          "a62142b · 1.3.1 补齐七张事件现场图并改配十三条事件",
-          "1f7088a · 1.3.0 事件说人话与图文精准、主屏减负：200事件逐条配图、79商品专图去reuseImg、专项/旧案/查办/平反步骤卡重写并按牵头经办分套、修督查检查专项开门漏赋值、主屏横幅与行动卡收字",
-          "6af9ccd · docs: 记录 1.2.0 接管进度与验收数字",
-          "0c0c913 · release 1.2.0: 物件时代演进、人话攻略全屏入口、四档节奏授权默认手动与存档重建修复",
-          "758cf45 · release 1.1.8：房车与物件图文改版、玩法入口与三篇内置攻略",
-          "6c94bbc · release 1.1.7 物件行情曲线：六类逐月模型、CPI 联动与相对估值",
-          "0b2bf04 · fix 1.1.6: Service Worker 改联网优先，修复微信端停在 1.1.2 的旧缓存",
-          "fbe5d78 · release 1.1.6：违纪违法司法链条、判决/服刑/释放通报与法治报道、旧档补齐、名录十岗",
-          "d8f1387 · release 1.1.5：五路出身专属事件与到任场景，月结档上门闸口、旧人名册清理、旧档缺栏修复",
-          "b5fca6b · fix 1.1.4 回查收口：县级报到台词、高级别首次照面不再说新人开场、人物卡首次点开有言、养老金首年标记",
-          "bf901c7 · fix 1.1.3：职位分层台词与到任场景、事件按分管口筛选、养老金本级全国口径一致与手机表格横向滑动",
-          "bf76230 · fix 1.1.2：撤掉失效的国内镜像线路入口，统一走 GitHub Pages 正式线路",
-          "f4558b3 · docs: README 镜像说明改为 raw.githack.com"
-        ]
       }
     ]
   },
@@ -62829,6 +62834,7 @@ function toggleAllDesk(){
   window._deskOpen=window._deskOpen||{};
   var any=false;ids.forEach(function(k){if(window._deskOpen[k])any=true;});
   ids.forEach(function(k){window._deskOpen[k]=!any;});
+  if(!any)window._decOvRest=true;
   var sy=window.scrollY||0;if(typeof render==="function")render();try{window.scrollTo(0,sy);}catch(e){}
 }
 function openDesk(id){window._deskOpen=window._deskOpen||{};window._deskOpen[id]=true;if(typeof render==="function")render();try{var el=document.getElementById("desk-"+id);if(el&&el.scrollIntoView)el.scrollIntoView({behavior:"smooth",block:"start"});}catch(e){}}
@@ -62880,10 +62886,55 @@ function decProjPendingGates(){
   });}catch(e){}
   return out;
 }
+/* ---------- 岗位视角（1.5.0）：不同职务、不同职级关注的事不同 ----------
+   同一张主屏，科员和副职看到的重点不该一样：按 roleFocus/分管口把「本职」的
+   事挑出来排在前面，其余折进「旁的事」——不删内容，只改顺序与露出。 */
+var POST_FOCUS_CN={economy:"经济",achievement:"政绩",petition:"信访",safety:"安全",livelihood:"民生",popularity:"口碑",environment:"生态",competence:"能力",finance:"财政",audit:"审计",debt:"债务",trust:"上级信任",peers:"人脉",integrity:"廉洁"};
+function postFocusList(){
+  var f=[];try{f=(typeof focusOf==="function"?focusOf():[])||[];}catch(e){}
+  if(!f.length){try{var tk=(typeof curTrackKey==="function")?curTrackKey():"";if(tk&&typeof TRACK_MAP!=="undefined"&&TRACK_MAP[tk])f=TRACK_MAP[tk].focus||[];}catch(e){}}
+  return f;
+}
+function postScopeInfo(){
+  var f=[],tk="",tn="",ttl="",duty="";
+  try{f=postFocusList();}catch(e){}
+  try{tk=(typeof curTrackKey==="function"?curTrackKey():"")||"";}catch(e){}
+  try{tn=(tk&&typeof trackName==="function")?trackName(tk):"";}catch(e){}
+  try{ttl=(typeof titleOf==="function")?titleOf(G.rank):"";}catch(e){}
+  try{duty=(typeof roleDutyOf==="function")?roleDutyOf(G.rank):"";}catch(e){}
+  return {focus:f,trackKey:tk,trackName:tn,title:ttl,duty:duty};
+}
+function postScopeLine(){
+  var s=postScopeInfo();
+  var fTxt=(s.focus||[]).map(function(k){return POST_FOCUS_CN[k]||k;}).join("、");
+  var h='<div class="dec-scope" id="decScope"><span class="dec-scope-k">岗位视角</span>';
+  h+='<span>'+esc(s.title||"现任")+'</span>';
+  if(s.trackName&&s.trackName!=="—")h+='<span class="dec-scope-sep">·</span><span>分管口：'+esc(s.trackName)+'</span>';
+  h+='<span class="dec-scope-sep">·</span><span>重点看：'+(fTxt?esc(fTxt):"全面工作")+'</span>';
+  h+='<span class="dec-scope-tip">带「本职」的排前面，其余折在后面；别的口子不删，只是不抢眼。</span>';
+  h+='</div>';
+  return h;
+}
+var POST_OVERVIEW_REL={project:["achievement","economy"],cpg:["achievement","finance"],feng:["economy","livelihood","popularity"],case:["safety","petition","integrity"],dyn:["economy","finance"],intel:["safety","petition","integrity"]};
+function postLineRel(id){
+  if(id==="people"||id==="scheme"||id==="plot")return 2;
+  if(id==="log"||id==="rumor")return 1;
+  var f=postFocusList();
+  var want=POST_OVERVIEW_REL[id]||[];
+  for(var i=0;i<want.length;i++)if(f.indexOf(want[i])>=0)return 2;
+  return 1;
+}
+function postTodoRel(it){
+  if(!it)return 1;
+  var k=it.kind||"";
+  if(k==="会议"||k==="预算"||k==="行动"||k==="暗处")return 2;
+  if(k==="工程"||k==="政务")return it.must?2:1;
+  return 1;
+}
 function decisionTodoList(){
   if(!G||G.ended)return [];
   var out=[],seen={};
-  function add(it){if(!it||!it.id||seen[it.id])return;seen[it.id]=1;out.push(it);}
+  function add(it){if(!it||!it.id||seen[it.id])return;seen[it.id]=1;it.rel=(typeof postTodoRel==="function")?postTodoRel(it):1;out.push(it);}
   try{
     if(typeof meetingDue==="function"&&meetingDue()){
       add({id:"meeting",kind:"会议",must:true,prio:1,title:"有会议该上了",
@@ -63005,7 +63056,24 @@ function decisionTodoList(){
         brief:key});
     }
   }catch(e){}
-  out.sort(function(x,y){return (x.prio||9)-(y.prio||9);});
+  try{
+    var sabs=(G.hxNpcSchemes||[]).filter(function(s){return s&&s.status==="active"&&(s.progress||0)>=50;});
+    if(sabs.length){
+      var sb0=sabs.sort(function(a,b){return (b.progress||0)-(a.progress||0);})[0];
+      var sbn=null;try{sbn=(typeof findNpc==="function")?findNpc(sb0.by):null;}catch(eN){}
+      var sbname=(sbn&&sbn.name)||"有人";
+      add({id:"scheme-"+sb0.by,kind:"暗处",must:false,prio:2,
+        title:"暗处有人动了手："+sbname,
+        why:(sb0.grudge?"这一笔是结过仇的，":"")+"他在背后推一桩针对你的事，进度约 "+Math.round(sb0.progress)+"%。",
+        cost:"去「暗处的手」探底细、调查取证，或直接施压止损（精力 8）。",
+        cons:"不办：进度满了往上递话，举报热值上涨；过半的暗账已经在拖高你晋升的比较线。",
+        detail:"暗账进度过半会实实在在拖高晋升比较线。探底细看清是谁，施压止损能把进度压下去，压到三成以下这桩事就作废。",
+        goTxt:"去暗处的手",
+        run:function(){if(typeof openDesk==="function")openDesk("plot");},
+        doneTxt:"暗处的手：已展开权谋线"});
+    }
+  }catch(eSb){}
+  out.sort(function(x,y){return ((x.prio||9)-(y.prio||9))||((y.rel||1)-(x.rel||1));});
   return out;
 }
 function decTodoExec(i){
@@ -63070,7 +63138,8 @@ function decTodoHtml(){
   var shown=openMore?L:L.slice(0,3);
   var moreN=Math.max(0,L.length-3);
   var h='<div class="card dec-todo" id="decTodo"><div class="card-h"><h2>待办决策台</h2>'
-    +'<span class="tagline">'+esc(L.length?("现在该拍板 "+L.length+" 件"):"眼下没有必办的事")+'</span></div><div class="card-b">';
+    +'<span class="tagline">'+esc(L.length?("现在该拍板 "+L.length+" 件"):"眼下没有必办的事")+'</span></div><div class="card-b">'
+    +((typeof postScopeLine==="function")?postScopeLine():"");
   if(rcp&&rcp.title){
     h+='<div class="dec-rcp" id="decReceipt" role="status"><span class="dec-rcp-tag">最近回执</span><b>'+esc(rcp.at||"")+'</b> '+esc(rcp.txt||rcp.title)
       +(rcp.delta?('<span class="dec-rcp-d">'+esc(rcp.delta)+'</span>'):"")
@@ -63088,7 +63157,7 @@ function decTodoHtml(){
     h+=shown.map(function(it){
       var idx=L.indexOf(it);
       return '<div class="dec-todo-it'+(it.must?' must':'')+'" data-id="'+esc(it.id)+'">'
-        +'<div class="dec-ti-h"><span class="dec-ti-k">'+esc(it.kind||"待办")+'</span><b>'+esc(it.title)+'</b></div>'
+        +'<div class="dec-ti-h"><span class="dec-ti-k">'+esc(it.kind||"待办")+'</span><b>'+esc(it.title)+'</b>'+(it.rel>=2?'<span class="dec-ti-rel">本职</span>':"")+'</div>'
         +'<div class="dec-ti-line"><span class="dec-k">为什么现在</span><span>'+esc(it.why)+'</span></div>'
         +'<div class="dec-ti-line"><span class="dec-k">代价</span><span>'+esc(it.cost)+'</span></div>'
         +'<div class="dec-ti-line"><span class="dec-k">不做的后果</span><span>'+esc(it.cons)+'</span></div>'
@@ -63111,7 +63180,7 @@ function decDecStopReason(){
   if(typeof meetingDue==="function"&&meetingDue())return "本月会议到点了";
   if(decProjPendingGates().length)return "工程有关口待决";
   if(G.flow||G.meetState||G.pickState)return "有进行中的流程";
-  if(!G.sched||G.sched.cur>=12)return "已到月底";
+  if(!G.sched||G.sched.cur>=monthCellsN())return "已到月底";
   return "";
 }
 function decStepOne(){
@@ -63227,21 +63296,44 @@ function decOverviewHtml(deskCell){
   var h='<div class="card dec-overview-card" id="decOverview"><div class="card-h"><h2>总览</h2>'
     +'<span class="tagline">先看数，点行就地展开 <button type="button" class="desk-fold-btn" style="margin-left:6px" onclick="toggleAllDesk()">全部展开/收起</button></span></div>'
     +'<div class="card-b"><div class="dsk-chips">'+chips+'</div>';
-  h+=_cells.map(function(c){
-    var open=!!_dOpen[c.id];
+  var _rows=_cells.map(function(c,ix){
     var bd=c.html?decLineBadge(c.id):{t:"未开启",warn:false};
+    var rel=(typeof postLineRel==="function")?postLineRel(c.id):1;
+    return {c:c,ix:ix,bd:bd,rel:rel};
+  });
+  _rows.sort(function(A,B){
+    var ra=(A.rel>=2?1:0)+(A.bd.warn?1:0),rb=(B.rel>=2?1:0)+(B.bd.warn?1:0);
+    if(rb!==ra)return rb-ra;
+    return A.ix-B.ix;
+  });
+  var _ovRest=!!window._decOvRest;
+  var _mainRows=_rows.slice(0,5),_restRows=_rows.slice(5);
+  var _ovRow=function(r){
+    var c=r.c,open=!!_dOpen[c.id];
     var pvTxt=c.html?_pv(c.html):"这条线眼下还没有内容";
     var bodyTxt=open?(c.html?deskCell(c.id,c.html,c.wide):'<div class="dec-empty">这条线眼下还没有内容，等解锁后再看。</div>'):'';
     return '<div class="dec-ov-item'+(open?' open':'')+'" data-id="'+c.id+'">'
       +'<button type="button" class="dec-ov-row" onclick="toggleDesk(\''+c.id+'\')" aria-expanded="'+(open?'true':'false')+'" aria-controls="desk-'+c.id+'">'
-      +'<span class="nm">'+esc(c.nm)+'</span><span class="pv">'+esc(pvTxt)+'</span>'
-      +'<span class="dec-badge'+(bd.warn?' warn':'')+'">'+esc(bd.t)+'</span>'
+      +(r.rel>=2?'<span class="dec-ov-rel">本职</span>':'')+'<span class="nm">'+esc(c.nm)+'</span><span class="pv">'+esc(pvTxt)+'</span>'
+      +'<span class="dec-badge'+(r.bd.warn?' warn':'')+'">'+esc(r.bd.t)+'</span>'
       +'<span class="dec-ov-tg">'+(open?'收起 ▴':'展开 ▾')+'</span></button>'
       +'<div class="dec-ov-body'+(open?' open':'')+'">'+bodyTxt+'</div>'
       +'</div>';
-  }).join("");
+  };
+  h+=_mainRows.map(_ovRow).join("");
+  if(_restRows.length){
+    h+='<button type="button" class="dec-ov-more" onclick="decOvRestToggle()" aria-expanded="'+(_ovRest?'true':'false')+'">'
+      +(_ovRest?('收起其余 '+_restRows.length+' 项 ▴'):('其他线 '+_restRows.length+' 项（与本岗关系不大）▾'))+'</button>'
+      +'<div class="dec-ov-drawer'+(_ovRest?' open':'')+'">'+_restRows.map(_ovRow).join("")+'</div>';
+  }
   h+='</div></div>';
   return h;
+}
+function decOvRestToggle(){
+  window._decOvRest=!window._decOvRest;
+  var sy=window.scrollY||0;
+  if(typeof render==="function")render();
+  try{window.scrollTo(0,sy);}catch(e){}
 }
 function decRecapCapture(){
   if(!G)return null;
@@ -63336,15 +63428,16 @@ function gameHtml(){
 
   /* 一、日常推进（置顶，放在行动格之前） */
   var paceCard='<div class="card dec-pace" id="decPace"><div class="card-h"><h2>日常推进</h2>'
-    +'<span class="tagline">'+esc(absYear())+'年 '+esc(G.month)+'月 · '+esc(slotLabel(G.sched.cur))+' · 第 '+(fin(G.sched.cur,0)+1)+'/12 格 · 精力 '+Math.round(G.energy)+'</span></div>'
+    +'<span class="tagline">'+esc(absYear())+'年 '+esc(G.month)+'月 · '+esc(slotLabel(G.sched.cur))+' · 第 '+(fin(G.sched.cur,0)+1)+'/'+monthCellsN()+' 格 · 精力 '+Math.round(G.energy)+'</span></div>'
     +'<div class="card-b"><div class="dec-dots" aria-hidden="true">';
-  for(var di=0;di<12;di++)paceCard+='<span class="dec-dot'+(di<G.sched.cur?' done':(di===G.sched.cur?' now':''))+'"></span>';
+  for(var di=0;di<monthCellsN();di++)paceCard+='<span class="dec-dot'+(di<G.sched.cur?' done':(di===G.sched.cur?' now':''))+'"></span>';
   paceCard+='</div>'
     +(typeof paceBannerHtml==="function"?paceBannerHtml():"")
     +'<div class="dec-adv-row">'
     +'<button type="button" class="btn ghost dec-btn" onclick="decStepOne()" title="只推进眼下这一格">推进一格</button>'
     +'<button type="button" class="btn seal dec-btn" onclick="decNextDecision()" title="自动推进到下一件需要你拍板的事为止">推进到下一决策</button>'
     +'<button type="button" class="btn ghost dec-btn" onclick="toggleSide()" title="打开近况侧栏">近况</button>'
+    +'<button type="button" class="btn ghost dec-btn" id="paceCellsBtn" onclick="toggleShortMonth()" title="回合节奏：每月 6 格或 12 格，下个月起生效">'+(G.shortMonth?"每月 6 格 → 改 12 格":"每月 12 格 → 改 6 格")+'</button>'
     +'</div>'
     +(paceKey()==="fine"&&typeof manualAdviceHtml==="function"?manualAdviceHtml():"")
     +'</div></div>';
@@ -63407,10 +63500,15 @@ function gameHtml(){
      一个可见的小入口，两端都能用，而且玩家一眼就知道"这里能问清楚"。 */
 function renderActBtn(a,v,ok,why,vwhy){
   var cc=(typeof actCostOf==="function")?actCostOf(a):a.cost;
+  var _ftag="";
+  try{
+    var _fk=postFocusList(),_fx=(a&&a.fx)||{};
+    for(var _fi=0;_fi<_fk.length;_fi++)if(_fx[_fk[_fi]]!==undefined){_ftag='<span class="act-focus-tag">主责</span>';break;}
+  }catch(eFt){}
   var brief=(ok?'<button type="button" class="act-q" onclick="openActionBrief(\''+a.key+'\')" title="办之前，先看清楚" aria-label="预看「'+esc(v.name)+'」的后果与记录">?</button>':"");
   return '<div class="act-wrap">'
     +'<button class="act" '+(ok?"":"disabled")+' onclick="perform(\''+a.key+'\')">'
-    +'<div class="at">'+iconFor(a.icon||a.key, actIconColor(a))+esc(v.name)+(a.once?'<span class="tpx-once">大牌</span>':"")+'</div>'
+    +'<div class="at">'+iconFor(a.icon||a.key, actIconColor(a))+esc(v.name)+_ftag+(a.once?'<span class="tpx-once">大牌</span>':"")+'</div>'
     +'<div class="ad">'+esc(v.desc)+'</div>'
     +'<div class="ae">'+(cc<0?("养回精力 "+(-cc)):("费精力 "+cc))+'</div>'
     +(vwhy?('<div class="ad tpx-why">'+esc(vwhy)+'</div>'):"")
@@ -63669,12 +63767,13 @@ window.addEventListener("popstate",function(ev){
 
 /* ---------- 日程 ---------- */
 function schedCardHtml(){
-  var curN=Math.max(0,Math.min(12,G.sched.cur||0));
+  var nCell=(typeof monthCellsN==="function")?monthCellsN():12;
+  var curN=Math.max(0,Math.min(nCell,G.sched.cur||0));
   var h='<div class="card"><div class="card-h"><h2>本月日程</h2>'
-    +'<span class="tagline">'+esc(tierNameOf(postTier()))+' · '+absYear()+'年'+G.month+'月 · 已排 '+curN+'/12 段</span></div>'
-    +'<div class="card-b"><div class="sched-pg" title="本月已排 '+curN+' / 12 段"><i style="width:'+Math.round(curN/12*100)+'%"></i></div>'
+    +'<span class="tagline">'+esc(tierNameOf(postTier()))+' · '+absYear()+'年'+G.month+'月 · 已排 '+curN+'/'+nCell+' 段</span></div>'
+    +'<div class="card-b"><div class="sched-pg" title="本月已排 '+curN+' / '+nCell+' 段"><i style="width:'+Math.round(curN*100/nCell)+'%"></i></div>'
     +'<div class="sched-grid">';
-  for(var w=0;w<4;w++){
+  for(var w=0;w<nCell/3;w++){
     var wDone=(G.sched.cur>=(w+1)*3);
     h+='<div class="sched-week'+(wDone?" past":"")+'">'
       +'<span class="sw-n">第'+(w+1)+'周</span>';
@@ -77048,6 +77147,60 @@ function queueHeadHtml(head){
   if(head.event)return eventHtml(head);
   return "";
 }
+/* ---------- 事件卡岗位相关度（1.5.0） ----------
+   同一个事件，对分管经济的人和对分管信访的人分量不一样。先标出
+   「本职 / 涉及身边人 / 旁及」；旁及且没必要亲自拍板的，给一个「略过」按钮
+   按稳妥口径代办，不用每张卡都逐字读完。 */
+function evPostRel(ev){
+  if(!ev)return {rel:1,cn:"旁及",why:""};
+  var f=postFocusList();
+  var keys={};
+  (ev.choices||[]).forEach(function(c){var fx=(c&&c.fx)||{};Object.keys(fx).forEach(function(k){keys[k]=1;});});
+  for(var i=0;i<f.length;i++)if(keys[f[i]])return {rel:2,cn:"本职",why:""};
+  var text=String(ev.title||"")+String(ev.text||"");
+  try{
+    var np=(G&&G.world&&G.world.npcs)||[];
+    for(var j=0;j<np.length;j++){
+      var nm=np[j]&&np[j].name;
+      if(nm&&nm.length>=2&&text.indexOf(nm)>=0)return {rel:1,cn:"涉及身边人："+nm,why:nm};
+    }
+  }catch(e){}
+  return {rel:0,cn:"旁及",why:""};
+}
+function evPostBar(ev){
+  var p=evPostRel(ev);
+  var cls=p.rel>=2?"main":(p.rel===1?"near":"far");
+  var extra=p.rel>=2?"（动到你分管的口子）":(p.rel===1?"（点到了身边人）":"（与你的本职无关，可略过）");
+  return '<div class="ev-scope ev-scope-'+cls+'"><span class="ev-scope-k">与你岗位</span><span>'+esc(p.cn)+extra+'</span></div>';
+}
+function evSafeSkipIdx(ev){
+  try{
+    var ci=-1;
+    if(typeof paceSafeFallbackPick138==="function")ci=paceSafeFallbackPick138(ev);
+    if(ci<0&&typeof paceSafeFengPick138==="function")ci=paceSafeFengPick138(ev);
+    return ci;
+  }catch(e){return -1;}
+}
+function evSkipBtnHtml(ev){
+  try{
+    if(!ev||ev.mustAsk||ev._paceMust)return "";
+    if(evPostRel(ev).rel!==0)return "";
+    if(evSafeSkipIdx(ev)<0)return "";
+    return '<div class="ev-skip-row"><button type="button" class="btn ghost ev-skip-btn" onclick="evQuickSkip()">略过这张卡（按稳妥口径代办）</button></div>';
+  }catch(e){return "";}
+}
+function evQuickSkip(){
+  try{
+    if(!G||!G.queue||!G.queue.length||!G.queue[0]||!G.queue[0].event)return;
+    var ev=G.queue[0].event;
+    var ci=evSafeSkipIdx(ev);
+    if(ci<0){if(typeof toast==="function")toast("这张卡没有稳妥的代办格，还是你自己定");return;}
+    if(typeof paceExecAuto138==="function")paceExecAuto138(ev,ci,false,"旁及事务按稳妥口径代办");
+    if(typeof save==="function")save();
+    if(typeof render==="function")render();
+    if(typeof toast==="function")toast("已按稳妥口径代办");
+  }catch(e){}
+}
 function eventHtml(head){
   var ev=head.event;
   if(!ev)return "";
@@ -77118,6 +77271,7 @@ function eventHtml(head){
     /* 事件分类条：原型事件带"池名 · 机制"，回声事件带"历史回声 · 重提方式"。
        玩家得先认出这是哪一类事，才谈得上按类别做判断。 */
     +(ev.kicker?'<div class="ev-tag">'+esc(fillNames(ev.kicker))+'</div>':"")
+    +((typeof evPostBar==="function")?evPostBar(ev):"")
     /* 连载卡报一下这是第几段：读者得知道自己接着读的是哪一桩没落地的事 */
     +(ev.series&&CH?'<div class="ev-series">'+esc(CH.series(ev))+'</div>':"")
     /* V9：按事件类型配现场图（签约/开工/竣工/汛情/事故/调研……），一类一张，不随机配 */
@@ -77129,7 +77283,7 @@ function eventHtml(head){
     +(String(fillNames(ev.text)||"").length>120?'<button type="button" class="ev-more" onclick="var t=this.previousElementSibling;t.classList.toggle(\'open\');this.innerText=t.classList.contains(\'open\')?\'收起全文\':\'展开全文\'">展开全文</button>':"")
     /* 打听这一格：花一回精力，把遮住的后果翻开来 */
     +(CH&&intel?CH.bar(ev,head):"")
-    +'<div class="choices">'+choices+'</div></div></div></div>';
+    +'<div class="choices">'+choices+'</div>'+((typeof evSkipBtnHtml==="function")?evSkipBtnHtml(ev):"")+'</div></div></div>';
 }
 function tipHtml(head){
   var t=head.tip;
@@ -77258,12 +77412,43 @@ function promoAuditHtml(head){
     /* 门槛齐了才轮到这一格：桌上那几个具名的人谁开了口。前面几行说的是"够不够格"，
        这一行说的是"今年有没有人替你说话"——同一张纸上两件事，缺一个都读不出为什么。 */
     +(d.voice?('<div class="pa-note">会上：'+esc(voiceLine(d.voice))+'</div>'):"")
+    +((typeof promoWhyBlockHtml==="function")?promoWhyBlockHtml(d,au):"")
     +(G.stats.trust<au.trustFloor?'<div class="pa-note">信任靠平时积攒：常向上汇报；拿信任去换政绩和口碑的选项，账都记在这一行。</div>':"")
     +'<div class="pa-note">年龄和人脉不是硬门槛，只决定“同样分数下谁先上”。</div>';
   var ttl=(d.action==="promote"||d.action==="elect")
     ? "晋升评估 · 拟任「"+esc(d.toTitle||"")+"」" : "晋升评估 · 本轮未获提拔";
   var why=(d.why&&d.action!=="promote")?('<div class="pa-why">'+esc(d.why)+'</div>'):"";
   return '<div class="pa-card"><div class="pa-h">'+ttl+'</div>'+rows+foot+why+'</div>';
+}
+/* 这次卡在哪一关（1.5.0）：晋升被否时把比较线摊开——你几分、同批线几分、
+   差在哪几笔、有没有人背后动手、过审概率与从哪破。 */
+function promoWhyBlockHtml(d,au){
+  if(!d||!au||au.rivalScore===undefined)return "";
+  if(d.action==="promote"||d.action==="elect")return "";
+  if(typeof au.eff!=="number")return "";
+  var eff=au.eff,rv=au.rivalScore,gap=Math.round((eff-rv)*10)/10;
+  var parts=[];
+  function p1(nm,v,cls){v=Math.round(v*10)/10;if(!v)return;parts.push('<span class="pa-chip'+(cls||'')+'">'+esc(nm)+' '+(v>0?'+':'')+esc(v)+'</span>');}
+  p1("在岗排队",au.waitW||0);p1("有人说话",au.voiceW||0);p1("政绩硬通货",au.achW||0);
+  p1("同批竞争",-(au.pd||0)*0.6);p1("路子对口",au.styleW||0);p1("近三年走势",au.trW||0);
+  p1("出身推荐",au.bgW||0);p1("同侪助推",au.pushW||0);p1("背后暗账",-(au.sabW||0),' bad');
+  var h='<div class="pa-why2"><div class="pa-why2-h">这次卡在哪一关</div>'
+    +'<div class="pa-row"><span class="pa-flag '+(gap>=0?'ok':'no')+'">'+(gap>=0?'✓':'✕')+'</span>'
+    +'<span class="pa-k">同批比较线</span><span class="pa-v">你 '+n1(eff)+' / 同批线 '+n1(rv)+'</span>'
+    +'<span class="pa-req">'+(gap<0?('差 '+n1(-gap)+' 分'):('过线 +'+n1(gap)+' 分'))+'</span></div>';
+  if(parts.length)h+='<div class="pa-why2-src">这几笔凑成你的比较分：'+parts.join("")+'</div>';
+  if(au.sabW)h+='<div class="pa-note">有人在背后动了手脚：'+esc(au.sabWho||"有人")+' 的暗账把同批线抬高了 '+n1(au.sabW)+' 分 —— 去「暗处的手」探底细或施压止损，进度压回三成以下这桩事就作废。</div>';
+  if(gap<0){
+    h+='<div class="pa-note">今年差的就是这 '+n1(-gap)+' 分：把主责那一面的成绩做上去、常向上汇报换信任、在岗资历再攒一年，比较线会挪回来。</div>';
+  }else if(d.why){
+    h+='<div class="pa-note">比较线已经压过同批：今年卡在后一道程序（见上）。条件都还在，明年接着排。</div>';
+  }
+  if(au.chance!==undefined){
+    var _ph="";try{_ph=(typeof trCohortPhrase==="function")?trCohortPhrase():"";}catch(e){}
+    h+='<div class="pa-note">今年这一道考察的过审概率约 '+au.chance+'%'+(au.cut?('（过审率被同批切掉约 '+au.cut+' 个百分点'+(_ph?('，'+esc(_ph)):'')+'）'):"")+'。</div>';
+  }
+  h+='</div>';
+  return h;
 }
 /* JSON 实参写进双引号 onclick 属性：内部引号转成 &quot;，属性解析后再还原成 JS 字符串 */
 function attrCallArg(v){return JSON.stringify(v).replace(/"/g,"&quot;");}
@@ -98631,12 +98816,14 @@ function hxPlotWatchCardHtml(){
     var p=w.s.known?Math.round(w.s.progress):(Math.round(w.s.progress/10)*10);
     var sec=hxSecretOnSid(w.s.by);
     rows+='<div class="rumor-row hx-watch-row"><span class="rumor-tag" style="color:var(--seal);border-color:var(--seal)">暗账</span>'
-      +'<span class="hx-watch-text">'+esc(w.by.name)+'在背后推一桩针对你的事'+(w.s.grudge?'（这一笔是结过仇的）':'')+'，进度约 '+p+'%。</span>'
+      +'<span class="hx-watch-text">'+esc(w.by.name)+'在背后推一桩针对你的事'+(w.s.grudge?'（这一笔是结过仇的）':'')+'，进度约 '+p+'%。'
+        +(p>=50?'<b>进度过半，正在拖高你晋升的比较线。</b>':'进度未过半，眼下还没有实际影响。')+'</span>'
       +'<span class="hx-watch-btns">'
       +btn('探底细 6',"hxPlotProbe('"+w.s.by+"')",(w.lvl>=1&&G.energy>=6),(w.lvl>=1?'精力不够':'跟他不熟，打听不出深浅'))
       +btn('调查取证 10',"hxPlotDig('"+w.s.by+"')",(w.lvl>=2&&G.energy>=10),(w.lvl>=2?'精力不够':'交情不到，托不动人'))
       +btn('反击指控 8',"hxPlotStrike('"+w.s.by+"')",(!!sec&&(sec.evidence||0)>=30&&G.energy>=8),
         (!sec||(sec.evidence||0)<30)?'手里没有够分量的材料':'精力不够')
+      +btn('施压止损 8',"hxNpcSchemeCounter('"+w.s.by+"')",(G.energy>=8),'精力不够')
       +'</span></div>';
   });
   pls.forEach(function(w){
