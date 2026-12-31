@@ -130792,7 +130792,9 @@ var HX_GD = (function () {
   }
   function fundDeposit(G, amt) {
     G = G || G0(); var B = fbEnsure(G); amt = Math.round(fin(amt, 0));
-    if (amt < 1000) return { ok: false, err: "申购金额至少 1000 元" };
+    if (typeof playerCustody === "function" && playerCustody()) return { ok: false, err: "这纸文件落不到你手里" };
+    var fst = FB_FUNDS[B.fund.style] || FB_FUNDS.steady;
+    if (amt < fst.min) return { ok: false, err: "申购金额至少 " + fst.min + " 元" };
     if (fbAvail(G) + 0.005 < amt) return { ok: false, err: "家庭活期与手头现金不足（现有约 " + Math.round(fbAvail(G)) + " 元）" };
     if (!fbTake(G, amt, "家族基金申购")) return { ok: false, err: "扣款未完成" };
     B.fund.balance = Math.round((fin(B.fund.balance, 0) + amt) * 100) / 100;
@@ -130817,6 +130819,7 @@ var HX_GD = (function () {
   function foundFirm(G, sector, capital, name) {
     G = G || G0(); var B = fbEnsure(G), sec = FB_SECTORS[sector];
     if (!sec) return { ok: false, err: "未知行业" };
+    if (typeof playerCustody === "function" && playerCustody()) return { ok: false, err: "这纸文件落不到你手里" };
     capital = Math.round(fin(capital, sec.min));
     if (capital < sec.min) return { ok: false, err: sec.name + "起步本金至少 " + sec.min + " 元" };
     if (capital > 50000000) return { ok: false, err: "单家私企本金上限 5000 万元" };
@@ -130837,6 +130840,7 @@ var HX_GD = (function () {
   function fbFindFirm(G, id) { var B = fbEnsure(G); return (B.firms || []).filter(function (x) { return x && x.id === id && x.status === "active"; })[0] || null; }
   function injectCapital(G, firmId, amt) {
     G = G || G0(); var B = fbEnsure(G), f = fbFindFirm(G, firmId); amt = Math.round(fin(amt, 0));
+    if (typeof playerCustody === "function" && playerCustody()) return { ok: false, err: "这纸文件落不到你手里" };
     if (!f) return { ok: false, err: "找不到这家在营企业" };
     if (amt < 1000) return { ok: false, err: "增资金额至少 1000 元" };
     if (fbAvail(G) + 0.005 < amt) return { ok: false, err: "家庭活期与手头现金不足" };
@@ -130880,62 +130884,78 @@ var HX_GD = (function () {
     G = G || G0(); if (!G) return;
     var B = fbEnsure(G), m = fbMonthIdx(G);
     if (m <= B.lastM) return;
-    B.lastM = m;
     var cyc = fbCycleFactor(G);
-    /* 基金月度计息 */
-    if (fin(B.fund.balance, 0) > 0) {
-      var fst = FB_FUNDS[B.fund.style] || FB_FUNDS.steady;
-      var fnoise = fbHash01("fbfund|" + G.seed + "|" + B.fund.style + "|" + m);
-      var annual = fst.exp * (0.55 + 0.45 * cyc) + (fnoise - 0.5) * fst.vol * 2;
-      annual = clamp(annual, -0.35, 0.35);
-      var delta = Math.round(B.fund.balance * annual / 12 * 100) / 100;
-      B.fund.balance = Math.round((B.fund.balance + delta) * 100) / 100;
-      B.fund.retHist.push({ y: absY(G), m: fin(G.month, 1), pct: Math.round(annual * 1000) / 10, delta: delta });
-      if (B.fund.retHist.length > 24) B.fund.retHist.shift();
-    }
-    /* 私企月度经营 */
-    (B.firms || []).forEach(function (f) {
-      if (!f || f.status !== "active") return;
-      var sec = FB_SECTORS[f.sector] || FB_SECTORS.trade;
-      var noise = fbHash01("fbfirm|" + G.seed + "|" + f.id + "|" + m);
-      var seasonal = 0.88 + noise * 0.24;
-      var mgr = f.manager === "pro" ? 1.08 : 1.0;
-      var scale = Math.pow(Math.max(0.35, fin(f.rep, 55) / 60), 0.25);
-      var rev = fin(f.capital, 0) * sec.rev / 12 * cyc * seasonal * mgr * scale;
-      var margin = sec.margin * (f.manager === "pro" ? 1.12 : 1.0) * (0.9 + noise * 0.2);
-      var salary = f.manager === "pro" ? Math.min(20000, Math.max(2000, Math.round(fin(f.capital, 0) * 0.0012))) : 0;
-      var profit = rev * margin - salary;
-      f.lastRev = Math.round(rev * 100) / 100; f.lastProfit = Math.round(profit * 100) / 100;
-      f.cash = Math.round((fin(f.cash, 0) + profit) * 100) / 100;
-      f.totalProfit = Math.round((fin(f.totalProfit, 0) + profit) * 100) / 100;
-      f.yrRev = Math.round((fin(f.yrRev, 0) + rev) * 100) / 100;
-      f.yrProfit = Math.round((fin(f.yrProfit, 0) + profit) * 100) / 100;
-      f.rep = clamp(fin(f.rep, 55) + (profit > 0 ? 0.25 : -0.4), 10, 95);
-      f.risk = clamp(fin(f.risk, sec.risk) + (profit > 0 ? -0.004 : 0.02), 0.05, 0.95);
-      f.distress = f.cash < 0 ? fin(f.distress, 0) + 1 : 0;
-      if (f.cash < -fin(f.capital, 0) * 0.6 && f.distress >= 6) {
-        f.status = "bankrupt"; f.bankruptAbsY = absY(G);
-        fbLedger(B, "「" + f.name + "」连续亏损，资金链断裂破产", 0);
-        try { if (typeof root.pushLog === "function") root.pushLog("家族产业·" + f.name + "因连续亏损破产清算，本金与留存现金归零。", "bad"); } catch (eL) { }
+    function stepOneMonth(mi) {
+      var mYr = Math.floor((mi - 1) / 12), mMo = ((mi - 1) % 12) + 1;
+      if (fin(B.fund.balance, 0) > 0) {
+        var fst = FB_FUNDS[B.fund.style] || FB_FUNDS.steady;
+        var fnoise = fbHash01("fbfund|" + G.seed + "|" + B.fund.style + "|" + mi);
+        var annual = fst.exp * (0.55 + 0.45 * cyc) + (fnoise - 0.5) * fst.vol * 2;
+        annual = clamp(annual, -0.35, 0.35);
+        var delta = Math.round(B.fund.balance * annual / 12 * 100) / 100;
+        B.fund.balance = Math.round((B.fund.balance + delta) * 100) / 100;
+        B.fund.retHist.push({ y: mYr, m: mMo, pct: Math.round(annual * 1000) / 10, delta: delta });
+        if (B.fund.retHist.length > 24) B.fund.retHist.shift();
       }
-      if (fin(G.month, 1) === 12) {
-        f.hist.push({ y: absY(G), rev: f.yrRev, profit: f.yrProfit });
-        if (f.hist.length > 20) f.hist.shift();
-        f.yrRev = 0; f.yrProfit = 0;
+      (B.firms || []).forEach(function (f) {
+        if (!f || f.status !== "active") return;
+        var sec = FB_SECTORS[f.sector] || FB_SECTORS.trade;
+        var noise = fbHash01("fbfirm|" + G.seed + "|" + f.id + "|" + mi);
+        var mnoise = fbHash01("fbmg|" + G.seed + "|" + f.id + "|" + mi);
+        var pro = f.manager === "pro";
+        var seasonal = 0.88 + noise * 0.24;
+        var mgr = pro ? 1.18 : 1.0;
+        var scale = Math.pow(Math.max(0.35, fin(f.rep, 55) / 60), 0.25);
+        var rev = fin(f.capital, 0) * sec.rev / 12 * cyc * seasonal * mgr * scale;
+        var rk = clamp(sec.risk * 0.65 + fin(f.risk, sec.risk) * 0.35, 0.05, 0.95);
+        var margin = sec.margin * (pro ? 1.22 : 1.0) + (mnoise - 0.5) * (0.16 + rk * 0.85) * (pro ? 0.65 : 1) + (cyc - 1) * 0.12;
+        var gross = rev * margin;
+        var salary = pro ? Math.round(clamp(8 + fin(f.capital, 0) * 0.00025 + gross * 0.24, 10, 20000)) : 0;
+        var profit = gross - salary;
+        f.lastRev = Math.round(rev * 100) / 100; f.lastProfit = Math.round(profit * 100) / 100;
+        f.cash = Math.round((fin(f.cash, 0) + profit) * 100) / 100;
+        f.totalProfit = Math.round((fin(f.totalProfit, 0) + profit) * 100) / 100;
+        f.yrRev = Math.round((fin(f.yrRev, 0) + rev) * 100) / 100;
+        f.yrProfit = Math.round((fin(f.yrProfit, 0) + profit) * 100) / 100;
+        f.rep = clamp(fin(f.rep, 55) + (profit > 0 ? 0.25 : -0.4), 10, 95);
+        f.risk = clamp(fin(f.risk, sec.risk) + (profit > 0 ? -0.004 : 0.02), 0.05, 0.95);
+        f.distress = f.cash < 0 ? fin(f.distress, 0) + 1 : 0;
+        if (f.cash < -fin(f.capital, 0) * 0.6 && f.distress >= 6) {
+          f.status = "bankrupt"; f.bankruptAbsY = mYr;
+          fbLedger(B, "「" + f.name + "」连续亏损，资金链断裂破产", 0);
+          try { if (typeof root.pushLog === "function") root.pushLog("家族产业·" + f.name + "因连续亏损破产清算，本金与留存现金归零。", "bad"); } catch (eL) { }
+        }
+        if (mMo === 12) {
+          f.hist.push({ y: mYr, rev: f.yrRev, profit: f.yrProfit });
+          if (f.hist.length > 20) f.hist.shift();
+          f.yrRev = 0; f.yrProfit = 0;
+        }
+      });
+      if (B.firms.some(function (f) { return f && f.status === "bankrupt"; })) {
+        B.firms = B.firms.filter(function (f) { return f && f.status === "active"; });
       }
-    });
-    if (B.firms.some(function (f) { return f && f.status === "bankrupt"; })) {
-      B.firms = B.firms.filter(function (f) { return f && f.status === "active"; });
-    }
-    /* 在职家庭产业利益冲突风评：年末规模超过 50 万记 1 点纪律风险 */
-    if (fin(G.month, 1) === 12 && !G.ended && !(G.observe && G.observe.on) && !(G.bizMode && G.bizMode.on)) {
-      if (B.lastConflictY !== absY(G) && fbValue(G) >= FB_CONFLICT_LINE) {
-        B.lastConflictY = absY(G);
+      /* 在职家庭产业利益冲突风评：年末规模超过 50 万记 1 点纪律风险；年内其余月份随规模持续累积隐性风评 */
+      if (!G.ended && !(G.observe && G.observe.on) && !(G.bizMode && G.bizMode.on) && fbValue(G) >= FB_CONFLICT_LINE) {
         G.hidden = G.hidden || root.baseHidden();
-        G.hidden.discipline = clamp(fin(G.hidden.discipline, 10) + 1, 0, 100);
-        try { if (typeof root.pushLog === "function") root.pushLog("家事·家族产业与基金规模已超 50 万元，在职期间未做回避申报，纪委与同僚间多了几句风评（纪律风险 +1）。", "warn"); } catch (eL2) { }
+        if (mMo === 12) {
+          if (B.lastConflictY !== mYr) {
+            B.lastConflictY = mYr;
+            G.hidden.discipline = clamp(fin(G.hidden.discipline, 10) + 1, 0, 100);
+            try { if (typeof root.pushLog === "function") root.pushLog("家事·家族产业与基金规模已超 50 万元，在职期间未做回避申报，纪委与同僚间多了几句风评（纪律风险 +1）。", "warn"); } catch (eL2) { }
+          }
+        } else {
+          var fv = fbValue(G);
+          var inc = fv >= 10000000 ? 0.85 : fv >= 3000000 ? 0.62 : fv >= 1000000 ? 0.48 : 0.42;
+          G.hidden.discipline = clamp(fin(G.hidden.discipline, 10) + inc, 0, 100);
+        }
       }
     }
+    var guard = 0;
+    for (var mi = fin(B.lastM, m - 1) + 1; mi <= m && guard++ < 600; mi++) {
+      stepOneMonth(mi);
+      B.lastM = mi;
+    }
+    if (B.lastM < m) B.lastM = m;
   }
   function enterBizMode(G) {
     G = G || G0(); if (!G) return { ok: false, err: "无存档" };
@@ -148020,9 +148040,9 @@ var HX_GD = (function () {
     return h / 4294967296;
   }
   function gauss(G, tag) {
-    var s = 0;
-    for (var i = 0; i < 4; i++) s += hash01("mkt|" + fin(G.seed, 0) + "|" + tag + "|" + i);
-    return (s / 4 - 0.5) * 2;
+    var u1 = Math.max(1e-6, hash01("mkt|" + fin(G.seed, 0) + "|" + tag + "|a"));
+    var u2 = hash01("mkt|" + fin(G.seed, 0) + "|" + tag + "|b");
+    return Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
   }
 
   /* ---------- 参数表 ---------- */
@@ -148031,17 +148051,17 @@ var HX_GD = (function () {
   var TERM_RATES = { 3: 0.0125, 6: 0.0145, 12: 0.0155, 36: 0.0235, 60: 0.024 };
   var TERM_NAME = { 3: "三个月", 6: "六个月", 12: "一年", 36: "三年", 60: "五年" };
   var PLANS = [
-    { id: "pl1a", name: "稳盈·安心", risk: 1, days: 90, exp: 0.028, vol: 0.004 },
-    { id: "pl1b", name: "稳盈·长季", risk: 1, days: 180, exp: 0.031, vol: 0.005 },
-    { id: "pl2a", name: "平衡·增利", risk: 2, days: 180, exp: 0.042, vol: 0.012 },
-    { id: "pl3a", name: "进取·成长", risk: 3, days: 365, exp: 0.058, vol: 0.022 },
-    { id: "pl4a", name: "优选·多元", risk: 4, days: 365, exp: 0.075, vol: 0.042 }
+    { id: "pl1a", name: "稳盈·安心", risk: 1, days: 90, exp: 0.028, vol: 0.0015 },
+    { id: "pl1b", name: "稳盈·长季", risk: 1, days: 180, exp: 0.031, vol: 0.002 },
+    { id: "pl2a", name: "平衡·增利", risk: 2, days: 180, exp: 0.042, vol: 0.007 },
+    { id: "pl3a", name: "进取·成长", risk: 3, days: 365, exp: 0.058, vol: 0.03 },
+    { id: "pl4a", name: "优选·多元", risk: 4, days: 365, exp: 0.075, vol: 0.08 }
   ];
   var RISK_NAME = { 1: "R1 低风险", 2: "R2 中低", 3: "R3 中风险", 4: "R4 中高" };
   var FUNDS = [
-    { id: "f300", code: "510300", name: "沪深300指数基金", risk: 2, exp: 0.05, vol: 0.045 },
-    { id: "fdv", code: "510880", name: "红利价值基金", risk: 2, exp: 0.055, vol: 0.04 },
-    { id: "fcy", code: "159915", name: "创新成长基金", risk: 3, exp: 0.07, vol: 0.075 }
+    { id: "f300", code: "510300", name: "沪深300指数基金", risk: 2, exp: 0.06, vol: 0.16 },
+    { id: "fdv", code: "510880", name: "红利价值基金", risk: 2, exp: 0.065, vol: 0.14 },
+    { id: "fcy", code: "159915", name: "创新成长基金", risk: 3, exp: 0.085, vol: 0.26 }
   ];
   var BONDS = [
     { id: "gb3", name: "三年期国债", coupon: 0.0242, term: 36 },
@@ -148141,6 +148161,7 @@ var HX_GD = (function () {
     var W = ensure(G);
     var key = "salary|" + ay(G) + "|" + fin(G.month, 1);
     if (W.salary.last === key) return 0;
+    if (typeof playerCustody === "function" && playerCustody()) { W.salary.last = key; return 0; }
     var amt = salaryOf(G);
     var res = post(G, { t: "salary", from: "ext", to: "demand", amt: amt, key: key, note: fin(G.month, 1) + "月工资" });
     if (res.ok) W.salary.last = key;
@@ -148172,7 +148193,7 @@ var HX_GD = (function () {
     var W = ensure(G), d = null;
     W.deposits = W.deposits.filter(function (x) { if (x.id === id && !d) { d = x; return false; } return true; });
     if (!d) return { ok: false, err: "没有这一笔定期" };
-    var elapsed = Math.max(1, curAbs(G) - d.startAbs);
+    var elapsed = Math.max(0, curAbs(G) - d.startAbs);
     var interest = r2(d.principal * EARLY_RATE * elapsed / 12);
     var res = post(G, { t: "interest", from: "ext", to: "demand", amt: r2(d.principal + interest), key: "depearly|" + d.id, note: "提前支取（按活期计息）" });
     if (!res.ok) { W.deposits.push(d); return res; }
@@ -148197,12 +148218,34 @@ var HX_GD = (function () {
   }
   function stepMarket(G, toAbs) {
     var W = ensure(G), M = W.market;
+    try { if (root.HX && root.HX.stock && root.HX.stock.tick) root.HX.stock.tick(G); } catch (eST) { }
+    var S = (root.HX && root.HX.stock) ? root.HX.stock.ensure(G) : null;
+    var ca = curAbs(G);
+    if (toAbs - ca < -120) toAbs += (ca - (fin(G.year, 0) * 12 + fin(G.month, 1) - 1));
     if (!M.lastAbs) M.lastAbs = toAbs;
+    var offS = (S && typeof S.lastAbs === "number") ? (S.lastAbs - toAbs) : 0;
     var guard = 0;
     while (M.lastAbs < toAbs && guard++ < 600) {
       M.lastAbs++;
-      PLANS.forEach(function (p) { var s = navOf(M, "plan", p.id); s.nav = Math.max(0.2, +(s.nav * (1 + (p.exp + p.vol * gauss(G, p.id + "|" + M.lastAbs)) / 12)).toFixed(6)); });
-      FUNDS.forEach(function (f) { var s = navOf(M, "fund", f.id); s.nav = Math.max(0.2, +(s.nav * (1 + (f.exp + f.vol * gauss(G, f.id + "|" + M.lastAbs)) / 12)).toFixed(4)); });
+      var stkRet = 0;
+      if (S && S.idxMap) {
+        var mS = M.lastAbs + offS;
+        var ic = S.idxMap[mS], ip = S.idxMap[mS - 1];
+        if (ic > 0 && ip > 0) stkRet = ic / ip - 1;
+      }
+      PLANS.forEach(function (p) {
+        var s = navOf(M, "plan", p.id);
+        var r = p.exp / 12 + (p.vol / Math.sqrt(12)) * gauss(G, p.id + "|" + M.lastAbs);
+        s.nav = Math.max(0.2, +(s.nav * (1 + r)).toFixed(6));
+      });
+      FUNDS.forEach(function (f) {
+        var s = navOf(M, "fund", f.id), r;
+        var g = gauss(G, f.id + "|" + M.lastAbs);
+        if (f.id === "f300") r = stkRet * 0.98 + (f.exp - 0.05) / 12 + g * 0.006;
+        else if (f.id === "fdv") r = stkRet * 0.82 + (f.vol / Math.sqrt(12)) * g * 0.35 + f.exp / 12 * 0.4;
+        else r = stkRet * 1.25 + (f.exp - 0.06) / 12 + (f.vol / Math.sqrt(12)) * g;
+        s.nav = Math.max(0.2, +(s.nav * (1 + r)).toFixed(4));
+      });
     }
   }
 
@@ -148212,6 +148255,7 @@ var HX_GD = (function () {
     var W = ensure(G), p = planById(pid);
     amt = r2(amt);
     if (!p) return { ok: false, err: "没有这款理财" };
+    if (typeof playerCustody === "function" && playerCustody()) return { ok: false, err: "这纸文件落不到你手里" };
     if (amt < 1000) return { ok: false, err: "起购 1000 元" };
     var res = post(G, { t: "plan", from: "demand", to: "ext", amt: amt, note: "买入「" + p.name + "」" });
     if (!res.ok) return res;
@@ -148243,6 +148287,7 @@ var HX_GD = (function () {
     var W = ensure(G), f = fundById(fid);
     amt = r2(amt);
     if (!f) return { ok: false, err: "没有这只基金" };
+    if (typeof playerCustody === "function" && playerCustody()) return { ok: false, err: "这纸文件落不到你手里" };
     if (amt < 100) return { ok: false, err: "起购 100 元" };
     var res = post(G, { t: "fund", from: "demand", to: "ext", amt: amt, note: "申购「" + f.name + "」" });
     if (!res.ok) return res;
@@ -148337,6 +148382,7 @@ var HX_GD = (function () {
   }
   function applyLoan(G, kind, amt, term, o) {
     var W = ensure(G), k = LOAN_KINDS[kind];
+    if (typeof playerCustody === "function" && playerCustody()) return { ok: false, err: "这纸文件落不到你手里" };
     amt = r2(amt); term = Math.round(+term);
     if (!k) return { ok: false, err: "没有这种贷款" };
     if (!(amt >= 5000)) return { ok: false, err: "贷款金额太小" };
@@ -148352,9 +148398,10 @@ var HX_GD = (function () {
     var load = 0;
     W.loans.forEach(function (L) { if (L.status === "active") load += L.monthly; });
     if (load + monthly > salaryOf(G) * 0.6) return { ok: false, err: "月供合计超过月收入的六成，银行不批" };
-    var res = post(G, { t: "loan", from: "ext", to: "demand", amt: amt, note: k.n + "放款" });
+    var nextSeq = (W.seq || 0) + 1;
+    var res = post(G, { t: "loan", from: "ext", to: "demand", amt: amt, key: "loanin|" + fin(G.seed, 0) + "|" + nextSeq, note: k.n + "放款" });
     if (!res.ok) return res;
-    W.loans.push({ id: "L" + (W.seq = (W.seq || 0) + 1), kind: kind, name: k.n, rate: rate, principal: amt, remain: amt, termMo: term, monthly: monthly, paidMo: 0, nextAbs: curAbs(G) + 1, missed: 0, arrears: 0, status: "active" });
+    W.loans.push({ id: "L" + (W.seq = nextSeq), kind: kind, name: k.n, rate: rate, principal: amt, remain: amt, termMo: term, monthly: monthly, paidMo: 0, nextAbs: curAbs(G) + 1, startAbs: curAbs(G), lastInt: 0, missed: 0, arrears: 0, status: "active" });
     W.credit.score = clamp(W.credit.score - 15, 350, 900);
     try { root.pushLog("办了一笔" + k.n + "：" + yuan(amt) + "，每月还 " + yuan(monthly) + "，期限 " + term + " 个月。", "warn"); } catch (e) { }
     return { ok: true, monthly: monthly, rate: rate };
@@ -148364,15 +148411,19 @@ var HX_GD = (function () {
     W.loans.forEach(function (L) {
       if (L.status !== "active") return;
       var guard = 0;
-      /* remain 是尚未到期的本金排期，arrears 是从 remain 划出的逾期未收部分：
-         每过一期把本期排期 pay 从 remain 划出，实扣 got 进账，未收齐的差额 pay-got 进 arrears。
-         于是 remain+arrears 恰好只减实扣的 got，部分扣款也不会既扣了钱又按全额记欠缴。 */
-      while (now >= L.nextAbs && L.status === "active" && L.remain > 0.01 && guard++ < 60) {
-        var key = "lp|" + L.id + "|" + L.nextAbs;
-        var pay = r2(Math.min(L.monthly, L.remain));
-        var got = payFrom(G, W, pay, key, L.name + "月供");
-        L.remain = r2(Math.max(0, L.remain - pay));
-        var shortPay = r2(pay - got);
+      /* 等额本息摊还：每期利息按尚未到期本金余额计，期供先付息再还本。
+         remain 记尚未到期的排期本金，arrears 记已到期但未收齐的期供差额（含其中未付利息）；
+         于是 remain+arrears 的变化恰为 当期新增利息 - 当期实扣款，部分扣款也不会重复扣减。 */
+      while (now >= L.nextAbs && L.status === "active" && L.remain > 0.01 && guard++ < 120) {
+        var bal = r2(fin(L.remain, 0));
+        var interest = r2(bal * fin(L.rate, 0) / 12);
+        L.lastInt = interest;
+        var lastSched = (fin(L.termMo, 0) - fin(L.paidMo, 0) <= 1 && fin(L.arrears, 0) <= 0.01);
+        var due = lastSched ? r2(bal + interest) : r2(Math.min(L.monthly, bal + interest));
+        var got = payFrom(G, W, due, "lp|" + L.id + "|" + L.nextAbs, L.name + "月供");
+        var prinPart = r2(Math.max(0, Math.min(bal, due - interest)));
+        L.remain = r2(Math.max(0, bal - prinPart));
+        var shortPay = r2(due - got);
         if (shortPay > 0.004) {
           L.missed = (L.missed || 0) + 1;
           L.arrears = r2((L.arrears || 0) + shortPay);
@@ -148442,10 +148493,18 @@ var HX_GD = (function () {
     W.funds.forEach(function (h) { v += h.units * navOf(W.market, "fund", h.fid).nav; });
     W.bonds.forEach(function (b) { v += b.face; });
     W.loans.forEach(function (L) { if (L.status === "active") v -= (L.remain + fin(L.arrears, 0)); });
+    try { if (G.poker && G.poker.cashMode && G.poker.seats && G.poker.seats[0]) v += fin(G.poker.seats[0].stack, 0); } catch (eP) { }
     /* 证券交易所的持仓按市值并进这一本账（world/stock.js） */
     try { if (root.HX && root.HX.stock && root.HX.stock.value) v += root.HX.stock.value(G); } catch (eS) { }
     try { if (root.HX && root.HX.estate && root.HX.estate.value) v += root.HX.estate.value(G); } catch (eE) { }
     try { if (root.HX && root.HX.familyBiz && root.HX.familyBiz.value) v += root.HX.familyBiz.value(G); } catch (eFB) { }
+    try {
+      if (root.HX && root.HX.globe && root.HX.globe.holdings) {
+        root.HX.globe.holdings(G).forEach(function (h) {
+          if (h && !h.own && String(h.id).indexOf("own:") !== 0 && fin(h.mv, 0) > 0) v += fin(h.mv, 0);
+        });
+      }
+    } catch (eG) { }
     return r2(v);
   }
   function snapHist(G) {
@@ -148912,15 +148971,22 @@ var HX_GD = (function () {
     if (!S.status || typeof S.status !== "object") S.status = {};
     if (!S.flow || typeof S.flow !== "object") S.flow = {};
     if (!S.div || typeof S.div !== "object") S.div = {};
+    if (!S.negYrs || typeof S.negYrs !== "object") S.negYrs = {};
+    if (!S.underMonths || typeof S.underMonths !== "object") S.underMonths = {};
+    if (!S.lastDelistY || typeof S.lastDelistY !== "object") S.lastDelistY = {};
+    if (!S.idxMap || typeof S.idxMap !== "object") S.idxMap = {};
+    COMPANIES.forEach(function (c) { if (S.div[c.id] === undefined) S.div[c.id] = r2(c.eps0 * c.pay); });
     S.listed.forEach(function (c) {
       if (S.px[c.id] === undefined) S.px[c.id] = c.px0;
       if (S.eps[c.id] === undefined) S.eps[c.id] = c.eps0;
       if (S.rev[c.id] === undefined) S.rev[c.id] = Math.round(c.eps0 * c.sh * 15);
+      if (S.div[c.id] === undefined) S.div[c.id] = r2(fin(S.eps[c.id], c.eps0) * c.pay);
       if (!S.hist[c.id]) S.hist[c.id] = [c.px0];
       if (!S.ohlc[c.id]) S.ohlc[c.id] = [];
     });
     if (typeof S.idx !== "number") S.idx = 1000;
     if (!S.idxHist.length) S.idxHist = [1000];
+    S.idxMap[S.lastAbs] = S.idx;
     if (!S.ui) S.ui = null;
     if (typeof S.filter !== "string") S.filter = "all";
     if (typeof S.sort !== "string") S.sort = "list";
@@ -148933,13 +148999,13 @@ var HX_GD = (function () {
   }
   function idxRaw(S) {
     var a = 0, b = 0;
-    allCos(S).forEach(function (c) { a += c.sh * fin(S.px[c.id], c.px0); b += c.sh * c.px0; });
+    allCos(S).forEach(function (c) { if (S.status && S.status[c.id] === "delisted") return; a += c.sh * fin(S.px[c.id], c.px0); b += c.sh * c.px0; });
     return b > 0 ? a / b : 1;
   }
   function value(G) {
     var S = ensure(G); if (!S) return 0;
     var v = 0;
-    allCos(S).forEach(function (c) { var h = S.hold[c.id]; if (h && h.sh > 0) v += h.sh * fin(S.px[c.id], 0); });
+    allCos(S).forEach(function (c) { var h = S.hold[c.id]; if (h && h.sh > 0 && S.status[c.id] !== "delisted") v += h.sh * fin(S.px[c.id], 0); });
     return r2(v);
   }
 
@@ -148961,6 +149027,7 @@ var HX_GD = (function () {
     S.low[c.id] = 999;
     if (!S.delistedAbs || typeof S.delistedAbs !== "object") S.delistedAbs = {};
     S.delistedAbs[c.id] = abs;
+    if (c.entId) { if (!S.lastDelistY || typeof S.lastDelistY !== "object") S.lastDelistY = {}; S.lastDelistY[c.entId] = Math.floor(abs / 12); }
     S.events.unshift({ abs: abs, id: c.id, text: c.name + why });
     if (S.events.length > 40) S.events.length = 40;
     var h = S.hold[c.id];
@@ -148970,78 +149037,125 @@ var HX_GD = (function () {
       if (pr && pr.ok) {
         S.events.unshift({ abs: abs, id: c.id, text: c.name + "退市清算完成，你手里的 " + h.sh + " 股按九成折价兑现 " + money(amt) + "。" });
         if (S.events.length > 40) S.events.length = 40;
-        delete S.hold[c.id];
       }
+      delete S.hold[c.id];
+    }
+  }
+  function buyoutStock(G, S, c, abs) {
+    if (S.status[c.id] === "delisted") return;
+    S.status[c.id] = "delisted";
+    S.low[c.id] = 999;
+    if (!S.delistedAbs || typeof S.delistedAbs !== "object") S.delistedAbs = {};
+    S.delistedAbs[c.id] = abs;
+    if (c.entId) { if (!S.lastDelistY || typeof S.lastDelistY !== "object") S.lastDelistY = {}; S.lastDelistY[c.entId] = Math.floor(abs / 12); }
+    S.events.unshift({ abs: abs, id: c.id, text: c.name + "获控股股东溢价私有化要约，交易所决定终止其上市。" });
+    if (S.events.length > 40) S.events.length = 40;
+    var h = S.hold[c.id];
+    if (h && h.sh > 0 && root.HX && HX.wealth) {
+      var amt = r2(fin(S.px[c.id], 0) * 1.15 * h.sh);
+      var pr = HX.wealth.post(G, { t: "delist", from: "ext", to: "demand", amt: amt, key: "stkbo|" + c.id + "|" + abs, note: c.name + " 私有化溢价回购" });
+      if (pr && pr.ok) {
+        S.events.unshift({ abs: abs, id: c.id, text: c.name + "私有化完成，你手里的 " + h.sh + " 股按溢价一成半回购到账 " + money(amt) + "。" });
+        if (S.events.length > 40) S.events.length = 40;
+      }
+      delete S.hold[c.id];
     }
   }
   /* 新股上市：从本省在营企业里挑成色够的，一年最多两家。
      上市之后它的每股收益跟着那家企业的利润走，企业破产它就得退市 —— 公司不是凭空的一串代码。 */
   var SECTORS = { manufacture: "装备制造", service: "商贸服务", agri: "农业食品", energy: "能源化工", tech: "电子科技" };
   function ipoYear(G, S, abs, y, emap) {
-    /* 0.93.137 退市释名额：退市满 4 年且无持仓的标的移入 delistedArc，按在市数量计数释放上市席位 */
     if (!S.delistedAbs || typeof S.delistedAbs !== "object") S.delistedAbs = {};
     if (!Array.isArray(S.delistedArc)) S.delistedArc = [];
     var keepL = [];
     S.listed.forEach(function (c0) {
       var isDel = S.status[c0.id] === "delisted";
-      var held = S.hold[c0.id] && fin(S.hold[c0.id].sh, 0) > 0;
-      if (isDel && !held && S.delistedAbs[c0.id] !== undefined && (abs - S.delistedAbs[c0.id]) >= 48) {
-        S.delistedArc.push({ id: c0.id, code: c0.code, name: c0.name, sector: c0.sector, delistedAbs: S.delistedAbs[c0.id] });
+      if (isDel && S.delistedAbs[c0.id] !== undefined && (abs - S.delistedAbs[c0.id]) >= 6) {
+        S.delistedArc.push({ id: c0.id, code: c0.code, name: c0.name, sector: c0.sector, prov: c0.prov || "", entId: c0.entId || "", listed: c0.listed || 0, delistedAbs: S.delistedAbs[c0.id] });
         return;
       }
       keepL.push(c0);
     });
     if (keepL.length !== S.listed.length) S.listed = keepL;
-    if (S.delistedArc.length > 60) S.delistedArc.splice(0, S.delistedArc.length - 60);
-    var actN = 0, maxSeq = 11;
+    if (S.delistedArc.length > 120) S.delistedArc.splice(0, S.delistedArc.length - 120);
+    var actN = 0, maxSeq = 11, inListedEnt = {};
     for (var ai = 0; ai < S.listed.length; ai++) {
-      if (S.status[S.listed[ai].id] !== "delisted") actN++;
-      var ms = /^IP(\d+)$/.exec(S.listed[ai].id || "");
+      var row0 = S.listed[ai];
+      if (S.status[row0.id] !== "delisted") actN++;
+      if (row0.entId) inListedEnt[row0.entId] = 1;
+      var ms = /^IP(\d+)$/.exec(row0.id || "");
       if (ms) maxSeq = Math.max(maxSeq, parseInt(ms[1], 10));
     }
     for (var di = 0; di < S.delistedArc.length; di++) {
       var ms2 = /^IP(\d+)$/.exec(S.delistedArc[di].id || "");
       if (ms2) maxSeq = Math.max(maxSeq, parseInt(ms2[1], 10));
     }
-    if (actN >= 18) return;
     if (typeof S.listedSeq !== "number" || S.listedSeq < maxSeq) S.listedSeq = maxSeq;
-    var cands = [];
+    var capMax = 32;
+    if (actN >= capMax) return;
+    var myProv = (G.place2 && G.place2.prov) || (root.WORLD && root.WORLD.province) || "";
+    var localC = [], natC = [];
+    if (!S.lastDelistY || typeof S.lastDelistY !== "object") S.lastDelistY = {};
     try {
       ((G.juris && G.juris.prov && G.juris.prov.list) || []).forEach(function (r) {
         if (!r || r.isNation || !Array.isArray(r.enterprises)) return;
+        var isLoc = r.name === myProv;
         r.enterprises.forEach(function (en) {
-          if (!en || en.status !== "active") return;
-          if (en.stage !== "mature" && en.stage !== "growing") return;
-          if (fin(en.profit, 0) <= 0 || fin(en.revenue, 0) < 6000) return;
-          if (fin(en.risk, 100) > 62) return;
-          if (S.ipoNo[en.id]) return;
-          for (var i = 0; i < S.listed.length; i++) if (S.listed[i].entId === en.id) return;
-          cands.push({ en: en, prov: r.name });
+          if (!en || en.status !== "active" || !en.id || inListedEnt[en.id]) return;
+          if (isLoc) {
+            if (en.stage !== "mature" && en.stage !== "growing" && en.stage !== "declining") return;
+          } else if (en.stage !== "mature" && en.stage !== "growing") return;
+          if (fin(en.profit, 0) <= 0) return;
+          if (fin(en.revenue, 0) < (isLoc ? 1000 : 3000)) return;
+          if (fin(en.risk, 50) > (isLoc ? 80 : 78)) return;
+          var ldy = S.lastDelistY[en.id];
+          if (ldy && (y - ldy) < 2) return;
+          var item = { en: en, prov: r.name, loc: isLoc, jitter: hash01("ipos|" + fin(G.seed, 0) + "|" + en.id + "|" + y) };
+          if (isLoc) localC.push(item); else natC.push(item);
         });
       });
     } catch (e) { }
-    if (!cands.length) return;
-    cands.sort(function (a, b) { return fin(b.en.profit, 0) - fin(a.en.profit, 0); });
-    var made = 0, capAdd = Math.min(2, 18 - actN);
-    for (var k = 0; k < cands.length && made < capAdd; k++) {
-      var c0 = cands[k], en = c0.en;
-      var h = hash01("ipo|" + fin(G.seed, 0) + "|" + en.id + "|" + y);
-      if (h > 0.45) continue;
-      var h2 = hash01("ipo2|" + fin(G.seed, 0) + "|" + en.id);
-      var px0 = r2(7 + h2 * 23);
-      var sh = r2(clamp(fin(en.revenue, 5000) / 10000 * (1.4 - h2 * 0.5) / px0, 0.6, 30));
-      var eps0 = r2(Math.max(0.06, fin(en.profit, 0) / 10000 / Math.max(0.01, sh)));
+    var cmpC = function (a, b) { return (fin(b.en.profit, 0) - fin(a.en.profit, 0)) || ((a.jitter - b.jitter) || 0); };
+    localC.sort(cmpC); natC.sort(cmpC);
+    var capAdd = Math.min(2, capMax - actN), made = 0, usedEn = {};
+    var localInList = 0, nonLocalInList = 0;
+    S.listed.forEach(function (c0) {
+      if (!c0.entId || !c0.prov) return;
+      if (c0.prov === myProv) localInList++; else nonLocalInList++;
+    });
+    var PE_IND = { "电子科技": 26, "装备制造": 16, "能源化工": 13, "公用事业": 15, "金融": 9, "建筑建材": 12, "商贸服务": 15, "农业食品": 16, "综合": 17 };
+    for (var slot = 0; slot < capAdd && slot < 2; slot++) {
+      var pick = null;
+      var i, poolL = [];
+      for (i = 0; i < localC.length; i++) if (!usedEn[localC[i].en.id]) poolL.push(localC[i]);
+      if (poolL.length) pick = poolL[0];
+      else if (slot === 0 && localInList >= 2 && nonLocalInList + 1 <= Math.floor(localInList * 0.5)) {
+        for (i = 0; i < natC.length; i++) if (!usedEn[natC[i].en.id]) { pick = natC[i]; break; }
+      }
+      if (!pick) continue;
+      var en = pick.en;
+      usedEn[en.id] = 1;
+      if (pick.prov === myProv) localInList++; else nonLocalInList++;
+      var h2 = hash01("ipo2|" + fin(G.seed, 0) + "|" + en.id + "|" + y);
       var ind = en.industry || "manufacture";
+      var secName = SECTORS[ind] || "综合";
+      var peInd = PE_IND[secName] || 17;
+      var pxA = r2(7 + h2 * 23);
+      var sh = r2(clamp(fin(en.revenue, 5000) / 10000 * (1.4 - h2 * 0.5) / pxA, 0.6, 30));
+      var eps0 = r2(Math.max(0.06, fin(en.profit, 0) / 10000 / Math.max(0.01, sh)));
+      var px0 = r2(clamp(eps0 * peInd * (1.12 + h2 * 0.2), 3, 90));
       var seqNo = ++S.listedSeq;
+      var payR = r2(0.15 + h2 * 0.25);
       var c = {
         id: "IP" + seqNo, code: "东字 " + ("000" + seqNo).slice(-4), name: en.name,
-        sector: SECTORS[ind] || "综合", px0: px0, eps0: eps0, sh: sh,
-        pay: r2(0.12 + h2 * 0.3), beta: ind === "tech" ? 1.35 : ind === "agri" ? 0.72 : ind === "energy" ? 0.95 : 1.05,
-        listed: Math.floor(abs / 12), entId: en.id, prov: c0.prov,
-        brief: "起家于" + c0.prov + (en.city ? "·" + en.city : "") + "的" + (SECTORS[ind] || "综合") + "企业，上市前一年营收约 " + Math.round(fin(en.revenue, 0)) + " 万元、用工 " + Math.round(fin(en.employees, 0)) + " 人。"
+        sector: secName, px0: px0, eps0: eps0, sh: sh,
+        pay: payR, beta: ind === "tech" ? 1.35 : ind === "agri" ? 0.72 : ind === "energy" ? 0.95 : 1.05,
+        listed: Math.floor(abs / 12), listedAbs: abs, entId: en.id, prov: pick.prov,
+        brief: "起家于" + pick.prov + (en.city ? "·" + en.city : "") + "的" + secName + "企业，上市前一年营收约 " + Math.round(fin(en.revenue, 0)) + " 万元、用工 " + Math.round(fin(en.employees, 0)) + " 人。"
       };
       S.listed.push(c);
       S.px[c.id] = c.px0; S.eps[c.id] = c.eps0; S.rev[c.id] = Math.round(fin(en.revenue, 0));
+      S.div[c.id] = r2(c.eps0 * c.pay);
       S.hist[c.id] = [c.px0];
       S.ohlc[c.id] = [[c.px0, c.px0, c.px0, c.px0, 0]];
       S.events.unshift({ abs: abs, id: c.id, text: c.name + "（" + c.code + "）今日挂牌上市，发行价 " + c.px0.toFixed(2) + " 元。" });
@@ -149054,30 +149168,41 @@ var HX_GD = (function () {
     var nat = (G.macro && G.macro.nation) || {};
     var infl = fin(nat.inflation, 2.4);
     var r = function () { return hash01("stk|" + fin(G.seed, 0) + "|" + abs + "|" + (S.seqTick = (S.seqTick || 0) + 1)); };
-    var mf = 0.0016 + (infl - 2) * 0.0004 + Math.sin(abs / 29) * 0.006 + (r() - 0.5) * 0.03;
+    var mf = 0.0014 + (infl - 2) * 0.0005 + Math.sin(abs / 15) * 0.014 + (r() - 0.5) * 0.04;
+    var PE_IND = { "电子科技": 26, "装备制造": 16, "能源化工": 13, "公用事业": 15, "金融": 9, "建筑建材": 12, "商贸服务": 15, "农业食品": 16, "综合": 17 };
+    if (!S.epsChg || typeof S.epsChg !== "object") S.epsChg = {};
 
-    /* 年报与派息：一月出上一年的账 */
-    var emap = entMap(G);
+    /* 年报与派息：一月出上一年的账；派息除息，并按持有期限代扣差别化红利税 */
+    var emap = entMap(G), exMap = {};
     if (abs % 12 === 0) {
       var y = Math.floor(abs / 12);
       allCos(S).forEach(function (c) {
         var g = (infl - 2) / 100 + (hash01("stkeps|" + fin(G.seed, 0) + "|" + c.id + "|" + y) - 0.5) * 0.16;
         if (fin(S.halt[c.id], 0) >= abs) g -= 0.05;
         var en = c.entId ? emap[c.entId] : null;
+        var prevEps = fin(S.eps[c.id], c.eps0);
         if (en && en.status === "active") {
-          /* 有了实业的，账就跟着那家企业走：利润是利润，不是掷骰子掷出来的。 */
-          var tgt = Math.max(0.03, fin(en.profit, 0) / 10000 / Math.max(0.01, c.sh));
-          S.eps[c.id] = r2(fin(S.eps[c.id], c.eps0) * 0.5 + tgt * 0.5);
+          var p0 = fin(en.profit, 0);
+          var rawT = p0 / 10000 / Math.max(0.01, c.sh);
+          var tgt = p0 < 0 ? Math.max(-5, rawT) : Math.max(0.03, rawT);
+          S.eps[c.id] = r2(prevEps * 0.4 + tgt * 0.6);
           S.rev[c.id] = Math.max(1, r2(fin(en.revenue, S.rev[c.id])));
-        } else {
-          S.eps[c.id] = Math.max(0.05, r2(fin(S.eps[c.id], c.eps0) * (1 + g)));
+        } else if (!c.entId) {
+          S.eps[c.id] = Math.max(0.05, r2(prevEps * (1 + g)));
           S.rev[c.id] = Math.max(1, r2(fin(S.rev[c.id], c.eps0 * c.sh * 15) * (1 + g)));
         }
-        var dps = r2(S.eps[c.id] * c.pay);
+        S.epsChg[c.id] = (S.eps[c.id] - prevEps) / Math.max(0.1, prevEps);
+        S.negYrs[c.id] = fin(S.eps[c.id], 0) < 0 ? fin(S.negYrs[c.id], 0) + 1 : 0;
+        var dps = r2(Math.max(0, fin(S.eps[c.id], 0)) * Math.min(0.6, fin(c.pay, 0)));
         S.div[c.id] = dps;
+        exMap[c.id] = dps;
         var h = S.hold[c.id];
         if (h && h.sh > 0 && S.status[c.id] !== "delisted" && dps > 0 && root.HX && HX.wealth) {
-          var amt = r2(dps * h.sh);
+          var holdMo = h.holdFrom !== undefined ? (abs - h.holdFrom) : 13;
+          var taxR = holdMo <= 1 ? 0.2 : (holdMo <= 12 ? 0.1 : 0);
+          var grossD = r2(dps * h.sh);
+          var amt = r2(grossD * (1 - taxR));
+          if (amt < 0.01) amt = grossD;
           var pr = HX.wealth.post(G, { t: "dividend", from: "ext", to: "demand", amt: amt, key: "stkdiv|" + c.id + "|" + y, note: c.name + " 股息入账" });
           if (pr && pr.ok) {
             S.events.unshift({ abs: abs, id: c.id, text: c.name + "派息，每股 " + dps.toFixed(2) + " 元，你的 " + h.sh + " 股到账 " + money(amt) + "。" });
@@ -149088,6 +149213,8 @@ var HX_GD = (function () {
       ipoYear(G, S, abs, y, emap);
     }
 
+    var prePx = {};
+    allCos(S).forEach(function (c) { prePx[c.id] = fin(S.px[c.id], c.px0); });
     allCos(S).forEach(function (c) {
       if (c.entId) {
         var en0 = emap[c.entId];
@@ -149101,11 +149228,21 @@ var HX_GD = (function () {
         var ph0 = fin(S.px[c.id], c.px0);
         pushHist(S.hist[c.id], ph0); pushBar(S, c.id, ph0, ph0, ph0, ph0, 0); return;
       }
-      var idio = (r() - 0.5) * 0.055 * c.beta;
-      var flow = (r() - 0.5) * 0.02;
+      var idio = (r() - 0.5) * 0.11 * c.beta;
+      var flow = (r() - 0.5) * 0.03;
       S.flow[c.id] = r2((r() - 0.5) * 40);
       var prevPx = fin(S.px[c.id], c.px0);
-      var p = prevPx * (1 + mf * c.beta + idio + flow);
+      var exD = fin(exMap[c.id], 0);
+      var basePx = Math.max(0.3, prevPx - exD);
+      var peB = c.entId ? (PE_IND[c.sector] || 17) : clamp(c.px0 / Math.max(0.05, fin(c.eps0, 0.5)), 6, 45);
+      var epsNow = fin(S.eps[c.id], c.eps0);
+      var fair0 = epsNow > 0 ? epsNow * peB : Math.max(0.5, c.px0 * 0.2);
+      var fairB = Math.max(0.3, fair0 - exD);
+      var pull = clamp((fairB / Math.max(0.1, basePx) - 1) * 0.03, -0.02, 0.012);
+      var ec = fin(S.epsChg[c.id], 0);
+      var momo = clamp(ec * 0.028, -0.04, 0.065);
+      S.epsChg[c.id] = ec * 0.9;
+      var p = basePx * (1 + mf * c.beta + idio + flow + momo + pull);
       if (r() < 0.0035) {
         var hmo = 1 + Math.floor(r() * 3);
         S.halt[c.id] = abs + hmo;
@@ -149113,25 +149250,49 @@ var HX_GD = (function () {
         S.events.unshift({ abs: abs, id: c.id, text: c.name + "披露重大事项，股价当日重挫，交易所决定停牌核查。" });
         if (S.events.length > 40) S.events.length = 40;
       }
-      p = clamp(p, c.px0 * 0.08, c.px0 * 9);
+      p = clamp(p, c.px0 * 0.05, c.px0 * 30);
       S.px[c.id] = r2(p);
-      if (p < c.px0 * 0.45) S.st[c.id] = 1;
-      else if (p > c.px0 * 0.60) S.st[c.id] = 0;
+      if (prevPx < c.px0 * 0.45 || p < c.px0 * 0.45) S.st[c.id] = 1;
+      else if (p > c.px0 * 0.9) S.st[c.id] = 0;
       var enLoss = c.entId && emap[c.entId] && emap[c.entId].status === "active" && fin(emap[c.entId].profit, 1) < 0;
       if (p < c.px0 * 0.34 || enLoss) S.low[c.id] = fin(S.low[c.id], 0) + 1;
       else S.low[c.id] = 0;
-      if (fin(S.low[c.id], 0) >= 24) delist(G, S, c, abs, "连年亏损、股价长期低于面值，交易所决定终止上市。");
-      pushHist(S.hist[c.id], S.px[c.id]);
+      if (fin(S.low[c.id], 0) >= 24 || fin(S.negYrs[c.id], 0) >= 3) {
+        delist(G, S, c, abs, "连年亏损、股价长期低于面值，交易所决定终止上市。");
+      } else if (c.entId) {
+        var listedAbs0 = fin(c.listedAbs, 0) || fin(c.listed, 0) * 12;
+        var isCheap = basePx < fairB && epsNow > 0 && S.status[c.id] !== "delisted";
+        S.underMonths[c.id] = isCheap ? Math.min(24, fin(S.underMonths[c.id], 0) + 1) : Math.max(0, fin(S.underMonths[c.id], 0) - 1);
+        if (abs - listedAbs0 >= 24 && fin(S.underMonths[c.id], 0) >= 10 && hash01("stkbuyout|" + fin(G.seed, 0) + "|" + c.id + "|" + abs) < 0.12) {
+          buyoutStock(G, S, c, abs);
+        }
+      }
+      var lastPx = fin(S.px[c.id], c.px0);
+      pushHist(S.hist[c.id], lastPx);
       var bh0 = hash01("stkh|" + fin(G.seed, 0) + "|" + c.id + "|" + abs);
       var bv0 = hash01("stkv|" + fin(G.seed, 0) + "|" + c.id + "|" + abs);
       pushBar(S, c.id,
-        prevPx,
-        Math.max(prevPx, S.px[c.id]) * (1 + 0.004 + bh0 * 0.035 * c.beta),
-        Math.min(prevPx, S.px[c.id]) * (1 - 0.004 - (1 - bh0) * 0.035 * c.beta),
-        S.px[c.id],
+        r2(basePx),
+        Math.max(basePx, lastPx) * (1 + 0.004 + bh0 * 0.035 * c.beta),
+        Math.min(basePx, lastPx) * (1 - 0.004 - (1 - bh0) * 0.035 * c.beta),
+        lastPx,
         (0.6 + bv0 * 2.0) * c.sh);
     });
-    S.idx = Math.round(1000 * idxRaw(S) * 10) / 10;
+    /* 东澜综指：按股本市值加权的全收益口径（现金分红计入指数回报，新上市与退市平稳衔接） */
+    var wSum = 0, wrSum = 0;
+    allCos(S).forEach(function (c) {
+      if (S.status[c.id] === "delisted") return;
+      var p0m = prePx[c.id], wM = c.sh * p0m;
+      if (p0m > 0 && wM > 0) {
+        wSum += wM;
+        wrSum += wM * ((fin(S.px[c.id], p0m) + fin(exMap[c.id], 0) - p0m) / p0m);
+      }
+    });
+    S.idx = Math.round(fin(S.idx, 1000) * (wSum > 0 ? (1 + wrSum / wSum) : 1) * 10) / 10;
+    S.idxMap[abs] = S.idx;
+    if (abs % 12 === 0) {
+      Object.keys(S.idxMap).forEach(function (k) { if (+k < abs - 360) delete S.idxMap[k]; });
+    }
     pushHist(S.idxHist, S.idx);
     S.lastAbs = abs;
   }
@@ -149146,9 +149307,10 @@ var HX_GD = (function () {
   /* ---------- 成交 ---------- */
   function buy(G, id, shares) {
     var S = ensure(G), c = company(id, S);
-    if (!c) return { err: "没有这一只" };
     if (S.status[id] === "delisted") return { err: "这一只已经退市" };
+    if (!c) return { err: "没有这一只" };
     if (fin(S.halt[id], 0) > curAbs(G)) return { err: "这一只在停牌，暂不能成交" };
+    if (typeof playerCustody === "function" && playerCustody()) return { err: "这纸文件落不到你手里" };
     shares = Math.floor(fin(shares, 0) / 100) * 100;
     if (shares < 100) return { err: "一手一百股，先按整手买" };
     if (!root.HX || !HX.wealth) return { err: "银行账还没开" };
@@ -149157,6 +149319,7 @@ var HX_GD = (function () {
     var res = HX.wealth.post(G, { t: "stockbuy", from: "demand", to: "ext", amt: tot, key: "stkb|" + id + "|" + curAbs(G) + "|" + (S.seq++), note: "买入 " + c.name + " " + shares + " 股" });
     if (!res || !res.ok) return { err: (res && res.err) || "活期余额不足" };
     var h = S.hold[id] || (S.hold[id] = { sh: 0, cost: 0 });
+    if (h.sh <= 0 || h.holdFrom === undefined) h.holdFrom = curAbs(G);
     h.sh += shares; h.cost = r2(h.cost + tot);
     S.trades.unshift({ abs: curAbs(G), id: id, k: "买", sh: shares, px: px });
     if (S.trades.length > 60) S.trades.length = 60;
@@ -150256,8 +150419,8 @@ var HX_GD = (function () {
     /* 房价指数：通胀打底，富裕的城走快一点，再加一点月度噪声 */
     var k = ck(G), infl = 1.8;
     try { if (G.macro && G.macro.nation) infl = fin(G.macro.nation.inflation, 1.8); } catch (e) { }
-    var drift = (infl / 100 * 0.55 + (econNow(G) - 1) * 0.004 + (h01("est|" + G.seed + "|" + k + "|" + abs) - 0.5) * 0.0035) / 12;
-    S.idx[k] = Math.max(0.35, r2(fin(S.idx[k], 1) * (1 + drift)));
+    var drift = (infl / 100 * 0.7 + (econNow(G) - 1) * 0.004 + (h01("est|" + G.seed + "|" + k + "|" + abs) - 0.5) * 0.0035) / 12;
+    S.idx[k] = Math.max(0.35, +(fin(S.idx[k], 1) * (1 + drift)).toFixed(6));
 
     var sum = 0, parts = [];
     if (S.rent) { sum += S.rent.rent; parts.push("房租"); }
@@ -150318,6 +150481,7 @@ var HX_GD = (function () {
   /* ---------- 买房 / 卖房 / 装修 ---------- */
   function buyHouse(G, o) {
     o = o || {};
+    if (typeof playerCustody === "function" && playerCustody()) return { ok: false, err: "这纸文件落不到你手里" };
     var S = ensure(G);
     var dist = clampInt(o.district, 0, 3), area = clamp(AREAS[clampInt((AREAS.indexOf(+o.area) >= 0 ? AREAS.indexOf(+o.area) : 2), 0, AREAS.length - 1)] || 90, 40, 240);
     var deco = clampInt(o.deco, 0, 2);
@@ -150417,6 +150581,7 @@ var HX_GD = (function () {
 
   /* ---------- 车 ---------- */
   function buyCar(G, mid) {
+    if (typeof playerCustody === "function" && playerCustody()) return { ok: false, err: "这纸文件落不到你手里" };
     var S = ensure(G), m = carModel(mid);
     if (!m) return { ok: false, err: "车行里没有这一款" };
     if (avail(G) + 0.5 < m.price) return { ok: false, err: "这辆车落地要 " + yuan(m.price) + "，钱不够" };
@@ -151515,9 +151680,11 @@ function meetOrdersCardHtml(){
     var bb = Math.max(1, Math.round(bi / 100));
     var sb = Math.max(1, Math.round(bb / 2));
     var rng = mkRng("open|" + n + "|" + bi);
+    G.pokerSeq = fin(G.pokerSeq, 0) + 1;
+    var tseq = G.pokerSeq;
     var H = {
       v: 1, on: true, venue: venueOf(G), seatCount: n, buyIn: bi, sb: sb, bb: bb,
-      handNo: 0, button: -1, sbSeat: 1 % n, bbSeat: 2 % n,
+      handNo: 0, button: -1, sbSeat: 1 % n, bbSeat: 2 % n, tseq: tseq,
       street: "pre", board: [], boardHist: [], deck: [], pot: 0,
       currentBet: 0, minRaise: bb, turn: 0, status: "idle",
       handTotal: 0, actCount: 0,
@@ -151542,7 +151709,7 @@ function meetOrdersCardHtml(){
       H.seats.push(freshSeat({ id: "pkguest" + H.seats.length, name: "牌友" + H.seats.length, style: "新手", stack: bi }));
     }
     if (useCash) {
-      var rIn = cashOut(G, bi, "pokerIn|" + fin(G.seed, 0) + "|" + ay() + "|" + fin(G.month, 1) + "|" + (ensureLog(G).length) + "|" + bi,
+      var rIn = cashOut(G, bi, "pokerIn|" + fin(G.seed, 0) + "|" + tseq,
         "上桌买入 " + fmt(bi) + "（" + H.venue + "）");
       if (!rIn.ok) return { ok: false, err: rIn.err || "现金不够买码" };
       pushLog("上桌买入 " + fmt(bi) + "，现金户扣账。", "");
@@ -151563,21 +151730,27 @@ function meetOrdersCardHtml(){
       if (G.screen === "poker") { G.screen = null; callSave(); callRender(); }
       return { ok: true };
     }
-    /* 中途离席也算弃牌：把这一局按规矩走完，不许把筹码留在半空 */
+    /* 离桌视同玩家弃牌：不再由 AI 替玩家继续打牌赢取底池，玩家已投入底池的注额不退、剩余筹码全退 */
+    if (H.status === "betting" && H.seats[0] && !H.seats[0].folded && !H.seats[0].allIn) {
+      if (H.turn === 0) doAction(H, 0, "fold");
+      else H.seats[0].folded = true;
+    }
     if (H.status === "betting") {
-      if (H.turn === 0 && !H.seats[0].folded && !H.seats[0].allIn) doAction(H, 0, "fold");
       var guard = 0;
-      while (H.status === "betting" && guard++ < 60) {
+      while (H.status === "betting" && guard++ < 120) {
         var idx = H.turn;
         var s = H.seats[idx];
         if (!s) break;
+        if (idx === 0 || s.folded || s.allIn) {
+          if (idx === 0) { doAction(H, 0, "fold"); continue; }
+          break;
+        }
         var d = aiDecide(H, s);
         var r = doAction(H, idx, d.kind, d.amount);
         if (!r.ok) doAction(H, idx, H.currentBet > s.bet ? "call" : "check");
       }
     }
     if (H.status !== "over") {
-      /* 实在走不完（比如全桌只剩一个人）：把底池按最后一位未弃牌者收掉 */
       var live = H.seats.filter(function (x) { return !x.folded; });
       if (live.length) {
         collect(H);
@@ -151589,7 +151762,7 @@ function meetOrdersCardHtml(){
     if (H.cashMode) {
       var left = Math.max(0, Math.round(fin(H.seats[0] && H.seats[0].stack, 0)));
       var net = left - fin(H.cashIn, 0);
-      var rOut = cashIn(G, left, "pokerOut|" + fin(G.seed, 0) + "|" + ay() + "|" + fin(G.month, 1) + "|" + H.handNo + "|" + left,
+      var rOut = cashIn(G, left, "pokerOut|" + fin(G.seed, 0) + "|" + fin(H.tseq, 0),
         "离桌：带回 " + fmt(left) + "（净" + (net >= 0 ? "+" : "") + fmt(net) + "）");
       if (rOut.ok && !rOut.dup) {
         pushLog("离桌：带回 " + fmt(left) +
@@ -151610,7 +151783,7 @@ function meetOrdersCardHtml(){
     H.button = (H.button + 1) % H.seatCount;
     H.board = [];
     H.boardHist = [{ street: "pre", board: [] }];
-    H.deck = shuffle(freshDeck(), mkRng("deal|" + H.handNo + "|" + fin(G && G.seed, 1)));
+    H.deck = shuffle(freshDeck(), mkRng("deal|" + fin(H.tseq, 0) + "|" + H.handNo + "|" + fin(G && G.seed, 1)));
     H.pot = 0; H.currentBet = 0; H.minRaise = H.bb;
     H.street = "pre"; H.status = "betting"; H.result = null; H.actCount = 0;
     H.hlog = [];
@@ -158411,7 +158584,7 @@ function meetOrdersCardHtml(){
     var pool = H.deck.slice();
     H.seats.forEach(function (s) { (s.cards || []).forEach(function (c) { pool.push(c); }); });
     (H.board || []).forEach(function (c) { pool.push(c); });
-    shuffleA(pool, mkRng("pkp|" + fin(G.seed, 0) + "|" + ayG(G) + "|" + fin(G.month, 1) + "|" + H.handNo + "|" + type));
+    shuffleA(pool, mkRng("pkp|" + fin(G.seed, 0) + "|" + ayG(G) + "|" + fin(G.month, 1) + "|" + H.handNo + "|" + type + "|" + fin(G.pokerSeq, 0)));
 
     var seats = [];
     seats.push(mkSeat({
@@ -158499,15 +158672,6 @@ function meetOrdersCardHtml(){
       ? (rank >= 9 ? "机关内部的活动室" : rank >= 5 ? "城郊会所的小包间" : "宾馆八楼的大包间")
       : type === "private" ? (opts.venue || "老饭店三楼的包间")
         : (rank >= 5 ? "茶馆后堂的牌桌" : "临街的棋牌室");
-    /* 幂等键里带牌局台账长度：同一月反复上桌、台账没变长时键会撞，
-       先落一条不计统计的换桌备记把长度错开，免得被当成"现金不够买码"挡回去 */
-    var biC = clamp(Math.round(fin(buyIn, 1000)), 40, 5000000);
-    if (!G.pokerLog || !G.pokerLog.push) G.pokerLog = [];
-    var K0 = "pokerIn|" + fin(G.seed, 0) + "|" + ayG(G) + "|" + fin(G.month, 1) + "|" + G.pokerLog.length + "|" + biC;
-    var W0 = null; try { W0 = HX.wealth && HX.wealth._state ? HX.wealth._state() : null; } catch (eW) { W0 = null; }
-    if (W0 && W0.ledger && W0.ledger.some(function (e) { return e && e.k === K0; })) {
-      G.pokerLog.push({ n: 0, y: ayG(G), m: fin(G.month, 1), venue: "", type: "open", buyIn: biC, sb: 0, bb: 0, pot: 0, net: 0, me: 0, seats: [], fam: [], risk: "低", why: "换桌", note: "换桌备记（不计入统计）" });
-    }
     var r = OP.open(seatCount, buyIn, { cash: 1 });
     if (!r || !r.ok) return r;
     var H = G.poker; if (!H) return { ok: true };
@@ -163587,7 +163751,7 @@ function meetOrdersCardHtml(){
       f.equity = Math.max(-f.assets, f.assets - f.debt);
       f.eps = r2(net / Math.max(1, f.shares * 10000));
       f.bvps = r2(f.equity / Math.max(1, f.shares * 10000));
-      f.dps = r2(Math.max(0, f.eps) * f.payout);
+      f.dps = r2(Math.min(Math.max(0, f.eps) * f.payout, Math.max(0, f.cash) * 0.5 / Math.max(1, f.shares * 10000), Math.max(0, f.price) * 0.12));
       if (f.listed && f.eps <= 0) f.lowMonths += 1;
       f.lossStreak = profit < 0 ? f.lossStreak + 1 : 0;
       f.winStreak = profit > 0 ? f.winStreak + 1 : 0;
@@ -163610,33 +163774,53 @@ function meetOrdersCardHtml(){
             if (pr && pr.ok) pushEvt(G, st, f, { y: Y, m: 3, type: "dividend", title: f.name + "派息", detail: "每股派息 " + f.dps.toFixed(2) + " " + (exByCountry(st, f.country) || {}).currency + "，你的 " + h.sh + " 股到账 " + money(amtOwn) + "。", cause: "年度盈利", effect: "股东回报" }, false);
           }
         }
+        if (!f.own && f.country !== "own") {
+          var paidDivW = Math.min(Math.max(0, Math.round(f.cash)), Math.round(f.dps * f.shares * 10000));
+          f.cash = Math.max(0, Math.round(f.cash - paidDivW));
+          f.assets = Math.max(0, Math.round(f.assets - paidDivW));
+          f.equity = Math.max(-f.assets, f.assets - f.debt);
+          f.bvps = r2(f.equity / Math.max(1, f.shares * 10000));
+          f.price = Math.max(0.2, +(f.price - f.dps).toFixed(4));
+          f.prevPx = f.price;
+        }
       }
       /* 拆股 / 配股 / 回购（公司行为） */
       if (f.listed && f.price > 520 && r() < 0.62) {
         f.shares = r2(f.shares * 2); f.freeSh = r2(f.freeSh * 2); f.price = r2(f.price / 2); f.prevPx = r2(f.prevPx / 2); f.ipoPx = r2(f.ipoPx / 2);
+        f.eps = r2(f.eps / 2); f.bvps = r2(f.bvps / 2); f.dps = r2(f.dps / 2);
         var hh2 = st.hold[f.id]; if (hh2) hh2.sh *= 2;
         f.bars.forEach(function (b) { b[1] = r2(b[1] / 2); b[2] = r2(b[2] / 2); b[3] = r2(b[3] / 2); b[4] = r2(b[4] / 2); });
         pushEvt(G, st, f, { y: Y, m: 6, type: "split", title: f.name + "实施 1 拆 2 拆股", detail: "总股本增至 " + f.shares + " 亿股，股价与持仓股数同步调整，股东权益不变。", cause: "股价过高提升流动性", effect: "股本翻倍、每股价格折半" }, false);
       }
       if (f.listed && ((f.debt > f.assets * 0.34 && f.cash < f.revenue * 0.15) || (f.profit < 0 && f.debt > f.assets * 0.26)) && r() < 0.28) {
-        var rr = 0.2; var issueSh = r2(f.shares * rr * (f.freeRatio || 0.35));
+        var rr = 0.2, issuePx = r2(f.price * 0.9), exPx = Math.max(0.2, r2((f.price + issuePx * rr) / (1 + rr)));
+        var issueSh = r2(f.shares * rr);
+        var raise = r2(issueSh * issuePx * 10000), raiseW = Math.round(raise);
         f.shares = r2(f.shares + issueSh); f.freeSh = r2(f.freeSh + issueSh);
-        var raise = r2(issueSh * f.price * 0.9 * 10000); f.cash += Math.round(raise); f.debt = Math.max(0, Math.round(f.debt - Math.min(f.debt, raise * 0.5)));
+        f.cash += raiseW; f.assets += raiseW;
+        var payDbt = Math.min(f.debt, Math.round(raiseW * 0.5));
+        f.cash = Math.max(0, Math.round(f.cash - payDbt)); f.debt = Math.max(0, Math.round(f.debt - payDbt));
+        f.equity = Math.max(-f.assets, f.assets - f.debt);
+        f.bvps = r2(f.equity / Math.max(1, f.shares * 10000));
+        f.eps = r2(net / Math.max(1, f.shares * 10000));
         var hh3 = st.hold[f.id];
-        if (hh3 && hh3.sh > 0) {
-          var needOwn = r2(hh3.sh * rr * f.price * 0.9 / Math.max(0.01, m.fx));
-          if (needOwn > 0 && root.HX && HX.wealth) {
+        if (hh3 && hh3.sh > 0 && (f.country === "own" || !(m.sanction || m.control === "严格管制")) && !(typeof playerCustody === "function" && playerCustody())) {
+          var entSh = Math.round(hh3.sh * rr);
+          var needOwn = r2(entSh * issuePx / Math.max(0.01, m.fx));
+          if (entSh > 0 && needOwn > 0 && root.HX && HX.wealth) {
             var prr = HX.wealth.post(G, { t: "glbrights", from: "demand", to: "ext", amt: needOwn, key: "glbrights|" + f.id + "|" + Y, note: f.name + " 配股认购" });
-            if (prr && prr.ok) { hh3.sh += hh3.sh * rr; hh3.cost = r2(hh3.cost + needOwn); }
+            if (prr && prr.ok) { hh3.sh += entSh; hh3.cost = r2(hh3.cost + needOwn); }
           }
         }
-        f.price = r2(f.price * 0.92);
+        f.price = exPx; f.prevPx = exPx;
         pushEvt(G, st, f, { y: Y, m: 7, type: "rights", title: f.name + "按 10 配 2 实施配股", detail: "配股价折价一成，募资 " + money(raise) + " 万元用于偿债；股东可按持股比例认购。", cause: "债务与现金压力", effect: "股本扩大、杠杆下降" }, h01(seedOf(G) + "|glbRightsNews|" + f.id + "|" + Y) < 0.7);
       }
       if (f.listed && f.cash > f.revenue * 0.15 && r() < 0.16 && f.price < f.bvps * 1.6) {
         var buySh = r2(Math.min(f.freeSh * 0.08, f.cash * 0.25 / Math.max(0.1, f.price * 10000)));
         if (buySh > 0.01) {
           f.shares = r2(f.shares - buySh); f.freeSh = r2(f.freeSh - buySh); f.cash = Math.max(0, Math.round(f.cash - buySh * f.price * 10000));
+          f.assets = Math.max(0, Math.round(f.assets - buySh * f.price * 10000));
+          f.equity = Math.max(-f.assets, f.assets - f.debt); f.bvps = r2(f.equity / Math.max(1, f.shares * 10000));
           f.price = r2(f.price * (1 + buySh / Math.max(0.01, f.shares) * 0.5));
           pushEvt(G, st, f, { y: Y, m: 8, type: "buyback", title: f.name + "回购 " + buySh.toFixed(2) + " 亿股", detail: "以自有资金回购股份，成交金额约 " + money(buySh * f.price * 10000) + " 万元，股本缩减。", cause: "估值低于账面价值", effect: "每股收益增厚" }, false);
         }
@@ -163979,7 +164163,8 @@ function meetOrdersCardHtml(){
       var countryFactor = exMove[ex.id] || 0;
       var secFactor = sectorMove[f.industry] || 0;
       var firmCap = clamp((f.profit / Math.max(1, f.assets) - 0.05) * 0.06, -0.015, 0.015);
-      var ret = clamp(val + countryFactor * fin(f.cycleBeta, 1) * 0.55 + secFactor * fin(SEC[f.industry] && SEC[f.industry].beta, 1) * 0.5 + globalMove * 0.25 * fin(f.cycleBeta, 1) + firmCap * 0.6 + idio, -0.28, 0.30);
+      var dyM = f.price > 0 ? Math.max(0, fin(f.dps, 0)) / Math.max(0.1, f.price) / 12 : 0;
+      var ret = clamp(val - dyM + countryFactor * fin(f.cycleBeta, 1) * 0.55 + secFactor * fin(SEC[f.industry] && SEC[f.industry].beta, 1) * 0.5 + globalMove * 0.25 * fin(f.cycleBeta, 1) + firmCap * 0.6 + idio, -0.28, 0.30);
       var prev = Math.max(0.2, f.price);
       var next = Math.max(0.08, r2(prev * (1 + ret)));
       f.prevPx = prev; f.price = next;
@@ -164169,6 +164354,7 @@ function meetOrdersCardHtml(){
   }
   function buy(G, id, shares) {
     var st = ensure(G); if (!st) return { err: "全球经济未就绪" };
+    if (typeof playerCustody === "function" && playerCustody()) return { err: "这纸文件落不到你手里" };
     var f = findInst(G, st, id);
     if (!f) return { err: "找不到这只证券" };
     if (f.own || f.country === "own") {
@@ -164176,6 +164362,8 @@ function meetOrdersCardHtml(){
       if (r0 && r0.ok) { st.trades.unshift({ abs: curAbs(G), id: id, k: "买", sh: r0.sh, px: r0.px, market: "东澜" }); if (st.trades.length > 50) st.trades.length = 50; }
       return r0;
     }
+    var mmB = st.macro[f.country];
+    if (mmB && (mmB.sanction || mmB.control === "严格管制")) return { err: mmB.sanction ? "遭受制裁，资本管制收紧" : "严格管制" };
     if (!f.listed || f.status !== "active") return { err: f.status === "bankrupt" ? "这一只已经破产退市，不能交易" : "这一只没有上市或已退市，不能交易" };
     var ex = exForFirm(G, st, f);
     if (!ex) return { err: "该企业所在国没有证券交易所" };
