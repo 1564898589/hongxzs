@@ -142987,6 +142987,200 @@ var HX_GD = (function () {
   };
 })(typeof window !== "undefined" ? window : (typeof globalThis !== "undefined" ? globalThis : this));
 </script>
+<script data-build="world/ancient.js">
+/* ============================================================
+   古风沉浸曲库（HX.ancient）—— 第二套配乐模式
+   ------------------------------------------------------------
+   · 定位：游戏原声之外的第二套曲库。场景识别、优先级、淡入淡出、音量、
+     防抖全部沿用 HX.musicdyn（唯一 BGM 引擎），这里只做三件事：
+       ① 读 assets/audio/ancient/index.json（素材索引），离线时用本地缓存；
+       ② 把引擎算出的「逻辑曲目 id」（gov-night / crisis-front / npc-boss-shadow …）
+          翻译成索引里的一首古风曲；翻不到就返回 null，引擎照旧播原声（缺素材降级）；
+       ③ 重大剧情的余韵：重曲放完不立刻切回日常，留一段时间，再缓缓回去。
+   · 索引由 _dev/ancient-index.mjs 按目录里实际存在的文件生成，一条对一首，
+     不虚构文件。字段说明见 _dev/古风音乐素材接入说明.md。
+   · 原声模式（libMode="ost"）下本模块不参与任何决策。
+   ============================================================ */
+(function (root) {
+  "use strict";
+  var HX = root.HX = root.HX || {};
+  var DIR = "assets/audio/ancient/";
+  var IDX = DIR + "index.json";
+  var LS = "hx_ancient_idx_v1";
+
+  /* 逻辑曲目 → 情绪标签。引擎认的是场景，索引认的是情绪，两边在这里对上。 */
+  var LOGICAL = {
+    shanhe: ["menu", "history"], shitu: ["official"], "gov-night": ["official"], anliu: ["daily"], renjian: ["daily"],
+    shidai: ["history", "official"], "meet-council": ["court"], "econ-market": ["official", "scheme"],
+    "crisis-front": ["tense", "escalate"], "hist-moment": ["history", "rise"],
+    "intl-neg": ["scheme", "tense"], "intl-conf": ["tense", "escalate"], "intl-coop": ["official"],
+    "intl-crisis": ["tense", "escalate"], "intl-war": ["tense", "escalate"], "intl-cease": ["fall", "grief"],
+    "intl-rebuild": ["daily"], "intl-win": ["rise"], "intl-lose": ["fall", "heavy"],
+    "npc-boss": ["talk", "official"], "npc-mentor": ["talk"], "npc-family": ["daily", "talk"],
+    "npc-faction": ["scheme"], "npc-rival": ["scheme", "tense"],
+    "npc-boss-shadow": ["fall", "grief"], "npc-mentor-shadow": ["fall", "parting"], "npc-family-shadow": ["death", "grief"],
+    "npc-faction-shadow": ["scheme", "tense"], "npc-rival-shadow": ["tense", "scheme"],
+    "luomu-peak": ["rise"], "luomu-success": ["rise"], "luomu-ideal": ["parting", "memory"],
+    "luomu-blocked": ["fall", "heavy"], "luomu-lonely": ["fall", "grief"], "luomu-regret": ["fall", "memory"], "luomu-legacy": ["memory", "history"],
+    "cold-water": ["heavy", "death"], easter: ["daily"]
+  };
+  /* 沉重的情绪：这些曲子放完之后要留余韵（afterglow），不能下一秒就回日常 */
+  var HEAVY = ["death", "heavy", "fall", "parting", "tense", "escalate"];
+  var URGENT_KINDS = { event: 1, ending: 1, menu: 1, npc: 1, manual: 1, special: 1 };
+
+  var idx = null, missing = {}, plays = { _n: 0 }, lastAid = null, curMap = {}, hold = null;
+  var loadState = "idle", loadedAt = 0;
+
+  function hstr(s) { var h = 2166136261; s = String(s || ""); for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h >>> 0; }
+  function fileOf(tr) {
+    var f = String(tr.file || "");
+    if (/^(https?:)?\/\//.test(f) || f.charAt(0) === "/") return f;
+    return DIR + f;
+  }
+  function normalize(j) {
+    if (!j || !Array.isArray(j.tracks)) return null;
+    var seen = {};
+    j.tracks = j.tracks.filter(function (t) {
+      if (!t || !t.file || seen[t.id || t.file]) return false;
+      seen[t.id || t.file] = 1; return true;
+    }).map(function (t) {
+      return {
+        id: String(t.id || t.file), file: fileOf(t), title: String(t.title || t.id || t.file).replace(/\.[a-z0-9]+$/i, ""),
+        dur: +t.dur > 0 ? +t.dur : 0, mood: Array.isArray(t.mood) ? t.mood.map(String) : [], tempo: t.tempo || null,
+        scenes: Array.isArray(t.scenes) ? t.scenes.map(String) : [], not: Array.isArray(t.not) ? t.not.map(String) : [],
+        loop: (t.loop === "yes" || t.loop === "no") ? t.loop : "auto", gain: (+t.gain > 0 && +t.gain <= 1.5) ? +t.gain : 1,
+        fadeIn: +t.fadeIn > 0 ? +t.fadeIn : 0, fadeOut: +t.fadeOut > 0 ? +t.fadeOut : 0, phase: t.phase || null, note: t.note || ""
+      };
+    });
+    j.lingerMs = +j.lingerMs > 0 ? +j.lingerMs : 150000;
+    return j;
+  }
+  function setIndex(j) {
+    idx = normalize(j);
+    missing = {}; curMap = {}; hold = null;
+    loadState = idx && idx.tracks.length ? "ready" : "empty";
+    loadedAt = Date.now();
+    return state();
+  }
+  /* 读索引：先联网取最新；取不到（离线、file:// 打开）用本地缓存；都没有就是「素材未就位」 */
+  function load(cb) {
+    loadState = "loading";
+    var done = function () { if (typeof cb === "function") { try { cb(state()); } catch (e) { } } };
+    var fromCache = function () {
+      try {
+        var c = JSON.parse(root.localStorage.getItem(LS) || "null");
+        if (c && c.j) { setIndex(c.j); return true; }
+      } catch (e) { }
+      loadState = "missing"; return false;
+    };
+    if (typeof root.fetch !== "function") { fromCache(); done(); return; }
+    try {
+      root.fetch(IDX, { cache: "no-cache" }).then(function (r) { return r && r.ok ? r.json() : null; })
+        .then(function (j) {
+          if (j) { setIndex(j); try { root.localStorage.setItem(LS, JSON.stringify({ t: Date.now(), j: j })); } catch (e) { } }
+          else fromCache();
+          done();
+        })
+        .catch(function () { fromCache(); done(); });
+    } catch (e) { fromCache(); done(); }
+  }
+  function state() {
+    return { load: loadState, n: idx ? idx.tracks.length : 0, dir: DIR, indexedAt: loadedAt, missing: Object.keys(missing).length };
+  }
+  function ready() { return !!(idx && idx.tracks && idx.tracks.length); }
+  function moodsFor(id) {
+    id = String(id || "");
+    if (LOGICAL[id]) return LOGICAL[id];
+    if (/^c-/.test(id)) return ["travel", "daily"];     /* 各地方曲：出行与日常 */
+    return null;                                        /* 事件专属配乐等不翻译，照原样播 */
+  }
+  function match(tr, id, moods) {
+    if (missing[tr.id]) return false;
+    if (tr.scenes.length && tr.scenes.indexOf(id) >= 0) return true;
+    if (!moods || !tr.mood.length) return false;
+    if (tr.not.length && tr.not.some(function (m) { return moods.indexOf(m) >= 0; })) return false;
+    return tr.mood.some(function (m) { return moods.indexOf(m) >= 0; });
+  }
+  /* 同一场景内选定一首就不换；换场景时不紧接着重播上一首，优先本场播得最少的 */
+  function choose(id, cands, phase) {
+    if (phase) {
+      var ph = cands.filter(function (c) { return c.phase === phase; });
+      if (ph.length) cands = ph;
+    }
+    var keep = curMap[id];
+    if (keep) { var k = cands.filter(function (c) { return c.id === keep; })[0]; if (k) return k; }
+    var pool = cands.filter(function (c) { return c.id !== lastAid; });
+    if (!pool.length) pool = cands;
+    var min = Math.min.apply(null, pool.map(function (c) { return plays[c.id] || 0; }));
+    var ties = pool.filter(function (c) { return (plays[c.id] || 0) === min; });
+    var pick = ties.length > 1 ? ties[(hstr(id) + Math.floor(plays._n / ties.length)) % ties.length] : ties[0];
+    curMap[id] = pick.id;
+    return pick;
+  }
+  function toTrack(pick, base) {
+    return {
+      aid: pick.id, file: pick.file, title: pick.title, sub: "古风",
+      loop: pick.loop === "no" ? false : (pick.loop === "yes" ? true : !!(base && base.loop)),
+      gain: pick.gain, fadeMs: pick.fadeIn || 0, fadeOutMs: pick.fadeOut || 0, mood: pick.mood.slice(), phase: pick.phase
+    };
+  }
+  /* 引擎调用：把逻辑曲目翻译成一首古风曲；翻不到返回 null（引擎播原声）。
+     evAgeS：当前事件曲已经播了多少秒 —— 刚开场优先「压抑克制」，之后才是「升级」 */
+  function map(base, evAgeS) {
+    if (!ready() || !base || !base.id) return null;
+    var id = String(base.id), moods = moodsFor(id);
+    if (!moods) return null;
+    var cands = idx.tracks.filter(function (t) { return match(t, id, moods); });
+    if (!cands.length) return null;
+    var phase = null;
+    if (HEAVY.indexOf(moods[0]) >= 0 || moods.indexOf("escalate") >= 0) phase = (evAgeS != null && evAgeS < 45) ? "pre" : "escalate";
+    return toTrack(choose(id, cands, phase), base);
+  }
+  function markPlay(aid) { if (!aid) return; plays[aid] = (plays[aid] || 0) + 1; lastAid = aid; plays._n++; }
+  function markFail(aid) { if (aid) { missing[aid] = Date.now(); delete curMap[Object.keys(curMap).filter(function (k) { return curMap[k] === aid; })[0]]; } }
+  function clearFails() { missing = {}; }
+  function isHeavy(t) { return !!(t && t.mood && t.mood.some(function (m) { return HEAVY.indexOf(m) >= 0; })); }
+  function griefTrack() {
+    if (!ready()) return null;
+    var g = idx.tracks.filter(function (t) { return !missing[t.id] && (t.phase === "grief" || t.mood.indexOf("grief") >= 0); });
+    if (!g.length) return null;
+    var pick = g[Math.floor(plays._n / 1) % g.length];
+    return toTrack(pick, { loop: false });
+  }
+  /* 重大剧情的余韵：重曲（变故、死亡、失势、危机）之后不立刻回日常。
+     返回 {hold:true}＝先别切；{play:曲}＝换到留白曲；{pass:true,fadeMs}＝可以回了，慢慢淡 */
+  function afterglow(cur, w, now) {
+    if (!ready()) return { pass: true };
+    now = now || Date.now();
+    var urgent = !w || !w.id || w.manual || URGENT_KINDS[w.kind] || isHeavy(w);
+    var heavyCur = isHeavy(cur) || !!(cur && cur.kind === "event" && !cur.light);
+    if (urgent) { hold = null; return { pass: true }; }
+    if (heavyCur && (!hold || hold.id !== cur.id)) hold = { id: cur.id, until: now + idx.lingerMs, grief: false };
+    if (hold && now < hold.until) {
+      var dead = !cur || cur.ended || !cur.el || cur.el.ended || cur.el.error || cur.el.paused;
+      if (dead) {
+        if (hold.grief) return { hold: true };                 /* 留白：安静到余韵散尽 */
+        hold.grief = true;
+        var g = griefTrack();
+        return g ? { play: g } : { hold: true };
+      }
+      return { hold: true };
+    }
+    if (hold) { hold = null; return { pass: true, fadeMs: 2200 }; }
+    return { pass: true };
+  }
+  function list() { return ready() ? idx.tracks.map(function (t) { return { id: t.id, title: t.title, file: t.file, mood: t.mood.slice(), dur: t.dur }; }) : []; }
+  function _setIndex(j) { return setIndex(j); }
+  function _reset() { idx = null; loadState = "idle"; missing = {}; plays = { _n: 0 }; lastAid = null; curMap = {}; hold = null; }
+
+  HX.ancient = {
+    DIR: DIR, IDX: IDX, MOODS: LOGICAL, HEAVY: HEAVY,
+    load: load, state: state, ready: ready, map: map, afterglow: afterglow, list: list,
+    markPlay: markPlay, markFail: markFail, clearFails: clearFails, isHeavy: isHeavy,
+    _setIndex: _setIndex, _reset: _reset
+  };
+})(typeof window !== "undefined" ? window : this);
+</script>
 <script data-build="world/musicdyn.js">
 /* ============================================================
    HX.musicdyn —— 全局唯一权威 BGM 引擎与统一声效设置（视听整改 v3）
@@ -143006,8 +143200,8 @@ var HX_GD = (function () {
   var HX = root.HX = root.HX || {};
   var LS_KEY = "hx_audio_v2";
   var OFF_KEY = "hx_musicdyn_off";
-  var DEFAULTS = { musicOn: true, musicVol: 0.62, sfxOn: true, sfxVol: 0.70, ambOn: false };
-  var cfg = { musicOn: true, musicVol: 0.62, sfxOn: true, sfxVol: 0.70, ambOn: false };
+  var DEFAULTS = { musicOn: true, musicVol: 0.62, sfxOn: true, sfxVol: 0.70, ambOn: false, libMode: "ost" };
+  var cfg = { musicOn: true, musicVol: 0.62, sfxOn: true, sfxVol: 0.70, ambOn: false, libMode: "ost" };
 
   function clamp01(v, dft) {
     v = +v;
@@ -143027,6 +143221,7 @@ var HX_GD = (function () {
       cfg.musicVol = clamp01(raw.musicVol, DEFAULTS.musicVol);
       cfg.sfxVol = clamp01(raw.sfxVol, DEFAULTS.sfxVol);
       cfg.ambOn = !!raw.ambOn;
+      cfg.libMode = raw.libMode === "ancient" ? "ancient" : "ost";   /* 曲库模式：ost 游戏原声 / ancient 古风沉浸 */
     } else if (legacyOff) {
       cfg.musicOn = false;
     }
@@ -143065,6 +143260,7 @@ var HX_GD = (function () {
       if (cur && cur.el === a) {
         lastFail[cur.id || cur.file] = Date.now();
         cur.error = true;
+        if (cur.aid && root.HX && root.HX.ancient) root.HX.ancient.markFail(cur.aid);
       }
     });
     return a;
@@ -143088,17 +143284,28 @@ var HX_GD = (function () {
   var posByFile = {}, pendingTimer = null, duckTimer = null, duckTarget = 1;
 
   function musicMod() { return (root.HX && root.HX.music) ? root.HX.music : null; }
-  function trackOf(id) {
+  /* 曲库模式：ost＝游戏原声（默认，逻辑曲目原样播）；ancient＝古风沉浸（逻辑曲目经 HX.ancient
+     翻译成索引里的一首古风曲；翻不到就照播原声，缺素材不静音）。场景识别两边共用，互不影响。 */
+  function ancientOn() { return cfg.libMode === "ancient" && !!(root.HX && root.HX.ancient && root.HX.ancient.ready()); }
+  function ancientEvAge() { return (cur && cur.kind === "event" && cur.startedAt) ? (Date.now() - cur.startedAt) / 1000 : null; }
+  function trackOf(id, noAncient) {
     if (!id) return null;
-    var M = musicMod();
+    var b = null, M = musicMod();
     if (M && typeof M.byId === "function") {
       var t = M.byId(id);
-      if (t && t.file) return { id: t.id, file: t.file, loop: t.loop !== false, title: String(t.title || t.id).replace(/[《》]/g, ""), sub: t.sub || "" };
+      if (t && t.file) b = { id: t.id, file: t.file, loop: t.loop !== false, title: String(t.title || t.id).replace(/[《》]/g, ""), sub: t.sub || "" };
     }
-    var file = (id === "cold-water") ? "music/cold-water-event.mp3"
-      : (id === "easter") ? "music/easter-egg.mp3" : ("music/" + id + ".mp3");
-    var loop = !(/^(hist-moment|intl-win|intl-lose|luomu-|cold-water|easter)/.test(id));
-    return { id: id, file: file, loop: loop, title: id, sub: "" };
+    if (!b) {
+      var file = (id === "cold-water") ? "music/cold-water-event.mp3"
+        : (id === "easter") ? "music/easter-egg.mp3" : ("music/" + id + ".mp3");
+      var loop = !(/^(hist-moment|intl-win|intl-lose|luomu-|cold-water|easter)/.test(id));
+      b = { id: id, file: file, loop: loop, title: id, sub: "" };
+    }
+    if (!noAncient && ancientOn()) {
+      var a = root.HX.ancient.map(b, ancientEvAge());
+      if (a && a.file) return Object.assign({}, b, a);
+    }
+    return b;
   }
   function trackByFile(file, loop) {
     var M = musicMod(), id = null, title = file || "";
@@ -143114,7 +143321,7 @@ var HX_GD = (function () {
 
   function effVol() {
     if (!cfg.musicOn) return 0;
-    return Math.max(0, Math.min(1, cfg.musicVol * duckFactor));
+    return Math.max(0, Math.min(1, cfg.musicVol * duckFactor * ((cur && cur.gain) || 1)));
   }
 
   function clearFade() {
@@ -143305,8 +143512,10 @@ var HX_GD = (function () {
     cur = {
       id: t.id, file: t.file, title: t.title || t.id, loop: t.loop !== false,
       el: slot, kind: opts.kind || (t.loop ? "scene" : "once"), manual: !!opts.manual,
-      reason: opts.reason || "", startedAt: Date.now(), error: false
+      reason: opts.reason || "", startedAt: Date.now(), error: false,
+      aid: t.aid || null, mood: t.mood || null, gain: t.gain || 1, light: !!t.light
     };
+    if (t.aid && root.HX && root.HX.ancient) root.HX.ancient.markPlay(t.aid);
     lastSwitch = lastAnySwitch = Date.now();
     var pr = null;
     try { pr = slot.play(); } catch (e) { armGesture(); }
@@ -143533,7 +143742,7 @@ var HX_GD = (function () {
       }
       if (ev.cat === "intl" || /外交|国际|峰|条约|国事访问|制裁|战事|停火|战争/.test(s)) return Object.assign(trackOf(intlPick(s)), { chain: ["shidai"], reason: "国际事件" });
       if (ev.crisis) return Object.assign(trackOf("crisis-front"), { reason: "危机事件·风暴前线" });
-      if (ev.cat === "livelihood" || ev.cat === "folk" || ev.cat === "grass") return Object.assign(trackOf("renjian"), { reason: "民生事件" });
+      if (ev.cat === "livelihood" || ev.cat === "folk" || ev.cat === "grass") return Object.assign(trackOf("renjian"), { reason: "民生事件", light: true });
       /* 重大国家级事件 / 仪式：单次历史曲《大潮》，自然收束后回政务曲 */
       if (head.ceremony || (ev.tier && ev.tier.indexOf && ev.tier.indexOf("state") >= 0 && ev.major)) {
         if (!oneShotDone["hist-moment"] || Date.now() - oneShotDone["hist-moment"] > 90000) return Object.assign(trackOf("hist-moment"), { kind: "once", reason: "重大历史节点（单次）" });
@@ -143610,6 +143819,17 @@ var HX_GD = (function () {
     }
     /* 音乐页手动停止后保持安静，直到再次点播 */
     if (w.id === null) return;
+    /* 古风模式·重大剧情余韵：重曲（变故、死亡、失势、危机）放完不立刻切回日常，
+       先留一段（重曲放完就换一首留白曲，或干脆安静），再慢慢淡回场景曲。 */
+    if (ancientOn() && cur && !cur.manual) {
+      var ag = root.HX.ancient.afterglow(cur, w, Date.now());
+      if (ag && ag.play && ag.play.file) {
+        playTrack(Object.assign({ id: "grief:" + ag.play.aid, loop: false }, ag.play), { kind: "afterglow", reason: "余韵", fadeMs: 1800 });
+        return;
+      }
+      if (ag && ag.hold) return;
+      if (ag && ag.fadeMs) w = Object.assign({}, w, { fadeMs: ag.fadeMs });
+    }
     if (cur && cur.file === w.file && cur.el && !cur.el.paused && !cur.el.ended && !cur.error) {
       if (cur.loop !== w.loop) { try { cur.el.loop = w.loop; } catch (e) { } cur.loop = w.loop; }
       return;
@@ -143673,6 +143893,21 @@ var HX_GD = (function () {
     if (!cfg.ambOn && root.HX_AUDIO) { try { root.HX_AUDIO.ambienceStop(); } catch (e) { } }
     persistCfg(); syncSettingsControls();
   }
+  /* 切曲库：古风索引没就位就不让切（按钮上直接写明），切了立刻生效并记住 */
+  function setLibMode(m, opts) {
+    m = m === "ancient" ? "ancient" : "ost";
+    if (m === "ancient" && !(root.HX && root.HX.ancient && root.HX.ancient.ready())) {
+      syncSettingsControls();
+      if (!opts || !opts.silent) toastSafe("古风曲库还没有就位：把音乐放进 assets/audio/ancient/ 并建好索引后再切");
+      return false;
+    }
+    var changed = cfg.libMode !== m;
+    cfg.libMode = m; persistCfg();
+    if (changed) { posByFile = {}; lastAnySwitch = 0; override = null; manualPaused = false; }
+    frame(true); syncSettingsControls(); refreshRoomSoon();
+    if (changed && (!opts || !opts.silent)) toastSafe(m === "ancient" ? "已切到古风沉浸：随场景与剧情自动配乐" : "已切回游戏原声");
+    return true;
+  }
   function toastSafe(s) { try { if (typeof root.toast === "function") root.toast(s); } catch (e) { } }
   function refreshRoomSoon() {
     setTimeout(function () {
@@ -143693,7 +143928,7 @@ var HX_GD = (function () {
   function G_screen() { return (root.G && root.G.screen) || ""; }
   function playId(id, opts) {
     opts = opts || {};
-    var t = trackOf(id);
+    var t = trackOf(id, true);
     if (!t) return false;
     var M = musicMod();
     var G = root.G;
@@ -143729,7 +143964,15 @@ var HX_GD = (function () {
   /* ---------------- 统一设置 UI（鉴赏室 + 设置面板 + 悬浮小坞共用） ---------------- */
   function settingsHtml() {
     var mOn = cfg.musicOn, sOn = cfg.sfxOn;
+    var A = root.HX && root.HX.ancient, ancOk = !!(A && A.ready()), ancN = ancOk ? A.state().n : 0;
+    var isAnc = cfg.libMode === "ancient";
     return '<div class="mx-set" data-mx-scope="1">'
+      + '<div class="mx-set-row mx-lib"><span class="mx-lab">曲库</span>'
+      + '<span class="mx-seg" role="group" aria-label="曲库模式">'
+      + '<button type="button" class="mx-seg-btn' + (!isAnc ? " on" : "") + '" data-mus-act="libMode" data-lib="ost" aria-pressed="' + (!isAnc ? "true" : "false") + '">游戏原声</button>'
+      + '<button type="button" class="mx-seg-btn' + (isAnc ? " on" : "") + '" data-mus-act="libMode" data-lib="ancient" aria-pressed="' + (isAnc ? "true" : "false") + '"' + (ancOk ? "" : ' data-unready="1"') + '>古风沉浸' + (ancOk ? "" : '<small>素材未就位</small>') + '</button>'
+      + '</span></div>'
+      + (ancOk ? '<div class="mx-set-sub"><span class="mx-hint">古风曲库 ' + ancN + ' 首，按场景与剧情自动选曲；重大变故之后音乐会留一段余韵。</span></div>' : '')
       + '<div class="mx-set-row"><span class="mx-lab">音乐配乐</span>'
       + '<button type="button" class="mx-tg' + (mOn ? " on" : "") + '" data-mus-act="musicOn" aria-pressed="' + (mOn ? "true" : "false") + '">' + (mOn ? "已开启" : "已关闭") + '</button>'
       + '<input type="range" min="0" max="100" step="1" value="' + Math.round(cfg.musicVol * 100) + '" data-mus-cfg="musicVol" aria-label="音乐音量">'
@@ -143762,11 +144005,16 @@ var HX_GD = (function () {
       var b = document.querySelectorAll("[data-mus-act]");
       for (var i = 0; i < b.length; i++) {
         var a = b[i].getAttribute("data-mus-act"), on = a === "musicOn" ? cfg.musicOn : (a === "sfxOn" ? cfg.sfxOn : cfg.ambOn);
+        if (a === "libMode") {
+          var onL = cfg.libMode === b[i].getAttribute("data-lib");
+          b[i].setAttribute("aria-pressed", onL ? "true" : "false"); b[i].classList.toggle("on", !!onL); continue;
+        }
         b[i].setAttribute("aria-pressed", on ? "true" : "false");
         b[i].classList.toggle("on", !!on);
         if (a === "musicOn") b[i].textContent = on ? "已开启" : "已关闭";
         else if (a === "sfxOn") b[i].textContent = on ? "已开启" : "已关闭";
         else if (a === "ambOn") b[i].textContent = on ? "环境底噪：开" : "环境底噪：关（推荐）";
+        else if (a === "libMode") continue;
       }
     } catch (e) { }
   }
@@ -143797,6 +144045,13 @@ var HX_GD = (function () {
       ".mx-dock-pop .mx-set{margin-top:6px;border:none;background:transparent;padding:4px 0 0}",
       ".mx-dock-cur{font-size:12.5px;color:#27384B;line-height:1.55;margin-bottom:4px}",
       ".mx-dock-cur b{color:#8E2F28}",
+      ".mx-seg{display:flex;gap:8px;flex:1;min-width:0}",
+      ".mx-seg-btn{all:unset;cursor:pointer;flex:1;min-width:0;box-sizing:border-box;text-align:center;border:1px solid #C9BFA9;border-radius:8px;padding:6px 10px;min-height:36px;font-size:12.5px;line-height:1.3;background:#F3EFE5;color:#5D646C;display:flex;align-items:center;justify-content:center;gap:6px}",
+      ".mx-seg-btn small{font-size:10.5px;opacity:.75}",
+      ".mx-seg-btn.on{background:#1F3A52;border-color:#1F3A52;color:#F7F3EA}",
+      ".mx-seg-btn[data-unready]{opacity:.55;cursor:not-allowed}",
+      ".mx-seg-btn:focus-visible{outline:2px solid #A63228;outline-offset:2px}",
+      "@media(max-width:640px){.mx-lib{flex-wrap:wrap}.mx-lib .mx-seg{flex-basis:100%;flex-direction:column;gap:8px}.mx-seg-btn{min-height:44px;font-size:13.5px;padding:8px 12px}}",
       "@media(max-width:640px){.mx-dock{left:8px;bottom:66px}.mx-dock-btn{padding:5px 9px;max-width:170px}.mx-dock-name{max-width:110px;font-size:11px}.mx-dock-pop{width:min(330px,calc(100vw - 16px))}}"
     ].join("\n");
     (document.head || document.documentElement).appendChild(st);
@@ -143851,6 +144106,7 @@ var HX_GD = (function () {
     if (a === "musicOn") { setMusicOn(!cfg.musicOn, { silent: true }); syncSettingsControls(); }
     else if (a === "sfxOn") { setSfxOn(!cfg.sfxOn); syncSettingsControls(); }
     else if (a === "ambOn") { setAmbOn(!cfg.ambOn); syncSettingsControls(); }
+    else if (a === "libMode") { setLibMode(t.getAttribute("data-lib")); syncSettingsControls(); }
     else if (a === "dockToggle") {
       var dk = document.getElementById("mxDock");
       if (dk) {
@@ -143933,8 +144189,10 @@ var HX_GD = (function () {
     playId: playId,
     backToAuto: backToAuto,
     settingsHtml: settingsHtml,
-    cfg: function () { return { musicOn: cfg.musicOn, musicVol: cfg.musicVol, sfxOn: cfg.sfxOn, sfxVol: cfg.sfxVol, ambOn: cfg.ambOn }; },
+    cfg: function () { return { musicOn: cfg.musicOn, musicVol: cfg.musicVol, sfxOn: cfg.sfxOn, sfxVol: cfg.sfxVol, ambOn: cfg.ambOn, libMode: cfg.libMode }; },
     setMusicOn: setMusicOn, setMusicVol: setMusicVol, setSfxOn: setSfxOn, setSfxVol: setSfxVol, setAmbOn: setAmbOn,
+    setLibMode: setLibMode, ancientOn: ancientOn,
+    ancient: function () { return (root.HX && root.HX.ancient) ? root.HX.ancient.state() : { load: "none", n: 0 }; },
     status: function () {
       var playing = !!(cur && cur.el && !cur.el.paused && !cur.el.ended && !cur.error && cfg.musicOn);
       var liveAudios = 0;
@@ -143944,6 +144202,7 @@ var HX_GD = (function () {
         id: cur ? cur.id : null, file: cur ? cur.file : null, title: cur ? cur.title : null,
         playing: playing, paused: !!(cur && cur.el && cur.el.paused), loop: cur ? cur.loop : null,
         manual: !!(cur && cur.manual), reason: cur ? cur.reason : "",
+        libMode: cfg.libMode, aid: cur ? cur.aid : null, mood: cur ? cur.mood : null,
         currentTime: (cur && cur.el) ? cur.el.currentTime : 0,
         duration: (cur && cur.el && isFinite(cur.el.duration)) ? cur.el.duration : 0,
         liveAudios: liveAudios
@@ -143957,11 +144216,21 @@ var HX_GD = (function () {
       } catch (e) { return { id: null, error: String(e) }; }
     },
     _gap: function (ms) { cooldownMs = (ms === undefined || ms === null) ? 450 : Math.max(0, +ms || 0); },
+    _curEl: function () { return cur ? cur.el : null; },
+    _cur: function () { return cur; },
     _stop: function () { stopUser("internal"); _stopInternalReset(); }
   };
   function _stopInternalReset() { manualPaused = false; override = null; }
 
   try { setInterval(function () { try { frame(false); tickDock(); } catch (e) { } }, 1500); } catch (e) { }
+  /* 启动时读古风索引：上次选的是古风但素材没跟上，就如实回到原声；素材在，就按古风播 */
+  try {
+    if (root.HX && root.HX.ancient) root.HX.ancient.load(function () {
+      if (cfg.libMode === "ancient" && !root.HX.ancient.ready()) cfg.libMode = "ost";
+      else if (cfg.libMode === "ancient") { posByFile = {}; lastAnySwitch = 0; }
+      persistCfg(); syncSettingsControls();
+    });
+  } catch (eAnc) { }
   try {
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { ensureDock(); });
     else setTimeout(ensureDock, 50);

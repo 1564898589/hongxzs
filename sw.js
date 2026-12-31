@@ -52,8 +52,8 @@ self.addEventListener("fetch", function (event) {
   var scopePath = new URL(SCOPE).pathname;
   if (url.pathname.indexOf(scopePath) !== 0) return;
   var rel = url.pathname.slice(scopePath.length);
-  /* 音频与分段请求直连：Safari 播放音频依赖 Range，不走缓存 */
-  if (/^(music|audio)\//.test(rel)) return;
+  /* 音频与分段请求直连：Safari 播放音频依赖 Range，不走缓存（古风曲库在 assets/audio/ 下，同理） */
+  if (/^(music|audio|assets\/audio)\//.test(rel)) return;
   try { if (req.headers.get("range")) return; } catch (eR) { }
 
   var isNav = req.mode === "navigate" || rel === "" || rel === "index.html";
