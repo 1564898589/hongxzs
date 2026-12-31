@@ -9183,6 +9183,27 @@ function trackColorOf(k){ return porTrackColor(k); }
 
 /* 6 · NPC 称谓：岭山区 · 县委书记（只说"他是县长"没用，得说清是哪个县的） */
 function npcTitleOf(n){ return npcPostTitle(n); }
+/* 这人跟你是什么关系：先看关系册，没册子就按层级说 */
+function npcRelWordToPc(n){
+  if(!n||typeof n!=="object")return "";
+  try{
+    if(G&&G.world&&G.world.bonds&&typeof bondW==="function"&&typeof PC_ID!=="undefined"){
+      var pc=PC_ID;
+      if(bondW(pc,n.id,"sworn")>0)return "生死之交";
+      if(bondW(pc,n.id,"ally")>0)return "盟友";
+      if(bondW(pc,n.id,"patron")>0){var e=(typeof bondBetween==="function")?bondBetween(pc,n.id,"patron"):null;return (e&&e.a===pc)?"门生":"老领导";}
+      if(bondW(pc,n.id,"rival")>0)return "对头";
+    }
+    if(G&&typeof G.rank==="number"&&typeof npcGradeRank==="function"){
+      if(n.id===PC_ID)return "你自己";
+      var gr=npcGradeRank(n);
+      if(gr>G.rank)return "上级";
+      if(gr<G.rank)return "下级";
+      return "同僚";
+    }
+  }catch(e){}
+  return "";
+}
 
 /* 7 · 职务短称：给「姓 + 短称」用（阶段 2B）
    政务院总理 → 总理 ／ 国家主席 → 主席 ／ 东澜国总议事长 → 总议事长
@@ -124036,6 +124057,11 @@ var HX_GD = (function () {
     var gt = globalTokens(); for (var k0 in gt) tok[k0] = gt[k0];
     if (bind) for (var k1 in bind) if (bind[k1] !== undefined && bind[k1] !== null) tok[k1] = bind[k1];
     if (opt.tokens) for (var k2 in opt.tokens) tok[k2] = opt.tokens[k2];
+    if (tok.NPC_ID) {
+      var _tn = (typeof findNpc === "function") ? findNpc(tok.NPC_ID) : null;
+      var _tf = _tn && _tn.gender === "女";
+      tok.TA = _tf ? "她" : "他"; tok.TA_DE = _tf ? "她的" : "他的";
+    } else { tok.TA = "他"; tok.TA_DE = "他的"; }
     var fresh = "v9_" + p.id + "_" + absY() + "_" + (G.month || 1) + "_" + (++s.seq);
     var chs = [];
     var rawChoices = p.choices;
@@ -124389,7 +124415,16 @@ var HX_GD = (function () {
     var npc = v.npcId && typeof findNpc === "function" ? findNpc(v.npcId) : null;
     var por = "";
     if (npc && typeof npcPortraitHtml === "function") {
-      try { por = '<div class="v9-ev-por">' + npcPortraitHtml(npc, { w: 68, label: false }) + '<span>' + esc(npc.name || "") + '</span></div>'; } catch (e) {}
+      try {
+        var _ttl = (typeof npcTitleOf === "function") ? npcTitleOf(npc) : (npc.title || "");
+        var _rel = (v.tokens && v.tokens.ROLE) ? v.tokens.ROLE : "";
+        if (!_rel && typeof npcRelWordToPc === "function") _rel = npcRelWordToPc(npc);
+        por = '<div class="v9-ev-por">' + npcPortraitHtml(npc, { w: 68, label: false })
+          + '<span class="v9-ev-who"><b>' + esc(npc.name || "") + '</b>'
+          + (_ttl ? '<em>' + esc(_ttl) + '</em>' : '')
+          + (_rel ? '<em class="v9-ev-rel">与你：' + esc(_rel) + '</em>' : '')
+          + '</span></div>';
+      } catch (e) {}
     }
     var head = '<div class="v9-ev-head"><span class="v9-seal">' + esc(th.seal) + '</span>'
       + '<div class="v9-ev-meta"><b>' + esc(th.label) + '</b><span>' + esc(v.cat || "") + '</span></div>' + por + '</div>';
@@ -124949,14 +124984,14 @@ var HX_GD = (function () {
       var x = c.close.filter(function (y) { return y.role === "同僚" || y.role === "对手"; })[0] || c.close[0];
       if (!x) return null; return { NPC_ID: x.n.id, NAME: x.n.name, ROLE: x.role };
     },
-    text: "一份反映{NAME}问题的匿名材料转到了你桌上。里面写的事有真有假，但够让他停职配合调查一阵。\n你知道背后有人盯着他的位子，也知道把材料压下会落到自己头上。\n桌上的电话响了，是{NAME}。他开口只问了一句：“你信吗？”",
+    text: "一份反映{NAME}问题的匿名材料转到了你桌上。里面写的事有真有假，但够让{TA}停职配合调查一阵。\n你知道背后有人盯着{TA_DE}位子，也知道把材料压下会落到自己头上。\n桌上的电话响了，是{NAME}。{TA}开口只问了一句：“你信吗？”",
     choices: [
-      { t: "按程序办，同时提醒他找好律师、保留申辩材料", d: "不替他遮，也不在背后加码。", fx: { integrity: 3, peers: -1 },
-        v9: { chron: { cat: "派系", title: "程序与故人", text: "{NAME}被反映问题，你按程序办理并保障其申辩权利。", tags: ["派系", "原则"], ch: 4 }, ledger: { type: "confession", title: "故人材料", text: "对{NAME}的问题按程序处理，未私下压案。", tags: ["派系", "原则"], status: "resolved" }, mem: { k: "没有落井下石", t: "他说，虽然被查，但你没在背后递过刀子。", w: 3 }, regret: { text: "{NAME}被调查时，你没能当面把那句“我信”说出口。", w: 2, tag: "friend" } } },
-      { t: "材料先压下来，私下叫他早做准备", d: "这么多年交情，先保人。", fx: { integrity: -3, trust: 2 },
-        v9: { chron: { cat: "派系", title: "私下压案", text: "将关于{NAME}的材料压下并私下通气。", tags: ["派系", "徇私"], ch: 4 }, ledger: { type: "confession", title: "压下材料", text: "为故人压下反映材料。", tags: ["派系", "徇私"], status: "open" }, mem: { k: "人情", t: "你替他把那份材料压了下来。", w: 4 }, regret: { text: "替{NAME}压下的那份材料，成了你后来睡不安稳的缘由。", w: 3, tag: "friend" } } },
+      { t: "按程序办，同时提醒{TA}找好律师、保留申辩材料", d: "不替{TA}遮，也不在背后加码。", fx: { integrity: 3, peers: -1 },
+        v9: { chron: { cat: "派系", title: "程序与故人", text: "{NAME}被反映问题，你按程序办理并保障其申辩权利。", tags: ["派系", "原则"], ch: 4 }, ledger: { type: "confession", title: "故人材料", text: "对{NAME}的问题按程序处理，未私下压案。", tags: ["派系", "原则"], status: "resolved" }, mem: { k: "没有落井下石", t: "{TA}说，虽然被查，但你没在背后递过刀子。", w: 3 }, regret: { text: "{NAME}被调查时，你没能当面把那句“我信”说出口。", w: 2, tag: "friend" } } },
+      { t: "材料先压下来，私下叫{TA}早做准备", d: "这么多年交情，先保人。", fx: { integrity: -3, trust: 2 },
+        v9: { chron: { cat: "派系", title: "私下压案", text: "将关于{NAME}的材料压下并私下通气。", tags: ["派系", "徇私"], ch: 4 }, ledger: { type: "confession", title: "压下材料", text: "为故人压下反映材料。", tags: ["派系", "徇私"], status: "open" }, mem: { k: "人情", t: "你替{TA}把那份材料压了下来。", w: 4 }, regret: { text: "替{NAME}压下的那份材料，成了你后来睡不安稳的缘由。", w: 3, tag: "friend" } } },
       { t: "把材料交上去，自己不表态", d: "两头都不得罪。", fx: { reputation: 1, trust: -2 },
-        v9: { chron: { cat: "派系", title: "回避", text: "{NAME}的材料上交后，你选择了回避表态。", tags: ["派系", "回避"], ch: 4 }, mem: { k: "冷眼", t: "他在最难的时候，没有等到你一句话。", w: -3 } } }
+        v9: { chron: { cat: "派系", title: "回避", text: "{NAME}的材料上交后，你选择了回避表态。", tags: ["派系", "回避"], ch: 4 }, mem: { k: "冷眼", t: "{TA}在最难的时候，没有等到你一句话。", w: -3 } } }
     ]
   });
   def({
@@ -126615,7 +126650,7 @@ var HX_GD = (function () {
     '.v9-ev-head{display:flex;align-items:center;gap:12px;margin:6px 0 12px;padding:8px 12px;border-left:3px solid var(--seal,#B03A2E);background:linear-gradient(90deg,rgba(176,58,46,.06),transparent)}',
     '.v9-seal{width:32px;height:32px;border:1px solid var(--seal,#B03A2E);color:var(--seal,#B03A2E);display:flex;align-items:center;justify-content:center;font-family:"Songti SC",serif;font-weight:700;border-radius:4px;flex:none}',
     '.v9-ev-meta{display:flex;flex-direction:column;line-height:1.3}.v9-ev-meta b{font-size:13px;color:var(--ink,#21262C)}.v9-ev-meta span{font-size:11px;color:#7a7160}',
-    '.v9-ev-por{margin-left:auto;display:flex;align-items:center;gap:6px}.v9-ev-por img{width:40px;height:52px;object-fit:cover;border:1px solid var(--line,#DED6C2)}.v9-ev-por span{font-size:11px;color:#555}',
+    '.v9-ev-por{margin-left:auto;display:flex;align-items:center;gap:6px;min-width:0}.v9-ev-por img{width:40px;height:52px;object-fit:cover;border:1px solid var(--line,#DED6C2);flex:none}.v9-ev-who{display:flex;flex-direction:column;line-height:1.35;text-align:right;min-width:0}.v9-ev-who b{font-size:12.5px;color:#3a352c;font-weight:600}.v9-ev-who em{font-style:normal;font-size:11px;color:#6f6656;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}.v9-ev-who em.v9-ev-rel{color:#8C3A2B}',
     '.v9-pm-sec{margin:10px 0;padding:10px 12px;border:1px solid var(--line,#DED6C2);background:rgba(255,253,247,.6)}',
     '.v9-pm-sec h4{margin:0 0 6px;font-size:12px;letter-spacing:1px;color:var(--seal,#B03A2E)}',
     '.v9-pm-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:12px}.v9-pm-grid label{color:var(--ink-3,#5F676E);margin-right:4px}',
