@@ -26945,6 +26945,71 @@ function factionIdentity(list){
   return id;
 }
 
+/* ---------- 人情世故接入表决与选举（1.3.15） ----------
+   派系身份不只是画像上的一行字：认你到哪一步，会上和票上就出多少力。 */
+function playerFactionClout(){
+  try{
+    if(typeof factionStandings!=="function")return {k:"",n:"",support:0,lv:0};
+    var list=factionStandings();
+    if(!list||!list.length)return {k:"",n:"",support:0,lv:0};
+    var top=list[0],sup=fin(top.support,50),lv=0;
+    if(sup>=FAC_BAND_MAP.own.min)lv=3;
+    else if(sup>=FAC_BAND_MAP.cadre.min)lv=2;
+    else if(sup>=FAC_BAND_MAP.ally.min)lv=1;
+    return {k:top.k,n:top.n,support:sup,lv:lv};
+  }catch(e){return {k:"",n:"",support:0,lv:0};}
+}
+function sameFactionVoteShift(n){
+  try{
+    var pc=playerFactionClout();if(!pc.lv||!pc.k)return 0;
+    var vf=(typeof hxFacOf==="function")?hxFacOf(n):(n&&n.faction);
+    if(!vf)return 0;
+    if(vf===pc.k)return pc.lv===3?0.08:(pc.lv===2?0.05:0.03);
+    if(pc.lv>=2)return -0.02;
+  }catch(e){}
+  return 0;
+}
+function sameFactionWhy(n,st){
+  try{
+    if(st!=="support")return "";
+    var pc=playerFactionClout();if(!pc.lv||!pc.k)return "";
+    var vf=(typeof hxFacOf==="function")?hxFacOf(n):(n&&n.faction);
+    if(vf!==pc.k)return "";
+    if(pc.lv===3)return "同属"+pc.n+"，你是他们认的自己人，这一票他站你这边";
+    if(pc.lv===2)return "同属"+pc.n+"，你在这派里说得上话，他愿意跟";
+    return "同属"+pc.n+"，这一题他愿意搭把手";
+  }catch(e){return "";}
+}
+function sameFactionElectBoost(n){
+  try{
+    var pc=playerFactionClout();if(!pc.lv||!pc.k)return 0;
+    var vf=(typeof hxFacOf==="function")?hxFacOf(n):(n&&n.faction);
+    if(!vf)return 0;
+    if(vf===pc.k)return pc.lv===3?15:(pc.lv===2?10:6);
+    if(pc.lv>=2)return -4;
+  }catch(e){}
+  return 0;
+}
+/* 大会前盘一遍家底：派系认不认你、身边有多少位高权重的人肯联名 */
+function electNetworkInfo(){
+  var pc=playerFactionClout(),friends=[];
+  try{
+    if(typeof G!=="undefined"&&G&&G.world&&G.world.bonds){
+      G.world.npcs.forEach(function(n){
+        if(!n||!n.alive||n.status!=="active")return;
+        if(n.tier!=="prov"&&n.tier!=="nation"&&n.tier!=="state")return;
+        var w=0;
+        if(typeof bondW==="function"){
+          w=Math.max(bondW(PC_ID,n.id,"ally"),bondW(PC_ID,n.id,"sworn"),bondW(PC_ID,n.id,"patron"));
+        }
+        if(w>=0.5)friends.push({id:n.id,name:n.name,title:n.title,w:w});
+      });
+    }
+  }catch(e){}
+  var bonus=pc.lv===3?8:(pc.lv===2?5:(pc.lv===1?2:0));
+  bonus+=Math.min(5,Math.round(friends.length*1.2));
+  return {pc:pc,friends:friends,bonus:bonus};
+}
 /* ---------- 读数只算一次 ----------
    抽一条事件要把整个池子的门控过一遍，每一遍都重算十九维画像是跑不动的。
    失效信号用行为账的落账笔数（每一笔都过 behavAdd），不按年月 ——
@@ -34471,6 +34536,22 @@ function homeExpect(){
   if(!G||!G.home)return 1;
   var h=homeRegion(G.home);return h&&h.expect?h.expect:1;
 }
+/* 开局背景的晋升底盘（1.3.14）：学历、家庭资源、家风、城乡与专业不只换几个属性点，
+   到了提拔那年要折成三样东西 —— 考核评议分、比较线上的推荐权重、年龄线宽限与考察通过率。
+   顶配背景（硕士/体制内/干部大院/城市/优渥/经济财政）在科员这一级明显快于常人；
+   普通背景几乎不挪，弱背景不额外扣。 */
+function bgPromoEdge(){
+  if(!G||!G.bg)return {s:0,edge:0,cap:0,chance:0};
+  var b=G.bg,s=0;
+  if(b.edu==="master")s+=2;else if(b.edu==="bachelor")s+=1;
+  if(b.res==="system")s+=2;else if(b.res==="business")s+=1;
+  if(b.env==="cadre")s+=2;else if(b.env==="scholar")s+=1;
+  if(b.urban==="city")s+=1;
+  if(b.econ==="rich")s+=1;
+  if(b.major==="econ"||b.major==="eng"||b.major==="law")s+=1;
+  return {s:s,edge:(s>=4?Math.min(4,Math.round(s*0.5)):0),cap:(s>=6?Math.floor(s/3):0),
+    chance:Math.min(0.16,Math.round(s*0.02*100)/100)};
+}
 
 /* 0.93.144 可选开局年代的世界推演：按年调用 yearEnd 走 years 年（不渲染、不写档、不让玩家离场），
    再把玩家这一侧的属性、职级、辖区读数、履历与日志还原成刚报到时的样子；
@@ -35480,6 +35561,7 @@ function paceSmartPick(ev,gates){
   var disc=fin(G.stats&&G.stats.discipline,0)+fin(G.hidden&&G.hidden.discipline,0);
   var W=null;try{if(window.HX&&HX.wealth&&HX.wealth.ensure)W=HX.wealth.ensure(G);}catch(eW){}
   var liquid=W?fin(W.demand,0)+fin(W.cash,0):fin(G.wealth,0);
+  var pAu=null;try{pAu=promoAudit(computeAppraisal());}catch(ePa){}
   var best=-1,bv=-1e9,whyBest="";
   ev.choices.forEach(function(c,i){
     if(paceChoiceBlocked(c,!!gates[i]))return;
@@ -35504,6 +35586,12 @@ function paceSmartPick(ev,gates){
         famGain+=mid;score+=mid*0.9;
       }else{
         score+=mid*0.45;
+      }
+      if(pAu&&!isNegKey(k)){
+        if(k==="trust"&&fin(G.stats.trust,0)<pAu.trustFloor+6)score+=mid*0.9;
+        else if(k==="integrity"&&fin(G.stats.integrity,0)<pAu.integFloor+6)score+=mid*0.9;
+        else if(k==="achievement"&&fin(G.stats.achievement,0)<BAL.promoAchThreshold)score+=mid*0.5;
+        else if(k==="peers"&&fin(G.stats.peers,50)<52)score+=mid*0.4;
       }
       if(f.indexOf(k)>=0){score+=mid*2.1;focusHit+=mid;}
       if(k==="trust"||k==="peers"||k==="popularity")relGain+=mid;
@@ -35796,6 +35884,15 @@ function paceActionFx(a){
     else if(k==="health")v+=m*((G.stats&&G.stats.health<55)?3:1);
     else if(f.indexOf(k)<0)v+=m*0.4;
   });
+  /* 智能托管看晋升门槛（1.3.14）：哪一栏卡着提拔，就往哪一栏加分 */
+  try{
+    var pAp=computeAppraisal(),pAu=promoAudit(pAp);
+    if(pAu){
+      if(fx.trust!==undefined&&fin(G.stats.trust,0)<pAu.trustFloor+6)v+=fxMid(fx.trust)*2.0;
+      if(fx.integrity!==undefined&&fin(G.stats.integrity,0)<pAu.integFloor+6)v+=fxMid(fx.integrity)*1.8;
+      if(fx.achievement!==undefined&&pAp<pAu.apprFloor+3)v+=fxMid(fx.achievement)*1.2;
+    }
+  }catch(ePa){}
   return v;
 }
 function paceSlotPick(){
@@ -37185,6 +37282,8 @@ function computeAppraisal(){
   score-=openRisk;
   /* 出生地期望：富庶地区"理所应当"，同样的分数更难被认可 */
   score-=(homeExpect()-1)*BAL.homeExpectW;
+  /* 开局背景的考核认账（1.3.14）：顶配背景在评议里有人替你背书，抵消富庶出身被抬高的期望 */
+  try{var _bgE=bgPromoEdge();if(_bgE&&_bgE.edge)score+=_bgE.edge*0.8;}catch(eBgE){}
   if(G.watched)score-=1.5;
   /* 专项成效进考核：只从这一处取一个数（−5..+7），别处不再算第二遍。
      接两摊笔笔按时交才够到上限，漏交两笔就把这一年的加分吃回去。 */
@@ -37217,6 +37316,7 @@ function promoAgeCapFor(rank,appr){
      哪怕信任 79、考核 67 也一辈子停在科员。现在谁都至少有三次机会。
      旧存档没有 startAge，用「现在的岁数 − 已过年数」倒推。 */
   if(rank===0&&G){var _sa=fin(G.startAge,0);if(!(_sa>0))_sa=G.age-Math.max(0,fin(G.year,1)-1);if(_sa+4>cap)cap=_sa+4;}
+  try{if(G&&G.bg){var _bgc=bgPromoEdge().cap;if(_bgc)cap+=_bgc;}}catch(eBgC){}  /* 顶配背景：年龄线宽限 */
   if(appr>=BAL.promoBreakB)cap+=BAL.promoAgeRelax;  /* 特别优秀的，可以放宽两年 */
   return cap;
 }
@@ -37320,7 +37420,9 @@ function planDecision(appr){
   /* 近三年那三张单子：一路上行的多看你一眼，一年比一年低的这一栏不好看（±3）。
      只挪这条比较线，不回头改年限、门槛与那十四项的算式。 */
   var trW=trWeight(appr);
-  var rivalScore=clamp(au.eff-Math.round(pd*0.6)-achW-styleW-waitW-voice-trW-r.range(-8,10),0,100);
+  /* 开局背景的推荐权重（1.3.14）：顶配出身在比较线上单独顶一截，与政绩、路子同一层量级 */
+  var bgW=0;try{bgW=bgPromoEdge().edge;}catch(eBgW){}
+  var rivalScore=clamp(au.eff-Math.round(pd*0.6)-achW-styleW-waitW-voice-trW-bgW-r.range(-8,10),0,100);
   var eligible=G.tenure>=au.need&&appr>=au.apprFloor
     &&G.stats.trust>=(typeof patronTrustRelax==="function"?patronTrustRelax(au.trustFloor):au.trustFloor)
     &&G.stats.integrity>=au.integFloor&&!au.overAge;
@@ -37359,7 +37461,8 @@ function planDecision(appr){
        只在掷这一骰上切一块下来，不挪比较线 —— 挪比较线等于改"你够不够格"，
        而"今年有没有坑"本来就不是同一件事。 */
     var trCut=trCohortCut();
-    if(r.chance(BAL.promoChance-trCut)){
+    var bgChance=0;try{bgChance=bgPromoEdge().chance;}catch(eBgCh){}  /* 顶配背景：考察通过率略高 */
+    if(r.chance(clamp(BAL.promoChance-trCut+bgChance,0.1,0.97))){
       /* 骰子过了才轮到坑这一层。顺位册只回收已经落定的那一年：
          它不挪比较线，也不回头改你够不够格（见 _p10 十·F）。
          写在成功分支里面，是为了让这一道闸只吃本来已经到手的那一年。 */
@@ -37398,7 +37501,8 @@ function flatTransfer(){
   Object.keys(bl).forEach(function(k){
     if(G.local[k]!==undefined)G.local[k]=clamp(Math.round((G.local[k]+bl[k])/2),0,100);
   });
-  G.tenure=0;
+  /* 同级平调任职年限累计计算（1.3.14）：换的是岗位和辖区，不是把人按回一级重新排队。
+     原来这里清零 G.tenure，够格却运气差的人被平调一次就白干一年。 */
   /* 平调这回是真的换辖区了（0.18.21）：话里说的"另一个同级辖区"要作数 */
   if((postTier()==="county"||postTier()==="city"||postTier()==="prov")
     &&typeof hxMoveJurisdiction==="function"){
@@ -38824,6 +38928,8 @@ function stanceReason(attId,optIdx){
      不先说清楚，玩家会看不懂"他为什么突然站我这边" */
   var bw=bondStanceWhy(n);
   if(bw)return bw;
+  var sfw=(typeof sameFactionWhy==="function")?sameFactionWhy(n,st):"";
+  if(sfw)return sfw;
   /* 定调的影响排在关系网之后：盟友/政敌是更直接的因果，先讲清楚；
      没有这层关系，再讲"你定的调子正是他这条路"。 */
   var lw=(typeof lineStanceWhy==="function")?lineStanceWhy(n):"";
@@ -39664,6 +39770,7 @@ function meetElectScore(id,cand,ms,ag){
       +(G.stats.achievement-50)*0.16+(G.stats.competence-50)*0.10;
     sc+=(fin(rel.like,40)-40)*0.16+(fin(rel.trust,30)-30)*0.10+fin(rel.favor,0)*2.5;
     sc+=bondStanceShift(n)*26;
+    sc+=sameFactionElectBoost(n);
     var gi=meetElectDelegateOf(ms,id);
     if(gi>=0&&ms.delegs[gi].electBoost)sc+=ms.delegs[gi].electBoost;
     if(n.follow)sc+=14;
@@ -54661,15 +54768,54 @@ function topPowerScreenHtml(){
      ⑤ 带 name 的是大型更新，name 就是这一批的名号；不带的是补丁。
    ============================================================ */
 
-var GAME_VERSION="1.3.14";
-var GAME_BUILD="2026-12-31.165";
+var GAME_VERSION="1.3.15";
+var GAME_BUILD="2026-12-31.166";
 /* 正式版对外版本号：玩家界面、公告、手册与关于页统一读这一格。
    自 1.0.0 起 GAME_VERSION 与玩家可见版本号一致；1.0.0 之前的 0.93.x
    条目保留在 PATCHNOTES 里作为内部开发档案，不再进入任何玩家可见界面。 */
-var GAME_RELEASE="1.3.14";
+var GAME_RELEASE="1.3.15";
 function playerVersion(){ return (typeof GAME_RELEASE!=="undefined"&&GAME_RELEASE)?GAME_RELEASE:GAME_VERSION; }
 /* <ANNOUNCEMENT_DATA_BEGIN> */
 var HX_ANNOUNCEMENTS=[
+  {
+    "id": "RL-1.3.15-20261231",
+    "version": "1.3.15",
+    "title": "《红线之上》1.3.15 版本更新说明",
+    "category": "update",
+    "date": "2026-12-31",
+    "summary": "派系与盟友关系真正接入会议表决、补选与最高两级大会：同派系会替你说话、推举你，自己人不会下场跟你争。",
+    "pinned": false,
+    "published": true,
+    "isNew": true,
+    "important": false,
+    "saveCompat": {
+      "status": "compatible",
+      "label": "存档兼容性说明",
+      "text": "本次更新与 1.0.0 至 1.3.14 正式版存档兼容，可继续读取原有存档，无需重新开局。"
+    },
+    "body": [
+      {
+        "quote": "各位玩家：\n感谢大家体验《红线之上》。这次把人情世故真正接进票箱，具体内容如下。"
+      },
+      {
+        "h": "一、系统优化"
+      },
+      {
+        "list": [
+          "会议表决接入派系身份：同派系认你到哪一步（自己人、骨干、临时盟友），会上对你这一边的方案就多出几分倾向；逐人表态的理由里会直接写明「同属某派，你是他们认的自己人，这一票他站你这边」。",
+          "会议补选与大会选举：同派系的代表给你的评分按档加分（自己人、骨干、临时盟友依次递减），对方派系在你是骨干以上时会略往回缩；盟友、靠山、门生仍按原有关系加成。",
+          "最高两级大会（中央全会、全国议会）开选时先盘一遍人情家底：派系认你到哪一步、身边有多少位高权重的盟友、靠山、门生肯联名，都折成开局分数加成；联名提名除了单位，也可以由这些高位故旧一起签字凑够人数。",
+          "同派系的自己人、骨干，以及你的盟友、生死之交、靠山，不会出来跟你争同一个位子。"
+        ]
+      },
+      {
+        "h": "二、存档兼容性说明"
+      },
+      {
+        "p": "本次更新与 1.0.0 至 1.3.14 正式版存档兼容，可继续读取原有存档，无需重新开局。"
+      }
+    ]
+  },
   {
     "id": "RL-1.3.14-20261231",
     "version": "1.3.14",
@@ -72936,6 +73082,20 @@ function electRivals(cfg,r,count){
   });
   /* 那位与你同岁的"老朋友"若已爬到高位，也可能成为你的对手——只是你未必想到是他 */
   pool=shuffle(pool,r);
+  /* 同派系认你是自己人或骨干，他们不会出来跟你争这个位子；盟友、生死之交、靠山同样不下场 */
+  try{
+    var pcv=playerFactionClout();
+    var keepPool=pool.filter(function(n){
+      if(pcv.lv>=2&&(typeof hxFacOf==="function")&&hxFacOf(n)===pcv.k)return false;
+      if(typeof bondW==="function"){
+        if(bondW(PC_ID,n.id,"ally")>=0.5||bondW(PC_ID,n.id,"sworn")>=0.5)return false;
+        var pe=bondBetween(PC_ID,n.id,"patron");
+        if(pe&&bondW(PC_ID,n.id,"patron")>=0.5)return false;
+      }
+      return true;
+    });
+    if(keepPool.length>=count)pool=keepPool;
+  }catch(eR){}
   var bar=(cfg.base||BAL.electBase);
   var out=[];
   for(var i=0;i<count&&i<pool.length;i++){
@@ -72972,7 +73132,9 @@ function startElection(targetRank){
   if(typeof factionStandings==="function")
     factionStandings().forEach(function(f){f0[f.k]=f.support;});
   var st={
-    target:targetRank,cfg:cfg,units:units,rivals:rivals,score:electScore(targetRank),
+    target:targetRank,cfg:cfg,units:units,rivals:rivals,
+    score:clamp(electScore(targetRank)+((typeof electNetworkInfo==="function")?electNetworkInfo().bonus:0),0,100),
+    netInfo:(typeof electNetworkInfo==="function")?electNetworkInfo():null,
     quota:quota,visits:0,elder:false,media:false,promise:false,
     leaks:0,phase:"nominate",result:null,seed:r.range(1,1e9),fac0:f0
   };
@@ -73055,9 +73217,13 @@ function electNomination(st){
     if(st.units[i].shut)continue;      /* 那一票归组织的人，也不会替你签字 */
     if(electLead(st.units[i],st)>=0)joint.push(i);
   }
+  var net=(typeof electNetworkInfo==="function")?electNetworkInfo():null;
+  var friends=(net&&net.friends)?net.friends:[];
   return {seat:cfg.host==="中央"?"中央委员会":"大会主席团",
     who:who?who.name:"",whoId:who?who.id:"",org:G.stats.trust>=(BAL.electNomTrust||62),
-    need:need,got:joint.length,joint:joint,via:"",weak:false};
+    need:need,got:joint.length+friends.length,joint:joint,
+    friends:friends.map(function(x){return {id:x.id,name:x.name,title:x.title};}),
+    via:"",weak:false};
 }
 function electNominate(way){
   var st=G.elect.st;if(!st||st.phase!=="nominate")return;
@@ -149457,6 +149623,7 @@ function stanceDetail(n,ag,opt){
   if(typeof lineStanceShift==="function")s+=lineStanceShift(n);
   s+=charterStanceShift(n);
   s+=factionWhipShift(n,ag,opt);
+  s+=sameFactionVoteShift(n);
   if(window.HX&&HX.intGroups)s+=HX.intGroups.meetStanceShift(n,ag,opt);
   if(window.HX&&HX.extPol)s+=HX.extPol.meetStanceShift(n,ag,opt);
   if(window.HX&&HX.arcLight)s+=HX.arcLight.meetStanceShift(n,ag,opt);
