@@ -5388,6 +5388,8 @@ table.rank tr.me td:first-child{box-shadow:inset 3px 0 0 var(--brand);}
 .desk-cell.foldable:not(.open) > .card > .card-b:after{content:"";position:absolute;left:0;right:0;bottom:0;height:48px;background:linear-gradient(180deg,rgba(255,253,248,0),#FFFDF8);pointer-events:none}
 .desk-fold-btn{all:unset;cursor:pointer;align-self:center;font-size:11.5px;color:var(--ink-3,#5F676E);padding:2px 10px;border-bottom:1px dotted var(--ink-3,#5F676E)}
 .desk-fold-btn:hover{color:var(--seal,#8C3A2B)}
+.scene-text.long:not(.open){display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.ev-more{all:unset;cursor:pointer;font-size:11.5px;color:var(--seal,#8C3A2B);border-bottom:1px dotted var(--seal,#8C3A2B);margin-left:2px}
 .side-cell.foldable{position:relative;display:flex;flex-direction:column;gap:4px}
 .side-cell.foldable:not(.open) > .card > .card-b{position:relative;max-height:120px;overflow:hidden}
 .side-cell.foldable.open > .card > .card-b{max-height:none;overflow:visible}
@@ -54505,15 +54507,51 @@ function topPowerScreenHtml(){
      ⑤ 带 name 的是大型更新，name 就是这一批的名号；不带的是补丁。
    ============================================================ */
 
-var GAME_VERSION="1.3.11";
-var GAME_BUILD="2026-12-31.162";
+var GAME_VERSION="1.3.12";
+var GAME_BUILD="2026-12-31.163";
 /* 正式版对外版本号：玩家界面、公告、手册与关于页统一读这一格。
    自 1.0.0 起 GAME_VERSION 与玩家可见版本号一致；1.0.0 之前的 0.93.x
    条目保留在 PATCHNOTES 里作为内部开发档案，不再进入任何玩家可见界面。 */
-var GAME_RELEASE="1.3.11";
+var GAME_RELEASE="1.3.12";
 function playerVersion(){ return (typeof GAME_RELEASE!=="undefined"&&GAME_RELEASE)?GAME_RELEASE:GAME_VERSION; }
 /* <ANNOUNCEMENT_DATA_BEGIN> */
 var HX_ANNOUNCEMENTS=[
+  {
+    "id": "RL-1.3.12-20261231",
+    "version": "1.3.12",
+    "title": "《红线之上》1.3.12 版本更新说明",
+    "category": "update",
+    "date": "2026-12-31",
+    "summary": "事件卡正文过长时先收成 5 行，卡上留「展开全文 / 收起全文」，短卡不受影响。",
+    "pinned": false,
+    "published": true,
+    "isNew": true,
+    "important": false,
+    "saveCompat": {
+      "status": "compatible",
+      "label": "存档兼容性说明",
+      "text": "本次更新与 1.0.0 正式版存档兼容，可继续读取原有存档。"
+    },
+    "body": [
+      {
+        "quote": "各位玩家：\n继续做文字减负：事件卡正文超过 120 字时先收成 5 行，想看全文点一下就能展开。"
+      },
+      {
+        "h": "一、体验优化"
+      },
+      {
+        "list": [
+          "事件卡正文超过 120 字时先收成 5 行，卡上留「展开全文 / 收起全文」；短卡保持原样。"
+        ]
+      },
+      {
+        "h": "二、存档兼容性说明"
+      },
+      {
+        "p": "本次更新与 1.0.0 至 1.3.11 正式版存档兼容，可继续读取原有存档，无需重新开局。"
+      }
+    ]
+  },
   {
     "id": "RL-1.3.11-20261231",
     "version": "1.3.11",
@@ -75102,7 +75140,8 @@ function eventHtml(head){
     /* ev.html 与 tipHtml 上那一格同一个口径：内部拼好的图（旧案卷宗第一页那张
        内嵌照片），里面不含玩家输入，所以不进 esc。玩家的字一律走 ev.text。 */
     +(ev.html||"")
-    +'<div class="scene-text" style="white-space:pre-line">'+esc(fillNames(ev.text))+'</div>'
+    +'<div class="scene-text'+(String(fillNames(ev.text)||"").length>120?" long":"")+'" style="white-space:pre-line">'+esc(fillNames(ev.text))+'</div>'
+    +(String(fillNames(ev.text)||"").length>120?'<button type="button" class="ev-more" onclick="var t=this.previousElementSibling;t.classList.toggle(\'open\');this.innerText=t.classList.contains(\'open\')?\'收起全文\':\'展开全文\'">展开全文</button>':"")
     /* 打听这一格：花一回精力，把遮住的后果翻开来 */
     +(CH&&intel?CH.bar(ev,head):"")
     +'<div class="choices">'+choices+'</div></div></div></div>';
