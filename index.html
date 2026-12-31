@@ -6704,7 +6704,15 @@ function jurisNow(){
    正常市级/县级起点的一级科员不算，仍按原分口口径。 */
 function rank0TownFixed(){
   if(typeof G==="undefined"||!G)return false;
-  if(G.rolePlaceOverride&&G.rolePlaceOverride[0])return true;
+  var ov=G.rolePlaceOverride&&G.rolePlaceOverride[0];
+  if(ov){
+    var s=String(ov);
+    var j=(typeof jurisNow==="function")?jurisNow():null;
+    var tn=(j&&typeof townUnitName==="function")?String(townUnitName(j.town)):"";
+    if(tn&&s===tn)return true;
+    /* 市直轨道降回一级科员会写进市直单位名；只有镇/乡/街道那类单位才算镇院落点 */
+    return /(?:镇|乡|街道).*(?:人民政府|政府|办事处|党委)/.test(s);
+  }
   return G.rank===0&&(G.prevRank||0)>=1;
 }
 function rolePlace(rank){
@@ -6721,7 +6729,7 @@ function rolePlace(rank){
     /* 降职到一级科员不是重新报到：没写死落脚单位时留在乡镇大院，别退回出生起点那个分口 */
     if(rank0TownFixed()&&!(G&&G.rolePlaceOverride&&G.rolePlaceOverride[0]))t="{townUnit}";
   }
-  if(G&&G.rolePlaceOverride&&G.rolePlaceOverride[rank]&&G.rank===rank)t=G.rolePlaceOverride[rank];
+  if(G&&G.rolePlaceOverride&&G.rolePlaceOverride[rank]&&G.rank===rank&&(rank!==0||rank0TownFixed()))t=G.rolePlaceOverride[rank];
   if(t.indexOf("{")<0)return t;
   var dk=(typeof curDeptKey==="function")?curDeptKey():null;
   var ministry=dk?DEPT_MAP[dk].n:"某部";
@@ -35326,6 +35334,20 @@ function paceMustAsk(ev){
 }
 function paceMust(ev){if(ev)ev._paceMust=1;return ev;}
 function fxMid(v){return Array.isArray(v)?(v[0]+v[1])/2:v;}
+/* 智能决策的决策依据（1.3.10）：把这一格最重的两笔去向写成一句人话，回执里看得见为什么这么选 */
+var FX_WHY_NAME={achievement:"政绩",trust:"上级信任",peers:"同僚关系",popularity:"民望",integrity:"廉洁",competence:"能力",health:"健康",energy:"精力",family:"家庭",bond:"夫妻和睦",economy:"经济",finance:"财政",livelihood:"民生",environment:"环保",safety:"平安",petition:"信访",sentiment:"社情",debt:"债务",discipline:"纪律",audit:"审计",suspicion:"嫌疑",heat:"关注",money:"钱款",cash:"现金",fund:"资金"};
+function paceFxWhy(fx,focus,max){
+  if(!fx)return "";
+  var items=[];
+  Object.keys(fx).forEach(function(k){
+    var m=fxMid(fx[k]); if(!m||Math.abs(m)<0.5)return;
+    var good=isNegKey(k)?(m<0):(m>0);
+    var w=Math.abs(m)*(focus&&focus.indexOf(k)>=0?1.8:1);
+    items.push({k:k,good:good,w:w});
+  });
+  items.sort(function(a,b){return b.w-a.w;});
+  return items.slice(0,max||2).map(function(x){return (FX_WHY_NAME[x.k]||x.k)+(x.good?"+":"−");}).join("、");
+}
 
 /* 硬底线与不可点性：代答与智能托管共用的底线筛子。
    不碰 to、任何留案底的 fact、runKey/run、家事婚育往来债、ledger、危险、
@@ -35556,6 +35578,8 @@ function paceSafeFengPick138(ev){
     var s=paceFxScore138(c.fx||{});
     if(s.hpBlock||s.enBlock)return;
     sc+=s.score-s.risk*1.5;
+    var _f=(typeof focusOf==="function")?(focusOf()||[]):[];
+    Object.keys(c.fx||{}).forEach(function(k){if(_f.indexOf(k)>=0)sc+=fxMid(c.fx[k])*1.8;});
     if(sc>bs){bs=sc;best=i;}
   });
   return best;
@@ -35569,6 +35593,9 @@ function paceSafeFallbackPick138(ev){
     if(s.hpBlock||s.enBlock)return;
     if(s.risk>5)return; /* 不替玩家选明显加嫌疑/审计/纪律风险的格子 */
     var v=s.score-s.risk*2.2;
+    var _f=(typeof focusOf==="function")?(focusOf()||[]):[];
+    Object.keys(c.fx||{}).forEach(function(k){if(_f.indexOf(k)>=0)v+=fxMid(c.fx[k])*1.6;});
+    if(s.risk<0)v+=(-s.risk)*1.2;
     if(v>bs){bs=v;best=i;}
   });
   return best;
@@ -35580,7 +35607,9 @@ function paceExecAuto138(ev,ci,logAuto,whyText){
   choose(ci);
   try{
     if(G){
-      _paceLastWhy=whyText||"稳妥口径代办";
+      var _cw="";
+      try{_cw=paceFxWhy(ev.choices[ci].fx,(typeof focusOf==="function")?focusOf():[]);}catch(eW){}
+      _paceLastWhy=(whyText||"稳妥口径代办")+(_cw?"（"+_cw+"）":"");
       paceTrace(ev,ci);
       paceRecord("代答「"+fillNames(ev.title)+"」选「"+fillNames(ev.choices[ci].t)+"」",_paceLastWhy,before,paceSnapText(paceSnapObj()),false);
     }
@@ -35749,9 +35778,18 @@ function paceSlotPick(){
     }
   }
   G.pacePlan={goal:"按当前主责与护栏连续推进",sig:sig,steps:[],stepNo:1};
-  var top2=candsSorted.filter(function(c){return c.s>=bestAll.s-3;});
-  if(!top2.length||!(bestAll.s>-1e12))return bestAll.k;
-  return top2[((fin(G.sched.cur,0)%top2.length)+top2.length)%top2.length].k;
+  if(!bestAll||!(bestAll.s>-1e12))return bestAll?bestAll.k:null;
+  /* 连续同一格容易机械：上一格就是它时，若有 1.2 分以内的次优格就换一格，更接近真人排程 */
+  if(!G.flags)G.flags={};
+  var lastK=G.flags.paceLastAct||"";
+  var pick=bestAll;
+  if(bestAll.k===lastK){
+    var alt=null;
+    for(i=0;i<candsSorted.length;i++){var cx=candsSorted[i];if(cx.k!==lastK&&cx.s>=bestAll.s-1.2){alt=cx;break;}}
+    if(alt)pick=alt;
+  }
+  G.flags.paceLastAct=pick.k;
+  return pick.k;
 }
 
 function paceBudgetPreauthToggle(){
@@ -35916,7 +35954,8 @@ function paceStep(){
   if(G&&!G.ended&&G.sched&&G.sched.cur===beforeCur
      &&!G.queue.length&&!G.screen&&!G.flow&&!G.pendingBudget){advanceSlot();}
   if(G){
-    var why=(key==="rest")?"精力与健康护栏优先，安排休息恢复":(G.pacePlan&&G.pacePlan.goal?G.pacePlan.goal:"按主责收益与风险综合评分最高的一格");
+    var why=(key==="rest")?"精力与健康护栏优先，安排休息恢复":((G.pacePlan&&G.pacePlan.goal?G.pacePlan.goal:"按主责收益与风险综合评分最高的一格")
+      +(a&&a.fx?("（"+paceFxWhy(a.fx,(typeof focusOf==="function")?focusOf():[])+"）"):""));
     paceRecord(key?("自动排程「"+actName+"」"):"本格留空过掉",why,before,paceSnapText(paceSnapObj()),false);
     try{pushLog("自动排程 · "+(key?actName:"过一格")+"（"+why+"）","auto");}catch(eL){}
   }
@@ -54464,15 +54503,53 @@ function topPowerScreenHtml(){
      ⑤ 带 name 的是大型更新，name 就是这一批的名号；不带的是补丁。
    ============================================================ */
 
-var GAME_VERSION="1.3.9";
-var GAME_BUILD="2026-12-31.160";
+var GAME_VERSION="1.3.10";
+var GAME_BUILD="2026-12-31.161";
 /* 正式版对外版本号：玩家界面、公告、手册与关于页统一读这一格。
    自 1.0.0 起 GAME_VERSION 与玩家可见版本号一致；1.0.0 之前的 0.93.x
    条目保留在 PATCHNOTES 里作为内部开发档案，不再进入任何玩家可见界面。 */
-var GAME_RELEASE="1.3.9";
+var GAME_RELEASE="1.3.10";
 function playerVersion(){ return (typeof GAME_RELEASE!=="undefined"&&GAME_RELEASE)?GAME_RELEASE:GAME_VERSION; }
 /* <ANNOUNCEMENT_DATA_BEGIN> */
 var HX_ANNOUNCEMENTS=[
+  {
+    "id": "RL-1.3.10-20261231",
+    "version": "1.3.10",
+    "title": "《红线之上》1.3.10 版本更新说明",
+    "category": "update",
+    "date": "2026-12-31",
+    "summary": "智能决策与托管优化：挑选更看重主责与风险，自动排程不机械重复，每笔代答都写明为什么这么选。",
+    "pinned": false,
+    "published": true,
+    "isNew": true,
+    "important": false,
+    "saveCompat": {
+      "status": "compatible",
+      "label": "存档兼容性说明",
+      "text": "本次更新与 1.0.0 正式版存档兼容，可继续读取原有存档。"
+    },
+    "body": [
+      {
+        "quote": "各位玩家：\n本次更新把智能托管与秘书代答的挑选逻辑再打磨了一轮，让它更像一个懂分寸的秘书，而不是掷骰子。"
+      },
+      {
+        "h": "一、智能决策优化"
+      },
+      {
+        "list": [
+          "代答与兜底挑选加入主责偏好与风险厌恶加权：同样两格，更偏向对主责有增益、少碰审计嫌疑与健康精力底线的那一格。",
+          "自动排程不再按格号机械轮换；上一格刚做过同一件事时，若有 1.2 分以内的次优行动会换一格。",
+          "每笔代答与自动排程的回执都写明决策依据（如「政绩+、上级信任+」），看得出为什么这么选。"
+        ]
+      },
+      {
+        "h": "二、存档兼容性说明"
+      },
+      {
+        "p": "本次更新与 1.0.0 至 1.3.9 正式版存档兼容，可继续读取原有存档，无需重新开局。"
+      }
+    ]
+  },
   {
     "id": "RL-1.3.9-20261231",
     "version": "1.3.9",
@@ -122709,6 +122786,22 @@ var HX_GD = (function () {
     if (!p) return "far";
     if (p.close === true) return "close";
     try {
+      var gn = G && G.npc;
+      if (gn) {
+        var refs = [];
+        if (gn.boss) refs.push(gn.boss);
+        if (gn.disc) refs.push(gn.disc);
+        if (gn.rival) refs = refs.concat(gn.rival);
+        if (gn.peers) refs = refs.concat(gn.peers);
+        if (gn.staff) refs = refs.concat(gn.staff);
+        for (var gi = 0; gi < refs.length; gi++) {
+          var x = refs[gi]; if (!x) continue;
+          var xid = (typeof x === "object") ? (x.wid || x.id) : x;
+          if (xid === p.id) return "close";
+        }
+      }
+    } catch (eG) {}
+    try {
       if (typeof bondBetween === "function" && typeof PC_ID !== "undefined") {
         var b = bondBetween(PC_ID, p.id);
         if (b) return b.type === "rival" ? "weak" : "close";
@@ -122967,13 +123060,14 @@ var HX_GD = (function () {
     s.pendingLife.push({ kind: kind, npcId: p.id, name: p.name, title: p.title || "", age: p.age || 0, y: absY(), m: G.month || 1, extra: extra || null });
     if (s.pendingLife.length > 8) s.pendingLife = s.pendingLife.slice(s.pendingLife.length - 8);
   }
-  function wrapGlobal(name, after) {
+  function wrapGlobal(name, after, before) {
     var orig = root[name];
     if (typeof orig !== "function" || orig._v9wrapped) return false;
     var w = function () {
-      var args = arguments, res;
+      var args = arguments, res, pre;
+      if (typeof before === "function") { try { pre = before(args); } catch (e0) {} }
       try { res = orig.apply(this, args); } catch (e) { throw e; }
-      try { after(res, args); } catch (e) {}
+      try { after(res, args, pre); } catch (e) {}
       return res;
     };
     w._v9wrapped = true; w._v9orig = orig;
@@ -122989,11 +123083,17 @@ var HX_GD = (function () {
     wrapGlobal("continueGame", function () { ensure(); });
     wrapGlobal("startGame", function () { ensure(); });
     /* 死亡/退休 */
-    wrapGlobal("npcDie", function (res, args) {
+    wrapGlobal("npcDie", function (res, args, pre) {
       ensure();
       var p = args && args[0];
-      /* 只在真有交情/往来的故人离世时递讣告；远处高官过世不该冒出一份「你排在第二行」的治丧单 */
-      if (p && lifeTie(p) !== "far") onLife("death", p);
+      var tie = (pre && pre.tie) || "far";
+      /* 只在真有交情/往来的故人离世时递讣告；远处高官过世不该冒出一份「你排在第二行」的治丧单。
+         npcDie 会清掉 close 标记，所以亲疏必须在原函数之前记下来 */
+      if (p && tie !== "far") onLife("death", p, { tie: tie });
+    }, function (args) {
+      var p = args && args[0];
+      if (!p || (p.alive === false && p.status === "dead")) return { tie: "far" };
+      return { tie: lifeTie(p) };
     });
     wrapGlobal("npcRetire", function (res, args) {
       ensure(); var p = args && args[0]; if (!p || lifeTie(p) === "far") return;
@@ -123442,7 +123542,7 @@ var HX_GD = (function () {
       if (!n) return null;
       var term = (n.terms && n.terms.length) ? n.terms[n.terms.length - 1] : null;
       var years = term ? Math.max(1, (it.y || S.absY()) - (term.y || it.y)) : 0;
-      var near = (typeof S.lifeTie === "function") ? S.lifeTie(n) : "far";
+      var near = (it && it.extra && it.extra.tie) ? it.extra.tie : ((typeof S.lifeTie === "function") ? S.lifeTie(n) : "far");
       return { NPC_ID: n.id, NAME: n.name, TITLE: n.title || "干部", ROLE: "逝者", NPC_AGE: n.age || it.age || 0,
         TERM: (term && term.title) || n.title || "干部", YEARS: String(years),
         PLACE: n.place || n.home || "原籍", HOME: n.place || n.home || "原籍",
