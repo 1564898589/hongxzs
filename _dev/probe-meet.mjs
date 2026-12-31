@@ -91,9 +91,10 @@ export default async function (page) {
         words:rows.map(function(r){return r.w;}).slice(0,3),distinct:Object.keys(distinct).length};
     }catch(e){return {err:e.message};}
   })()`);
-  chk("STANCE10 十档立场：每人一个档位并有说法，赞成≥7、反对≤2、拿不准落在中间三档，桌上至少三种档位",
+  /* 1.3.16 起同路派系的人会往你这边软一档（临时盟友 +0.03），三人桌可能出现两档并存，故下限改为 2 档 */
+  chk("STANCE10 十档立场：每人一个档位并有说法，赞成≥7、反对≤2、拿不准落在中间三档，桌上至少两种档位",
     !!stance && !stance.err && stance.n >= 2 && stance.bad.length === 0 &&
-    stance.distinct >= 3 && stance.words.every(w => typeof w === "string" && w.length >= 4), stance);
+    stance.distinct >= 2 && stance.words.every(w => typeof w === "string" && w.length >= 4), stance);
 
   /* 3) 按位子开闸：自己主持的会能点名、能休会；别人主持的会点不了名，保留意见随时可记 */
   const gate = await page.eval(`(function(){

@@ -13171,11 +13171,11 @@ function memPersp(n,m){
   if(k==="相识")return "当成一面之交";
   return "";
 }
-/* ---------- V17 一/二/三：发生地点 · 同一事实多视角 · 十轴评价 ----------
+/* ---------- V17 一/二/三：发生地点 · 同一事实多视角 · 十个方面评价 ----------
    地点：每笔记忆落一个 loc（发生地点）；没给就取当时任职地 placeOf(G.rank)。
    多视角：memFact 把同一件事实分别记到受助者/竞争者/旁观者/上级账上，事实原文只有一份，
    各人账上只多一个 persp（他当成什么）与 role，不改事实本身。
-   十轴评价：npcEval 从记忆账、关系值、脾性、派系与玩家实绩现算，不同人得出不同评价；
+   十个方面评价：npcEval 从记忆账、关系值、脾性、派系与玩家实绩现算，不同人得出不同评价；
    不另存一份数，旧档读出来也能直接算。 */
 var MEM_ROLE_PERP={beneficiary:"当成知遇之恩",rival:"觉得你偏了心",bystander:"当成正常组织安排",superior:"觉得你识人",other:"记在心里"};
 function memPlaceNow(n){
@@ -13243,7 +13243,7 @@ function npcEvalHtml(n){
     var col=v>=65?"#2F6B4F":(v>=45?"#8a6a2a":"#B03A2E");
     return '<div style="display:flex;align-items:center;gap:6px;font-size:12px;padding:1px 0"><span style="flex:0 0 58px;color:#5F676E">'+a[1]+'</span><span style="flex:1;height:6px;border-radius:3px;background:#e9dfcc;overflow:hidden;display:block"><i style="display:block;height:100%;width:'+v+'%;background:'+col+';border-radius:3px"></i></span><span style="flex:0 0 24px;text-align:right;font-variant-numeric:tabular-nums">'+v+'</span></div>';
   }).join("");
-  return '<div class="pgrp"><div class="pgrp-t">他对你的评价 · 十轴 '+srcTag("eye")+'</div>'
+  return '<div class="pgrp"><div class="pgrp-t">他对你的评价 · 十个方面 '+srcTag("eye")+'</div>'
     +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:0 16px">'+rows+'</div>'
     +'<div class="mem-faded">依据：'+esc(evTxt)+'；同单位/同派系与你的实绩（能力 '+Math.round(memNum(G.stats&&G.stats.competence,50))+'、操守 '+Math.round(memNum(G.stats&&G.stats.integrity,60))+'）共同折算，不随机发放。</div>'
     +'</div>';
@@ -26959,13 +26959,40 @@ function playerFactionClout(){
     return {k:top.k,n:top.n,support:sup,lv:lv};
   }catch(e){return {k:"",n:"",support:0,lv:0};}
 }
-function sameFactionVoteShift(n){
+/* 会上的派系与画像上的派系是两套口径：会上人分发展、稳定、民生、环保、务实五派，
+   画像里玩家分改革、稳健、发展、民生、组织、集权、技术官僚、秩序、地方九派。
+   1.3.15 直接拿两套 key 比相等，真实局里一次都对不上 —— 这张表把两套接起来：
+   五派各认哪几路是自己人。同路按玩家在自己那一派的位次出力，异路只有当你已经
+   被认成骨干以上才转为阻力（临时盟友不结仇）。 */
+var NPC_FAC_ALIGN={
+  dev:["develop","techno","reform"],
+  stab:["order","steady","central","org"],
+  live:["people","local","steady"],
+  eco:["reform","local","people"],
+  prag:["techno","steady","develop"]
+};
+/* 会上的一个派系跟玩家是不是同路：同路返回玩家那一派的档位 1/2/3，
+   异路且玩家已到骨干以上返回 -1，其余 0。 */
+function facAlignWithPlayer(fk){
   try{
     var pc=playerFactionClout();if(!pc.lv||!pc.k)return 0;
+    var al=NPC_FAC_ALIGN[fk];if(!al)return 0;
+    if(al.indexOf(pc.k)>=0)return pc.lv;
+    if(pc.lv>=2)return -1;
+  }catch(e){}
+  return 0;
+}
+function npcFacName(fk){
+  var F=(typeof FACTIONS!=="undefined")&&FACTIONS[fk];
+  return F?F.n:"";
+}
+function sameFactionVoteShift(n){
+  try{
     var vf=(typeof hxFacOf==="function")?hxFacOf(n):(n&&n.faction);
     if(!vf)return 0;
-    if(vf===pc.k)return pc.lv===3?0.08:(pc.lv===2?0.05:0.03);
-    if(pc.lv>=2)return -0.02;
+    var al=facAlignWithPlayer(vf);
+    if(al>0)return al===3?0.08:(al===2?0.05:0.03);
+    if(al<0)return -0.02;
   }catch(e){}
   return 0;
 }
@@ -26974,19 +27001,20 @@ function sameFactionWhy(n,st){
     if(st!=="support")return "";
     var pc=playerFactionClout();if(!pc.lv||!pc.k)return "";
     var vf=(typeof hxFacOf==="function")?hxFacOf(n):(n&&n.faction);
-    if(vf!==pc.k)return "";
-    if(pc.lv===3)return "同属"+pc.n+"，你是他们认的自己人，这一票他站你这边";
-    if(pc.lv===2)return "同属"+pc.n+"，你在这派里说得上话，他愿意跟";
-    return "同属"+pc.n+"，这一题他愿意搭把手";
+    var al=facAlignWithPlayer(vf);if(al<=0)return "";
+    var fn=npcFacName(vf)||"这一路";
+    if(al===3)return "他属"+fn+"，跟你这一头同路，这一票他站你这边";
+    if(al===2)return "他属"+fn+"，认你这一路，愿意跟";
+    return "他属"+fn+"，这一题愿意搭把手";
   }catch(e){return "";}
 }
 function sameFactionElectBoost(n){
   try{
-    var pc=playerFactionClout();if(!pc.lv||!pc.k)return 0;
     var vf=(typeof hxFacOf==="function")?hxFacOf(n):(n&&n.faction);
     if(!vf)return 0;
-    if(vf===pc.k)return pc.lv===3?15:(pc.lv===2?10:6);
-    if(pc.lv>=2)return -4;
+    var al=facAlignWithPlayer(vf);
+    if(al>0)return al===3?15:(al===2?10:6);
+    if(al<0)return -4;
   }catch(e){}
   return 0;
 }
@@ -36099,7 +36127,7 @@ function paceAutoHead(){
 }
 function paceAutoScreen(){
   if(G.screen==="election"||G.screen==="meetpick"||G.screen==="meeting"){
-    paceStop("选举与会议人事","重大人事、选举投票与正式会议表态不自动提交，已停在这一屏前");
+    paceStop("选举与会议人事","重大人事、选举投票与正式会上表态不自动提交，已停在这一屏前");
     return false;
   }
   return false;
@@ -36529,7 +36557,7 @@ function startOfMonth(){
      这个月一开始就被夹回合法区间，脏数据不会顺着考核公式传染成 NaN。 */
   if(typeof worldGate==="function"){try{worldGate();}catch(e){}}
   /* 关系名分按月结算：靠山、盟友、对手是共事里长出来的，不是报到那天发下来的。
-     放在月初，是为了让本月新结的边当月的会议表态就能算上。 */
+     放在月初，是为了让本月新结的边当月的会上表态就能算上。 */
   if(typeof playerBondReview==="function"){try{playerBondReview();}catch(e){}}
 
   initSched();
@@ -38589,7 +38617,18 @@ function buildDelegs(def,roll,r){
     var lead=findNpc(u.members[0]);
     u.leadId=lead?lead.id:null;
     if(lead)ensureMeetProfile(lead);
-    u.fac=lead?factionOf(lead).k:"prag";
+    /* 团里哪一派的人最多，这个团的底色就归哪一派；人数打平看团长那一票。 */
+    var fc={},fn=0;
+    u.members.forEach(function(id){
+      var m=findNpc(id);if(!m)return;
+      ensureMeetProfile(m);
+      var fk=factionOf(m).k;fc[fk]=(fc[fk]||0)+1;fn++;
+    });
+    var topF=null,bestF=0;
+    Object.keys(fc).forEach(function(k){if(fc[k]>bestF){bestF=fc[k];topF=k;}});
+    if(!topF||bestF<=1)topF=lead?factionOf(lead).k:"prag";
+    u.fac=topF;
+    u.facW=fn?clamp(bestF/fn,0.4,0.9):0.5;
     var dims={};
     u.members.forEach(function(id){
       var n=findNpc(id);if(!n)return;
@@ -39772,7 +39811,19 @@ function meetElectScore(id,cand,ms,ag){
     sc+=bondStanceShift(n)*26;
     sc+=sameFactionElectBoost(n);
     var gi=meetElectDelegateOf(ms,id);
-    if(gi>=0&&ms.delegs[gi].electBoost)sc+=ms.delegs[gi].electBoost;
+    if(gi>=0&&ms.delegs[gi]){
+      var du=ms.delegs[gi];
+      if(du.electBoost)sc+=du.electBoost;
+      /* 代表团自己的底色：团里多数派跟你同路，比团长一个人点过头更管用；
+         公开陈述的调子对不上这个团的胃口，也少拿两分。 */
+      var da=(typeof facAlignWithPlayer==="function")?facAlignWithPlayer(du.fac):0;
+      if(da>0)sc+=(da===3?5:(da===2?3:1))*(du.facW||0.6);
+      else if(da<0)sc-=2*(du.facW||0.6);
+      if(E.platform!==null&&E.platform!==undefined){
+        var tf=E.platform===1?["dev","prag"]:(E.platform===-1?["stab","live"]:["prag","stab"]);
+        if(tf.indexOf(du.fac)>=0)sc+=2;
+      }
+    }
     if(n.follow)sc+=14;
     if(n.pulled)sc-=10;
     if(E.platform!==null&&E.platform!==undefined)sc+=clamp((n.toneBias||0)*E.platform,-1,1)*12;
@@ -39787,6 +39838,13 @@ function meetElectScore(id,cand,ms,ag){
       sc+=ov*3;
     }
     sc+=clamp((n.toneBias||0)*(cand.tone||0),-1,1)*7;
+    /* 这位候选人跟代表团多数派同一派，团里替他把票抬起来 */
+    var gid=meetElectDelegateOf(ms,id);
+    if(gid>=0&&ms.delegs[gid]&&cand.fac){
+      var du2=ms.delegs[gid];
+      if(du2.fac===cand.fac)sc+=6*(du2.facW||0.6);
+      else if(du2.fac!=="prag"&&cand.fac!=="prag")sc-=1;
+    }
   }
   return sc;
 }
@@ -39914,10 +39972,12 @@ function meetElectVisit(gi){
   E.visited=E.visited||{};E.visited[gi]=1;E.visitUsed=(E.visitUsed||0)+1;
   var r=new RNG((((ms.seed||1)*53)>>>0)+strHash(ag.id+"|v"+gi));
   var lead=u.leadId?getRel(u.leadId):null;
-  var rate=clamp(0.42+(lead?(fin(lead.like,40)-40)*0.008+(fin(lead.trust,30)-30)*0.004:0)+(G.stats.competence-50)*0.004,0.2,0.9);
+  var al=(typeof facAlignWithPlayer==="function")?facAlignWithPlayer(u.fac):0;
+  var rate=clamp(0.42+(lead?(fin(lead.like,40)-40)*0.008+(fin(lead.trust,30)-30)*0.004:0)+(G.stats.competence-50)*0.004
+    +(al>0?al*0.06:(al<0?-0.06:0)),0.2,0.9);
   var ok=r.chance(rate);
-  u.electBoost=ok?8:3;
-  pushLog("选举·走访"+u.n+"："+(ok?"团长把话带了下去":"客客气气，没人接话"),ok?"up":"warn");
+  u.electBoost=ok?(8+(al>0?2:0)):3;
+  pushLog("选举·走访"+u.n+"："+(ok?(al>0?"同路的人，团长把话带了下去":"团长把话带了下去"):"客客气气，没人接话"),ok?"up":"warn");
   G.energy=clamp(G.energy-2,0,100);
   save();render();
 }
@@ -47659,7 +47719,7 @@ function intelLevel(n){
   if(k>=8)return 1;
   return 0;
 }
-var INTEL_LABEL=["素不相识","泛泛之交","有所了解","知根知底"];
+var INTEL_LABEL=["完全不认识","见过几面","有些了解","知根知底"];
 function intelLabel(n){return INTEL_LABEL[intelLevel(n)];}
 /* 交情不够时显示占位，把"要打听才知道"这件事说明白 */
 function intelMask(n,need,txt){
@@ -47679,8 +47739,8 @@ function intelMask(n,need,txt){
 var SRC_META={
   pub:{l:"公开文件",cls:"pub",hint:"任免通知 · 邸报 · 公示"},
   inref:{l:"内参",cls:"inref",hint:"内部参考 · 组织考核材料"},
-  eye:{l:"亲见",cls:"eye",hint:"你自己接触出来的"},
-  hear:{l:"转述",cls:"hear",hint:"机关与饭桌上的说法，未必属实"}
+  eye:{l:"你亲眼见的",cls:"eye",hint:"你自己接触出来的"},
+  hear:{l:"听人说的",cls:"hear",hint:"机关与饭桌上的说法，未必属实"}
 };
 function srcTag(k){
   var m=SRC_META[k]||SRC_META.pub;
@@ -47749,7 +47809,7 @@ function npcIntelRows(n){
   if(rel.favor>0)att.push("欠你人情");
   if(n.follow)att.push("在会上跟你");
   if(n.lobbied)att.push("被你游说过");
-  if(att.length)put("eye","待你",eye>=1?att.join(" · "):null);
+  if(att.length)put("eye","对你",eye>=1?att.join(" · "):null);
   var g=ambNextOf(n);
   if(g&&eye>=1)put("hear","下一步动向",(absYearOf(g.y))+"年前后要动"+g.title);
   /* 组织上还没公布、但已经有人先听见了 */
@@ -47802,7 +47862,7 @@ function canBond(id,type){return bondCountOf(id,type)<(BOND_MAX[type]||2);}
    ★ 只读不改 —— 派系的正式分配归会议系统的 ensureMeetProfile（惰性、幂等）。
      这里生成关系网需要一个派系判断，就临时按气质推一个，**不写回 n.faction**。
      早先这里直接调 ensureMeetProfile 写回，等于用本函数的随机种子抢占了
-     正式分配的序列，全世界的派系分布都被挪动，会议表态与晋升路径随之改变。 */
+     正式分配的序列，全世界的派系分布都被挪动，会上表态与晋升路径随之改变。 */
 function bondFac(n){
   if(!n)return "prag";
   if(n.faction)return n.faction;
@@ -51563,7 +51623,7 @@ function debugCheckPeerLadder(){
    这一段负责让它在玩法里真的起作用 —— 否则再漂亮的关系网也只是装饰。
 
    四处落点：
-     ① 会议表态：盟友替你说话、政敌拆你的台
+     ① 会上表态：盟友替你说话、政敌拆你的台
      ② 盟友担保：你被盯上时，有人替你出头（代价是消耗这份关系）
      ③ 政敌出手：对手主动向纪委反映你、散布传闻、抢你的事
      ④ 上门：别人主动来找你 —— 求帮忙、交办、拉拢、递好处、表忠心、打听口风、讨位置
@@ -51617,7 +51677,7 @@ function pcBonds(){
   }).filter(function(q){return q.other&&q.other.alive;});
 }
 
-/* ---------- ① 会议表态：关系网的影响 ----------
+/* ---------- ① 会上表态：关系网的影响 ----------
    两点设计：
    · 乘上会议的人情权重（meetWeights().rel）—— 乡镇抬头不见低头见，
      盟友一句话顶用；到了中央私人交情不值钱，这条路自然就窄了。
@@ -52711,7 +52771,7 @@ function shiftPcBond(id,amt){
 }
 /* 拉拢、表忠心这类动作当场结一条边。
    patron 的 a 端是靠山、b 端是门生 —— 方向按职级定，写反了就变成
-   "镇长是靠山、省长是门生"，会议表态与老领导倒台的连锁全会读错。 */
+   "镇长是靠山、省长是门生"，会上表态与老领导倒台的连锁全会读错。 */
 function mkCallBond(id,type,w,src){
   if(!id||!type)return null;
   var has=bondBetween(PC_ID,id,type);
@@ -54768,15 +54828,112 @@ function topPowerScreenHtml(){
      ⑤ 带 name 的是大型更新，name 就是这一批的名号；不带的是补丁。
    ============================================================ */
 
-var GAME_VERSION="1.3.15";
-var GAME_BUILD="2026-12-31.166";
+var GAME_VERSION="1.4.1";
+var GAME_BUILD="2026-12-31.168";
 /* 正式版对外版本号：玩家界面、公告、手册与关于页统一读这一格。
    自 1.0.0 起 GAME_VERSION 与玩家可见版本号一致；1.0.0 之前的 0.93.x
    条目保留在 PATCHNOTES 里作为内部开发档案，不再进入任何玩家可见界面。 */
-var GAME_RELEASE="1.3.15";
+var GAME_RELEASE="1.4.1";
 function playerVersion(){ return (typeof GAME_RELEASE!=="undefined"&&GAME_RELEASE)?GAME_RELEASE:GAME_VERSION; }
 /* <ANNOUNCEMENT_DATA_BEGIN> */
 var HX_ANNOUNCEMENTS=[
+  {
+    "id": "RL-1.4.1-20261231",
+    "version": "1.4.1",
+    "title": "《红线之上》1.4.1 版本更新说明",
+    "category": "update",
+    "date": "2026-12-31",
+    "summary": "会上与选举的人情派系关系再细一层：派系口径接通、投票单位有派系底色、拉票与联名按同路异路各有出入。",
+    "pinned": false,
+    "published": true,
+    "isNew": true,
+    "important": false,
+    "saveCompat": {
+      "status": "compatible",
+      "label": "存档兼容性说明",
+      "text": "本次更新与 1.0.0 至 1.4.0 正式版存档兼容，可继续读取原有存档，无需重新开局。"
+    },
+    "body": [
+      {
+        "quote": "各位玩家：\n感谢大家体验《红线之上》。这次把会上和选举里人情与派系的关系再往前细了一层，具体内容如下。"
+      },
+      {
+        "h": "一、系统优化"
+      },
+      {
+        "list": [
+          "**派系口径接通**：会上人物分发展、稳定、民生、环保、务实五派，画像里玩家分九派，此前两套名字对不上，同路人的帮衬实际上没有生效。现在按同路表接起来：发展派认发展、技术官僚、改革三路；稳定派认秩序、稳健、集权、组织；民生派认民生、地方实践、稳健；环保派认改革、地方实践、民生；务实派认技术官僚、稳健、发展。同路的人表决时向你这边偏，异路的人在你已是骨干以上时略往回缩；逐人表态的理由改为写明「他属某派，跟你这一头同路」。",
+          "**投票单位有了派系底色**：省级代表团、省委书记、市长看本省现任班子里哪一派的人最多；界别按行当定底色（军队、政法、组织归稳定，农业、医疗、社保、基层归民生，金融、国资、工商、能源归发展，科教、民主党派、无党派归务实，环境资源、水利归环保）。同路单位在票上给你加成，异路单位（你已是骨干以上）略减；对手跟单位同一派也吃这份缘分。",
+          "**拉票与派系联动**：登门拜访同路单位更容易谈成、谈成后加得更多，异路单位更难；公开陈述的调子有各派口味（讲发展对发展派、务实派顺耳，环保派刺耳；讲民生对民生派、稳定派顺耳，发展派刺耳；讲秩序对稳定派、务实派顺耳，民生派刺耳；讲底线对环保派、民生派顺耳，发展派刺耳）；名单背面那一栏、许诺位置、老领导出面、舆论造势也按同路、异路各有出入。",
+          "**联名推举更讲远近**：肯签字的单位里同路的先签，再按离翻转的远近排序；提名屏列出肯替你签字的单位和其中几家与你同路，并列出高位故旧名单；对手卡片标出所属派系。",
+          "**会议补选与选举**：代表团按团内多数派定底色与成色；同路代表团的代表给你加分，对手与代表团同一派也加分；走访同路代表团更容易，加成更高。",
+          "**旧档自动补齐**：读取 1.4.0 及更早的存档时，投票单位、对手与代表团会按当前局面补算派系底色，不必重新开局。"
+        ]
+      },
+      {
+        "h": "二、存档兼容性说明"
+      },
+      {
+        "p": "本次更新与 1.0.0 至 1.4.0 正式版存档兼容，可继续读取原有存档，无需重新开局。"
+      }
+    ]
+  },
+  {
+    "id": "RL-1.4.0-20261231",
+    "version": "1.4.0",
+    "title": "《红线之上》1.4.0 版本更新说明",
+    "category": "update",
+    "date": "2026-12-31",
+    "summary": "人物关系与档案全面改成看得懂的白话：好感分、善意分、翻脸反水、十个方面；补上陈嘉豪的固定人物设定。",
+    "pinned": false,
+    "published": true,
+    "isNew": true,
+    "important": false,
+    "saveCompat": {
+      "status": "compatible",
+      "label": "存档兼容性说明",
+      "text": "本次更新与 1.0.0 至 1.3.15 正式版存档兼容，可继续读取原有存档，无需重新开局。"
+    },
+    "body": [
+      {
+        "quote": "各位玩家：\n感谢大家体验《红线之上》。这次把人物关系与档案里的黑话全换成白话，并补上陈嘉豪的人物设定，具体内容如下。"
+      },
+      {
+        "h": "一、新增内容"
+      },
+      {
+        "list": [
+          "**新增陈嘉豪固定人物设定**：外号嘉豪，爱吃香蕉、抽屉里常备一把；爱盯人，谁跟谁走得近、谁最近出了什么事都门儿清；一得空就爱谈政治时事，从县里人事聊到国际局势，认死理也爱抬杠。"
+        ]
+      },
+      {
+        "h": "二、人物关系面板改白话"
+      },
+      {
+        "list": [
+          "关系面板改名：**人物弧光改为人物关系**、弧光名册改为关注名单、关系分改为好感分、善度改为善意分、十轴改为十个方面。",
+          "关系阶段的**「变质」改叫「翻脸反水」**，说明、日志与入口计数一并统一；后续影响改叫「态度会怎么影响他」，直接写清私下走动效果、会上表态、办事配合各是多少。",
+          "私交成功率改为私下走动效果，会议表态权重改为会上帮腔力度，决议执行折扣改为办事配合折扣，月结漂移改为每月自然变化；面板直接写清「他对你是敌是友、好感分越高越愿意帮你」。"
+        ]
+      },
+      {
+        "h": "三、人物档案与立场改白话"
+      },
+      {
+        "list": [
+          "情报等级改为「完全不认识 / 见过几面 / 有些了解 / 知根知底」，来源改为「你亲眼见的 / 听人说的」。",
+          "档案字段改叫「哪一派 / 图什么 / 对你」，没探明的统一显示「还不清楚」，不再出现「尚未摸清 / 看不出来 / 无从判断」。",
+          "政治立场改说人话：偏左、略偏右、偏左·改革派、按制度办事等，不再堆「中右·生态左翼」这类看不懂的词。"
+        ]
+      },
+      {
+        "h": "四、存档兼容性说明"
+      },
+      {
+        "p": "本次更新与 1.0.0 至 1.3.15 正式版存档兼容，可继续读取原有存档，无需重新开局。"
+      }
+    ]
+  },
   {
     "id": "RL-1.3.15-20261231",
     "version": "1.3.15",
@@ -57255,6 +57412,17 @@ function playerNotes(){ return (window.HX&&HX.announce)?HX.announce.legacyNotes(
 
 /* kind: new 新增 / fix 修复 / tune 调整 */
 var PATCHNOTES=[
+  {v:"1.4.0",date:"2026-12-31",
+   lead:"把人物关系与档案里的黑话换成看得懂的白话，并补上陈嘉豪的固定人物设定。",
+   groups:[
+    {kind:"tune",items:[
+      "人物关系面板改名与改词：人物弧光→人物关系、弧光名册→关注名单、关系分→好感分、善度→善意分、十轴→十个方面；私交成功率→私下走动效果、会议表态权重→会上帮腔力度、决议执行折扣→办事配合折扣、月结漂移→每月自然变化，说明文字改成「他对你是敌是友、好感分越高越愿意帮你」这类直白表述。",
+      "关系阶段「变质」改叫「翻脸反水」，对应说明与日志、入口计数一并统一。",
+      "人物档案去术语：情报等级改为「完全不认识/见过几面/有些了解/知根知底」，来源标签改为「你亲眼见的/听人说的」，字段改叫「哪一派/图什么/对你」，未探明项统一显示「还不清楚」；政治立场改说人话（偏左·改革派、按制度办事等），处级以下不再堆「中右·生态左翼」这类词。",
+      "新增陈嘉豪固定设定：外号嘉豪，爱吃香蕉、抽屉常备，爱盯人（谁跟谁走得近、谁出了什么事都门儿清），一得空就爱谈政治时事、认死理也爱抬杠。",
+      "版本升至 1.4.0。"
+    ]}
+   ]},
   {v:"1.3.7",date:"2026-12-30",
    lead:"打通两块长期各走各的系统：财政预算不再只是年初加一次属性，投多少直接管这一年各类麻烦找上门的机会；登门拜访把物件包里的礼物、现金薄礼与门房判定理顺，不再吃死骰子。",
    groups:[
@@ -68229,17 +68397,17 @@ function hxFacTick(){
   }
 })(typeof window !== "undefined" ? window : this);
 
-/* ===== 人物敌友与手段善恶弧光（0.93.53「弧光」，31.10-5） =====
+/* ===== 人物敌友与手段善恶关系（0.93.53「关系」，31.10-5） =====
    NPC 的敌友与手段善恶不再是写死标签，而是随真实状态动态演化：
    五段：敌对 hostile → 戒备 wary → 有限合作 coop → 盟友 ally → 变质 rotten。
    驱动力全部现读存档：G.rel（like/trust/favor）、角色冲突（宿敌/纪委/不同派系）、
    共同危机（G.extPol.press 与 G.local.petition）、玩家恩怨互动（宽恕/让利/联手/背刺，
    由 interact 的私下动作、会议 stanceDetail 与 record 接口真实写入）。
-   每次转变写入 G.arcLight.people[id].history 弧光档案与 G.arcLight.acts 流水，并真实改变其后续行为概率：
-   · interactRate 私交成功率按阶段加减（盟友 +12 / 有限合作 +6 / 戒备 -2 / 敌对 -10 / 变质 -14，敌对类动作反向）；
-   · stanceDetail 会议表态权重按阶段加减（±0.03~0.07）；
-   · execVerdict 决议执行折扣按阶段加减（±0.05~0.14）；
-   · 月结 tickMonth 按关系/冲突/共同危机漂移分数与善度，敌对与变质者每月递话添信访。 */
+   每次转变写入 G.arcLight.people[id].history 关系档案与 G.arcLight.acts 流水，并真实改变其后续行为概率：
+   · interactRate 私下走动效果按阶段加减（盟友 +12 / 有限合作 +6 / 戒备 -2 / 敌对 -10 / 变质 -14，敌对类动作反向）；
+   · stanceDetail 会上帮腔力度按阶段加减（±0.03~0.07）；
+   · execVerdict 办事配合折扣按阶段加减（±0.05~0.14）；
+   · 月结 tickMonth 按关系/冲突/共同危机漂移分数与善意分，敌对与变质者每月递话添信访。 */
 (function (root) {
   "use strict";
   var HX = root.HX = root.HX || {};
@@ -68259,7 +68427,7 @@ function hxFacTick(){
     wary: { k: "wary", n: "戒备", d: "嘴上客气，心里防着你。" },
     coop: { k: "coop", n: "有限合作", d: "利益对得上就一起办，对不上各走各路。" },
     ally: { k: "ally", n: "盟友", d: "会上替你说话，办事肯出力。" },
-    rotten: { k: "rotten", n: "变质", d: "手段变坏：背刺过、手脚不干净，合作随时反噬。" }
+    rotten: { k: "rotten", n: "翻脸反水", d: "已经翻过脸：背刺过你或手脚不干净，再合作随时反咬一口。" }
   };
   var STAGE_KEYS = ["hostile", "wary", "coop", "ally", "rotten"];
   var ACT_KEYS = { forgive: "宽恕", concede: "让利", ally: "联手", betray: "背刺" };
@@ -68441,7 +68609,7 @@ function hxFacTick(){
   }
 
   /* ---- 收心与本月给好处（0.93.65「收心」）：先给够好处，再递台阶 ---- */
-  var SOOTHE = { k: "soothe", n: "给台阶 · 收心", cost: 2, need: 8, minScore: 24, minMoral: 50, d: "本月先给够好处（累计关系分 +8），再把敌对或变质的人拉回戒备/有限合作。" };
+  var SOOTHE = { k: "soothe", n: "给台阶 · 收心", cost: 2, need: 8, minScore: 24, minMoral: 50, d: "本月先给够好处（累计好感分 +8），再把敌对或变质的人拉回戒备/有限合作。" };
   function accGive(G, p, ds) {
     if (!p || !(ds > 0)) return;
     var ym = ymNow(G);
@@ -68455,7 +68623,7 @@ function hxFacTick(){
   function soothe(G, npcId) {
     G = G || G0(); if (!G) return { ok: false, err: "没有游戏" };
     var A = ensure(G), p = A.people[npcId];
-    if (!p) return { ok: false, err: "这个人不在弧光名册里" };
+    if (!p) return { ok: false, err: "这个人不在关注名单里" };
     var ym = ymNow(G);
     if (p.sootheYm === ym) return { ok: false, err: "本月已经给他递过台阶了" };
     if (p.stage !== "hostile" && p.stage !== "rotten") return { ok: false, err: "只有敌对或变质的人才需要给台阶" };
@@ -68475,8 +68643,8 @@ function hxFacTick(){
     p.history.push({ y: fin(G.year, 1), m: fin(G.month, 1), ay: absY(G, G.year), from: before, to: after, kind: "soothe", cause: "给台阶收心", note: "本月好处 +" + gi.acc, changed: before !== after });
     while (p.history.length > 16) p.history.shift();
     p.lastShift = p.history[p.history.length - 1];
-    pushLogText(G, "弧光 · 你给" + p.name + "递了台阶，他接了：" + STAGES[before].n + " → " + STAGES[after].n + "（关系分 " + p.score + "）", "good");
-    try { if (typeof root.hxAnnalsLine === "function") root.hxAnnalsLine("pol", "人物弧光：你向" + p.name + "递出台阶，" + p.name + "收心，由" + STAGES[before].n + "转为" + STAGES[after].n + "。"); } catch (e) { }
+    pushLogText(G, "关系 · 你给" + p.name + "递了台阶，他接了：" + STAGES[before].n + " → " + STAGES[after].n + "（好感分 " + p.score + "）", "good");
+    try { if (typeof root.hxAnnalsLine === "function") root.hxAnnalsLine("pol", "人物关系：你向" + p.name + "递出台阶，" + p.name + "收心，由" + STAGES[before].n + "转为" + STAGES[after].n + "。"); } catch (e) { }
     pushRumorSafe(G, "faction", p.name + "接了上级递来的台阶，态度缓和了不少。", npcId);
     try { if (typeof root.save === "function") root.save(); } catch (e) { }
     return { ok: true, from: before, to: after, changed: before !== after, energy: -SOOTHE.cost, score: p.score, moral: p.moral, giveAcc: gi.acc };
@@ -68484,7 +68652,7 @@ function hxFacTick(){
 
   /* ---- 托人说和 / 斡旋（0.93.66「斡旋」）：借盟友的人情去捂热敌意，人情从盟友身上扣 ---- */
   var MEDIATE = { k: "mediate", n: "托人说和", cost: 1, minMedScore: 35, dScore: 6, dMoral: 2, medScoreCost: 4, medTrustCost: 1, dLike: 2, dTrust: 1, standSaves: [0, 0, 1, 2],
-    d: "请有限合作或盟友出面替你说和：对方关系分 +6、善度 +2（计入本月好处）；出面人替你担人情，关系分 -4、信任 -1。" };
+    d: "请有限合作或盟友出面替你说和：对方好感分 +6、善意分 +2（计入本月好处）；出面人替你担人情，好感分 -4、信任 -1。" };
   function meditorsFor(G, targetId) {
     var A = ensure(G), out = [], ym = ymNow(G);
     Object.keys(A.people).forEach(function (id) {
@@ -68499,17 +68667,17 @@ function hxFacTick(){
   function mediate(G, npcId, medId) {
     G = G || G0(); if (!G) return { ok: false, err: "没有游戏" };
     var A = ensure(G), p = A.people[npcId];
-    if (!p) return { ok: false, err: "这个人不在弧光名册里" };
+    if (!p) return { ok: false, err: "这个人不在关注名单里" };
     if (p.stage === "coop" || p.stage === "ally") return { ok: false, err: "他本来就站在你这边，用不着托人说和" };
     var ym = ymNow(G);
     if (p.mediateYm === ym) return { ok: false, err: "本月已经托人替他说过话了" };
     var cands = meditorsFor(G, npcId);
-    if (!cands.length) return { ok: false, err: "手上还没有能出面说和的有限合作者或盟友（需关系分 ≥" + MEDIATE.minMedScore + "）" };
+    if (!cands.length) return { ok: false, err: "手上还没有能出面说和的有限合作者或盟友（需好感分 ≥" + MEDIATE.minMedScore + "）" };
     var med = null;
     if (medId) {
       for (var i = 0; i < cands.length; i++) if (cands[i].id === medId) med = cands[i];
       if (!med && A.people[medId] && A.people[medId].medOutYm === ym) return { ok: false, err: "他这个月已经替你出面说过一次话了" };
-      if (!med) return { ok: false, err: "这位出面人现在不便出面（需有限合作以上且关系分 ≥" + MEDIATE.minMedScore + "）" };
+      if (!med) return { ok: false, err: "这位出面人现在不便出面（需有限合作以上且好感分 ≥" + MEDIATE.minMedScore + "）" };
     } else med = cands[0];
     if (fin(G.energy, 50) < MEDIATE.cost) return { ok: false, err: "精力不足 " + MEDIATE.cost };
     G.energy = r1(clamp(fin(G.energy, 50) - MEDIATE.cost, 0, 100));
@@ -68528,10 +68696,10 @@ function hxFacTick(){
     var fx = applyShiftFx(G, npcId, before, after, {});
     fx = mergeFx(fx, bumpRel(G, npcId, MEDIATE.dLike, MEDIATE.dTrust));
     pushActLog(G, A, p, before, after, "mediate", "托人说和", med.name + "出面递话", fx);
-    p.history.push({ y: fin(G.year, 1), m: fin(G.month, 1), ay: absY(G, G.year), from: before, to: after, kind: "mediate", cause: "托" + med.name + "说和", note: "关系分 +" + dS, changed: before !== after });
+    p.history.push({ y: fin(G.year, 1), m: fin(G.month, 1), ay: absY(G, G.year), from: before, to: after, kind: "mediate", cause: "托" + med.name + "说和", note: "好感分 +" + dS, changed: before !== after });
     while (p.history.length > 16) p.history.shift();
     p.lastShift = p.history[p.history.length - 1];
-    /* 出面人担人情：关系分下降、信任下降，若因此掉阶段同样走转变修正与历史 */
+    /* 出面人担人情：好感分下降、信任下降，若因此掉阶段同样走转变修正与历史 */
     var mBefore = med.stage, mScB = fin(med.score, 50);
     med.score = r1(clamp(mScB - mCost, 0, 100));
     med.medOutYm = ym;
@@ -68540,15 +68708,15 @@ function hxFacTick(){
     var mFx = applyShiftFx(G, med.id, mBefore, mAfter, {});
     mFx = mergeFx(mFx, bumpRel(G, med.id, 0, -MEDIATE.medTrustCost));
     pushActLog(G, A, med, mBefore, mAfter, "mediate_out", "出面说和", "替你向 " + p.name + " 递话", mFx);
-    med.history.push({ y: fin(G.year, 1), m: fin(G.month, 1), ay: absY(G, G.year), from: mBefore, to: mAfter, kind: "mediate_out", cause: "替你说和 · 对象：" + p.name, note: "关系分 " + r1(med.score - mScB), changed: mBefore !== mAfter });
+    med.history.push({ y: fin(G.year, 1), m: fin(G.month, 1), ay: absY(G, G.year), from: mBefore, to: mAfter, kind: "mediate_out", cause: "替你说和 · 对象：" + p.name, note: "好感分 " + r1(med.score - mScB), changed: mBefore !== mAfter });
     while (med.history.length > 16) med.history.shift();
     med.lastShift = med.history[med.history.length - 1];
     var mDrop = r1(mScB - med.score);
     A.events.unshift({ y: fin(G.year, 1), m: fin(G.month, 1), ay: absY(G, G.year), kind: "med", who: p.id, name: p.name,
-      text: med.name + "出面替你说和：关系分 +" + dS + "、善度 +" + dM + (before !== after ? "（" + STAGES[before].n + "→" + STAGES[after].n + "）" : "") + "；出面人担人情（关系分 -" + mDrop + (mBefore !== mAfter ? "，转为" + STAGES[mAfter].n : "") + "）", fx: fx });
+      text: med.name + "出面替你说和：好感分 +" + dS + "、善意分 +" + dM + (before !== after ? "（" + STAGES[before].n + "→" + STAGES[after].n + "）" : "") + "；出面人担人情（好感分 -" + mDrop + (mBefore !== mAfter ? "，转为" + STAGES[mAfter].n : "") + "）", fx: fx });
     while (A.events.length > 40) A.events.pop();
-    pushLogText(G, "弧光 · 你托 " + med.name + " 替" + p.name + "说和：关系分 +" + dS + (before !== after ? "，" + STAGES[before].n + " → " + STAGES[after].n : "") + "；" + med.name + "替你担了人情（关系分 -" + mDrop + "）", "good");
-    if (before !== after) { try { if (typeof root.hxAnnalsLine === "function") root.hxAnnalsLine("pol", "人物弧光：托 " + med.name + " 说和，" + p.name + "由" + STAGES[before].n + "转为" + STAGES[after].n + "。"); } catch (eA) { } }
+    pushLogText(G, "关系 · 你托 " + med.name + " 替" + p.name + "说和：好感分 +" + dS + (before !== after ? "，" + STAGES[before].n + " → " + STAGES[after].n : "") + "；" + med.name + "替你担了人情（好感分 -" + mDrop + "）", "good");
+    if (before !== after) { try { if (typeof root.hxAnnalsLine === "function") root.hxAnnalsLine("pol", "人物关系：托 " + med.name + " 说和，" + p.name + "由" + STAGES[before].n + "转为" + STAGES[after].n + "。"); } catch (eA) { } }
     pushRumorSafe(G, "faction", med.name + "前阵子替你向" + p.name + "递了话，两人私下松动了些。", npcId);
     try { if (typeof root.save === "function") root.save(); } catch (eS) { }
     return { ok: true, id: npcId, medId: med.id, medName: med.name, medStage: med.stage, medFrom: mBefore, medScore: med.score, medScoreDelta: r1(med.score - mScB),
@@ -68562,17 +68730,17 @@ function hxFacTick(){
     var sel = "";
     if (has) {
       sel = '<select class="al-med-sel" id="al-med-sel-' + esc(p.id) + '" style="max-width:100%;min-width:0;font-size:11.5px;padding:3px 5px;border-radius:6px;border:1px solid #D8D0BF;background:#FBF9F4;color:#27384B">'
-        + cands.map(function (q) { return '<option value="' + esc(q.id) + '">' + esc(q.name) + '（' + esc(STAGES[q.stage] ? STAGES[q.stage].n : q.stage) + ' · 关系分 ' + esc(q.score) + '）</option>'; }).join("") + "</select>";
+        + cands.map(function (q) { return '<option value="' + esc(q.id) + '">' + esc(q.name) + '（' + esc(STAGES[q.stage] ? STAGES[q.stage].n : q.stage) + ' · 好感分 ' + esc(q.score) + '）</option>'; }).join("") + "</select>";
     }
     var msTier = 0;
     try { if (root.HX && HX.toneShow && typeof HX.toneShow.standOf === "function") { ["meet", "inspect", "banquet", "approve"].forEach(function (oc) { var tt = HX.toneShow.standOf(G, oc).tier; if (tt > msTier) msTier = tt; }); } } catch (eMB) { }
     var msSave = MEDIATE.standSaves[msTier] || 0;
-    var boostTip = msSave ? '<span class="al-med-boost" data-save="' + msSave + '" style="font-size:11px;color:#2F6B4F;font-weight:600;margin-left:6px">场合声望加成：出面人少扣关系分 ' + msSave + '</span>' : '';
+    var boostTip = msSave ? '<span class="al-med-boost" data-save="' + msSave + '" style="font-size:11px;color:#2F6B4F;font-weight:600;margin-left:6px">场合声望加成：出面人少扣好感分 ' + msSave + '</span>' : '';
     var allN = 0;
     Object.keys(ensure(G).people).forEach(function (id) { var q = ensure(G).people[id]; if (q && id !== p.id && (q.stage === "coop" || q.stage === "ally") && fin(q.score, 0) >= MEDIATE.minMedScore) allN++; });
     var btnLabel = done ? "本月已托人说和" : (has ? "托人说和 · 精力 " + MEDIATE.cost : (allN > 0 ? "本月出面人已用完" : "暂无出面人"));
-    var hint = done ? "本月已托人说和，下月可再请；双方的人情往来已记入最近记录。" : (has ? MEDIATE.d : (allN > 0 ? "本月能出面的人已经都替你跑过了，下月再请。" : "托人说和需要至少一名有限合作/盟友且关系分 ≥" + MEDIATE.minMedScore + " 的人出面；先把关系经营到有限合作。"));
-    if (msSave && has && hint.indexOf("关系分 -" + MEDIATE.medScoreCost) >= 0) hint = hint.replace("关系分 -" + MEDIATE.medScoreCost, "关系分 -" + (MEDIATE.medScoreCost - msSave));
+    var hint = done ? "本月已托人说和，下月可再请；双方的人情往来已记入最近记录。" : (has ? MEDIATE.d : (allN > 0 ? "本月能出面的人已经都替你跑过了，下月再请。" : "托人说和需要至少一名有限合作/盟友且好感分 ≥" + MEDIATE.minMedScore + " 的人出面；先把关系经营到有限合作。"));
+    if (msSave && has && hint.indexOf("好感分 -" + MEDIATE.medScoreCost) >= 0) hint = hint.replace("好感分 -" + MEDIATE.medScoreCost, "好感分 -" + (MEDIATE.medScoreCost - msSave));
     return '<div class="al-med" data-ready="' + (ok ? "1" : "0") + '" data-done="' + (done ? "1" : "0") + '" data-boost="' + msSave + '" style="margin-top:6px;padding:6px 8px;border-radius:8px;background:#F3EFE6;border:1px dashed #D8CFC0">'
       + '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">' + (done ? "" : sel)
       + '<button type="button" class="al-med-btn" data-act="mediate" data-ready="' + (ok ? "1" : "0") + '" onclick="HX.arcLight.medDom(\'' + esc(p.id) + '\')" style="padding:4px 9px;border-radius:7px;border:1.5px solid ' + (ok ? "#2F6B4F" : "#D8D0BF") + ';background:' + (ok ? "#EAF3EE" : "#F3EEE2") + ';cursor:' + (ok ? "pointer" : "default") + ';font-size:11.5px;color:' + (ok ? "#2F6B4F" : "#7A6A58") + '">' + esc(btnLabel) + "</button></div>"
@@ -68617,15 +68785,15 @@ function hxFacTick(){
     while (p.history.length > 16) p.history.shift();
     p.lastShift = p.history[p.history.length - 1];
     if (before !== after) {
-      pushLogText(G, "弧光 · " + p.name + "：" + STAGES[before].n + " → " + STAGES[after].n + "（" + ACT_KEYS[actKey] + "）", actKey === "betray" ? "warn" : "good");
-      try { if (typeof root.hxAnnalsLine === "function") root.hxAnnalsLine("pol", "人物弧光：" + p.name + "由" + STAGES[before].n + "转为" + STAGES[after].n + "。"); } catch (e) { }
+      pushLogText(G, "关系 · " + p.name + "：" + STAGES[before].n + " → " + STAGES[after].n + "（" + ACT_KEYS[actKey] + "）", actKey === "betray" ? "warn" : "good");
+      try { if (typeof root.hxAnnalsLine === "function") root.hxAnnalsLine("pol", "人物关系：" + p.name + "由" + STAGES[before].n + "转为" + STAGES[after].n + "。"); } catch (e) { }
       if (after === "rotten") pushRumorSafe(G, "faction", p.name + "最近手段变了，背地里有人说他靠不住。", p.id);
       if (after === "ally") pushRumorSafe(G, "faction", p.name + "最近明显往你这边靠，会上会下都在替你说话。", p.id);
     }
     return { p: p, rec: rec, from: before, to: after, changed: before !== after, fx: fx };
   }
 
-  /* ---- 场面表态改关系（0.93.63「场面账」）：在场上给人留面子或当众拆台，直接写进弧光分 ---- */
+  /* ---- 场面表态改关系（0.93.63「场面账」）：在场上给人留面子或当众拆台，直接写进关系分 ---- */
   function shiftBy(G, npcId, dScore, dMoral, note) {
     G = G || G0(); if (!G || !npcId) return null;
     var A = ensure(G), p = A.people[npcId]; if (!p) return null;
@@ -68639,8 +68807,8 @@ function hxFacTick(){
     if (after !== before) {
       fx = applyShiftFx(G, npcId, before, after, {});
       pushActLog(G, A, p, before, after, "scene", "场面表态", note || "", fx);
-      pushLogText(G, "弧光 · " + p.name + "：" + STAGES[before].n + " → " + STAGES[after].n + "（场面表态）", after === "rotten" || after === "hostile" ? "warn" : "good");
-      try { if (typeof root.hxAnnalsLine === "function") root.hxAnnalsLine("pol", "人物弧光：" + p.name + "由" + STAGES[before].n + "转为" + STAGES[after].n + "（场面表态）。"); } catch (e) { }
+      pushLogText(G, "关系 · " + p.name + "：" + STAGES[before].n + " → " + STAGES[after].n + "（场面表态）", after === "rotten" || after === "hostile" ? "warn" : "good");
+      try { if (typeof root.hxAnnalsLine === "function") root.hxAnnalsLine("pol", "人物关系：" + p.name + "由" + STAGES[before].n + "转为" + STAGES[after].n + "（场面表态）。"); } catch (e) { }
       if (after === "rotten") pushRumorSafe(G, "faction", p.name + "最近手段变了，背地里有人说他靠不住。", p.id);
       if (after === "ally") pushRumorSafe(G, "faction", p.name + "最近明显往你这边靠，会上会下都在替你说话。", p.id);
       p.history.push({ y: fin(G.year, 1), m: fin(G.month, 1), ay: absY(G, G.year), from: before, to: after, kind: "scene", cause: "场面表态", note: note || "", changed: true });
@@ -68688,14 +68856,14 @@ function hxFacTick(){
       var after = decideStage(p.score, p.moral, acts);
       p.prevStage = before; p.stage = after;
       if (after !== before) {
-        var cause = crisis >= 18 ? "共同危机" : (conflict >= 24 ? "利益冲突" : "月结漂移");
+        var cause = crisis >= 18 ? "共同危机" : (conflict >= 24 ? "利益冲突" : "每月自然变化");
         var fx = applyShiftFx(G, id, before, after, {});
         pushActLog(G, A, p, before, after, "drift", cause, "外压 " + r1(crisis), fx);
         p.history.push({ y: fin(G.year, 1), m: fin(G.month, 1), ay: absY(G, G.year), from: before, to: after, kind: "drift", cause: cause, note: "外压 " + r1(crisis), changed: true });
         while (p.history.length > 16) p.history.shift();
         p.lastShift = p.history[p.history.length - 1];
-        pushLogText(G, "弧光 · " + p.name + "：" + STAGES[before].n + " → " + STAGES[after].n + "（" + cause + "）", after === "rotten" || after === "hostile" ? "warn" : "good");
-        try { if (typeof root.hxAnnalsLine === "function") root.hxAnnalsLine("pol", "人物弧光：" + p.name + "由" + STAGES[before].n + "转为" + STAGES[after].n + "。"); } catch (e) { }
+        pushLogText(G, "关系 · " + p.name + "：" + STAGES[before].n + " → " + STAGES[after].n + "（" + cause + "）", after === "rotten" || after === "hostile" ? "warn" : "good");
+        try { if (typeof root.hxAnnalsLine === "function") root.hxAnnalsLine("pol", "人物关系：" + p.name + "由" + STAGES[before].n + "转为" + STAGES[after].n + "。"); } catch (e) { }
         changed.push({ id: id, name: p.name, from: before, to: after, cause: cause });
       }
     });
@@ -68707,7 +68875,7 @@ function hxFacTick(){
       if (pickP && ((ym + pickP.id.length) % 2 === 0)) {
         var pp = bumpLocal(G, "petition", 0.3);
         pushRumorSafe(G, "faction", pickP.name + (pickP.stage === "rotten" ? "最近手脚不太干净，有人拿这事做文章。" : "对你最近的做法有意见，底下有人跟着附和。"), pickP.id);
-        pushLogText(G, "弧光 · " + pickP.name + "（" + STAGES[pickP.stage].n + "）在背后递话，信访 +" + pp + "。", "warn");
+        pushLogText(G, "关系 · " + pickP.name + "（" + STAGES[pickP.stage].n + "）在背后递话，信访 +" + pp + "。", "warn");
       }
     }
     /* 盟友站台：每月至多一位盟友公开替你说话 */
@@ -68724,7 +68892,7 @@ function hxFacTick(){
         var evA = { y: fin(G.year, 1), m: fin(G.month, 1), ay: absY(G, G.year), kind: "back", who: pickA.id, name: pickA.name, text: "会上公开替你说话，把杂音顶了回去（高层信任 +" + (dTrA || 0) + "、口碑 +" + (dPopA || 0) + "）", fx: fxA };
         A.events.unshift(evA); while (A.events.length > 40) A.events.pop();
         pushRumorSafe(G, "faction", pickA.name + "在会上公开替你说话，下面的人看在眼里。", pickA.id);
-        pushLogText(G, "弧光 · 盟友 " + pickA.name + " 公开站台：高层信任 +" + (dTrA || 0) + "、口碑 +" + (dPopA || 0) + "。", "good");
+        pushLogText(G, "关系 · 盟友 " + pickA.name + " 公开站台：高层信任 +" + (dTrA || 0) + "、口碑 +" + (dPopA || 0) + "。", "good");
         mEvents.push(evA);
       }
     }
@@ -68744,8 +68912,8 @@ function hxFacTick(){
         var evL = { y: fin(G.year, 1), m: fin(G.month, 1), ay: absY(G, G.year), kind: "leak", who: pickL.id, name: pickL.name, text: "把旧账递到了上面（纪律热度 +" + dDisL + "、信访 +" + dPetL + "、高层信任 " + dTrL + "）", fx: fxL };
         A.events.unshift(evL); while (A.events.length > 40) A.events.pop();
         pushRumorSafe(G, "faction", pickL.name + "把旧账递到了上面，说你用人不察。", pickL.id);
-        pushLogText(G, "弧光 · " + pickL.name + "（变质）反水：把旧账递了上去，纪律热度 +" + dDisL + "、信访 +" + dPetL + "、高层信任 " + dTrL + "。", "warn");
-        try { if (typeof root.hxAnnalsLine === "function") root.hxAnnalsLine("pol", "人物弧光：" + pickL.name + "（变质）把旧账递了上去，反水。"); } catch (e) { }
+        pushLogText(G, "关系 · " + pickL.name + "（变质）反水：把旧账递了上去，纪律热度 +" + dDisL + "、信访 +" + dPetL + "、高层信任 " + dTrL + "。", "warn");
+        try { if (typeof root.hxAnnalsLine === "function") root.hxAnnalsLine("pol", "人物关系：" + pickL.name + "（变质）把旧账递了上去，反水。"); } catch (e) { }
         mEvents.push(evL);
       }
     }
@@ -68760,7 +68928,7 @@ function hxFacTick(){
         var evH = { y: fin(G.year, 1), m: fin(G.month, 1), ay: absY(G, G.year), kind: "snipe", who: pickH.id, name: pickH.name, text: "在下头说你独断专行（口碑 " + dPopH + "）", fx: fxH };
         A.events.unshift(evH); while (A.events.length > 40) A.events.pop();
         pushRumorSafe(G, "faction", pickH.name + "在下面说你独断专行，听的人还不少。", pickH.id);
-        pushLogText(G, "弧光 · " + pickH.name + "（敌对）公开拆台：口碑 " + dPopH + "。", "warn");
+        pushLogText(G, "关系 · " + pickH.name + "（敌对）公开拆台：口碑 " + dPopH + "。", "warn");
         mEvents.push(evH);
       }
     }
@@ -68775,7 +68943,7 @@ function hxFacTick(){
         var evR = { y: fin(G.year, 1), m: fin(G.month, 1), ay: absY(G, G.year), kind: "rot", who: pickR.id, name: pickR.name, text: "在外头打着你的旗号办事（廉洁 " + dIntR + "）", fx: fxR };
         A.events.unshift(evR); while (A.events.length > 40) A.events.pop();
         pushRumorSafe(G, "faction", pickR.name + "在外头打着你的旗号办事，风言风语传了回来。", pickR.id);
-        pushLogText(G, "弧光 · " + pickR.name + "（变质）打你旗号办事：廉洁 " + dIntR + "。", "warn");
+        pushLogText(G, "关系 · " + pickR.name + "（变质）打你旗号办事：廉洁 " + dIntR + "。", "warn");
         mEvents.push(evR);
       }
     }
@@ -68794,13 +68962,13 @@ function hxFacTick(){
   }
 
   /* ---- 当面摊牌与月度站台/反水（0.93.55「站台」）----
-     ① 弧光面板里可对任一被追踪者当面表态：宽恕（精力 2）/ 让利（精力 1）/ 联手（精力 3），
-        每人每月只能摊一次牌，真实走 record 改关系分/善度/阶段；
+     ① 关系面板里可对任一被追踪者当面表态：宽恕（精力 2）/ 让利（精力 1）/ 联手（精力 3），
+        每人每月只能摊一次牌，真实走 record 改好感分/善意分/阶段；
      ② 月结时盟友公开站台（高层信任 +0.4、口碑 +0.3），变质且有背刺前科者反水递旧账
         （纪律热度 +1.0、信访 +0.4、高层信任 -0.5）；均写 A.events 与日志、风闻。 */
   var MANUAL = {
     forgive: { k: "forgive", n: "宽恕 · 递台阶", cost: 2, d: "对敌对或变质者主动递个台阶，抵消一笔背刺。" },
-    concede: { k: "concede", n: "让利 · 给好处", cost: 1, d: "当面给一点实惠，关系分与善度都往上走。" },
+    concede: { k: "concede", n: "让利 · 给好处", cost: 1, d: "当面给一点实惠，好感分与善意分都往上走。" },
     ally: { k: "ally", n: "联手 · 结盟", cost: 3, d: "当面把话说透，拉他站到你这边。" }
   };
   var MANUAL_KEYS = ["concede", "forgive", "ally"];
@@ -68811,7 +68979,7 @@ function hxFacTick(){
     G = G || G0(); if (!G) return { ok: false, err: "没有游戏" };
     var R = MANUAL[actKey]; if (!R) return { ok: false, err: "未知动作" };
     var A = ensure(G), p = A.people[npcId];
-    if (!p) return { ok: false, err: "这个人不在弧光名册里" };
+    if (!p) return { ok: false, err: "这个人不在关注名单里" };
     var n = findNpcById(G, npcId); if (!n) return { ok: false, err: "找不到这个人" };
     var ym = ymNow(G);
     if (p.manualYm === ym) return { ok: false, err: "本月已经和他当面谈过了" };
@@ -68819,7 +68987,7 @@ function hxFacTick(){
     G.energy = r1(clamp(fin(G.energy, 50) - R.cost, 0, 100));
     p.manualYm = ym;
     var res = record(G, npcId, actKey, "当面：" + R.n, { w: 1 });
-    if (res && res.changed) { try { if (typeof root.hxAnnalsLine === "function") root.hxAnnalsLine("pol", "人物弧光：你当面「" + R.n + "」，" + p.name + "由" + STAGES[res.from].n + "转为" + STAGES[p.stage].n + "。"); } catch (e) { } }
+    if (res && res.changed) { try { if (typeof root.hxAnnalsLine === "function") root.hxAnnalsLine("pol", "人物关系：你当面「" + R.n + "」，" + p.name + "由" + STAGES[res.from].n + "转为" + STAGES[p.stage].n + "。"); } catch (e) { } }
     try { if (typeof root.save === "function") root.save(); } catch (e) { }
     return { ok: true, res: res, from: res ? res.from : p.stage, to: p.stage, changed: res ? res.changed : false, energy: -R.cost };
   }
@@ -68832,9 +69000,9 @@ function hxFacTick(){
     function sg(v, suf) { return (v > 0 ? "+" : "") + v + (suf || ""); }
     var last = p.lastShift ? (' · 最近：' + esc(p.lastShift.ay) + ' 年 ' + esc(p.lastShift.m) + ' 月 ' + esc(p.lastShift.cause) + ' → ' + esc(STAGES[p.stage] ? STAGES[p.stage].n : p.stage)) : "";
     return '<div class="al-pbadge" data-stage="' + esc(p.stage) + '" data-id="' + esc(p.id) + '" style="margin-top:6px;font-size:11.5px;color:#5C6570;line-height:1.7">'
-      + '<span style="color:#8A5F1E;font-weight:700">弧光</span> ' + stageBadge(p.stage)
-      + ' <span>关系分 ' + esc(p.score) + ' · 善度 ' + esc(p.moral) + '</span>'
-      + '<div style="color:#8A5F1E">私交成功率 ' + sg(m.interact, '%') + ' · 会议表态 ' + sg(m.stance) + ' · 决议执行 ' + sg(m.exec) + last + '</div></div>';
+      + '<span style="color:#8A5F1E;font-weight:700">他对你</span> ' + stageBadge(p.stage)
+      + ' <span>好感分 ' + esc(p.score) + ' · 善意分 ' + esc(p.moral) + '</span>'
+      + '<div style="color:#8A5F1E">私下走动效果 ' + sg(m.interact, '%') + ' · 会上表态 ' + sg(m.stance) + ' · 办事配合 ' + sg(m.exec) + last + '</div></div>';
   }
 
   var EVK = { back: "盟友站台", leak: "变质反水", snipe: "敌对拆台", rot: "变质拖累", med: "托人说和" };
@@ -68842,7 +69010,7 @@ function hxFacTick(){
     var evs = (A && A.events) || [];
     if (!evs.length) return "";
     return '<div class="al-evs" style="margin:8px 0 10px;background:#F2EDE2;border-radius:8px;padding:8px 11px">'
-      + '<div style="font-size:12.5px;font-weight:700;color:#8C3A2B;margin-bottom:3px">近期弧光事件（站台 / 反水 / 拆台 / 拖累 / 说和）</div>'
+      + '<div style="font-size:12.5px;font-weight:700;color:#8C3A2B;margin-bottom:3px">近期关系变化（站台 / 反水 / 拆台 / 拖累 / 说和）</div>'
       + evs.slice(0, 6).map(function (e) {
           return '<div class="al-ev" data-kind="' + esc(e.kind) + '" data-id="' + esc(e.who) + '" style="font-size:12px;line-height:1.7;color:#27384B">'
             + esc(e.ay) + ' 年 ' + esc(e.m) + ' 月 · <b>' + esc(EVK[e.kind] || e.kind) + '</b> · ' + esc(e.name) + '：' + esc(e.text) + '</div>';
@@ -68877,10 +69045,10 @@ function hxFacTick(){
     var acts = p.acts || {};
     return '<div class="al-p" data-stage="' + esc(p.stage) + '" data-id="' + esc(p.id) + '" style="background:#FBF9F4;border:1px solid #E4DCCB;border-radius:11px;padding:10px 13px;margin-bottom:10px">'
       + '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><div><b style="font-size:13.5px">' + esc(p.name) + '</b> <span style="font-size:11.5px;color:#7A6A58;margin-left:5px">' + esc(p.factionName) + (p.role ? ' · ' + esc(ROLE_N[p.role] || p.role) : '') + '</span></div>'
-      + '<div style="display:flex;align-items:center;gap:8px;white-space:nowrap">' + stageBadge(p.stage) + '<span style="font-size:11.5px;color:#5C6570">关系分 ' + esc(p.score) + ' · 善度 ' + esc(p.moral) + '</span></div></div>'
+      + '<div style="display:flex;align-items:center;gap:8px;white-space:nowrap">' + stageBadge(p.stage) + '<span style="font-size:11.5px;color:#5C6570">好感分 ' + esc(p.score) + ' · 善意分 ' + esc(p.moral) + '</span></div></div>'
       + '<div style="font-size:12px;color:#5C6570;margin-top:3px">' + esc(STAGES[p.stage] ? STAGES[p.stage].d : '') + '</div>'
       + '<div style="font-size:12px;color:#27384B;margin-top:4px">互动：宽恕 ' + fin(acts.forgive, 0) + ' · 让利 ' + fin(acts.concede, 0) + ' · 联手 ' + fin(acts.ally, 0) + ' · 背刺 ' + fin(acts.betray, 0) + '</div>'
-      + '<div style="font-size:12px;color:#8A5F1E;margin-top:3px">后续行为概率：私交成功率 ' + (m.interact > 0 ? '+' : '') + m.interact + '%、会议表态权重 ' + (m.stance > 0 ? '+' : '') + m.stance + '、决议执行折扣 ' + (m.exec > 0 ? '+' : '') + m.exec + '</div>'
+      + '<div style="font-size:12px;color:#8A5F1E;margin-top:3px">态度会怎么影响他：私下走动效果 ' + (m.interact > 0 ? '+' : '') + m.interact + '%、会上帮腔力度 ' + (m.stance > 0 ? '+' : '') + m.stance + '、办事配合折扣 ' + (m.exec > 0 ? '+' : '') + m.exec + '</div>'
       + '<div class="al-month" style="font-size:12px;color:#5C6570;margin-top:2px">按月连锁：' + esc(MONTH_NOTE[p.stage] || "无") + '</div>'
       + '<div class="al-acts" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">' + MANUAL_KEYS.map(function (k) {
           var R = MANUAL[k];
@@ -68905,9 +69073,9 @@ function hxFacTick(){
     if (_focus) list.sort(function (a, b) { return (b.id === _focus ? 1 : 0) - (a.id === _focus ? 1 : 0); });
     var cards = list.length ? list.map(personHtml).join("") : '<div style="font-size:12.5px;color:#7A6A58;padding:10px 0">这一栏暂时没有人。</div>';
     return '<div id="hxArcLightBody" style="max-width:920px;margin:0 auto;background:#FBF9F4;border-radius:14px;padding:16px 18px 22px;box-shadow:0 10px 36px rgba(0,0,0,.28)">'
-      + '<div class="hxm-head"><b class="hxm-title">人物弧光 · 敌友与手段善恶</b><div class="hxm-sub">敌对 → 戒备 → 有限合作 → 盟友 → 变质：按利益冲突、共同危机与玩家恩怨互动动态演化，每次转变改变其后续行为概率</div>'
+      + '<div class="hxm-head"><b class="hxm-title">人物关系 · 他是敌是友</b><div class="hxm-sub">他把你看成什么人：敌对 → 戒备 → 有限合作 → 盟友 → 翻脸反水。按利益冲突、共同处境和你对他的做法自动变化；态度一变，他之后是帮你还是拆你也会跟着变</div>'
       + '<button type="button" class="btn ghost hxm-close" onclick="HX.arcLight.closeDom()">关闭返回</button></div>'
-      + '<div style="font-size:12.5px;line-height:1.8;margin:10px 0;background:#F2EDE2;padding:9px 12px;border-radius:8px">关系不是定死的：宽恕、让利、联手能让宿敌坐回一张桌子，背刺和利益冲突也会把盟友推远。分数与善度每月按真实关系、派系冲突与外部危机漂移，四类互动由你的私下动作直接写入。</div>'
+      + '<div style="font-size:12.5px;line-height:1.8;margin:10px 0;background:#F2EDE2;padding:9px 12px;border-radius:8px">关系不是定死的：宽恕、让利、联手能让宿敌坐回一张桌子，背刺和利益冲突也会把盟友推远。好感分（越高越愿意帮你）和善意分（越高说明你对他用的是正路手段）每月按真实关系、派系冲突与外部危机自然变化；你的宽恕、让利、联手、背刺会直接记进这两项。</div>'
       + eventsHtml(G, A)
       + '<div class="al-tabs" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">' + tabs + '</div>'
       + '<div class="al-list">' + cards + '</div></div>';
@@ -68917,10 +69085,10 @@ function hxFacTick(){
     try {
       var st = statsOf(G);
       return '<div id="hxArcLightCard" style="margin-top:12px;background:#FBF9F4;border:1px solid #E4DCCB;border-radius:11px;padding:11px 13px">'
-        + '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b style="font-size:13.5px;color:#8C3A2B">人物弧光 · 敌友与手段善恶</b>'
-        + '<button type="button" class="fac-go" onclick="HX.arcLight.openDom()">打开人物弧光</button></div>'
-        + '<div style="font-size:12.5px;color:#27384B;margin-top:5px">追踪 ' + st.total + ' 人：敌对 ' + fin(st.by.hostile, 0) + ' · 戒备 ' + fin(st.by.wary, 0) + ' · 有限合作 ' + fin(st.by.coop, 0) + ' · 盟友 ' + fin(st.by.ally, 0) + ' · 变质 ' + fin(st.by.rotten, 0) + '</div>'
-        + '<div style="font-size:12px;color:#5C6570;margin-top:3px">宽恕、让利、联手、背刺会真实移动其阶段，并改变私交成功率、会议表态权重与决议执行折扣。</div>'
+        + '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b style="font-size:13.5px;color:#8C3A2B">人物关系 · 他是敌是友</b>'
+        + '<button type="button" class="fac-go" onclick="HX.arcLight.openDom()">查看人物关系</button></div>'
+        + '<div style="font-size:12.5px;color:#27384B;margin-top:5px">追踪 ' + st.total + ' 人：敌对 ' + fin(st.by.hostile, 0) + ' · 戒备 ' + fin(st.by.wary, 0) + ' · 有限合作 ' + fin(st.by.coop, 0) + ' · 盟友 ' + fin(st.by.ally, 0) + ' · 翻脸反水 ' + fin(st.by.rotten, 0) + '</div>'
+        + '<div style="font-size:12px;color:#5C6570;margin-top:3px">宽恕、让利、联手、背刺会真实改变他对你的态度，也会改变他私下肯不肯帮你、会上帮不帮你说话、办事配合到什么程度。</div>'
         + '</div>';
     } catch (e) { return ""; }
   }
@@ -69363,7 +69531,7 @@ function hxFacTick(){
     return "";
   }
 
-  /* ---- 看人下菜（0.93.62「看人」）：四份自述里在弧光名册中的人，动作力度按弧光阶段缩放 ----
+  /* ---- 看人下菜（0.93.62「看人」）：四份自述里在关注名单中的人，动作力度按关系阶段缩放 ----
      盟友/有限合作更肯出力（拥护、压事更实，发难留余地），敌对/变质更狠（发难、上访更重，拥护与压事打折扣）。 */
   var ARCFX = {
     ally: { n: "盟友", support: 1.5, attack: 0.5, cover: 1.3, petition: 0.8 },
@@ -69573,7 +69741,7 @@ function hxFacTick(){
     return out;
   }
 
-  /* ---- 处置/后账写进弧光关系账（0.93.64「记账」）：照单/核查/冷处理各动当事人与上级 ----
+  /* ---- 处置/后账写进关系关系账（0.93.64「记账」）：照单/核查/冷处理各动当事人与上级 ----
      处置：照单处置 direct +4/+1、superior -2；交办核查 direct -3/-1、superior +1；冷处理 direct -4/-2、superior +1。
      后账：照单 direct +2；交办 direct -2、superior +1；冷处理 direct -2。 */
   var RESP_ARC = {
@@ -69608,7 +69776,7 @@ function hxFacTick(){
     if (!list || !list.length) return "";
     function sg(v) { v = fin(v, 0); return (v > 0 ? "+" : "") + v; }
     return list.map(function (a) {
-      return (a.roleName || a.role) + a.who + " 关系分 " + sg(a.dScore) + (a.dMoral ? "、善度 " + sg(a.dMoral) : "") + (a.changed ? "（转" + a.toName + "）" : "");
+      return (a.roleName || a.role) + a.who + " 好感分 " + sg(a.dScore) + (a.dMoral ? "、善意分 " + sg(a.dMoral) : "") + (a.changed ? "（转" + a.toName + "）" : "");
     }).join("；");
   }
 
@@ -69852,7 +70020,7 @@ function hxFacTick(){
         "趁着走廊没人，你把" + v.who + "叫住，把心里的打算和盘托出。话说开了，彼此那点疙瘩也就解了几分。"
       ][mvHash(String(ev.id || "") + "|talk|direct") % 4];
       sg("relLike", "好感"); sg("relTrust", "信任"); sg("popularity", "口碑");
-      if (fx.arcScore !== undefined) bits.push("弧光关系分 +" + fx.arcScore + "、善度 +" + fx.arcMoral + (fx.arcToName ? "，转为" + fx.arcToName : ""));
+      if (fx.arcScore !== undefined) bits.push("人物好感分 +" + fx.arcScore + "、善意分 +" + fx.arcMoral + (fx.arcToName ? "，转为" + fx.arcToName : ""));
     } else if (role === "hurt") {
       fx.petition = tBump(G.local, "petition", -0.7, 0, 100);
       fx.popularity = tBump(G.stats, "popularity", 0.3 + 0.1 * standBoost, 0, 100);
@@ -69912,7 +70080,7 @@ function hxFacTick(){
       + '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline"><b style="font-size:12.5px;color:' + st.col + '">' + esc(v.roleName) + ' · ' + esc(v.who) + '</b><span style="font-size:11.5px;color:#7A6A58">' + esc(v.whoTitle) + '</span></div>'
       + '<div class="mv-cause" style="font-size:12px;color:#5C6570;margin-top:3px">他们怎么解释因果：' + esc(v.cause) + '</div>'
       + '<div class="mv-say" style="font-size:13px;line-height:1.7;margin-top:3px">「' + esc(v.text) + '」</div>'
-      + '<div class="mv-act" style="font-size:12px;color:#8A5F1E;margin-top:3px">已采取 · ' + esc(v.act.name) + '：' + esc(v.act.desc) + (v.arc ? ' <span class="mv-arc" data-stage="' + esc(v.arc.stage) + '" style="font-size:11px;color:#8A5F1E;border:1px solid #D8C9A8;border-radius:6px;padding:1px 5px;margin-left:4px">弧光·' + esc(v.arc.name) + ' ×' + esc(v.arc.mult) + '</span>' : '') + '</div>'
+      + '<div class="mv-act" style="font-size:12px;color:#8A5F1E;margin-top:3px">已采取 · ' + esc(v.act.name) + '：' + esc(v.act.desc) + (v.arc ? ' <span class="mv-arc" data-stage="' + esc(v.arc.stage) + '" style="font-size:11px;color:#8A5F1E;border:1px solid #D8C9A8;border-radius:6px;padding:1px 5px;margin-left:4px">关系·' + esc(v.arc.name) + ' ×' + esc(v.arc.mult) + '</span>' : '') + '</div>'
       + talkHtml(v)
       + '</div>';
   }
@@ -70612,7 +70780,7 @@ function hxFacTick(){
     if (fx.discipline !== undefined) bits.push("纪律热度 " + sg(fx.discipline));
     if (fx.energy !== undefined) bits.push("精力 " + sg(fx.energy));
     if (arcRes) {
-      bits.push("在场人" + arcRes.name + " 关系分 " + sg(fx.arcScore) + "、善度 " + sg(fx.arcMoral));
+      bits.push("在场人" + arcRes.name + " 好感分 " + sg(fx.arcScore) + "、善意分 " + sg(fx.arcMoral));
       if (arcRes.changed) bits.push("在场人转为" + arcRes.toName);
     }
     if (gateName) bits.push("已记入底数核实（" + gateName + "）");
@@ -70709,7 +70877,7 @@ function hxFacTick(){
       var AL = (typeof root.HX !== "undefined" && HX.arcLight) ? HX.arcLight : null;
       var stName = (AL && AL.STAGES && AL.STAGES[p.stage]) ? AL.STAGES[p.stage].n : p.stage;
       var col = p.stage === "ally" ? "#2F6B4F" : (p.stage === "coop" ? "#3A5A7A" : (p.stage === "wary" ? "#8A6A2E" : (p.stage === "rotten" ? "#7A2E4A" : "#8C3A2B")));
-      return '<span class="ts-arc-badge" data-stage="' + esc(p.stage) + '" data-id="' + esc(card.whoId) + '" title="当前关系分 ' + esc(p.score) + '分" style="font-size:11px;font-weight:700;color:' + col + ';background:#FBF9F4;border:1px solid ' + col + ';border-radius:6px;padding:1px 6px;white-space:nowrap">态度：' + esc(stName) + '</span>';
+      return '<span class="ts-arc-badge" data-stage="' + esc(p.stage) + '" data-id="' + esc(card.whoId) + '" title="当前好感分 ' + esc(p.score) + '分" style="font-size:11px;font-weight:700;color:' + col + ';background:#FBF9F4;border:1px solid ' + col + ';border-radius:6px;padding:1px 6px;white-space:nowrap">态度：' + esc(stName) + '</span>';
     } catch (e) { return ""; }
   }
   function cardHtml(card) {
@@ -70772,7 +70940,7 @@ function hxFacTick(){
     var standBar = '<div class="ts-stand-bar" data-occ="' + esc(cur) + '" data-tier="' + st.tier + '" data-claimed="' + (st.claimed ? "1" : "0") + '" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:#F7F2E7;border:1px solid #E4DCCB;border-radius:9px;padding:7px 10px;margin-bottom:8px;font-size:12px;color:#5C6570">'
       + '<div><b style="color:#8C3A2B">这个场合的底气 ' + st.n + ' 分 · ' + esc(st.name) + '</b>'
       + '<span class="ts-sr">场合声望 ' + st.n + ' · ' + esc(st.name) + '</span>'
-      + (st.tier >= 2 ? '<span class="ts-stand-perk" style="color:#2F6B4F;margin-left:6px">' + (st.tier >= 3 ? '私下打听更准：把握 93% · 接话关系分 +2' : '私下打听更准：把握 91% · 接话关系分 +1') + '<span class="ts-sr">' + (st.tier >= 3 ? '私下打听把握 93% · 接话关系分 +2' : '私下打听把握 91% · 接话关系分 +1') + '</span></span>' : '')
+      + (st.tier >= 2 ? '<span class="ts-stand-perk" style="color:#2F6B4F;margin-left:6px">' + (st.tier >= 3 ? '私下打听更准：把握 93% · 接话好感分 +2' : '私下打听更准：把握 91% · 接话好感分 +1') + '<span class="ts-sr">' + (st.tier >= 3 ? '私下打听把握 93% · 接话好感分 +2' : '私下打听把握 91% · 接话好感分 +1') + '</span></span>' : '')
       + (st.next ? '<span style="margin-left:6px">再攒 ' + Math.max(0, st.next - st.n) + ' 分到「' + esc(st.nextName) + '」</span><span class="ts-sr">再攒 ' + Math.max(0, st.next - st.n) + ' 点到「' + esc(st.nextName) + '」</span>' : '<span style="margin-left:6px">已到最高一档</span><span class="ts-sr">已达最高称谓</span>')
       + '</div>'
       + (st.tier < 1
@@ -71296,7 +71464,7 @@ function hxFacTick(){
     return { ord: clamp(ord, 0, 2), dev: clamp(dev, 0, 2) };
   }
 
-  /* 会议表态权重：外部压力大时稳定派/强硬路线在秩序类议题上更响，发展派话语权被压 */
+  /* 会上帮腔力度：外部压力大时稳定派/强硬路线在秩序类议题上更响，发展派话语权被压 */
   function meetStanceShift(n, ag, opt) {
     var G = G0(); if (!G) return 0;
     var P = G.extPol; if (!P) return 0;
@@ -73027,6 +73195,46 @@ function unitDimFor(nm){
 }
 var DIM_SEE={economy:"经济",finance:"钱粮",livelihood:"民生",safety:"治安",
   environment:"环境",petition:"信访",sentiment:"人心"};
+/* 一个投票单位由哪一派说了算、那一派占多大成色。
+   界别按行当认（军队口、农业口、金融口各有各的底色，成色 0.62）；
+   地方那一半看本省现任班子里哪一派的人最多，按实际人数算成色；
+   名册上凑不够人的地方，按种子定一个底色。 */
+var _ELECT_SECTOR_FAC=[
+  ["国防工业","stab"],["军队","stab"],["政法","stab"],["纪检","stab"],["组织","stab"],
+  ["办公厅","prag"],["老同志","stab"],["老干部","stab"],["法律","stab"],
+  ["宣传","live"],["统战","live"],["农业","live"],["农民","live"],["工人","live"],
+  ["医疗卫生","live"],["社保福利","live"],["妇女","live"],["青年","live"],["文艺","live"],
+  ["体育","live"],["新闻出版","live"],["基层一线","live"],["少数民族","live"],["民族地区","live"],
+  ["教育科技","prag"],["科教","prag"],["中央委员","prag"],["候补委员","prag"],
+  ["民主党派","prag"],["无党派","prag"],["智库","eco"],
+  ["环境资源","eco"],["水利","eco"],
+  ["外事","dev"],["财经","dev"],["金融","dev"],["国资","dev"],["工业","dev"],["工商","dev"],
+  ["国企","dev"],["民企","dev"],["外经贸","dev"],["交通建设","dev"],["能源","dev"],
+  ["信息产业","dev"],["归国华侨","dev"],["港澳","dev"],["地方党委","dev"]
+];
+function electUnitFac(nm){
+  for(var i=0;i<_ELECT_SECTOR_FAC.length;i++)
+    if(nm.indexOf(_ELECT_SECTOR_FAC[i][0])>=0)
+      return {fac:_ELECT_SECTOR_FAC[i][1],w:0.62,src:"sector"};
+  var p=null;
+  (MAP_REGIONS||[]).forEach(function(x){if(!p&&nm.indexOf(x.n)===0)p=x;});
+  if(p){
+    var cnt={},tot=0;
+    ((G&&G.world&&G.world.npcs)||[]).forEach(function(n){
+      if(!n||n.alive===false||n.status!=="active"||n.close)return;
+      if(n.provK!==p.k&&n.place!==p.n)return;
+      var fk=(typeof hxFacOf==="function")?hxFacOf(n):n.faction;
+      if(!fk||!FACTIONS[fk])return;
+      cnt[fk]=(cnt[fk]||0)+1;tot++;
+    });
+    var top=null,best=0;
+    Object.keys(cnt).forEach(function(k){if(cnt[k]>best){best=cnt[k];top=k;}});
+    if(top&&tot>=3)return {fac:top,w:clamp(best/tot,0.45,0.85),src:"local"};
+    var r=new RNG(strHash("efac|"+p.k+"|"+((G&&G.seed)||0))>>>0);
+    return {fac:r.pick(FACTION_KEYS),w:0.55,src:"local"};
+  }
+  return {fac:"prag",w:0.5,src:"none"};
+}
 function electUnits(cfg){
   var pool=cfg.host==="中央"
     ?electPlaceUnits("head").concat(_ELECT_UNIT_POOL["中央"])
@@ -73086,7 +73294,7 @@ function electRivals(cfg,r,count){
   try{
     var pcv=playerFactionClout();
     var keepPool=pool.filter(function(n){
-      if(pcv.lv>=2&&(typeof hxFacOf==="function")&&hxFacOf(n)===pcv.k)return false;
+      if(pcv.lv>=2&&(typeof hxFacOf==="function")&&facAlignWithPlayer(hxFacOf(n))>=2)return false;
       if(typeof bondW==="function"){
         if(bondW(PC_ID,n.id,"ally")>=0.5||bondW(PC_ID,n.id,"sworn")>=0.5)return false;
         var pe=bondBetween(PC_ID,n.id,"patron");
@@ -73104,11 +73312,13 @@ function electRivals(cfg,r,count){
     var base=bar+r.range(-BAL.electRivalSpread,BAL.electRivalSpread)+prof.amb*8;
     if(n.villain)base+=10;   /* 隐忍多年、经营深厚，实力不容小觑 */
     out.push({id:n.id,name:n.name,title:n.title,place:n.place,
+      fac:(typeof hxFacOf==="function"?hxFacOf(n):n.faction)||"prag",
       strength:Math.round(clamp(base,25,99))});
   }
   while(out.length<count){
     out.push({id:null,name:worldName(r),title:(cfg.host==="全国议会"?"某省省委书记":"某部部长"),
-      place:"",strength:Math.round(clamp(bar+r.range(-BAL.electRivalSpread,BAL.electRivalSpread),25,99))});
+      place:"",fac:r.pick(FACTION_KEYS),
+      strength:Math.round(clamp(bar+r.range(-BAL.electRivalSpread,BAL.electRivalSpread),25,99))});
   }
   return out;
 }
@@ -73120,10 +73330,11 @@ function startElection(targetRank){
   var names=electUnits(cfg);
   var rivals=electRivals(cfg,r,targetRank>=13?2:3);
   var units=names.map(function(nm,i){
-    var dim=unitDimFor(nm);
+    var dim=unitDimFor(nm),uf=electUnitFac(nm);
     return {i:i,n:nm,bias:r.range(-BAL.electBiasSpan,BAL.electBiasSpan),
       rbias:r.range(-BAL.electBiasSpan,BAL.electBiasSpan),gain:0,visited:false,
-      dim:dim,val:unitBaseVal(nm,dim),shut:unitShut(nm),signed:false,hot:false};
+      dim:dim,val:unitBaseVal(nm,dim),shut:unitShut(nm),signed:false,hot:false,
+      fac:uf.fac,facW:uf.w,facSrc:uf.src};
   });
   var quota=clamp(3+Math.floor(G.rank/4),3,8);
   /* 开选之前先抄一份派系读数：拉票做的每一件事都进行为账，
@@ -73156,6 +73367,13 @@ function repairElectState(){
     if(u.signed===undefined)u.signed=false;
     if(u.hot===undefined)u.hot=false;
     if(u.gain===undefined)u.gain=0;
+    if(!u.fac){var uf=electUnitFac(u.n);u.fac=uf.fac;u.facW=uf.w;u.facSrc=uf.src;}
+    if(u.facW===undefined)u.facW=0.6;
+  });
+  (st.rivals||[]).forEach(function(rv){
+    if(rv.fac)return;
+    var rn=rv.id?findNpc(rv.id):null;
+    rv.fac=rn?((typeof hxFacOf==="function"?hxFacOf(rn):rn.faction)||"prag"):"prag";
   });
   if(!st.nom){
     st.nom={seat:"组织",who:"",org:true,got:0,need:0,joint:[],via:"org",weak:false};
@@ -73164,10 +73382,32 @@ function repairElectState(){
 }
 /* 这一格离翻转还有多远：你的分，减去对手里最强那一个在该单位的分。
    正数=它投你；负得越多=差得越远。评估点名、说明对不对题都读这一个数。 */
+/* 单位那一票怎么算：你自己的分 + 单位自己的偏向 + 拉票经营 + 派系底子；
+   对手的分 + 单位对对手的偏向 + 对手与本单位那一派的缘分。
+   派系底子按单位里主事那一派的成色（facW）折算：同路按你的位次加分，
+   异路（你已经是骨干以上）才扣分；对手跟单位同一派也吃这份缘分。 */
+function electUnitMine(u,st){
+  var m=(st.score||0)+(u.bias||0)+(u.gain||0);
+  var al=(typeof facAlignWithPlayer==="function")?facAlignWithPlayer(u.fac):0;
+  if(al>0)m+=(al===3?7:(al===2?4:2))*(u.facW||0.6);
+  else if(al<0)m-=3*(u.facW||0.6);
+  return m;
+}
+function electUnitRival(u,rv,st){
+  var v=(rv.strength||0)+(u.rbias||0);
+  if(rv.fac&&u.fac){
+    if(rv.fac===u.fac)v+=6*(u.facW||0.6);
+    else if(rv.fac!=="prag"&&u.fac!=="prag")v-=1;
+  }
+  return v;
+}
+function electUnitTally(u,st){
+  var mine=electUnitMine(u,st),best=null,bestV=mine;
+  (st.rivals||[]).forEach(function(rv){var v=electUnitRival(u,rv,st);if(v>bestV){bestV=v;best=rv;}});
+  return {mine:mine,best:best,lead:mine-bestV};
+}
 function electLead(u,st){
-  var mine=(st.score||0)+(u.bias||0)+(u.gain||0),t=mine;
-  (st.rivals||[]).forEach(function(rv){var v=rv.strength+u.rbias;if(v>t)t=v;});
-  return mine-t;
+  return electUnitTally(u,st).lead;
 }
 /* 每个单位只会投给一个人：先看谁在它那里得分最高 */
 function electUnitSupport(u){
@@ -73177,12 +73417,8 @@ function electUnitSupport(u){
 /* 各单位此刻更偏向谁（用于界面展示） */
 function electUnitLean(u){
   var st=G.elect.st;if(!st)return "";
-  var mine=st.score+u.bias+u.gain,best=null,bestV=mine;
-  (st.rivals||[]).forEach(function(rv){
-    var v=rv.strength+u.rbias;
-    if(v>bestV){bestV=v;best=rv;}
-  });
-  return best?best.name:"你";
+  var t=electUnitTally(u,st);
+  return t.best?t.best.name:"你";
 }
 function electCount(){
   var st=G.elect.st;if(!st)return {sup:0,total:0,rate:0};
@@ -73212,16 +73448,26 @@ function electNomination(st){
   var who=cfg.host==="中央"?npcAtTitle("state","东澜国总议事长"):npcAtTitle("state","全国议会议长");
   if(who&&names[who.name])who=null;   /* 递名单的人正好跟你争位子：这出戏不成立，只认机构 */
   var need=Math.max(3,Math.ceil(cfg.seats*(BAL.electJointRate||0.12)));
-  var joint=[];
-  for(var i=0;i<st.units.length&&joint.length<need;i++){
-    if(st.units[i].shut)continue;      /* 那一票归组织的人，也不会替你签字 */
-    if(electLead(st.units[i],st)>=0)joint.push(i);
+  /* 肯签字的单位里，同路的先签，再按离翻转远近排 —— 人情有远近，名单上的次序也分远近。 */
+  var cand=[];
+  for(var i=0;i<st.units.length;i++){
+    var u=st.units[i];
+    if(u.shut)continue;      /* 那一票归组织的人，也不会替你签字 */
+    var ld=electLead(u,st);
+    if(ld>=0)cand.push({i:i,ld:ld,al:(typeof facAlignWithPlayer==="function")?facAlignWithPlayer(u.fac):0});
   }
+  cand.sort(function(x,y){
+    if((x.al>0)!==(y.al>0))return x.al>0?-1:1;
+    if(y.ld!==x.ld)return y.ld-x.ld;
+    return x.i-y.i;
+  });
+  var joint=cand.slice(0,need).map(function(x){return x.i;});
+  var jointFac=cand.slice(0,need).filter(function(x){return x.al>0;}).length;
   var net=(typeof electNetworkInfo==="function")?electNetworkInfo():null;
   var friends=(net&&net.friends)?net.friends:[];
   return {seat:cfg.host==="中央"?"中央委员会":"大会主席团",
     who:who?who.name:"",whoId:who?who.id:"",org:G.stats.trust>=(BAL.electNomTrust||62),
-    need:need,got:joint.length+friends.length,joint:joint,
+    need:need,got:joint.length+friends.length,joint:joint,jointFac:jointFac,
     friends:friends.map(function(x){return {id:x.id,name:x.name,title:x.title};}),
     via:"",weak:false};
 }
@@ -73366,14 +73612,19 @@ function electAssessGo(go){
    调子写进行为账：散会以后派系重新给你定位，读的就是这一段。 */
 var ELECT_TONES=[
   {k:"dev",n:"讲发展",dim:"economy",neg:"environment",beh:[["market",2],["reform",1]],
+   facLike:["dev","prag"],facHate:["eco"],
    t:"上项目的那几年摊开讲：路是谁修的，厂是谁引来的，税从哪一年开始多起来。"},
   {k:"liv",n:"讲民生",dim:"livelihood",neg:"finance",beh:[["welfare",2],["mass",1]],
+   facLike:["live","stab"],facHate:["dev"],
    t:"讲医院、学校、保障性住房，讲下乡那天在门口等着你的那几个人。"},
   {k:"ord",n:"讲秩序",dim:"safety",neg:"sentiment",beh:[["stability",2],["security",2]],
+   facLike:["stab","prag"],facHate:["live"],
    t:"讲事故率、信访量，讲去年那几桩拖着没结的案子是怎么结掉的。"},
   {k:"eco",n:"讲底线",dim:"environment",neg:"economy",beh:[["discipline",1],["stability",1]],
+   facLike:["eco","live"],facHate:["dev"],
    t:"讲关停的那几家厂、顶回去的那几个项目，讲你为这些事接过多少电话。"},
   {k:"unt",n:"讲团结",dim:null,neg:null,beh:[["centralize",1],["procedure",1]],
+   facLike:["stab","prag"],facHate:[],
    t:"不提政绩，只提班子、分工、谁说了算。全篇没有一句是你自己的功劳。"}
 ];
 function electTone(k){
@@ -73398,8 +73649,13 @@ function electAddressGo(k){
   var st=G.elect.st;if(!st||st.phase!=="address")return;
   if(st.tone){toast("稿子只念一遍");return;}
   var t=electTone(k);if(!t)return;
-  var hit=0,lost=0;
+  var hit=0,lost=0,fhit=0,flost=0;
   st.units.forEach(function(u){
+    /* 稿子的调子本身就有口味：讲发展对发展派、务实派的胃口，环保派听着刺耳；
+       讲底线反过来。这一笔不看议题对不对得上，单算调子。 */
+    var fa=(t.facLike&&t.facLike.indexOf(u.fac)>=0)?1:((t.facHate&&t.facHate.indexOf(u.fac)>=0)?-1:0);
+    if(fa>0)fhit++;else if(fa<0)flost++;
+    if(fa)u.gain+=fa;
     if(t.dim&&u.dim===t.dim){
       /* 那块地方的底子本来就在亮灯。同一句话再说满，场上就没有人信了。 */
       var g=u.val<40?(BAL.electAddrFull||2):(BAL.electAddrGain||5);
@@ -73412,6 +73668,8 @@ function electAddressGo(k){
   st.tone=t.k;
   st.toneNote="你讲了「"+t.n+"」。"+(hit?("对上了 "+hit+" 家的心事"):"没有一家在等这一头")
     +(lost?("，也有 "+lost+" 家觉得你避开了他们要问的那一件。"):"。")
+    +(fhit?("同路的 "+fhit+" 家听着顺耳。"):"")
+    +(flost?("不对味的 "+flost+" 家记下了这一句。"):"")
     +(st.fullTalk?("其中 "+st.fullTalk+" 家的数字本来就难看，这话在那儿等于立了一张字据。"):"");
   save();render();
 }
@@ -73424,20 +73682,31 @@ function electSayGo(how){
     G.stats.integrity=clamp(G.stats.integrity+3,0,100);
     if(G.expose)G.expose.heat=clamp(fin(G.expose.heat,0)-4,0,100);
     behavAdd("procedure",2);
-    st.units.forEach(function(u){if(electLead(u,st)<0)u.gain+=1;});
+    st.units.forEach(function(u){
+      var al=(typeof facAlignWithPlayer==="function")?facAlignWithPlayer(u.fac):0;
+      if(electLead(u,st)<0)u.gain+=1+(al>0?1:0);
+      else if(al>0)u.gain+=1;
+    });
     st.saidNote="你把名单背面那几件事自己念了出来。会场上安静了几秒 —— 那几秒里没有人接话。";
   }else if(how==="dodge"){
     G.hidden.suspicion=clamp(G.hidden.suspicion+4,0,100);
     behavAdd("stability",1);
     st.unsaid=1;
+    st.units.forEach(function(u){if((typeof facAlignWithPlayer==="function")&&facAlignWithPlayer(u.fac)<0)u.gain-=1;});
     st.saidNote="你说这一句不在发言提纲里。主持人翻过一页纸，那件事就过去了 —— 今天过去了。";
   }else{
     behavAdd("discipline",1);
     if(G.stats.peers>=58){
-      st.units.forEach(function(u){if(electLead(u,st)<0)u.gain+=2;});
+      st.units.forEach(function(u){
+        var al=(typeof facAlignWithPlayer==="function")?facAlignWithPlayer(u.fac):0;
+        if(electLead(u,st)<0)u.gain+=2+(al>0?1:0);
+      });
       st.saidNote="你反问了一句：这一份材料是谁交到审查桌上的。有几个人低下头去看手里那份名单。";
     }else{
-      st.units.forEach(function(u){u.gain-=2;});
+      st.units.forEach(function(u){
+        var al=(typeof facAlignWithPlayer==="function")?facAlignWithPlayer(u.fac):0;
+        u.gain-=2+(al<0?1:0);
+      });
       G.hidden.suspicion=clamp(G.hidden.suspicion+3,0,100);
       st.saidNote="你反问了一句。前排的人没有回答，只把笔放下了 —— 会上的沉默也是一种记录。";
     }
@@ -73469,17 +73738,19 @@ function electVisit(idx){
      不记这一笔，一场选举打完，派系那九个数一动不动 —— 那是假世界。 */
   behavAdd("favor",1);behavAdd("private",1);
   var r=new RNG(st.seed+G.year*97+idx*13+3);
+  var al=(typeof facAlignWithPlayer==="function")?facAlignWithPlayer(u.fac):0;
   var rate=clamp(BAL.electVisitBase+G.stats.peers*0.22+G.stats.trust*0.18
-    +G.stats.competence*0.14+G.rank*1.2-st.visits*4+(u.hot?BAL.electHotSee:0),6,90);
+    +G.stats.competence*0.14+G.rank*1.2-st.visits*4+(u.hot?BAL.electHotSee:0)
+    +(al>0?al*6:(al<0?-6:0)),6,90);
   var ok=r.chance(rate/100);
   if(ok){
-    u.gain+=BAL.electVisitGain;
+    u.gain+=BAL.electVisitGain+(al>0?2:0);
     G.stats.peers=clamp(G.stats.peers+0.6,0,100);
   }else{
     st.leaks++;
     G.hidden.discipline=clamp(G.hidden.discipline+0.6,0,100);
   }
-  st.lastVisit={n:u.n,ok:ok,rate:Math.round(rate)};
+  st.lastVisit={n:u.n,ok:ok,rate:Math.round(rate),fac:al};
   save();render();
 }
 function electElder(){
@@ -73487,7 +73758,8 @@ function electElder(){
   if(G.stats.trust<BAL.electElderTrustCost+8){toast("上头给你的信任还不够，请不动老同志");return;}
   st.elder=true;
   G.stats.trust=clamp(G.stats.trust-BAL.electElderTrustCost,0,100);
-  st.units.forEach(function(u){u.gain+=BAL.electElderGain;});
+  /* 老同志开口，哪一家都听一句；本来就走稳健这一路的地方更买账。 */
+  st.units.forEach(function(u){u.gain+=BAL.electElderGain+(u.fac==="stab"?1:0);});
   /* 请退下来的老同志开口：走的是老关系那本账 */
   behavAdd("oldGuard",2);behavAdd("favor",2);
   enqueueTip("老领导出面",
@@ -73504,13 +73776,13 @@ function electMedia(){
   var r=new RNG(st.seed+G.year*211+7);
   G.local.sentiment=clamp(G.local.sentiment+6,0,100);
   if(r.chance(BAL.electMediaBackfire)){
-    st.units.forEach(function(u){u.gain-=4;});
+    st.units.forEach(function(u){u.gain-=4+((typeof facAlignWithPlayer==="function"&&facAlignWithPlayer(u.fac)<0)?1:0);});
     G.stats.trust=clamp(G.stats.trust-4,0,100);
     enqueueTip("造势过头了",
       "几篇稿子发出去，声势确实起来了。\n"
       +"但有人开始说“这么急着上，是不是心虚”。风向一转，反而丢了几票。",false);
   }else{
-    st.units.forEach(function(u){u.gain+=BAL.electMediaGain;});
+    st.units.forEach(function(u){u.gain+=BAL.electMediaGain+((typeof facAlignWithPlayer==="function"&&facAlignWithPlayer(u.fac)>0)?1:0);});
     enqueueTip("声势起来了",
       "几篇报道接连出来，措辞都很克制，但该看见的人都看见了。\n"
       +"代表们开始主动打听你的名字——这在会上是件好事。",true);
@@ -73570,7 +73842,11 @@ function electPromise(){
   st.promise=true;
   G.stats.integrity=clamp(G.stats.integrity-BAL.electPromiseIntegCost,0,100);
   G.hidden.audit=clamp(G.hidden.audit+5,0,100);
-  st.units.forEach(function(u){u.gain+=BAL.electPromiseGain;});
+  /* 许出去的位置，同路的人信得更快；不是一路的人反而看轻你一分。 */
+  st.units.forEach(function(u){
+    var al=(typeof facAlignWithPlayer==="function")?facAlignWithPlayer(u.fac):0;
+    u.gain+=BAL.electPromiseGain+(al>0?1:(al<0?-1:0));
+  });
   behavAdd("favor",3);behavAdd("private",2);
   var v=villainNpc();
   if(v){var rel=getRel(v.id);rel.favor+=1;rel.trust=clamp(rel.trust+6,0,100);}
@@ -73657,15 +73933,14 @@ function electVote(){
   var you=0,rtally={};
   (st.rivals||[]).forEach(function(rv){rtally[rv.name]={name:rv.name,id:rv.id,title:rv.title,votes:0,strength:rv.strength};});
   st.units.forEach(function(u){
-    var mine=st.score+u.bias+u.gain,best={name:"你",v:mine};
-    (st.rivals||[]).forEach(function(rv){var v=rv.strength+u.rbias;if(v>best.v)best={name:rv.name,v:v};});
+    var t=electUnitTally(u,st),best={name:t.best?t.best.name:"你"};
     u.for=best.name;
     if(best.name==="你")you++;else if(rtally[best.name])rtally[best.name].votes++;
   });
   var rivalVotes=Object.keys(rtally).map(function(k){return rtally[k];})
     .filter(function(x){return x.votes>0;}).sort(function(a,b){return b.votes-a.votes;});
   st.result={sup:c.sup,total:c.total,rate:c.rate,need:need,pass:pass,you:you,
-    rivalVotes:rivalVotes,units:st.units.map(function(u){return {n:u.n,f:u.for};})};
+    rivalVotes:rivalVotes,units:st.units.map(function(u){return {n:u.n,f:u.for,fac:u.fac};})};
   if(window.HX_AUDIO&&window.HX_AUDIO_ENABLED)HX_AUDIO.vote(pass?"result_pass":"result_fail");
   var winner=electAftermath(st,pass);
   st.facShift=electFactionRead(st);
@@ -73763,6 +74038,7 @@ function electRivalCards(st){
     return '<div class="att"><div class="att-name">'+esc(rv.name)+'</div>'
       +'<div class="att-role">'+esc(rv.title)+(rv.place?(' · '+esc(rv.place)):'')+'</div>'
       +'<div class="att-st"><span class="dot2" style="background:var(--seal)"></span>'
+      +((rv.fac&&typeof FACTIONS!=="undefined"&&FACTIONS[rv.fac])?'<span class="net-chip">'+esc(FACTIONS[rv.fac].n)+'</span>':'')
       +'<span class="net-chip bad">'+esc(rv.strength>st.score+8?"实力强劲":rv.strength>st.score?"略强于你":"弱于你")+'</span></div>'
       +'</div>';
   }).join("");
@@ -73781,6 +74057,17 @@ function electNominateHtml(st,cfg,need){
       +'联名要 <b>'+num(nom.need)+'</b> 家签字，眼下应了 <b>'+num(nom.got)+'</b> 家。</div>'
     +'<div class="sec-t">同一张名单上还有谁 <span class="pill">每个单位只会投给一个人</span></div>'
     +'<div class="attend">'+electRivalCards(st)+'</div>'
+    +(function(){
+      var jn=(nom.joint||[]).map(function(i){return (st.units[i]||{}).n;}).filter(Boolean);
+      var fr=nom.friends||[];
+      if(!jn.length&&!fr.length)return "";
+      var h='<div class="sec-t" style="margin-top:14px">肯替你开口的 <span class="pill">同路的先签</span></div>';
+      if(jn.length)h+='<div class="stat-help">联名单位：'+esc(jn.join("、"))
+        +((nom.jointFac||0)?('（其中 '+num(nom.jointFac)+' 家与你同路）'):'')+'</div>';
+      if(fr.length)h+='<div class="stat-help">高位故旧：'
+        +esc(fr.map(function(x){return x.name+(x.title?"（"+x.title+"）":"");}).join("、"))+'</div>';
+      return h;
+    })()
     +'<div class="btn-row" style="margin-top:18px">'
     +'<button class="btn block seal" onclick="electNominate(\'org\')">由'+esc(nom.seat||"组织")+'提名</button>'
     +'<button class="btn block" onclick="electNominate(\'joint\')">请代表联名递上去</button>'
@@ -73883,10 +74170,15 @@ function electUnitCard(st,u,i){
       ?'<button class="ibtn" style="width:100%" disabled title="'+esc(vwhy)+'">登门拜访（不可用：'+esc(vwhy)+'）</button>'
       :'<button class="ibtn" style="width:100%" onclick="electVisit('+i+')">登门拜访（'+vcost+' 精力）</button>';
   }
+  var fk=(typeof FACTIONS!=="undefined"&&FACTIONS[u.fac])||null;
+  var fal=(typeof facAlignWithPlayer==="function")?facAlignWithPlayer(u.fac):0;
+  var facTxt=fk?(fk.n+(fal>0?" · 同路":(fal<0?" · 异路":""))):"";
   return '<div class="att'+(on?" lobbied":"")+'">'
     +'<div class="att-name">'+esc(u.n)+'</div>'
     +'<div class="att-st"><span class="dot2" style="background:'+(on?"var(--pine)":"var(--gold)")+'"></span>'
-    +'<span class="net-chip '+(on?"good":"")+'">'+(on?"倾向支持":("倾向 "+esc(electUnitLean(u))))+'</span></div>'
+    +'<span class="net-chip '+(on?"good":"")+'">'+(on?"倾向支持":("倾向 "+esc(electUnitLean(u))))+'</span>'
+    +(facTxt?'<span class="net-chip'+(fal>0?" good":(fal<0?" bad":""))+'">'+esc(facTxt)+'</span>':'')
+    +'</div>'
     +'<div class="att-why">'+(st.assessed?('在意：'+esc(see)+(u.val<40?"（自己数字难看）":"")):'')
       +(u.signed?' · 替你在名单上签了字':'')+(u.hot?' · 话最不好接':'')
       +(u.gain?(' · 经营 '+(u.gain>0?"+":"")+u.gain):'')+'</div>'
@@ -73913,7 +74205,8 @@ function electCampaignHtml(st,cfg,need){
   if(st.lastVisit){
     msg='<div class="result" style="margin-bottom:12px"><div class="rt '+(st.lastVisit.ok?"ok":"no")+'" style="font-size:15px">'
       +(st.lastVisit.ok?"谈成了":"没有谈成")+'</div><div class="scene-text" style="font-size:12.5px">'
-      +esc(st.lastVisit.n)+(st.lastVisit.ok?"答应会上支持你。":"打了个哈哈，没有松口。")+'（这一趟'+oddsWord(st.lastVisit.rate)+'）</div></div>';
+      +esc(st.lastVisit.n)+(st.lastVisit.ok?"答应会上支持你。":"打了个哈哈，没有松口。")+'（这一趟'+oddsWord(st.lastVisit.rate)+'）'
+      +(st.lastVisit.fac>0?'<span class="net-chip good">同路</span>':(st.lastVisit.fac<0?'<span class="net-chip bad">异路</span>':''))+'</div></div>';
   }
   var tips=CAMPAIGNS.filter(function(a){return a.desc;}).map(function(a){
     return '<div class="att-why">'+esc(a.name)+'：'+esc(a.desc)+'</div>';
@@ -81229,7 +81522,8 @@ var FIXED_LORE={
   "陈世斌":{lore:[{k:"来历",v:"早年赴海外一个岛国修习忍道"}]},
   "曹征圣":{lore:[{k:"癖好",v:"喜欢控制别人，凡事要按他的安排来"}]},
   "曹逸凡":{lore:[{k:"习惯",v:"睡觉鼾声如雷，出差同屋的人没有不提的"}]},
-  "周均谕":{nick:"股神",lore:[{k:"嗜好",v:"炒股。早年证券交易所开市就敢下场，低买高卖赚下第一桶金，圈里私下叫他「股神」"}]}
+  "周均谕":{nick:"股神",lore:[{k:"嗜好",v:"炒股。早年证券交易所开市就敢下场，低买高卖赚下第一桶金，圈里私下叫他「股神」"}]},
+  "陈嘉豪":{nick:"嘉豪",lore:[{k:"喜好",v:"爱吃香蕉，抽屉里常备一把"},{k:"习惯",v:"爱盯人：谁跟谁走得近、谁最近出了什么事，他都门儿清"},{k:"癖好",v:"一得空就爱谈政治时事，从县里人事聊到国际局势，认死理也爱抬杠"}]}
 };
 /* ---------- 生成人物的喜好 / 爱好 / 外号 ----------
    按性格定池、按 id+姓名+种子定序：同一个人一辈子不变，读档刷新仍是这一份；
@@ -96454,6 +96748,11 @@ function politicalLabelOf(ax,drift){
   return {main:main,lean:lean,extreme:extreme,style:style,line:line,
     full:(lean?lean+"的":"")+main+" · "+line+" · "+style};
 }
+/* 白话标签：玩家一眼看懂站在哪一边、什么做派 */
+function plainSide(m){return m==="左翼"?"偏左":m==="中左"?"略偏左":m==="右翼"?"偏右":m==="中右"?"略偏右":m==="中间"?"中间":m==="极左倾向"?"很偏左":m==="极右倾向"?"很偏右":m;}
+var PLAIN_LINE={左翼改革:"偏左·改革派",左翼保守:"偏左·保守派",左翼务实:"偏左·务实派",右翼改革:"偏右·改革派",右翼保守:"偏右·保守派",右翼务实:"偏右·务实派",威权稳定派:"主张集中权力求稳",程序改革派:"讲程序推改革",民生平等派:"重民生讲平等",经济发展派:"重经济发展",技术官僚中间派:"技术官僚·走中间"};
+var PLAIN_STYLE={制度型:"按制度办事",个人权力型:"看重个人权威",群众型:"走群众路线",技术官僚型:"懂业务的技术型",混合型:"混合型"};
+function plainLine(x){return PLAIN_LINE[x]||x;}function plainStyle(x){return PLAIN_STYLE[x]||x;}
 /* ---------- NPC 轴与子派别 ---------- */
 var FACTION_AXIS_BASE={
   dev:{economic:35,social:0,authority:5,reform:15,people:-10,procedure:0},
@@ -96543,8 +96842,8 @@ function hxProfileCardHtml(){
       +esc(ks)+' —— '+esc(e.why)+'</span></div>';}).join("");
   return '<div class="dz-sec"><div class="dz-sec-t">政治坐标</div>'
     +AXIS_KEYS.map(function(k){return hxAxisBar(k,ax[k]);}).join("")
-    +'<div class="dz-row"><span class="dz-k">判定</span><span class="dz-v">'+esc((drift?drift+"的":"")+lab.main)
-    +' · '+esc(lab.line)+' · '+esc(lab.style)+(lab.extreme?' <span class="dz-bad">（极端化）</span>':"")+'</span></div>'
+    +'<div class="dz-row"><span class="dz-k">判定</span><span class="dz-v">'+esc((drift?plainSide(drift)+"的":"")+plainSide(lab.main))
+    +' · '+esc(plainLine(lab.line))+' · '+esc(plainStyle(lab.style))+(lab.extreme?' <span class="dz-bad">（极端化）</span>':"")+'</span></div>'
     +(log?'<div class="dz-row"><span class="dz-k">由来</span><span class="dz-v">'+log+'</span></div>':"")
     +'</div>';
 }
@@ -96552,14 +96851,14 @@ function hxNpcLineRow(n){
   var ax=hxNpcAxisOf(n); if(!ax)return "";
   var sf=subFactionOf(n);
   var lab=politicalLabelOf(ax,0);
-  return '<div class="dz-row"><span class="dz-k">路线</span><span class="dz-v">'
-    +esc(lab.main)+' · '+esc(sf?sf.n:"")+'（关注：'+esc(sf?sf.focus:"")+'）</span></div>';
+  return '<div class="dz-row"><span class="dz-k">立场</span><span class="dz-v">'
+    +esc(plainSide(lab.main))+(sf?(' · 最在意：'+esc(sf.focus)):'')+'</span></div>';
 }
 function hxEndPoliticalHtml(){
   var G=window.G,A=hxAxisEnsure(); if(!A||!G.ended)return "";
   var ax=A.politicalAxis,lab=politicalLabelOf(ax,0);
   var hist=(A.politicalProfileHistory||[]).slice(-5).map(function(h){
-    return '<div class="dz-row"><span class="dz-k">'+esc(absYearOf(h.y))+'年</span><span class="dz-v">'+esc(h.label)+'</span></div>';
+    return '<div class="dz-row"><span class="dz-k">'+esc(absYearOf(h.y))+'年</span><span class="dz-v">'+esc(plainSide(h.label))+'</span></div>';
   }).join("");
   var log=(A.politicalAxisLog||[]).slice(-5).reverse().map(function(e){
     var ks=AXIS_KEYS.filter(function(k){return e.d[k];}).map(function(k){return AXIS_CN[k]+(e.d[k]>0?"+":"")+e.d[k];}).join("、");
@@ -104729,11 +105028,11 @@ function letterDocStep(delta){
     row("年龄", esc((n.age || "—") + "岁" + (n.health != null && lvl >= 2 && n.health < .45 ? " · 健康欠佳" : "")));
     /* 派系：推测级。摸得不透就只给"听说"口径。 */
     var F = factionOf(n);
-    if (lvl >= 2 && F) row("倾向", '<span class="dz-spec">' + esc(F.n) + '</span> ' + call(window.srcTag, "hear"), "spec");
-    else row("倾向", '<span class="dz-unk">尚未摸清</span> ' + call(window.srcTag, "hear"), "unk");
+    if (lvl >= 2 && F) row("哪一派", '<span class="dz-spec">' + esc(F.n) + '</span> ' + call(window.srcTag, "hear"), "spec");
+    else row("哪一派", '<span class="dz-unk">还不清楚</span> ' + call(window.srcTag, "hear"), "unk");
     /* 主要目标：推测级 */
-    if (lvl >= 2 && n.goal) row("所图", '<span class="dz-spec">' + esc(n.goal) + '</span>', "spec");
-    else row("所图", '<span class="dz-unk">看不出来</span>', "unk");
+    if (lvl >= 2 && n.goal) row("图什么", '<span class="dz-spec">' + esc(n.goal) + '</span>', "spec");
+    else row("图什么", '<span class="dz-unk">还不清楚</span>', "unk");
     /* 政治路线：派系 × 六轴 × 性格派生的子派别（HX_POL） */
     if (typeof window.hxNpcLineRow === "function") {
       var lr = window.hxNpcLineRow(n);
@@ -104753,16 +105052,16 @@ function letterDocStep(delta){
       }
     }
     /* 对玩家的态度：接触过才说 */
-    if (lvl >= 1) row("待你", esc(attitudeWord(rel)));
-    else row("待你", '<span class="dz-unk">还没有打过什么交道</span>', "unk");
+    if (lvl >= 1) row("对你", esc(attitudeWord(rel)));
+    else row("对你", '<span class="dz-unk">还没打过交道</span>', "unk");
     /* 信任 / 戒备：有接触就给条，知根知底才给数 */
     var known = rel && (rel.known || 0) > 0;
     var tag = call(window.srcTag, "eye");
     rows.push('<div class="dz-row"><span class="dz-k">信任</span><span class="dz-v">'
-      + (known ? call(window.relBar, "信任", rel.trust, "pine", 0) : '<span class="dz-unk">无从谈起</span>')
+      + (known ? call(window.relBar, "信任", rel.trust, "pine", 0) : '<span class="dz-unk">还不了解</span>')
       + (known && lvl >= 3 ? '' : '') + tag + '</span></div>');
     rows.push('<div class="dz-row"><span class="dz-k">戒备</span><span class="dz-v">'
-      + (known ? call(window.relBar, "戒备", rel.fear, "seal", 0) : '<span class="dz-unk">无从谈起</span>')
+      + (known ? call(window.relBar, "戒备", rel.fear, "seal", 0) : '<span class="dz-unk">还不了解</span>')
       + tag + '</span></div>');
     return '<div class="dz-sec"><div class="dz-sec-t">画像 <span class="dz-src">' + esc(intelWord(n)) + '</span></div>'
       + rows.join("") + '</div>';
@@ -104799,7 +105098,7 @@ function letterDocStep(delta){
         row("廉洁", n.probity < .45 ? '<span class="dz-spec">风闻不干净，没抓住实据</span> ' + (call(window.srcTag, "hear") || "")
           : "没听到什么响动 " + (call(window.srcTag, "hear") || ""));
       } else {
-        row("廉洁", '<span class="dz-unk">无从判断</span>');
+        row("廉洁", '<span class="dz-unk">还不清楚</span>');
       }
     }
     /* 你手里他的材料：厚度分级（HX_NOTICE 同源的档案口径） */
@@ -137140,7 +137439,7 @@ var HX_GD = (function () {
       + brHtml
       + '<div style="margin-top:5px">' + catHtml + '</div>' + fx
       + '<div class="stat-help" style="margin-top:4px">兵役制度与军种结构按人口、军力、科技与地理折出；战争状态会提高征召与动员。</div></div></div>'
-      + '<div class="itl-box" style="margin-top:8px"><h4>国家情报 <em class="stat-help">按职位、机构与关系分层授予</em></h4>' + layHtml
+      + '<div class="itl-box" style="margin-top:8px"><h4>国家情报 <em class="stat-help">按职位、机构与好感分层授予</em></h4>' + layHtml
       + '<div class="stat-help" style="margin-top:4px">事实、估计、推测分栏标注；每条情报都有来源、时间、可信度与完整度。核实耗 2 精力，每年同一机构每条情报只能核实一次。</div></div></div>';
   }
 
@@ -166597,7 +166896,7 @@ html:root{
 }
 </style>
 <style id="hx-modals-09373">
-/* 0.93.73「齐头」：弧光/各说/门控弹层手机端头部与标签齐头排列 */
+/* 0.93.73「齐头」：关系/各说/门控弹层手机端头部与标签齐头排列 */
 .hxm-head{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"title close" "sub close";align-items:center;column-gap:10px;border-bottom:2px solid #8C3A2B;padding-bottom:10px;}
 .hxm-title{grid-area:title;font-size:19px;line-height:1.35;color:#27384B;}
 .hxm-sub{grid-area:sub;font-size:12px;line-height:1.6;color:#666;margin-top:2px;}
