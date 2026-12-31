@@ -225,14 +225,14 @@ export default async function (page) {
   })()`);
 
   ok("世上成家按实况落卡：寻常人家→婚礼；两家层级都高→联姻；有过丧偶/离异→再婚",
-    !!b && b.wed && b.wed.pid === "v15m-wedding" && b.alliance && b.alliance.pid === "v15m-alliance" &&
+    !!b && b.wed && b.wed.pid === "v15s-wedding" && b.alliance && b.alliance.pid === "v15m-alliance" &&
     b.remarry && b.remarry.pid === "v15m-remarry", b && { wed: b.wed && b.wed.pid, al: b.alliance && b.alliance.pid, rem: b.remarry && b.remarry.pid });
   ok("世上添丁、离异、丧偶都落卡，丧偶那侧的人和走掉的名字都带上了",
-    !!b && b.birth && b.birth.pid === "v15m-birth" && b.birth.extra && !!b.birth.extra.child &&
+    !!b && b.birth && b.birth.pid === "v15s-birth" && b.birth.extra && !!b.birth.extra.child &&
     b.div && b.div.pid === "v15m-divorce" && b.widow && b.widow.pid === "v15m-widow" && !!b.widow.extra.lost && !!b.widow.extra.survivor,
     b && { birth: b.birth, div: b.div && b.div.pid, widow: b.widow });
   ok("婚礼卡经月度推进真点出来：真人姓名进正文、无占位、≥120 字三选项",
-    !!b && !!b.fire && b.fire.tick === true && b.fire.pid === "v15m-wedding" && b.fire.hasName && !b.fire.leak && b.fire.len >= 120 && b.fire.choices === 3,
+    !!b && !!b.fire && b.fire.tick === true && b.fire.pid === "v15s-wedding" && b.fire.hasName && !b.fire.leak && b.fire.len >= 120 && b.fire.choices === 3,
     b && b.fire);
   ok("远场（depth 1）的风闻不上卡", !!b && b.farSkip === true, b && b.farSkip);
 
@@ -301,6 +301,102 @@ export default async function (page) {
     !!c && !!c.rt && c.rt.noFn && c.rt.self && c.rt.packs === 17 && c.rt.renders, c && c.rt);
 
   ok("无控制台异常", page.errors.length === 0, page.errors.slice(0, 4));
+
+  /* ---------- D：自家与他人家严格分流、不污染夫妻感情与亏欠、二胎不吞卡 ---------- */
+  const d = await page.eval(`(function(){
+    return simSandbox(function(){
+      startGame("county",515101,"P06");
+      simDrainUi();
+      var S=HX.story, M=HX.marrStory, out={};
+      var npcs=(G.world.npcs||[]).filter(function(n){return n && n.alive!==false && n.gender==="男";});
+      var npcsF=(G.world.npcs||[]).filter(function(n){return n && n.alive!==false && n.gender==="女";});
+      var m=npcs[0], f=npcsF[0]; m.close=true; f.close=true; m.level=0; f.level=0;
+      function firePid(pid, item){
+        G.story.pendingLife.length=0; G.story.pendingLife.push(item);
+        G.queue.length=0; G.story._tick=null; G.story.lastFire=null;
+        S.tick("probe");
+        var ev=G.queue.length?G.queue[0].event:null;
+        return ev;
+      }
+      function chooseOn(ev, ci){
+        // 只走 V9 元数据结算（关系/记忆/chron/regret/bond），验证不带自家污染
+        var ch=ev.choices[ci];
+        S.applyChoiceMeta(ev, ch);
+      }
+      G.fam.bond=55;
+      var regrets0=(G.story.regrets||[]).length;
+      // 1. 别人家添丁落 v15s-birth，点任何选项都不动玩家夫妻感情、不记自家亏欠、标题写明外人
+      var itBirth={ kind:"marr", npcId:m.id, name:m.name, title:m.title||"科长", pid:"v15s-birth",
+        extra:{ child:"陈小满", gender:"女", bornY:S.absY(), text:m.name+"家添了个女儿，取名陈小满。" } };
+      // 先走 scan 确认 pid 是 v15s-birth
+      G.story.pendingLife.length=0; M.scan([{kind:"birth",depth:0,related:[m.id],text:m.name+"家添了个女儿，取名陈小满。"}]);
+      itBirth=(G.story.pendingLife[0]||itBirth);
+      var evB=firePid(itBirth.pid, itBirth);
+      out.otherBirth={ pid:itBirth.pid, title:evB&&evB.title, hasOther:!!evB&&String(evB.title).indexOf(m.name)>=0,
+        noWard:!!evB&&String(evB.text).indexOf("产房外")<0, kidIn:!!evB&&String(evB.text).indexOf("陈小满")>=0, len:evB?evB.text.replace(/\s/g,"").length:0 };
+      var bonds=[], regDeltas=[];
+      for(var ci=0;ci<3;ci++){
+        var evC=JSON.parse(JSON.stringify(evB));
+        var b0=G.fam.bond, r0=(G.story.regrets||[]).length;
+        S.applyChoiceMeta(evC, evC.choices[ci]);
+        bonds.push(G.fam.bond-b0); regDeltas.push((G.story.regrets||[]).length-r0);
+      }
+      out.otherBirth.bondDelta=bonds; out.otherBirth.regDelta=regDeltas;
+      // 2. 别人家结婚落 v15s-wedding，不动 bond
+      G.story.pendingLife.length=0;
+      M.scan([{kind:"marry",depth:0,related:[m.id,f.id],text:"听说"+m.name+"和"+f.name+"成了家。"}]);
+      var itW=G.story.pendingLife[0];
+      var evW=itW&&firePid(itW.pid, itW);
+      var wb0=G.fam.bond, wr0=(G.story.regrets||[]).length;
+      if(evW) S.applyChoiceMeta(JSON.parse(JSON.stringify(evW)), evW.choices[0]);
+      out.otherWed={ pid:itW&&itW.pid, pidMatch:itW&&itW.pid==="v15s-wedding", hasBoth:!!evW&&String(evW.text).indexOf(m.name)>=0&&String(evW.text).indexOf(f.name)>=0,
+        bondDelta:G.fam.bond-wb0, regDelta:(G.story.regrets||[]).length-wr0, len:evW?evW.text.replace(/\s/g,"").length:0 };
+      // 3. 喂旧档毒数据给 v15m-birth / v15m-wedding：bind 拒绝 null，tick 自动跳过不弹产房/玩家婚礼
+      var oldBad={ kind:"marr", npcId:m.id, name:m.name, pid:"v15m-birth", extra:{ child:"陈小满", gender:"女", text:m.name+"家添了个女儿，取名陈小满。" } };
+      var bindOldB=S.packById["v15m-birth"].bind(S.ctx(), oldBad);
+      var bindOldW=S.packById["v15m-wedding"].bind(S.ctx(), { kind:"marr", npcId:m.id, extra:{ other:f.id } });
+      G.story.pendingLife.length=0; G.story.pendingLife.push(oldBad);
+      G.queue.length=0; G.story._tick=null; G.story.lastFire=null;
+      S.tick("probe");
+      out.poison={ bindBNull:bindOldB===null, bindWNull:bindOldW===null, pendingLeft:G.story.pendingLife.length, queueLen:G.queue.length };
+      // 4. 玩家自家婚礼与一胎、二胎添丁：文案通顺不“自己跟自己结婚”、二胎不被 once 吞
+      G.fam.spouse={ name:"林秀兰", gender:"女", alive:true, wedY:S.absY()-1, job:"教师" };
+      G.fam.kids=[]; G.fam.marEv=[];
+      var k1=kidMidGame();
+      var sched1=(G.story.schedule||[]).filter(function(x){return x.pid==="v15m-birth";}).length;
+      var meta1=(G.story.schedule||[]).filter(function(x){return x.pid==="v15m-birth";})[0];
+      // 直接把两胎 schedule 都排上测第二次不被 seen 吞
+      var kid2={ name:"二宝测试", gender:"男", birth:absYear() };
+      if(k1) G.fam.kids.push({ name:"大宝测试", gender:"男", birth:k1.birth });
+      G.fam.kids.push(kid2);
+      G.story.schedule.push({ pid:"v15m-birth", ym:S.ym(), meta:{ pc:1, kid:kid2.name, gender:"男", birth:kid2.birth }, arc:"", once:false });
+      G.story.schedule.forEach(function(x){ if(x.pid==="v15m-birth") x.ym=S.ym(); });
+      var gotKids=[];
+      for(var t=0;t<4;t++){
+        G.queue.length=0; G.story._tick=null; G.story.lastFire=null;
+        S.tick("probe");
+        var ev=G.queue.length?G.queue[0].event:null;
+        if(ev&&ev._v9&&ev._v9.pid==="v15m-birth"){ gotKids.push({ text:ev.text, ownRoom:ev.text.indexOf("产房外")>=0, kid1:ev.text.indexOf(k1.name)>=0, kid2:ev.text.indexOf(kid2.name)>=0 }); }
+      }
+      var hasK1=gotKids.some(function(g){return g.kid1;}), hasK2=gotKids.some(function(g){return g.kid2;});
+      out.secondKid={ sched1:sched1, metaOnce:meta1&&meta1.once, kid1:k1&&k1.name, fired:gotKids.length, hasK1:hasK1, hasK2:hasK2, allView:gotKids.every(function(g){return g.ownRoom;}) };
+      var bW=S.packById["v15m-wedding"].bind(S.ctx(), { pc:1 });
+      var evPW=bW&&S.fire(S.packById["v15m-wedding"], S.ctx(), bW, {});
+      out.ownWed=evPW?{ hasNameNotSelf:evPW.text.indexOf("你家和")>=0, selfTypo:evPW.text.indexOf((G.pcName||"")+"家和你家")>=0 }:{ hasNameNotSelf:false, selfTypo:true };
+      G.queue.length=0;
+      out.selfOk=S.selfTest().ok;
+      return out;
+    });
+  })()`);
+  ok("他人家添丁落 v15s-birth：写明是谁家、含孩子名、无产房暗示，三个选项都不改玩家夫妻感情、不记自家亏欠",
+    !!d && d.otherBirth && d.otherBirth.pid === "v15s-birth" && d.otherBirth.hasOther && d.otherBirth.noWard && d.otherBirth.kidIn &&
+    d.otherBirth.len >= 120 && d.otherBirth.bondDelta.every(function(x){return x===0;}) && d.otherBirth.regDelta.every(function(x){return x===0;}), d && d.otherBirth);
+  ok("他人家结婚落 v15s-wedding：含新郎新娘两人名字，点选不改玩家夫妻感情、不记亏欠",
+    !!d && d.otherWed && d.otherWed.pidMatch && d.otherWed.hasBoth && d.otherWed.bondDelta === 0 && d.otherWed.regDelta === 0 && d.otherWed.len >= 120, d && d.otherWed);
+  ok("旧档串号条目自动拦截清理：喂他人家条目给自家婚礼/添丁卡返回 null 且 tick 不弹卡、队列清空",
+    !!d && d.poison && d.poison.bindBNull && d.poison.bindWNull && d.poison.pendingLeft === 0, d && d.poison);
+  ok("玩家自家婚礼不犯“自己跟自己结婚”语病；添丁卡按性别分视角，排期 once=false 让两胎各自弹出且各写各的孩子名",
+    !!d && d.ownWed && d.ownWed.hasNameNotSelf && !d.ownWed.selfTypo && d.secondKid && d.secondKid.sched1 >= 1 && d.secondKid.metaOnce === false && d.secondKid.fired === 2 && d.secondKid.hasK1 && d.secondKid.hasK2 && d.selfOk, d && { ownWed: d.ownWed, secondKid: d.secondKid, selfOk: d.selfOk });
 
   console.log(out.join("\n"));
   const fails = out.filter((x) => x.startsWith("FAIL"));
