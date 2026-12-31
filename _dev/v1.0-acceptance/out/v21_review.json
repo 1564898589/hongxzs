@@ -1,0 +1,287 @@
+{
+ "at": "2026-12-31T14:49:47.858Z",
+ "base": "http://127.0.0.1:8871/index.html",
+ "pass": 12,
+ "total": 12,
+ "detail": {
+  "REV-B1 16 个中央部门专属行动/年度任务/主屏卡各自不同（行动键不重复、任务不重复、卡带部门名）": {
+   "depts": 16,
+   "actsTotal": 24,
+   "dupKeys": 0,
+   "bad": 0,
+   "badList": [],
+   "uniqTaskIds": 16,
+   "uniqSets": 16,
+   "sample": [
+    "drc:dp_drc_plan,dp_drc_approve,dp_drc_coord",
+    "mof:dp_mof_budget,dp_mof_debt,dp_mof_tax",
+    "mohrss:dp_org_exam,dp_org_quota,dp_org_team"
+   ]
+  },
+  "REV-B2 教育/卫健/住建各 2 年：专属行动可办、年度任务完成≥1、数值结果各异、无报错": {
+   "edu": {
+    "dk": "edu",
+    "dp0": 1,
+    "cardOk": true,
+    "actsN": 1,
+    "logs": [],
+    "doneN": 2,
+    "missN": 0,
+    "logN": 2,
+    "years": 2,
+    "delta": {
+     "health": -28.8,
+     "integrity": 22,
+     "competence": 28.5,
+     "achievement": 44.4,
+     "trust": -18.2,
+     "popularity": 31.1,
+     "peers": -23.5,
+     "family": 33.9
+    },
+    "ended": null,
+    "rank": 10
+   },
+   "nhc": {
+    "dk": "nhc",
+    "dp0": 1,
+    "cardOk": true,
+    "actsN": 1,
+    "logs": [],
+    "doneN": 2,
+    "missN": 0,
+    "logN": 2,
+    "years": 2,
+    "delta": {
+     "health": -28.8,
+     "integrity": 16.7,
+     "competence": 22.3,
+     "achievement": 43.1,
+     "trust": -16.2,
+     "popularity": 30.6,
+     "peers": -29.5,
+     "family": 34.7
+    },
+    "ended": null,
+    "rank": 10
+   },
+   "mohurd": {
+    "dk": "mohurd",
+    "dp0": 1,
+    "cardOk": true,
+    "actsN": 1,
+    "logs": [],
+    "doneN": 2,
+    "missN": 0,
+    "logN": 2,
+    "years": 2,
+    "delta": {
+     "health": -29.8,
+     "integrity": 16.9,
+     "competence": 23.2,
+     "achievement": 42.4,
+     "trust": -15.9,
+     "popularity": 27.5,
+     "peers": -31.6,
+     "family": 34.3
+    },
+    "ended": null,
+    "rank": 10
+   }
+  },
+  "REV-D1 重大挫折·立案审查：纪律/审计双高经年底真实结算进入「立案审查」结局，结局页可渲染无坏字符": {
+   "fall": {
+    "ended": "fall",
+    "reason": "问题线索集中，组织决定立案审查调查。",
+    "manual": true,
+    "err": "",
+    "htmlLen": 4789,
+    "bad": false,
+    "hasTitle": true
+   },
+   "demote": {
+    "ended": "demote",
+    "reason": "连续两年年度考核不称职，按规定予以辞退。",
+    "err": "",
+    "steps": [
+     {
+      "y": 0,
+      "act": "fire",
+      "streak": 1,
+      "ended": null
+     },
+     {
+      "y": 1,
+      "act": "fire",
+      "streak": 2,
+      "ended": "demote"
+     }
+    ]
+   }
+  },
+  "REV-D2 重大挫折·连续不称职：连续两年考核不称职（年底决议 fire→确认年报）进入「降级使用/辞退」结局": {
+   "ended": "demote",
+   "reason": "连续两年年度考核不称职，按规定予以辞退。",
+   "err": "",
+   "steps": [
+    {
+     "y": 0,
+     "act": "fire",
+     "streak": 1,
+     "ended": null
+    },
+    {
+     "y": 1,
+     "act": "fire",
+     "streak": 2,
+     "ended": "demote"
+    }
+   ]
+  },
+  "REV-D3 重大挫折·异地交流：hxMoveJurisdiction 真的把「你所在地」迁到新辖区（self 旗子与 place2 同步）": {
+   "tier": "city",
+   "moved": true,
+   "from": "临澜市",
+   "to": "松岭市",
+   "selfOk": true,
+   "oldSelf": false,
+   "place2": "松岭市",
+   "countyTry": "",
+   "countySelfOk": true
+  },
+  "REV-D4 隐患入档进干部档案；NPC 被谈话→查实撤职后档案卡仍可渲染": {
+   "hasFact": true,
+   "npc": true,
+   "before": "active",
+   "afterInv": "investigate",
+   "afterRes": "removed",
+   "outTxt": "风闻彭建安的问题查实了，已被撤职，办公室早几天就搬空了。",
+   "cardHas": true
+  },
+  "REV-D5 五种结局页均可渲染无坏字符；散场后重新开局回到基层新档": {
+   "fall": {
+    "len": 4789,
+    "bad": false
+   },
+   "demote": {
+    "len": 2878,
+    "bad": false
+   },
+   "retire": {
+    "len": 2875,
+    "bad": false
+   },
+   "sidelined": {
+    "len": 2878,
+    "bad": false
+   },
+   "people": {
+    "len": 14661,
+    "bad": false
+   },
+   "restart": {
+    "ended": false,
+    "rank": 0,
+    "year": 1
+   }
+  },
+  "REV-E 40 年长期模拟：世界自主运转（NPC 退休/离世/新进、新闻累积、企业新陈代谢），存档可回读，无脚本错误": {
+   "y0": 1,
+   "y1": 41,
+   "absY": 2040,
+   "rank0": 0,
+   "rankEnd": 11,
+   "age0": 25,
+   "age": 65,
+   "ended": null,
+   "initN": 308,
+   "alive": 261,
+   "initAlive": 5,
+   "gone": 135,
+   "newN": 525,
+   "news0": 0,
+   "newsN": 420,
+   "ents": 22,
+   "initEnts": 11,
+   "saveLen": 2878416,
+   "parseOk": true,
+   "errs": []
+  },
+  "REV-F 正国级（总议事长）12 年：三职位各有专属安排、职权屏含考核与危机清单、12 年持续推进且无坏字符": {
+   "post": "东澜国总议事长",
+   "postKey": "gensec",
+   "posts": [
+    "premier:4",
+    "chair:4",
+    "gensec:4"
+   ],
+   "topActs": 4,
+   "topActNames": [
+    "谈干部 · 听汇报",
+    "调研定调",
+    "主持中央全会",
+    "为全党定调"
+   ],
+   "screenLen": 5728,
+   "hasPower": true,
+   "hasAppraisal": true,
+   "hasCrisis": true,
+   "bad": false,
+   "y0": 1,
+   "y1": 2,
+   "abs0": 2000,
+   "abs1": 2001,
+   "rankEnd": 14,
+   "age": 46,
+   "ended": "supreme",
+   "screen2Len": 5689,
+   "bad2": false,
+   "errs": []
+  },
+  "REV-Q1 事件库静态质量：无重复 id、标题/正文无成片重复、无占位与坏字符、选项齐全、场景与层级覆盖广": {
+   "n": 208,
+   "dupIds": 0,
+   "dupTitle": 0,
+   "dupText": 0,
+   "noChoice": 0,
+   "shortText": 0,
+   "badN": 0,
+   "choiceMin": 2,
+   "choiceMax": 4,
+   "choiceAvg": 3,
+   "choiceBad": 0,
+   "mayN": 7,
+   "tierN": 6,
+   "avgLen": 62
+  },
+  "REV-Q2 事件运行抽样 15 年：事件量充足、同一事件有上限、无坏字符、选项可答、文本长度达标": {
+   "N": 281,
+   "D": 184,
+   "ratio": 0.65,
+   "maxRep": 4,
+   "bad": 0,
+   "noChoice": 0,
+   "avgLen": 112,
+   "minLen": 41,
+   "top": [
+    [
+     "family_parent",
+     4
+    ],
+    [
+     "win_inspect",
+     4
+    ],
+    [
+     "spouse_transfer",
+     4
+    ],
+    [
+     "flood",
+     4
+    ]
+   ]
+  },
+  "REV-ERR 全程页面无脚本错误": []
+ }
+}

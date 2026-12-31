@@ -189,6 +189,11 @@ export default async function (page) {
   await page.waitFor("G && G.screen !== undefined && document.querySelector('.topbar')");
   const A11 = await page.eval(`(function(){try{
     var tb=document.querySelector('.tb-annc-btn');
+    /* V21-4：低频入口（含官方公告）默认收进导航「更多」，先点开再核对其在导航内可达 */
+    var nb=document.getElementById('navbar');
+    if(nb&&nb.classList.contains('nav-folded')&&!nb.classList.contains('nav-unfold')){
+      var mb=nb.querySelector('.nav-more'); if(mb)mb.click();
+    }
     var navTxt=(document.getElementById('navbar')||{}).innerText||'';
     var bodyTxt=document.body.innerText||'';
     if(tb)tb.click();
