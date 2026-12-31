@@ -63223,13 +63223,37 @@ function paceAutoMeeting(){
 function decDecStopReason(){
   if(!G||G.ended)return "";
   if(G.screen)return "先办完当前界面";
-  if(G.queue&&G.queue.length)return "有事件/待决要你定夺";
-  if(G.pendingBudget)return "预算待编，先定预算";
+  var _full=(typeof paceKey==="function"&&paceKey()==="full");
+  if(G.queue&&G.queue.length){
+    /* V21-1b 智能托管：月底摘要/年报/提示/行动纪要/人物回执这类纯告知卡，托管定时器本来就自动收起
+       （paceAutoHead）；可代答的普通事件卡（非 mustAsk）同理由托管当场答掉（paceAnswerHead）。
+       这两类以前都让「推进到下一决策」白停一次，现在不再算被拦下；mustAsk 卡、连续流程与换路线仍停。 */
+    if(_full&&typeof paceAutoHead==="function"){
+      var _g=0;
+      while(G.queue&&G.queue.length&&_g++<24){
+        if(paceAutoHead())continue;
+        var _h=G.queue[0];
+        if(_h&&_h.event&&typeof paceAnswerHead==="function"&&!paceMustAsk(_h.event)&&paceAnswerHead())continue;
+        break;
+      }
+    }
+    if(G.queue&&G.queue.length)return "有事件/待决要你定夺";
+  }
+  if(G.pendingBudget){
+    /* 已点过「授权本年自动预算」的：托管当场按配档方案编完提交，不再停一次 */
+    var _bd=false;
+    if(_full&&G.budgetAuthYear===G.year&&typeof paceBudgetTryAuto==="function"){
+      try{_bd=(paceBudgetTryAuto()==="done");}catch(eB){_bd=false;}
+    }
+    if(!_bd)return "预算待编，先定预算";
+  }
   if(typeof meetingDue==="function"&&meetingDue()){
     if(typeof paceAutoMeeting==="function"&&paceAutoMeeting()){ /* 已代办普通例会，继续往下 */ }
     else return "本月会议到点了";
   }
-  if(decProjPendingGates().length)return "工程有关口待决";
+  /* V21-1b：工程关口不挡路、月底本来就会按保守口径自动落地，待办决策台与工程卡照样列着；
+     托管档下不再为它把「推进到下一决策」拦下来，玩家想管随时能点，不想管就交给月底默认口径。 */
+  if(!_full&&decProjPendingGates().length)return "工程有关口待决";
   if(G.flow||G.meetState||G.pickState)return "有进行中的流程";
   if(!G.sched||G.sched.cur>=monthCellsN())return "已到月底";
   return "";
@@ -63251,6 +63275,16 @@ function decNextDecision(){
   var guard=0,steps=0,stop=decDecStopReason();
   while(!stop&&guard++<16){
     var before=G.sched.cur;
+    /* V21-1b 智能托管：批办件（HX.admin）与 paceStep 定时器同源自动推进（请示→批示→承办→督办→反馈），
+       不占玩家一次「被拦下」；推进不动时交回原逻辑。 */
+    var _adm=null;
+    try{ if(typeof paceKey==="function"&&paceKey()==="full"&&typeof paceAdminDrive==="function")_adm=paceAdminDrive(); }catch(eA){_adm=null;}
+    if(_adm){
+      if(G&&!G.ended&&G.sched&&G.sched.cur===before&&!(G.queue&&G.queue.length)&&!G.screen&&!G.pendingBudget){try{if(typeof advanceSlot==="function")advanceSlot();}catch(eS){}}
+      steps++;
+      stop=decDecStopReason();
+      continue;
+    }
     var key=null;try{key=(typeof paceSlotPick==="function")?paceSlotPick():null;}catch(e){}
     var a=key&&typeof findAction==="function"?findAction(key):null;
     if(a&&typeof canDo==="function"&&canDo(a)){try{perform(key);}catch(e){}}
