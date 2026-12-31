@@ -1,0 +1,6 @@
+BANK-BOOT 银行逾期风闻与开局事件流共存：月供扣不到记逾期、风闻入 G.world.rumors，G.queue 里那屏「走马上任」还在 EXPECT OK {"loan":true,"tip0":1,"q0":2,"qLen0":2,"q1":2,"tip1":1,"rumor":true,"rumorKind":"money","missed":1,"arrears":1046.48,"rumorN":7}
+BANK-SIDE 同月两本账：会议列支只动本级 queueSpend（个人现金/活期一分没动），当月工资只进活期、财政那笔不动 EXPECT OK {"spend":16258,"q0":0,"q1":16258,"q2":16258,"sal":7600,"salAmt":7600,"d0":7601.9,"demandAfterVote":7601.9,"demandNow":14158.96,"cash0":0,"cashAfterVote":0,"cashNow":0,"spendInWallet":false,"ledN0":4,"ledN1":7}
+BANK-SETTLE 年末结算只结财政这本账：queueSpend 归零并进当年支出，个人活期/现金一点没变 EXPECT OK {"q0":16258,"extra":16258,"q1":0,"d0":14158.96,"d1":14158.96,"c0":0,"c1":0,"exp":564380}
+BANK-SAVE 读档往返：活期余额与那笔逾期贷款原样回来，交办单（号/承办）与逾期风闻也都在 EXPECT OK {"demandSame":true,"cashSame":true,"loansSame":true,"noSame":true,"deptSame":true,"orderN":1,"rumorsSame":true,"rumorSame":true,"no":"〔2000〕议决字第 1 号","demand":14158.96}
+ERRORS 全程无脚本异常 EXPECT OK {"pageErrors":[]}
+SUMMARY: 5/5 passed

@@ -1,0 +1,46 @@
+OK   init 26 外所 + 东澜 = 27 · {"1":9,"2":9,"3":8}
+OK   init 国家/宏观 34 且存在无交易所国家 · {"base":34,"macro":34,"noEx":7}
+OK   init 企业字段完整/ID唯一/老企业/历史K线 · {"firms":193,"bad":[],"barsOk":152,"barsMax":72,"elder":153}
+OK   init 每交易所上市公司 >=3 家且覆盖 >=3 个行业（核心所 >=5 家） · {"minListed":3,"minSec":3,"exShort":["tieling:3","nanyu:3","bingjiao:3","jiajiao:3"],"tiers":{"1":9,"2":9,"3":8}}
+OK   init 交易所规则/监管/投资者结构/币种多样 · {"curKinds":26}
+OK   init 历史基线口径标注与遗产字段 · {"basis":"自洽架空基线（非现实映射）","eras":13,"ent":4}
+OK   定价确定性/种子差异/横截面不同涨跌 · {"same":true,"diff3":true,"up":37,"dn":114,"flat":1}
+OK   场景A 加息压低本国股指 · {"cid":"tieling","rA":-0.07283841292737774,"rB":-0.06399259806130535,"diff":-0.008845814866072388}
+OK   场景B 油价冲击：能源强于运输 · {"energy":16,"transport":24,"dE":0.022111020655400722,"dT":-0.014870085085532558}
+OK   场景C 制裁：外资流下降/估值承压 · {"cid":"tieling","flowA":-125639.11,"flowB":-42916.63,"finA":-1,"finB":-1,"rA":-0.07344955183693813,"rB":-0.06399259806130535}
+OK   场景D 五类投资者齐全且配置差异/对利率敏感 · {"types":["pension","mutual","hedge","sovereign","strategic"],"vals":[-122169.7,-149901.33,-113291.79,-60928.97,-84447.16],"changed":5,"distinct":5}
+OK   场景F 历史遗产进入外资/估值 · {"cid":"tieling","histRisk":1.24,"hasEffect":true,"flowA":-127346.61,"flowB":-42916.63,"rA":-0.06970795934173198,"rB":-0.06399259806130535}
+OK   交易 50 股拒绝 / 100 股成交扣款 · {"r50":"一手一百股，请按整手买入","rb":{"ok":true,"sh":100,"px":20.47,"amt":1325.65,"fee":5,"fx":1.55},"afterBuy":{"hs":[{"id":"gf:tieling:3","name":"铁岭江海化工有限公司","sh":100,"cost":1325.65,"mv":1320.65,"pnl":-5,"pnlPct":-0.37717346207520835,"price":20.47,"fx":1.55}],"dDelta":-1325.65,"ledger":"glbbuy"}}
+OK   交易 150 股按整手 100 成交 · {"ok":true,"sh":100,"px":20.47,"amt":1325.65,"fee":5,"fx":1.55}
+OK   交易卖出扣费税/持仓结清/落袋 · {"hold":false,"dDelta":2634.18,"net":2634.18,"led":true,"pnl":-17.12}
+OK   停牌拒绝买入 · {"err":"这一只停牌中，暂不能成交"}
+OK   退市：持仓折价清算/禁止买卖/档案永久保留 · {"buyOk":true,"status":"delisted","listed":false,"closed":2000,"holdGone":true,"credit":580.65,"glblq":true,"sellErr":"这一只已经退市，不能交易","buyErr":"这一只没有上市或已退市，不能交易","kept":true,"lqLedger":580.65}
+OK   破产：禁止买卖/持仓清算/档案永久保留 · {"buyOk":true,"status":"bankrupt","closed":2000,"holdGone":true,"credit":335.48,"sellErr":"这一只已经退市，不能交易","buyErr":"这一只已经破产退市，不能交易","kept":true}
+OK   退市/破产界面显示阻断说明 · true
+OK   公司行为受控：分红入账/拆股/配股 · {"div":true,"split":true,"rights":true,"holdSplit":240,"holdRights":120,"ys":{"divY":2001,"rightsY":2001,"splitY":2002}}
+OK   长跑 1/5/10/20/50 年无异常 · {"err":"","err2":"","ms":1073,"snaps":[{"year":2001,"span":1,"firms":203,"dead":5,"idxMed":987.83,"idxMax":1148.63,"err":""},{"year":2005,"span":5,"firms":251,"dead":25,"idxMed":1219.76,"idxMax":1820.57,"err":""},{"year":2010,"span":10,"firms":308,"dead":49,"idxMed":1600.02,"idxMax":3382.73,"err":""},{"year":2020,"span":20,"firms":419,"dead":110,"idxMed":3297.41,"idxMax":6701,"err":""},{"year":2050,"span":50,"firms":728,"dead":272,"idxMed":19553.1,"idxMax":87402.26,"err":""}]}
+OK   长跑企业永久保留/状态多样 · {"firms":728,"status":{"merged":49,"delisted":81,"active":456,"acquired":100,"bankrupt":42},"deadKept":272}
+OK   长跑生命周期/资本运作/宏观/外资/新闻统计齐全 · {"miss":[],"stats":{"founding":728,"report":728,"ipo":619,"delist":228,"bankrupt":42,"dividend":1413,"expand":2450,"rights":56,"buyback":1009,"birth":433,"restructure":17,"acquirer":100,"acquired":100,"merger":49,"spinoff":100,"rate":44,"fx":8,"flow":2,"st":136,"split":528,"privatize":10,"nationalize":1}}
+OK   长跑指数与存档体积可控 · {"idxMin":4967.99,"idxMed":19553.1,"idxMax":87402.26,"size":2848772}
+OK   页面首页：专业行情面板/指数/板块/榜/新闻/返回键 · {"tabs":8,"back":true,"pulse":8,"idx":9,"spark":17,"news":10,"rows":27,"sec":10,"tabsTxt":["行情首页","交易所","全球个股","产业链","宏观外资","历史基线","财经新闻","个股详情"]}
+OK   交易所页：27 所卡片含指数走势 · {"ex":27,"spark":27,"back":true}
+OK   个股列表：搜索/筛选/排序/卡片指标 · {"firms":160,"q":true,"sort":3}
+OK   产业链页：供应链/技术合作/跨境连接与企业生命档案 · {"links":14,"life":60,"dead":0,"subs":true}
+OK   宏观页：因果决定链/趋势图/五类外资/34 国对照 · {"inv":5,"rows":35,"charts":5,"sel":true,"kv":14}
+OK   历史页：1950—2000 基线柱/大事年表/历史企业/遗产映射/口径标注 · {"bb":4,"tl":13,"ent":true,"legacy":true,"basis":true}
+OK   新闻页：自动生成事件流与钻取详情 · {"n":84,"drill":true}
+OK   新闻钻取：成因/影响/中心档案 · {"drill":true,"cause":true,"effect":true,"glb":true}
+OK   个股详情：K线蜡烛+量+MA5/10/20/60+事件标记+图例 · {"fid":"gf:tieling:3","tf":["I","D","W","M","Y"],"onTf":"月K","candles":72,"mas":["5","10","20","60"],"evm":2,"leg":"红涨绿跌MA5MA10MA20MA60事件 ▲ 2","ind":16,"fin":true,"yb":true,"trade":true,"buy":true,"sell":true,"evts":3,"ohlc":true,"back":true,"dback":true,"links":4}
+OK   个股详情：8 周期按钮/16 指标/财务史/交易面板/事件/返回 · {"fid":"gf:tieling:3","tf":["I","D","W","M","Y"],"onTf":"月K","candles":72,"mas":["5","10","20","60"],"evm":2,"leg":"红涨绿跌MA5MA10MA20MA60事件 ▲ 2","ind":16,"fin":true,"yb":true,"trade":true,"buy":true,"sell":true,"evts":3,"ohlc":true,"back":true,"dback":true,"links":4}
+OK   K线切换 分时/日/周/年 与区间缩放 · {"dday":{"on":"D","rects":120,"ma":4},"dwk":{"on":"W","rects":60},"dyr":{"on":"Y","rects":6},"zoom":{"span":"2 年/120","rects":72}}
+OK   详情页点击买入：持仓/回执/账本 · {"hs":1,"sh":100,"msg":"买入 铁岭江海化工有限公司 100 股，成交价 20.47（折 13.21 东元），含费共划出 ¥1,326。","holdTxt":true,"ledger":"glbbuy"}
+OK   详情页点击卖出：持仓结清/税后回执 · {"hs":0,"led":"glbsell","msg":"卖出 铁岭江海化工有限公司 100 股，成交价 20.47，扣费税后到账 ¥1,315（本笔落袋 -¥11）。","pnl":true}
+OK   详情返回列表不丢页面 · {"kline":false,"firms":1}
+OK   顶栏返回键离开全球经济页 · {"globe":false,"screen":null,"main":2538}
+OK   移动端首页无横向溢出 · {"sw":390,"iw":390,"w":390,"idx":9}
+OK   移动端详情 K 线适配视口 · {"sw":390,"iw":390,"kw":334,"candles":72}
+OK   存档写入成功且含 globecon · {"len":732548,"fail":"","hasGlb":true,"firms":195}
+OK   读档往返保留企业/价格/持仓/市场状态 · {"firms":195,"snap":{"firms":195,"holds":0,"price":20.47,"tab":"home"},"price":20.47,"hold":0,"lastAbs":24000,"ready":true}
+OK   旧档无 globecon 自动初始化新系统 · {"firms":193,"ex":26,"ready":true,"err":"","html":27135}
+OK   控制台无未捕获异常 · []
+SUMMARY globecon ALL PASS

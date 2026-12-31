@@ -1,0 +1,14 @@
+PASS S1 玩家资金为零仍可推进 24 个月：无崩溃、无负数/NaN 资金、无非法账 :: {"go":{"ok":true,"adv":24},"w0":0,"netWorth":101115.6,"bad":0}
+PASS S2 玩家高负债且无钱还款 36 个月：欠款/罚息/征信按实记账、无负数或 NaN、不崩 :: {"go":{"ok":true,"adv":36},"remain":0,"arrears":228759.71,"credit":386,"netWorth":-76858.36}
+PASS S3 省级财政严重赤字（负债=年收入30倍）推进 120 个月：账本有限、无 NaN、不崩 :: {"go":{"ok":true,"adv":120},"debtMax":29.2,"gdp":991936,"infl":5.74,"u":4.2}
+PASS S4 七成企业破产后推进 60 个月：企业账/宏观/股市有限无 NaN、失业率合法、不崩 :: {"go":{"ok":true,"adv":60},"k":230,"entAct":329,"entDead":16,"u":3.44,"gdp":640058,"idx":1074.8}
+PASS S5 人口骤降七成后推进 60 个月：人口/GDP/宏观有限正数、无 NaN、不崩 :: {"go":{"ok":true,"adv":60},"pop":19304,"gdp":571249,"minPop":374}
+PASS S6 一把手与多名高层突然死亡后推进 24 个月：有接替、无空指针、无 NaN、不崩 :: {"go":{"ok":true,"adv":24},"killed":8,"bossAlive":false,"bossName":"谢玉君","alive":316}
+PASS S7 玩家在任被就地免职后：原高位专属职权立即失去、推进 12 个月无 NaN 不崩 :: {"go":{"ok":true,"adv":12},"topGate1":{"ok":false,"why":"这纸文件落不到你手里"},"rank":0}
+PASS S8 同月连推 40 个真实事件与 20 条提示并逐条作答后推进 6 个月：队列清空、无崩溃、无 NaN :: {"pushed":40,"answered":21,"left":0,"go":{"ok":true,"adv":6},"bad":0}
+PASS S9 同一行动连点 30 次：成功次数受精力/门禁约束、精力不为负不越界、无 NaN 不崩 :: {"act":"desk","okN":28,"blockedN":2,"minE":23,"maxE":100}
+PASS S10 对大国开战后推进 36 个月：战事状态/紧张度/国内后方账有限无 NaN、不崩 :: {"go":{"ok":true,"adv":36},"cid":"tieling","res":true,"warOn":true,"tension":45.64597361437045,"gdp":557865}
+PASS S11 开局后 120 个月零干预：世界照常演化（年份/新闻/编年增长）、无 NaN 不崩 :: {"go":{"ok":true,"adv":120},"abs0":2000,"abs1":2010,"news":420,"hist":123}
+PASS S12 玩家失去职位后：被门禁挡下的行动点击零改动（精力/属性不变），推进 12 个月无 NaN 不崩 :: {"go":{"ok":true,"adv":12},"blocked":90,"total":105,"changed":0}
+PASS S13 玩家退休转观世后 24 个月：世界继续推进、终局卡可渲染、无 NaN 不崩 :: {"go":{"ok":true,"adv":24},"abs0":2000,"abs1":2002,"cardLen":848}
+SUMMARY 13/13

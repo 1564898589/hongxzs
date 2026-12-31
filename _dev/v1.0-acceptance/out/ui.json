@@ -1,0 +1,1252 @@
+{
+ "at": "2026-12-31T07:13:24.233Z",
+ "base": "http://127.0.0.1:8792/b6.html",
+ "D1": [
+  {
+   "lab": "上会议事2 类会议可选 · 定下来的事记进台账",
+   "opened": "meetpick",
+   "len": 333,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "政务运行在办 1 件 · 已办结 0 件 · 本",
+   "opened": "admin",
+   "len": 622,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "现场直播重大事件时间线 · 1 场直播中 · 累",
+   "opened": "live",
+   "len": 768,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "新闻中心中枢通讯 · 4 条稿件 · 动态报道",
+   "opened": "news",
+   "len": 1490,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "财政预算14 档可分配 · 9 个科目",
+   "opened": "budget",
+   "len": 4572,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "经济企业在营 327 家 · 全国企业 327 ",
+   "opened": "economy",
+   "len": 2500,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "运行总览指挥中心 · 经济/财政/民生/国际/快",
+   "opened": "command",
+   "len": 1286,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "全国地图东澜共和国 · 32 个省级区域",
+   "opened": "map",
+   "len": 8479,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "县区排名临澜市 · 县区综合排名",
+   "opened": "rank",
+   "len": 577,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "干部档案项目 0 · 隐患 0 · 把柄 0",
+   "opened": "dossier",
+   "len": 1940,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "个人财务¥12,000活期 ¥0 · 定期 0 ",
+   "opened": "bank",
+   "len": 274,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "证券账户东澜综指 1000 · 尚无持仓",
+   "opened": "stock",
+   "len": 3235,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "全球经济全球 27 所交易所 · 164 只在市",
+   "opened": "globe",
+   "len": 2700,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "房与车住单位宿舍 · 房产 0 套 · 车 0 ",
+   "opened": "estate",
+   "len": 1577,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "家族产业尚未设立 · 基金/私企/退场经营",
+   "opened": "familyBiz",
+   "len": 366,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "牌桌大厅 · 选桌 · 私人牌局 · 战绩",
+   "opened": "poker",
+   "len": 522,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "物件商城逛逛 · 六类货 · 行情与寄卖",
+   "opened": "items",
+   "len": 6701,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "中央领导本届班子 · 18 个职位 · 每 5 ",
+   "opened": "leadership",
+   "len": 1565,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "派系格局五派纲领与联盟 · 在册 228 人 ·",
+   "opened": "factions",
+   "len": 1807,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "时代政策第9届 · 稳健守成·扩开放+调人口 ·",
+   "opened": "policy",
+   "len": 11179,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "家与婚姻家里那栏还空着 · 托人相看",
+   "opened": "family",
+   "len": 2652,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "国际世界33 个建交国 · 外交与战事",
+   "opened": "intl",
+   "len": 2064,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "出行身在 东澜省 · 临澜市 · 本省 8 市可",
+   "opened": "travel",
+   "len": 9823,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "拜访当面见得到 85 人 · 异地 143 人",
+   "opened": "visit",
+   "len": 2868,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "历史年表编年史 · 履历 · 新闻 · 直播 ·",
+   "opened": "timeline",
+   "len": 542,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "国家编年史已记 1 条玩家时期记录 · 可查开局",
+   "opened": "annals",
+   "len": 8150,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "世界档案人物检索 · 永久新闻档案 · 国家历史",
+   "opened": "worldarc",
+   "len": 4651,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "国家历史档案1940—1999 六十年历史 · ",
+   "opened": "history",
+   "len": 4362,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "人生纪事九章回忆录 · 故人/承诺/忏悔/时代账",
+   "opened": "memoir",
+   "len": 2971,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "官方公告《红线之上》1.5.0 版本更新说明 ·",
+   "opened": null,
+   "len": 6866,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "应知应会全册 45 格 · v1.5.0 正式版",
+   "opened": "handbook",
+   "len": 1514,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "音乐鉴赏室已上线 72 首 · 场景、人物命运与",
+   "opened": "music",
+   "len": 12894,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  }
+ ],
+ "D2": [
+  {
+   "lab": "上会议事4 类会议可选 · 定下来的事记进台账",
+   "opened": "meetpick",
+   "len": 552,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "政务运行在办 1 件 · 已办结 0 件 · 本",
+   "opened": "admin",
+   "len": 625,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "现场直播重大事件时间线 · 1 场直播中 · 累",
+   "opened": "live",
+   "len": 768,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "新闻中心中枢通讯 · 11 条稿件 · 动态报道",
+   "opened": "news",
+   "len": 1490,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "财政预算37 档可分配 · 9 个科目",
+   "opened": "budget",
+   "len": 4599,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "经济企业在营 327 家 · 全国企业 327 ",
+   "opened": "economy",
+   "len": 2514,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "运行总览指挥中心 · 经济/财政/民生/国际/快",
+   "opened": "command",
+   "len": 1286,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "全国地图东澜共和国 · 32 个省级区域",
+   "opened": "map",
+   "len": 8453,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "省级排名东澜共和国 · 省级综合排名",
+   "opened": "rank",
+   "len": 1323,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "干部档案项目 0 · 隐患 0 · 把柄 0",
+   "opened": "dossier",
+   "len": 1496,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "个人财务¥12,000活期 ¥0 · 定期 0 ",
+   "opened": "bank",
+   "len": 273,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "证券账户东澜综指 1000 · 尚无持仓",
+   "opened": "stock",
+   "len": 3235,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "全球经济全球 27 所交易所 · 164 只在市",
+   "opened": "globe",
+   "len": 2700,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "房与车住单位宿舍 · 房产 0 套 · 车 0 ",
+   "opened": "estate",
+   "len": 1577,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "家族产业基金 0 元 · 私企 0 家 · 总值",
+   "opened": "familyBiz",
+   "len": 366,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "牌桌大厅 · 选桌 · 私人牌局 · 战绩",
+   "opened": "poker",
+   "len": 526,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "物件商城逛逛 · 六类货 · 行情与寄卖",
+   "opened": "items",
+   "len": 6701,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "中央领导本届班子 · 18 个职位 · 每 5 ",
+   "opened": "leadership",
+   "len": 1565,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "派系格局五派纲领与联盟 · 在册 228 人 ·",
+   "opened": "factions",
+   "len": 1807,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "时代政策第9届 · 稳健守成·扩开放+调人口 ·",
+   "opened": "policy",
+   "len": 11099,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "家与婚姻家里那栏还空着 · 托人相看",
+   "opened": "family",
+   "len": 2885,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "国际世界33 个建交国 · 外交与战事",
+   "opened": "intl",
+   "len": 2064,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "出行身在 东澜省 · 临澜市 · 本省 8 市可",
+   "opened": "travel",
+   "len": 9835,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "拜访当面见得到 85 人 · 异地 143 人",
+   "opened": "visit",
+   "len": 2839,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "历史年表编年史 · 履历 · 新闻 · 直播 ·",
+   "opened": "timeline",
+   "len": 542,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "国家编年史已记 1 条玩家时期记录 · 可查开局",
+   "opened": "annals",
+   "len": 8150,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "世界档案人物检索 · 永久新闻档案 · 国家历史",
+   "opened": "worldarc",
+   "len": 4770,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "国家历史档案1940—1999 六十年历史 · ",
+   "opened": "history",
+   "len": 4362,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "人生纪事九章回忆录 · 故人/承诺/忏悔/时代账",
+   "opened": "memoir",
+   "len": 2971,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "官方公告《红线之上》1.5.0 版本更新说明 ·",
+   "opened": null,
+   "len": 8200,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "应知应会全册 45 格 · v1.5.0 正式版",
+   "opened": "handbook",
+   "len": 1480,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "音乐鉴赏室已上线 72 首 · 场景、人物命运与",
+   "opened": "music",
+   "len": 12894,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  }
+ ],
+ "M1": [
+  {
+   "lab": "上会议事2 类会议可选 · 定下来的事记进台账",
+   "opened": "meetpick",
+   "len": 333,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "政务运行在办 1 件 · 已办结 0 件 · 本",
+   "opened": "admin",
+   "len": 622,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "现场直播重大事件时间线 · 1 场直播中 · 累",
+   "opened": "live",
+   "len": 768,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "新闻中心中枢通讯 · 4 条稿件 · 动态报道",
+   "opened": "news",
+   "len": 1490,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "财政预算14 档可分配 · 9 个科目",
+   "opened": "budget",
+   "len": 4572,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "经济企业在营 327 家 · 全国企业 327 ",
+   "opened": "economy",
+   "len": 2500,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "运行总览指挥中心 · 经济/财政/民生/国际/快",
+   "opened": "command",
+   "len": 1286,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "全国地图东澜共和国 · 32 个省级区域",
+   "opened": "map",
+   "len": 8479,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "县区排名临澜市 · 县区综合排名",
+   "opened": "rank",
+   "len": 577,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "干部档案项目 0 · 隐患 0 · 把柄 0",
+   "opened": "dossier",
+   "len": 1940,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "个人财务¥12,000活期 ¥0 · 定期 0 ",
+   "opened": "bank",
+   "len": 274,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "证券账户东澜综指 1000 · 尚无持仓",
+   "opened": "stock",
+   "len": 3235,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "全球经济全球 27 所交易所 · 164 只在市",
+   "opened": "globe",
+   "len": 2700,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "房与车住单位宿舍 · 房产 0 套 · 车 0 ",
+   "opened": "estate",
+   "len": 1577,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "家族产业尚未设立 · 基金/私企/退场经营",
+   "opened": "familyBiz",
+   "len": 366,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "牌桌大厅 · 选桌 · 私人牌局 · 战绩",
+   "opened": "poker",
+   "len": 522,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "物件商城逛逛 · 六类货 · 行情与寄卖",
+   "opened": "items",
+   "len": 6701,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "中央领导本届班子 · 18 个职位 · 每 5 ",
+   "opened": "leadership",
+   "len": 1565,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "派系格局五派纲领与联盟 · 在册 228 人 ·",
+   "opened": "factions",
+   "len": 1807,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "时代政策第9届 · 稳健守成·扩开放+调人口 ·",
+   "opened": "policy",
+   "len": 11179,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "家与婚姻家里那栏还空着 · 托人相看",
+   "opened": "family",
+   "len": 2652,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "国际世界33 个建交国 · 外交与战事",
+   "opened": "intl",
+   "len": 1995,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "出行身在 东澜省 · 临澜市 · 本省 8 市可",
+   "opened": "travel",
+   "len": 9823,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "拜访当面见得到 85 人 · 异地 143 人",
+   "opened": "visit",
+   "len": 2868,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "历史年表编年史 · 履历 · 新闻 · 直播 ·",
+   "opened": "timeline",
+   "len": 542,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "国家编年史已记 1 条玩家时期记录 · 可查开局",
+   "opened": "annals",
+   "len": 8150,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "世界档案人物检索 · 永久新闻档案 · 国家历史",
+   "opened": "worldarc",
+   "len": 4651,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "国家历史档案1940—1999 六十年历史 · ",
+   "opened": "history",
+   "len": 4362,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "人生纪事九章回忆录 · 故人/承诺/忏悔/时代账",
+   "opened": "memoir",
+   "len": 2971,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "官方公告《红线之上》1.5.0 版本更新说明 ·",
+   "opened": null,
+   "len": 6866,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "应知应会全册 45 格 · v1.5.0 正式版",
+   "opened": "handbook",
+   "len": 1514,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "音乐鉴赏室已上线 72 首 · 场景、人物命运与",
+   "opened": "music",
+   "len": 12894,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  }
+ ],
+ "M2": [
+  {
+   "lab": "上会议事4 类会议可选 · 定下来的事记进台账",
+   "opened": "meetpick",
+   "len": 552,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "政务运行在办 1 件 · 已办结 0 件 · 本",
+   "opened": "admin",
+   "len": 625,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "现场直播重大事件时间线 · 1 场直播中 · 累",
+   "opened": "live",
+   "len": 768,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "新闻中心中枢通讯 · 11 条稿件 · 动态报道",
+   "opened": "news",
+   "len": 1490,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "财政预算37 档可分配 · 9 个科目",
+   "opened": "budget",
+   "len": 4599,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "经济企业在营 327 家 · 全国企业 327 ",
+   "opened": "economy",
+   "len": 2514,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "运行总览指挥中心 · 经济/财政/民生/国际/快",
+   "opened": "command",
+   "len": 1286,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "全国地图东澜共和国 · 32 个省级区域",
+   "opened": "map",
+   "len": 8453,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "省级排名东澜共和国 · 省级综合排名",
+   "opened": "rank",
+   "len": 1323,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "干部档案项目 0 · 隐患 0 · 把柄 0",
+   "opened": "dossier",
+   "len": 1496,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "个人财务¥12,000活期 ¥0 · 定期 0 ",
+   "opened": "bank",
+   "len": 273,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "证券账户东澜综指 1000 · 尚无持仓",
+   "opened": "stock",
+   "len": 3235,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "全球经济全球 27 所交易所 · 164 只在市",
+   "opened": "globe",
+   "len": 2700,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "房与车住单位宿舍 · 房产 0 套 · 车 0 ",
+   "opened": "estate",
+   "len": 1577,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "家族产业基金 0 元 · 私企 0 家 · 总值",
+   "opened": "familyBiz",
+   "len": 366,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "牌桌大厅 · 选桌 · 私人牌局 · 战绩",
+   "opened": "poker",
+   "len": 526,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "物件商城逛逛 · 六类货 · 行情与寄卖",
+   "opened": "items",
+   "len": 6701,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "中央领导本届班子 · 18 个职位 · 每 5 ",
+   "opened": "leadership",
+   "len": 1565,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "派系格局五派纲领与联盟 · 在册 228 人 ·",
+   "opened": "factions",
+   "len": 1807,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "时代政策第9届 · 稳健守成·扩开放+调人口 ·",
+   "opened": "policy",
+   "len": 11099,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "家与婚姻家里那栏还空着 · 托人相看",
+   "opened": "family",
+   "len": 2885,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "国际世界33 个建交国 · 外交与战事",
+   "opened": "intl",
+   "len": 1995,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "出行身在 东澜省 · 临澜市 · 本省 8 市可",
+   "opened": "travel",
+   "len": 9835,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "拜访当面见得到 85 人 · 异地 143 人",
+   "opened": "visit",
+   "len": 2839,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "历史年表编年史 · 履历 · 新闻 · 直播 ·",
+   "opened": "timeline",
+   "len": 542,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "国家编年史已记 1 条玩家时期记录 · 可查开局",
+   "opened": "annals",
+   "len": 8150,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "世界档案人物检索 · 永久新闻档案 · 国家历史",
+   "opened": "worldarc",
+   "len": 4770,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "国家历史档案1940—1999 六十年历史 · ",
+   "opened": "history",
+   "len": 4362,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "人生纪事九章回忆录 · 故人/承诺/忏悔/时代账",
+   "opened": "memoir",
+   "len": 2971,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "官方公告《红线之上》1.5.0 版本更新说明 ·",
+   "opened": null,
+   "len": 8200,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "应知应会全册 45 格 · v1.5.0 正式版",
+   "opened": "handbook",
+   "len": 1480,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  },
+  {
+   "lab": "音乐鉴赏室已上线 72 首 · 场景、人物命运与",
+   "opened": "music",
+   "len": 12900,
+   "over": 0,
+   "overDoc": 0,
+   "bad": [],
+   "errs": []
+  }
+ ],
+ "sec": [
+  {
+   "id": "worldarc",
+   "opened": "worldarc",
+   "len": 4651,
+   "over": 0,
+   "bad": [],
+   "errs": [],
+   "tabs": 0
+  },
+  {
+   "id": "history",
+   "opened": "history",
+   "len": 4362,
+   "over": 0,
+   "bad": [],
+   "errs": [],
+   "tabs": 0
+  },
+  {
+   "id": "bank",
+   "opened": "bank",
+   "len": 274,
+   "over": 0,
+   "bad": [],
+   "errs": [],
+   "tabs": 0
+  },
+  {
+   "id": "stock",
+   "opened": "stock",
+   "len": 3235,
+   "over": 0,
+   "bad": [],
+   "errs": [],
+   "tabs": 0
+  },
+  {
+   "id": "estate",
+   "opened": "estate",
+   "len": 1577,
+   "over": 0,
+   "bad": [],
+   "errs": [],
+   "tabs": 0
+  },
+  {
+   "id": "policy",
+   "opened": "policy",
+   "len": 11179,
+   "over": 0,
+   "bad": [],
+   "errs": [],
+   "tabs": 0
+  },
+  {
+   "id": "intl",
+   "opened": "intl",
+   "len": 2064,
+   "over": 0,
+   "bad": [],
+   "errs": [],
+   "tabs": 0
+  },
+  {
+   "id": "meet",
+   "opened": "meet",
+   "len": 6806,
+   "over": 0,
+   "bad": [],
+   "errs": [],
+   "tabs": 0
+  },
+  {
+   "id": "poker",
+   "opened": "poker",
+   "len": 522,
+   "over": 0,
+   "bad": [],
+   "errs": [],
+   "tabs": 0
+  }
+ ],
+ "M3": {
+  "over": 0,
+  "appLen": 6848,
+  "hasMain": true
+ }
+}

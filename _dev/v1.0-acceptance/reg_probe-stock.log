@@ -1,0 +1,17 @@
+OK   STK 开市即十家公司在册、综指千点起、价格就是发行锚 · {"n":10,"idx":1000,"px0":18.6,"px1":18.6,"hold":0,"val":0}
+OK   STK 同种子两年逐月同价、综指跟着动；换种子就不同 · {"same":true,"diff":true,"idx":2294.5,"moved":true}
+OK   STK 买入扣活期、持仓与成本落账、流水有据、市值并入净资产；不满一手与钱不够都挡回 · {"ok":true,"sh":100,"cost":1865,"px":18.6,"d0":5000,"d1":3135,"ledTy":"stockbuy","ledNote":"买入 东澜重工 100 股","val":1860,"nwDelta":-5,"fee":5,"bad":"一手一百股，先按整手买","poor":"余额不足"}
+OK   STK 卖出到活期、这笔落袋算得出来、清仓后持仓撤下 · {"ok":true,"net":1953.04,"pnl":-11.96,"d0":3035,"d1":4988.04,"left":false,"led":true,"trade":"卖"}
+OK   STK 停牌期间递单被挡，复牌后能成交 · {"halted":"这一只在停牌，暂不能成交","after":true}
+OK   STK 一月按持股派息、入活期并记一条公告；同月重入不重复发放 · {"dps":0.36,"n1":1,"n2":1,"same":true,"evt":"恒泰实业合伙企业（东字 0013）今日挂牌上市，发行价 8.83 元。","divEvt":true}
+OK   STK 跌破面值打 ST；撑不住退市整理，去处写明，再买不进来 · {"st":1,"del":"delisted","err":"这一只已经退市","evt":"星河传媒连年亏损、股价长期低于面值，交易所决定终止上市。"}
+OK   STK 旧档缺这一账时当场开市，放久了的年份补上；存读档往返不丢价与量 · {"idx":1000,"lastAbsOk":true,"caught":true,"roundIdx":true,"keys":true}
+OK   STK 新股从省里企业名录上市、开盘公告写明；企业破产即退市，退市后买不进 · {"noRow":false,"listed":12,"entId":"ent:凤川省:560086","id":"IP23","name":"东华电子合伙企业","px":93.31,"code":"东字 0023","event":"东华电子合伙企业（东字 0023）今日挂牌上市，发行价 90.00 元。","status":"delisted","liqEvt":"东华电子合伙企业的控股企业破产清算，交易所决定终止其上市。","buyErr":"这一只已经退市"}
+OK   UI 证券账户十家全上屏、买卖表单齐全、无横向溢出 · {"n":10,"btn":30,"inp":10,"idx":true,"sw":1578,"iw":1578}
+OK   证券列表有综指月线、月度涨跌幅与每只的小 K 线，左上角有返回 · {"svgs":28,"miniCandles":926,"charts":2,"back":true,"backTxt":"返回"}
+OK   看盘页：大 K 线含成交量、区间页签、十项数据与返回 · {"title":"东澜重工 东字 0001 · 装备制造","back":true,"tabs":4,"tabOn":1,"stats":10,"rects":48,"vol":true,"focus":"DZ01"}
+OK   区间切到半年后页签就位、K 线跟着收窄 · {"on":"半年","n":12}
+OK   390 窄屏看盘页不横向溢出、图跟着收宽 · {"over":false,"svgW":364}
+OK   我的持仓置顶成自选区：最多 3 只、按市值大→小、多出的写明另见名录；点卡直接进看盘 · {"n":3,"orderOk":true,"hasOther":true,"head":"我的持仓置顶最多 3 只，另有 1 只见下方名录","focus":"HC02","expect":"HC02"}
+OK   no console/runtime errors · []
+SUMMARY 16/16 OK

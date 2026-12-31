@@ -1,0 +1,30 @@
+// probe-accept-long-merge.mjs —— 汇总 longsim_a.json + longsim_b.json，按同一 16 条标准判定（纯 Node，不开浏览器）
+// 用法：node _dev/v1.0-acceptance/probe-accept-long-merge.mjs
+import fs from "node:fs";
+const OUT = "_dev/v1.0-acceptance/out";
+const a = JSON.parse(fs.readFileSync(OUT + "/longsim_a.json", "utf8"));
+const b = JSON.parse(fs.readFileSync(OUT + "/longsim_b.json", "utf8"));
+const A = a.A || [], B = b.B || [];
+const res = [];
+const rec = (n, ok, d) => { res.push(ok); console.log((ok ? "PASS " : "FAIL ") + n + (d !== undefined ? "  :: " + JSON.stringify(d).slice(0, 600) : "")); };
+const Aall = (f) => A.length === 16 && A.every(f);
+const Ball = (f) => B.length === 6 && B.every(f);
+const cpiOk = (s) => s.cpiMax <= 100 * Math.pow(1.15, s.years) + 50;
+rec("L1 玩家轨道 16 组（1/5/10/30/50/100 年×3 种子）全部跑完无中断", A.length === 16 && Aall((s) => s.stopped !== true && typeof s.rank === "number" && s.n > 0), { n: A.length });
+rec("L2 玩家轨道全程无 NaN／负人口／非数（省份/宏观/33 国/属性/态势/NPC 年龄）", Aall((s) => s.badRows === 0 && s.badAgeRows === 0 && !s.statBad && !s.econBad && s.minPop > 0), A.filter((s) => s.badRows || s.badAgeRows || s.statBad || s.econBad).map((s) => [s.years, s.opt.seed, s.badRows, s.badAgeRows, s.statBad, s.econBad]));
+rec("L3 玩家轨道数值区间：通胀[−3,15]、CPI≤100×1.15^年+50、失业[1.5,20]、省债/收入<8、本国占比[6,30]、单国<45、稳定≥5、他国通胀≤40、紧张≤100", Aall((s) => s.inflMin >= -3 && s.inflMax <= 15 && cpiOk(s) && s.uMin >= 1.5 && s.uMax <= 20 && s.debtRatioMax < 8 && s.share[0] >= 6 && s.share[1] <= 30 && s.maxCountry < 45 && s.minStab >= 5 && s.maxInfl <= 40 && s.tensionMax <= 100), A.filter((s) => !(s.inflMin >= -3 && s.inflMax <= 15 && cpiOk(s) && s.uMin >= 1.5 && s.uMax <= 20 && s.debtRatioMax < 8 && s.share[0] >= 6 && s.share[1] <= 30 && s.maxCountry < 45 && s.minStab >= 5 && s.maxInfl <= 40 && s.tensionMax <= 100)).map((s) => ({ y: s.years, sd: s.opt.seed, infl: [s.inflMin, s.inflMax], cpi: s.cpiMax, u: [s.uMin, s.uMax], debt: s.debtRatioMax, share: s.share, maxC: s.maxCountry, stab: s.minStab, maxInfl: s.maxInfl, tension: s.tensionMax })));
+rec("L4 玩家轨道 100 年内 GDP 0.5–80 倍、人口 0.85–2.2 倍（不塌不爆）", Aall((s) => s.gdp0 > 0 && s.gdpRatio >= 0.5 && s.gdpRatio <= 80 && s.popRatio >= 0.85 && s.popRatio <= 2.2), A.filter((s) => !(s.gdp0 > 0 && s.gdpRatio >= 0.5 && s.gdpRatio <= 80 && s.popRatio >= 0.85 && s.popRatio <= 2.2)).map((s) => [s.years, s.opt.seed, s.gdpRatio, s.popRatio]));
+rec("L5 玩家轨道每局都有派系与内容产出（存活派系数≥1、新闻与编年非空）", Aall((s) => s.facMin >= 1 && s.newsMin > 0 && s.histMin > 0), A.filter((s) => !(s.facMin >= 1 && s.newsMin > 0 && s.histMin > 0)).map((s) => [s.years, s.opt.seed, s.facMin, s.newsMin, s.histMin]));
+rec("L6 性能：100 年单局 ≤120 秒", Aall((s) => s.years < 100 || s.ms <= 120000), A.filter((s) => s.years === 100).map((s) => [s.opt.seed, s.ms]));
+rec("L7 世界时钟 6 组（100/200/300 年×2 种子）连续推进无中断无异常", B.length === 6 && Ball((s) => s.months >= s.years * 12 && s.errs === 0 && s.bad === 0 && s.cbad === 0), B.map((s) => [s.years, s.seed, s.months, s.errs]));
+rec("L8 世界时钟全程无 NaN／负人口／非法年龄（省份/宏观/33 国/NPC）", Ball((s) => s.bad === 0 && s.cbad === 0 && s.badAge === 0 && s.minPop > 0), B.filter((s) => s.bad || s.cbad || s.badAge || !(s.minPop > 0)).map((s) => [s.years, s.seed, s.bad, s.cbad, s.badAge]));
+rec("L9 世界时钟数值区间（通胀[−3,15]/CPI≤100×1.15^年+50/失业/省债/占比/稳定/紧张同 L3）", Ball((s) => s.inflMin >= -3 && s.inflMax <= 15 && cpiOk(s) && s.uMin >= 1.5 && s.uMax <= 20 && s.debtRatioMax < 8 && s.shareMin >= 6 && s.shareMax <= 30 && s.maxCountry < 45 && s.minStab >= 5 && s.maxInflC <= 40 && s.tensionMax <= 100), B.filter((s) => !(s.inflMin >= -3 && s.inflMax <= 15 && cpiOk(s) && s.uMin >= 1.5 && s.uMax <= 20 && s.debtRatioMax < 8 && s.shareMin >= 6 && s.shareMax <= 30 && s.maxCountry < 45 && s.minStab >= 5 && s.maxInflC <= 40 && s.tensionMax <= 100)).map((s) => ({ y: s.years, sd: s.seed, infl: [s.inflMin, s.inflMax], cpi: s.cpiMax, u: [s.uMin, s.uMax], debt: s.debtRatioMax, share: [s.shareMin, s.shareMax], maxC: s.maxCountry, stab: s.minStab, maxInflC: s.maxInflC, tension: s.tensionMax })));
+rec("L10 300 年经济总量 0.5–5e7 倍、人口 0.5–8 倍（名义不失控）", Ball((s) => s.gdp0 > 0 && s.gdpRatio >= 0.5 && s.gdpRatio <= 5e7 && s.popRatio >= 0.5 && s.popRatio <= 8), B.filter((s) => !(s.gdp0 > 0 && s.gdpRatio >= 0.5 && s.gdpRatio <= 5e7 && s.popRatio >= 0.5 && s.popRatio <= 8)).map((s) => [s.years, s.seed, s.gdpRatio, s.popRatio]));
+rec("L11 200/300 年后世界不依赖 2000 年初始人物（初始存活占比<30%）", Ball((s) => s.years < 200 || (s.npcN > 0 && s.aliveInitRatio < 0.30)), B.map((s) => [s.years, s.seed, s.aliveInitRatio, s.npcN]));
+rec("L12 新闻/编年不无限膨胀（≤max(5000, 首值×3) 且非空）", Ball((s) => s.newsN > 0 && s.histN > 0 && s.newsMax <= 5000), B.map((s) => [s.years, s.seed, s.newsN, s.newsMax, s.histN, s.logN]));
+rec("L13 调子线覆盖到 2300 年（300 年局 eraN≥60 且 termNow≥59）", Ball((s) => s.years < 300 || (s.eraN >= 60 && s.termNow >= 59)), B.filter((s) => s.years === 300).map((s) => [s.seed, s.eraN, s.termNow]));
+rec("L14 300 年存档体量受控（<480 万字）", Ball((s) => s.saveLen > 0 && s.saveLen < 4800000), B.map((s) => [s.years, s.seed, s.saveLen]));
+rec("L15 每局末存档写入并读回一致（年份/NPC/调子线一致、无非法年龄、histsim 省份与人口结构逐字一致）", Ball((s) => s.rt.ok && s.rt.absY === s.nowAbs && s.rt.npcN === s.npcN && s.rt.eraN === s.eraN && s.rt.badAge === 0 && s.rt.histSame === true && s.rt.popSame === true), B.map((s) => [s.years, s.seed, s.rt.ok, s.rt.absY, s.nowAbs, s.rt.histSame, s.rt.popSame, s.rt.err || ""]));
+rec("L16 性能：100 年 ≤90 秒、200 年 ≤240 秒、300 年 ≤420 秒", Ball((s) => (s.years >= 300 ? s.ms <= 420000 : s.years >= 200 ? s.ms <= 240000 : s.years >= 100 ? s.ms <= 90000 : true)), B.map((s) => [s.years, s.seed, s.ms]));
+fs.writeFileSync(OUT + "/longsim.json", JSON.stringify({ at: new Date().toISOString(), A, B, summary: res.filter(Boolean).length + "/" + res.length }, null, 1));
+console.log("SUMMARY " + res.filter(Boolean).length + "/" + res.length);

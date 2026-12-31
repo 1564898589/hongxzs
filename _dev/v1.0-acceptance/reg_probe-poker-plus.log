@@ -1,0 +1,21 @@
+LOBBY 牌厅：快速加入+普通/标准/高级三档+私人牌局+战绩历史+规矩+返回齐 EXPECT OK {"on":false,"title":true,"quick":true,"normal":true,"high":true,"priv":true,"stats":true,"back":true,"hints":true,"rule":true}
+OPEN 真点击普通四人桌上桌：四座、你带 1,000、普通桌、工具条（类型/音效/动效）在场 EXPECT OK {"on":true,"n":4,"me":1000,"type":"normal","venue":"临街的棋牌室","tools":true,"tag":"普通桌","soundBtn":true,"animBtn":true}
+MONEY NPC 上桌钱从各自的 n.pocket 扣：每人带入 ≤1,000 且 ≥100，桌额=1,000+各家带入 EXPECT OK {"bank":3,"realSeats":["何海霞","付云帆","迟沁雪"],"each":true,"sum":4000,"handTotal":4000,"me":1000,"who":["n3","n8","n5"]}
+POCKET 离桌退码：手头闲钱回到开桌前（差额=桌上余码退回），账不悬空 EXPECT OK {"amt":1000,"p0":400,"p1":1340,"delta":940,"back":true}
+BLINDS 换真人重开局：大小盲按新座位下注、庄家左手先说话、人人两张底牌 EXPECT OK {"ok":true,"sb":5,"bb":10,"sbVal":5,"bbVal":10,"turn":3,"turnOk":true,"dealt":4,"n":4}
+CONSERVE 一手牌全程守恒（每步座位+注+池=开局总额），并顺利结算 EXPECT OK {"bad":0,"acted":18,"status":"over","pot":0,"handTotal":4000}
+NEXT 下一局只开一手：第二次点被挡（不是下注中），双手牌都发齐 EXPECT OK {"h0":1,"h1":2,"r1":true,"r2":false,"err":"这一局还没结束","cards":[2,2,2,2]}
+REBUY 输光合规换码：有钱的自己扣钱换一手码，没钱的坐在空位上不再凭空发码 EXPECT OK {"richStack":1000,"richDelta":1000,"poorStack":0,"poorFolded":true,"bi":1000}
+HIGH 高级桌：场地是包间/会所、买入 5,000、工具条标「高级桌」；现金不够上不了且别人手头钱不动 EXPECT OK {"r1":true,"venue":"宾馆八楼的大包间","tag":"高级桌","bi":5000,"seats":6,"r2":false,"r2err":"现金不够：上桌买入 5,000，手头现金只有 300。先去银行取现。","p0":1600,"p1":1600}
+PRIVATE 邀熟人打私局：二人桌、对面就是被邀的人、私局场地、双方底牌齐 EXPECT OK {"ok":true,"seat1":true,"name":"何海霞","n":2,"type":"private","venue":"老饭店三楼的包间","cards":[2,2]}
+INVITE NPC 递话：熟人有闲钱就约你；应约即他的私局，回绝即从名单消掉 EXPECT OK {"n0":2,"hasWho":true,"ok":true,"declined":true}
+MEMORY 同桌熟人记住这一桌（长期记忆含场地/底池/净输赢），牌技局数同步长一 EXPECT OK {"ids":["n1","n2"],"m0":[1,0],"m1":[2,1],"txt":true,"s0":[1,2],"s1":[2,3]}
+RELATION 交情按牌风：猛加注让激进的多看你一眼、让保守的不舒服；不按输赢简单加减 EXPECT OK {"da":1,"db":-1}
+PREFS 音效开关/音量档/动效开关都能切、写进存档；关动效后牌桌不再吃动画 EXPECT OK {"s0":"{\"sound\":true,\"vol\":1,\"anim\":true}","s1":"{\"sound\":false,\"vol\":1,\"anim\":true}","v1":0.5,"noanim":true,"back":true,"saved":"{\"sound\":true,\"vol\":0.5,\"anim\":true}"}
+STATS 战绩图表与历史：柱状图有数据、统计含净输赢/赢的局、历史行带场地底池风险 EXPECT OK {"n":6,"bars":6,"net":372,"wins":1,"chart":true,"statsCell":true,"hist":true}
+SAVE 牌桌带 pkp 入档：真钱带入明细在、局数与手牌不因重绘重发 EXPECT OK {"ok":true,"hasPkp":true,"bank":3,"handNo":1,"cards":[2,2,2,2]}
+UI390 390 宽：大厅与四人桌都不横溢，工具条与操作键仍在桌边 EXPECT OK {"m1":{"over":0,"lobby":true,"cards":true},"m2":{"over":0,"seats":4,"tools":true,"btns":1},"mOpen":{"ok":true}}
+SETTLE 离桌：各家余码退到各自手头闲钱；重复离桌不再退一份 EXPECT OK {"ok":true,"dup":true,"on":false}
+LIVE 真实时钟一手：真点跟注/过牌打到结算→真点下一局→点离桌先亮确认条→留下不走了→再点离桌确认才收摊 EXPECT OK {"steps":4,"handDone":true,"nextOk":true,"leftOk":true,"askOk":true,"cancelOk":true}
+ERRORS 全程无脚本异常 EXPECT OK {"pageErrors":[]}
+SUMMARY: 18/18 passed

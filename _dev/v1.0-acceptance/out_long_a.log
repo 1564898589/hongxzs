@@ -1,0 +1,33 @@
+  [A] 1年 balanced/county/777001: 946ms rows=2 ended=- rank=0 stopped=- gdp×1 pop×1 infl[2.1,2.1] u[6.34,6.34] debt≤1.96 bad=0 facMin=5 histMin=12
+  [A] 1年 steady/farmer/4242: 573ms rows=2 ended=- rank=0 stopped=- gdp×1 pop×1 infl[2.54,2.54] u[6.33,6.33] debt≤2 bad=0 facMin=5 histMin=8
+  [A] 1年 party/student/8888: 480ms rows=2 ended=- rank=0 stopped=- gdp×1 pop×1 infl[2.16,2.16] u[6.66,6.66] debt≤2.03 bad=0 facMin=5 histMin=8
+  [A] 5年 balanced/county/777001: 1980ms rows=6 ended=- rank=0 stopped=- gdp×1.2 pop×1.035 infl[0.96,2.1] u[5.67,6.48] debt≤1.96 bad=0 facMin=5 histMin=12
+  [A] 5年 steady/farmer/4242: 2030ms rows=6 ended=- rank=1 stopped=- gdp×1.35 pop×1.032 infl[2.54,3.78] u[4.8,6.33] debt≤2 bad=0 facMin=5 histMin=8
+  [A] 5年 party/student/8888: 1871ms rows=6 ended=- rank=2 stopped=- gdp×1.39 pop×1.032 infl[2.16,4.29] u[4.72,6.71] debt≤2.03 bad=0 facMin=5 histMin=8
+  [A] 10年 balanced/county/777001: 4330ms rows=11 ended=- rank=3 stopped=- gdp×1.99 pop×1.07 infl[0.96,4.71] u[3.1,6.48] debt≤1.96 bad=0 facMin=5 histMin=12
+  [A] 10年 steady/farmer/4242: 3903ms rows=11 ended=- rank=2 stopped=- gdp×1.83 pop×1.07 infl[1.11,3.78] u[4.32,6.33] debt≤2 bad=0 facMin=5 histMin=8
+  [A] 10年 party/student/8888: 4100ms rows=11 ended=- rank=3 stopped=- gdp×2.28 pop×1.07 infl[2.16,4.81] u[3.54,6.71] debt≤2.03 bad=0 facMin=5 histMin=8
+  [A] 30年 balanced/county/777001: 18578ms rows=31 ended=- rank=9 stopped=- gdp×10.07 pop×1.146 infl[0.96,4.71] u[3.1,6.48] debt≤1.96 bad=0 facMin=5 histMin=12
+  [A] 30年 steady/farmer/4242: 13065ms rows=31 ended=- rank=7 stopped=- gdp×8.76 pop×1.164 infl[1.11,4.21] u[3.49,6.33] debt≤2 bad=0 facMin=5 histMin=8
+  [A] 30年 party/student/8888: 14455ms rows=31 ended=- rank=8 stopped=- gdp×11.46 pop×1.159 infl[1.12,4.81] u[3.39,6.71] debt≤2.03 bad=0 facMin=5 histMin=8
+  [A] 50年 balanced/county/777001: 26221ms rows=43 ended=supreme rank=14 stopped=- gdp×26.26 pop×1.16 infl[0.96,4.71] u[3.1,6.48] debt≤1.96 bad=0 facMin=5 histMin=12
+  [A] 50年 party/student/8888: 30812ms rows=46 ended=supreme rank=14 stopped=- gdp×31.68 pop×1.179 infl[1.09,4.81] u[3.39,6.71] debt≤2.03 bad=0 facMin=5 histMin=8
+  [A] 100年 steady/farmer/4242: 21067ms rows=41 ended=retire_invest rank=10 stopped=- gdp×17.24 pop×1.183 infl[1.11,4.21] u[3.49,6.33] debt≤2 bad=0 facMin=5 histMin=8
+  [A] 100年 balanced/county/777001: 27374ms rows=43 ended=supreme rank=14 stopped=- gdp×26.26 pop×1.16 infl[0.96,4.71] u[3.1,6.48] debt≤1.96 bad=0 facMin=5 histMin=12
+PASS L1 玩家轨道 16 组（1/5/10/30/50/100 年×3 种子）全部跑完无中断
+PASS L2 玩家轨道全程无 NaN／负人口／非数（省份/宏观/33 国/属性/态势/NPC 年龄）  :: []
+PASS L3 玩家轨道数值区间：通胀[−3,15]、CPI≤100×1.15^年+50、失业[1.5,20]、省债/收入<8、本国占比[6,30]、单国<45、稳定≥5、他国通胀≤40、紧张≤100  :: []
+PASS L4 玩家轨道 100 年内 GDP 0.5–80 倍、人口 0.85–2.2 倍（不塌不爆）  :: []
+PASS L5 玩家轨道每局都有派系与内容产出（存活派系数≥1、新闻与编年非空）  :: []
+PASS L6 性能：100 年单局 ≤120 秒  :: [[4242,21067],[777001,27374]]
+FAIL L7 世界时钟 6 组（100/200/300 年×2 种子）连续推进无中断无异常  :: []
+FAIL L8 世界时钟全程无 NaN／负人口／非法年龄（省份/宏观/33 国/NPC）  :: []
+FAIL L9 世界时钟数值区间（通胀[−3,15]/CPI≤100×1.15^年+50/失业/省债/占比/稳定/紧张同 L3）  :: []
+FAIL L10 300 年经济总量 0.5–5e7 倍、人口 0.5–8 倍（名义不失控）  :: []
+FAIL L11 200/300 年后世界不依赖 2000 年初始人物（初始存活占比<30%）  :: []
+FAIL L12 新闻/编年不无限膨胀（≤max(5000, 首值×3) 且非空）  :: []
+FAIL L13 调子线覆盖到 2300 年（300 年局 eraN≥60 且 termNow≥59）  :: []
+FAIL L14 300 年存档体量受控（<480 万字）  :: []
+FAIL L15 每局末存档写入并读回一致（年份/NPC/调子线一致、无非法年龄、histsim 省份与人口结构逐字一致）  :: []
+FAIL L16 性能：100 年 ≤90 秒、200 年 ≤240 秒、300 年 ≤420 秒  :: []
+SUMMARY 6/16

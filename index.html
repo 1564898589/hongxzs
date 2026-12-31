@@ -35235,7 +35235,26 @@ function perform(key){
      于是总理点了「向中央报告工作」，近况里给他记回「向上汇报」。 */
   var v=(typeof actionView==="function")?(actionView(a)||a):a;
   var _cost=actCostOf(a);
-  if(!canDo(a)){if(window.HX_AUDIO&&window.HX_AUDIO_ENABLED)HX_AUDIO.choice("deny");if(a.cost<0)toast("你已经歇够了，不必再歇");else toast("精神还没回过来，歇一格再看");return;}
+  if(!canDo(a)){
+    if(window.HX_AUDIO&&window.HX_AUDIO_ENABLED)HX_AUDIO.choice("deny");
+    /* 被拦下时要说清楚是哪一道门：职级/部门/路线/权力/月份/在押各有现成原因，
+       只有真的只是精力不够时才说「歇一格」。 */
+    var _why="";
+    if(!(a.cost<0&&G.energy>=98)){
+      try{
+        var _gv=(typeof actionView==="function")?(actionView(a)||a):a;
+        var _gg=(typeof actionGate==="function")?actionGate(_gv||a,(typeof actionContext==="function")?actionContext():null):null;
+        if(_gg&&!_gg.ok&&_gg.blockedReason)_why=_gg.blockedReason;
+      }catch(e){}
+      if(!_why&&a.top&&typeof topActionBlock==="function"){try{_why=topActionBlock(a)||"";}catch(e){}}
+    }
+    if(!_why){
+      if(a.cost<0)_why="你已经歇够了，不必再歇";
+      else if(G.ended||(typeof playerCustody==="function"&&playerCustody()))_why="这纸文件落不到你手里";
+      else _why="精神还没回过来，歇一格再看";
+    }
+    toast(_why);return;
+  }
   if(a.open==="meeting"){openMeetingPicker();return;}
   var r=new RNG(G.seed+G.year*131+G.month*17+G.sched.cur*29+key.length);
   if(key==="invest"&&G.energy>=_cost&&r.chance(0.34)){
@@ -40618,7 +40637,7 @@ function meetPromoElectFinish(ms){
     }
     pushLog("大会选举：未当选"+d.toTitle+"——"+why,"warn");
     enqueueTip("大会选举未当选",
-      why+"\n\n你继续留在"+titleOf(G.rank)+"的位子上；这一年的考评不受影响，但会上的票数大家都看见了。",false,
+      why+"\n\n你继续留在"+titleOf(G.rank)+"的位子上；这一年的收尾按落选办，会上的票数大家都看见了。",false,
       function(){
         var eg2=checkEnding();
         if(eg2){endGame(eg2.id,eg2.reason,eg2.left);return;}
@@ -58315,7 +58334,7 @@ var PATCHNOTES=[
    lead: "换届与出缺的大会上真选真投：自己被提名参选、在大会上补选副职，逐代表团唱票、过半数才当选；会上表态也有了真实的反对票。",
    groups:[
     {kind:"new",items:[
-      "大会选举（被选举）：镇长、县长、市长、省长换届或出缺时，不再直接任命，由本级人民议会会议召开大会选举正职。你的名字在候选名单上，与一位同僚同台竞选：可以按代表团走访拉票（每团一次、有次数上限）、在会上作公开陈述选基调、当众许诺（涨支持但掉廉洁分），最后逐代表团投票、逐团唱票，到会实到代表过半数赞成才当选。没当选就留在原位，任职年限倒扣一年、信任受挫，但当年考评不受影响。",
+      "大会选举（被选举）：镇长、县长、市长、省长换届或出缺时，不再直接任命，由本级人民议会会议召开大会选举正职。你的名字在候选名单上，与一位同僚同台竞选：可以按代表团走访拉票（每团一次、有次数上限）、在会上作公开陈述选基调、当众许诺（涨支持但掉廉洁分），最后逐代表团投票、逐团唱票，到会实到代表过半数赞成才当选。没当选就留在原位，任职年限倒扣一年、信任受挫，当年的收尾按落选办。",
       "大会补选（选举别人）：换届年或有位子出缺时，本级大会会议议程末尾会追加一项副职补选（副镇长/副县长/副市长/副省长），名单上没有你。你的一票可以投给其中一位，也可以投弃权票；得票过半数者当选，他的职务随即变动，并记你一份人情，当选者与落选者对你的观感也不同。",
       "选举结果与会议纪要：选举议程有专门的候选人卡片、代表团倾向表、逐代表团唱票与逐人投票明细，结果页标出当选线；会后进入会议纪要与人事记录。"
     ]},
@@ -120360,7 +120379,7 @@ var HX_GD = (function () {
   function canOp(G, p, op, arg) {
     var lvl = playerLevel(G);
     var req = OP_REQ[op] || 1;
-    if (!G || G.ended || (typeof playerCustody === "function" && playerCustody())) return { ok: false, why: "需" + LEVEL_NAME[req] };
+    if (!G || G.ended || (typeof playerCustody === "function" && playerCustody())) return { ok: false, why: "这纸文件落不到你手里" };
     if (lvl < req) return { ok: false, why: "需" + LEVEL_NAME[req] };
     var P = ensure(G), term = currentTerm(P);
     if (!term) return { ok: false, why: "当前没有在任领导集体" };
@@ -137883,7 +137902,7 @@ var HX_GD = (function () {
     var I = ensure(G); if (!I) return { ok: false, why: "世界未就绪" };
     var co = countryOf(id), c = I.c[id], m = actMeta(k);
     if (!co || !c || !m) return { ok: false, why: "未知国家或行动" };
-    if (!G || G.ended || (typeof playerCustody === "function" && playerCustody())) return { ok: false, why: "需" + LVL_NAME[m.lvl] + "及以上职权才能办理「" + m.n + "」" };
+    if (!G || G.ended || (typeof playerCustody === "function" && playerCustody())) return { ok: false, why: "这纸文件落不到你手里" };
     var warOn = !!(c.war && c.war.status === "ongoing");
     if (lvl(G) < m.lvl) return { ok: false, why: "需" + LVL_NAME[m.lvl] + "及以上职权才能办理「" + m.n + "」" };
     if (c.actYear[k] === G.year) return { ok: false, why: "今年已对" + co.name + "办理过「" + m.n + "」，下一年再议" };
@@ -148508,9 +148527,9 @@ var HX_GD = (function () {
   ];
   var RISK_NAME = { 1: "R1 低风险", 2: "R2 中低", 3: "R3 中风险", 4: "R4 中高" };
   var FUNDS = [
-    { id: "f300", code: "510300", name: "沪深300指数基金", risk: 2, exp: 0.06, vol: 0.16 },
-    { id: "fdv", code: "510880", name: "红利价值基金", risk: 2, exp: 0.065, vol: 0.14 },
-    { id: "fcy", code: "159915", name: "创新成长基金", risk: 3, exp: 0.085, vol: 0.26 }
+    { id: "f300", code: "990301", name: "大盘蓝筹指数基金", risk: 2, exp: 0.06, vol: 0.16 },
+    { id: "fdv", code: "990302", name: "红利价值基金", risk: 2, exp: 0.065, vol: 0.14 },
+    { id: "fcy", code: "990303", name: "创新成长基金", risk: 3, exp: 0.085, vol: 0.26 }
   ];
   var BONDS = [
     { id: "gb3", name: "三年期国债", coupon: 0.0242, term: 36 },
