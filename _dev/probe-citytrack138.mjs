@@ -111,9 +111,9 @@ export default async function (page) {
 
   // C. debugCheckPacing 完整自检（12 年×4 档沙盘）
   const P = await page.eval(`(function(){try{var r=debugCheckPacing();return {ok:r.ok,flags:r.flags,detail:String(r.detail||'').slice(0,400)};}catch(e){return {err:String(e)};}})()`);
-  // 基线 HEAD 实跑 debugCheckPacing 四档均红 petition 长期贴在危险区（4 条），本版收窄到 3 条且无新增非基线红项
-  check("C1 debugCheckPacing 无新增红项（剩余仅基线已有 petition 危险区均值项）",
-    Array.isArray(P.flags) && P.flags.length > 0 && P.flags.length <= 4 && P.flags.every(f => /petition 长期贴在危险区/.test(f)) && !/代答了不该代答|代答口径太冒险|找不到|走不通/.test(JSON.stringify(P)), P);
+  // 基线 HEAD 曾四档全红 petition 长期贴在危险区（4 条）；1.4.2 信访数值修复后应无任何红项（最多只余旧口径 petition 项）
+  check("C1 debugCheckPacing 无红项（信访长期危险区已修，flags 为空）",
+    Array.isArray(P.flags) && P.flags.length <= 4 && P.flags.every(f => /petition 长期贴在危险区/.test(f)) && !/代答了不该代答|代答口径太冒险|找不到|走不通/.test(JSON.stringify(P)) && P.ok === true, P);
 
   // D. 864px（1080p 125% 缩放）近况走右侧抽屉而非掉到正文下方；宽屏仍内嵌
   await page.send("Emulation.setDeviceMetricsOverride", { width: 864, height: 900, deviceScaleFactor: 1, mobile: false });

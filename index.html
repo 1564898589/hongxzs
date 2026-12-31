@@ -8685,7 +8685,10 @@ var BAL={
   cleanThreshold:68,      /* 廉洁基准线：达到此线，风险底盘归零；越低风险底盘越高 */
   /* 地方态势自然漂移（每月）：不投入就会退化，这是预算存在的意义。
      finance 不在这里：财政不是"每月白送一点"，它跟着税基走，见下面 fiscal* 三条。 */
-  drift:{petition:1.3,sentiment:-2.0,livelihood:-0.80,environment:-0.70,safety:-0.65,economy:-0.45,debt:-0.25},
+  drift:{petition:0.45,sentiment:-2.0,livelihood:-0.80,environment:-0.70,safety:-0.65,economy:-0.45,debt:-0.25},
+  /* 信访的月度回落口：民生和平安底子在，积案会被慢慢消化（每高过 52 一点，两项各多消化 0.055）；
+     底子差的地方一分不减，每月只按 drift.petition 净增。这样单靠日历不会把信访顶到危险线。 */
+  driftPetitionGoodFrom:52, driftPetitionGoodW:0.055,
   /* 漂移的作用区间：自然漂移永远推不进最后这一段。
      原来每条态势都是一个每月固定加减的常数，跑上十几年，环境必然钉死在 0、
      信访必然钉死在 100 —— 两个数不再传递任何信息，玩家也看不出自己管没管过。
@@ -36314,6 +36317,41 @@ function paceBannerHtml(){
     +paceGearBtnsHtml()+'</div>';
   return h;
 }
+/* 手动档：按当前局面给一格建议，只办眼前这一格，绝不开启自动推进 */
+function manualAdviceHtml(){
+  if(!G||G.ended||paceKey()!=="fine"||G.queue.length||G.screen)return "";
+  var key=null;try{key=paceSlotPick();}catch(e){}
+  var a=key&&typeof findAction==="function"?findAction(key):null;
+  var v=a?((typeof actionView==="function"&&actionView(a))||a):null;
+  var nm=a?(v&&v.name||a.name||key):"";
+  var why="";
+  if(a&&a.fx&&typeof paceFxWhy==="function"){
+    var focus=(typeof focusOf==="function")?focusOf():[];
+    try{why=paceFxWhy(a.fx,focus,2);}catch(e2){}
+  }
+  var h='<div class="hx-advice" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 4px;padding:8px 10px;border:1px dashed #C9BFA9;border-radius:10px;background:rgba(255,255,255,.55);font-size:12.5px">';
+  h+='<span style="font-weight:700;color:#8E2F28">本格建议</span>';
+  if(a&&canDo(a)){
+    h+='<span>'+esc(nm)+(why?('（'+esc(why)+'）'):'')+'</span>'
+      +'<button type="button" class="btn" onclick="manualDoAdvice()" title="只办当前这一格，不会开启自动推进">按建议办这一格</button>';
+  }else{
+    h+='<span>这一格没有合适的行动，可以直接跳过</span>';
+  }
+  h+='<button type="button" class="btn ghost" onclick="manualSkipSlot()" title="本格空过，不会开启自动推进">跳过本格</button>'
+    +'<span style="opacity:.68;font-size:11.5px">只办这一格，不会自动推进</span></div>';
+  return h;
+}
+function manualDoAdvice(){
+  if(!G||G.ended||paceKey()!=="fine"||G.queue.length||G.screen)return;
+  var key=null;try{key=paceSlotPick();}catch(e){}
+  if(!key){try{toast("这一格没有合适的行动，直接跳过即可");}catch(e2){}return;}
+  perform(key);
+}
+function manualSkipSlot(){
+  if(!G||G.ended||paceKey()!=="fine"||G.queue.length||G.screen)return;
+  advanceSlot();
+  try{toast("本格已跳过");}catch(e){}
+}
 function paceDockHtml(){
   if(!G||G.ended||typeof location==="undefined"||location.hash!=="#/game")return "";
   var manual=paceKey()==="fine",L=(Array.isArray(G.paceLog)?G.paceLog[0]:null);
@@ -36533,8 +36571,6 @@ function choose(ci,el){
   if(c.to){G.queue=[];resolveSpecial(c.to);return;}
   var fromAction=ev._fromAction;
   G.queue.shift();
-  /* 事件关闭后停止背景音乐 */
-  if(typeof stopMusic==="function"){try{stopMusic();}catch(e){} }
   if(G.queue.length){save();render();return;}
   if(fromAction){advanceSlot();}
   else if(ev._after==="month"){advanceMonth();}
@@ -36665,7 +36701,11 @@ function startOfMonth(){
   /* 地方态势自然漂移 */
   Object.keys(BAL.drift).forEach(function(k){
     var d=BAL.drift[k];
-    if(k==="petition"&&lo.safety>62)d-=0.55;
+    if(k==="petition"){
+      var pGood=Math.max(0,fin(lo.livelihood,50)-BAL.driftPetitionGoodFrom)*BAL.driftPetitionGoodW
+               +Math.max(0,fin(lo.safety,50)-BAL.driftPetitionGoodFrom)*BAL.driftPetitionGoodW;
+      d-=pGood;
+    }
     if(k==="sentiment"&&st.popularity>62)d-=0.5;
     if(k==="economy"&&lo.finance>65)d+=0.25;
     /* 漂移推不进最后 driftBand 那一段：极端值只能靠办事办出来（见 BAL 里的注释） */
@@ -54860,15 +54900,70 @@ function topPowerScreenHtml(){
      ⑤ 带 name 的是大型更新，name 就是这一批的名号；不带的是补丁。
    ============================================================ */
 
-var GAME_VERSION="1.4.1";
-var GAME_BUILD="2026-12-31.168";
+var GAME_VERSION="1.4.2";
+var GAME_BUILD="2026-12-31.169";
 /* 正式版对外版本号：玩家界面、公告、手册与关于页统一读这一格。
    自 1.0.0 起 GAME_VERSION 与玩家可见版本号一致；1.0.0 之前的 0.93.x
    条目保留在 PATCHNOTES 里作为内部开发档案，不再进入任何玩家可见界面。 */
-var GAME_RELEASE="1.4.1";
+var GAME_RELEASE="1.4.2";
 function playerVersion(){ return (typeof GAME_RELEASE!=="undefined"&&GAME_RELEASE)?GAME_RELEASE:GAME_VERSION; }
 /* <ANNOUNCEMENT_DATA_BEGIN> */
 var HX_ANNOUNCEMENTS=[
+  {
+    "id": "RL-1.4.2-20261231",
+    "version": "1.4.2",
+    "title": "《红线之上》1.4.2 版本更新说明",
+    "category": "update",
+    "date": "2026-12-31",
+    "summary": "手动档每天给一事一句建议并可一键跳过本格；信访压力数值回调、年初任免不再成串拉高信访；事件关闭不再中断背景音乐。",
+    "pinned": false,
+    "published": true,
+    "isNew": true,
+    "important": false,
+    "saveCompat": {
+      "status": "compatible",
+      "label": "存档兼容性说明",
+      "text": "本次更新与 1.0.0 至 1.4.1 正式版存档兼容，可继续读取原有存档，无需重新开局。"
+    },
+    "body": [
+      {
+        "quote": "各位玩家：\n感谢大家体验《红线之上》。本次更新主要针对实际发现的问题进行调整，具体内容如下。"
+      },
+      {
+        "h": "一、新增内容"
+      },
+      {
+        "list": [
+          "**手动档「本格建议」**：不开自动推进时，主屏每天会按当前局面给出这一格最值得做的一件事（附一句为什么），可以「按建议办这一格」或「跳过本格」，都只处理眼前这一格，不会开启自动推进，不用再翻一整页找事做。",
+          "**事件卡推荐选项**：事件卡里的每个选项会按当前局面挑出最稳的一格，打上「推荐」标记并写一句原因，不想细想时照着点也不会踩坑。"
+        ]
+      },
+      {
+        "h": "二、系统优化"
+      },
+      {
+        "list": [
+          "**事件关闭不再断音乐**：以前关掉一张有配乐的事件卡，背景音乐会被顺手停掉，下一张事件再来又得重头放，听上去断断续续；现在关闭事件只收声效，背景音乐保持连续。"
+        ]
+      },
+      {
+        "h": "三、问题修复"
+      },
+      {
+        "list": [
+          "**信访压力不再自然飙高**：信访的每月自然上涨从 1.3 降到 0.45；民生和平安高于 52 的部分会按差值每月自动消化积案（底子好的地方信访会慢慢回落，底子差的地方仍会往上走）；政局稳定度偏低、家庭困难对信访的推高力度下调。实测什么都不办时两年信访由 48 涨到 67（原先会冲到 90 以上），把民生和平安抓上去后能稳步降回 30 左右。",
+          "**年初任免不再成串拉高信访**：每年一月成批的任免、查处与讣告通报，以前每一条都会拉出四个人的「各说」并叠加上访与发难，单月能把信访顶高十几点；现在任免与查处类每月最多生成一条「各说」（本人任免照常），没轮到的那几条照常登在邸报里，只是不再额外拉出四份自述。",
+          "**公告与更新说明不再出现具体人物姓名**：涉及人物设定的说明只写特点，不写姓名。"
+        ]
+      },
+      {
+        "h": "五、存档兼容性说明"
+      },
+      {
+        "p": "本次更新与 1.0.0 至 1.4.1 正式版存档兼容，可继续读取原有存档，无需重新开局。"
+      }
+    ]
+  },
   {
     "id": "RL-1.4.1-20261231",
     "version": "1.4.1",
@@ -54916,7 +55011,7 @@ var HX_ANNOUNCEMENTS=[
     "title": "《红线之上》1.4.0 版本更新说明",
     "category": "update",
     "date": "2026-12-31",
-    "summary": "人物关系与档案全面改成看得懂的白话：好感分、善意分、翻脸反水、十个方面；补上陈嘉豪的固定人物设定。",
+    "summary": "人物关系与档案全面改成看得懂的白话：好感分、善意分、翻脸反水、十个方面；补上一位固定同事的人物小设定。",
     "pinned": false,
     "published": true,
     "isNew": true,
@@ -54928,14 +55023,14 @@ var HX_ANNOUNCEMENTS=[
     },
     "body": [
       {
-        "quote": "各位玩家：\n感谢大家体验《红线之上》。这次把人物关系与档案里的黑话全换成白话，并补上陈嘉豪的人物设定，具体内容如下。"
+        "quote": "各位玩家：\n感谢大家体验《红线之上》。这次把人物关系与档案里的黑话全换成白话，并补上一位固定同事的人物设定，具体内容如下。"
       },
       {
         "h": "一、新增内容"
       },
       {
         "list": [
-          "**新增陈嘉豪固定人物设定**：外号嘉豪，爱吃香蕉、抽屉里常备一把；爱盯人，谁跟谁走得近、谁最近出了什么事都门儿清；一得空就爱谈政治时事，从县里人事聊到国际局势，认死理也爱抬杠。"
+          "**新增一位固定同事的人物小设定**：爱吃香蕉、抽屉里常备一把；爱盯人，谁跟谁走得近、谁最近出了什么事都门儿清；一得空就爱谈政治时事，从县里人事聊到国际局势，认死理也爱抬杠。"
         ]
       },
       {
@@ -57444,14 +57539,30 @@ function playerNotes(){ return (window.HX&&HX.announce)?HX.announce.legacyNotes(
 
 /* kind: new 新增 / fix 修复 / tune 调整 */
 var PATCHNOTES=[
+  {v:"1.4.2",date:"2026-12-31",name:"信访与手动档",
+   lead:"手动档每天给一事一句建议并可一键跳过本格；信访压力数值回调、年初任免不再成串拉高信访；事件关闭不再中断背景音乐。",
+   groups:[
+    {kind:"new",items:[
+      "手动档主屏新增「本格建议」：每天按当前局面给出这一格最值得做的一件事和一句为什么，可「按建议办这一格」或「跳过本格」；只办眼前一格，不会开启自动推进。",
+      "事件卡给最稳的那个选项打「推荐」标并写一句原因，不想细想时照着点也不容易踩坑。"
+    ]},
+    {kind:"fix",items:[
+      "信访压力不再自然飙高：每月自然上涨由 1.3 降到 0.45；民生和平安高于 52 的部分每月自动消化积案；政局不稳与家庭困难推高信访的力度下调。",
+      "年初成批任免、查处、讣告在「各说」里每月最多生成一条（本人任免照常），不再单月把信访顶高十几点；没轮到的照常登在邸报里。",
+      "关闭事件卡不再顺带停止背景音乐，配乐保持连续。"
+    ]},
+    {kind:"tune",items:[
+      "版本升至 1.4.2。"
+    ]}
+   ]},
   {v:"1.4.0",date:"2026-12-31",
-   lead:"把人物关系与档案里的黑话换成看得懂的白话，并补上陈嘉豪的固定人物设定。",
+   lead:"把人物关系与档案里的黑话换成看得懂的白话，并补上一位固定同事的人物小设定。",
    groups:[
     {kind:"tune",items:[
       "人物关系面板改名与改词：人物弧光→人物关系、弧光名册→关注名单、关系分→好感分、善度→善意分、十轴→十个方面；私交成功率→私下走动效果、会议表态权重→会上帮腔力度、决议执行折扣→办事配合折扣、月结漂移→每月自然变化，说明文字改成「他对你是敌是友、好感分越高越愿意帮你」这类直白表述。",
       "关系阶段「变质」改叫「翻脸反水」，对应说明与日志、入口计数一并统一。",
       "人物档案去术语：情报等级改为「完全不认识/见过几面/有些了解/知根知底」，来源标签改为「你亲眼见的/听人说的」，字段改叫「哪一派/图什么/对你」，未探明项统一显示「还不清楚」；政治立场改说人话（偏左·改革派、按制度办事等），处级以下不再堆「中右·生态左翼」这类词。",
-      "新增陈嘉豪固定设定：外号嘉豪，爱吃香蕉、抽屉常备，爱盯人（谁跟谁走得近、谁出了什么事都门儿清），一得空就爱谈政治时事、认死理也爱抬杠。",
+      "新增一位固定同事的人物小设定：爱吃香蕉、抽屉常备，爱盯人（谁跟谁走得近、谁出了什么事都门儿清），一得空就爱谈政治时事、认死理也爱抬杠。",
       "版本升至 1.4.0。"
     ]}
    ]},
@@ -62221,6 +62332,7 @@ function gameHtml(){
     +'<span class="tagline">'+esc(slotLabel(G.sched.cur))+' · 精力 '+Math.round(G.energy)+'</span></div>'
     +'<div class="card-b">'
     +(typeof paceBannerHtml==="function"?paceBannerHtml():"")
+    +(paceKey()==="fine"&&typeof manualAdviceHtml==="function"?manualAdviceHtml():"")
     +((window.HX&&HX.assets)?HX.assets.officeBanner(G):"")
     +'<div class="act-ctx"><span class="scene-kicker">'+esc(WORLD.country)+' · '+esc(placeOf(G.rank))+'</span>'
     +'<span class="scene-title">'+esc(titleOf(G.rank))+'</span>'
@@ -66312,7 +66424,7 @@ function hxFacTick(){
       if (isHard && (!myProv || h.prov === myProv)) hardN++;
       else if (!isHard && P.mood >= 66 && P.viewSat >= 60 && (!myProv || h.prov === myProv)) happyN++;
     });
-    var dp = hardN > 0 ? Math.min(2.4, Math.round(hardN * 0.6 * 10) / 10) : (happyN >= 3 ? -0.3 : 0);
+    var dp = hardN > 0 ? Math.min(1.8, Math.round(hardN * 0.45 * 10) / 10) : (happyN >= 3 ? -0.5 : 0);
     if (dp !== 0 && G.local) G.local.petition = clamp(Math.round((fin(G.local.petition, 20) + dp) * 10) / 10, 0, 100);
     S.petitionPush = dp;
     return { ok: true, ran: true, touched: touched, hardN: hardN, petitionDelta: dp };
@@ -69667,6 +69779,16 @@ function hxFacTick(){
     return ev;
   }
 
+  /* 本月已经落地的「各说」人事条目数：任免/查处/讣告这类背景通报每月只落一条，避免年初成串抬信访 */
+  function monthPersonnelLanded(G) {
+    var M = ensure(G), ym = fin(G.year, 1) * 12 + fin(G.month, 1), cnt = 0;
+    var evs = (M && M.events) || [];
+    for (var ei = 0; ei < evs.length; ei++) {
+      var e0 = evs[ei];
+      if (e0 && e0.kind === "personnel" && fin(e0.y, 1) * 12 + fin(e0.m, 1) === ym) cnt++;
+    }
+    return cnt;
+  }
   function onNews(G, it) {
     if (!G || !it || it.same) return null;
     if (fin(it.importance, 1) < 2) return null;
@@ -69676,6 +69798,8 @@ function hxFacTick(){
     if (/^(glb|intl):/.test(String(it.eventKey || ""))) return null;
     var kind = classify(it);
     if (!kind) return null;
+    /* 人事类通报（任免/查处/讣告）与邸报任免同口径：每月只落一条「各说」，避免年初批量通报把信访成串顶高 */
+    if (kind === "personnel" && monthPersonnelLanded(G) >= 1) return null;
     return land(G, { kind: kind, title: it.title, sub: it.sub || "", place: it.place || "", outlet: it.outlet || "", newsId: it.id, eventKey: it.eventKey || "", cat: it.cat, facts: it.facts || [], people: it.people || [] });
   }
   function onPolicyOrder(G, order) {
@@ -69691,25 +69815,10 @@ function hxFacTick(){
     if (!G || (type !== "personnel" && type !== "notice")) return null;
     if (!title || /督办台账|办理情况通报|工作情况通报/.test(title)) return null;
     if (!/任|免|调|提|查|通|退|辞|换|选|就|奖|处/.test(title)) return null;
-    /* 每年一月全国任免一次登几十条，条条按玩家头上抽「各说」的信任，单月就能抽干一整年。
-       本地（本省/本市/本县/本镇或玩家本人）的任免照常落地；外地任免每月最多一条，其余只登报。 */
-    var W = root.WORLD || {};
-    var locs = [W.province, W.city, W.county, W.town, G.place2 && G.place2.city, G.place2 && G.place2.town];
-    var mine = false;
-    for (var li = 0; li < locs.length; li++) {
-      var lv = locs[li];
-      if (lv && title.indexOf(String(lv)) >= 0) { mine = true; break; }
-    }
-    if (G.pcName && title.indexOf(G.pcName) >= 0) mine = true;
-    if (!mine) {
-      var M = ensure(G), ym = fin(G.year, 1) * 12 + fin(G.month, 1), cnt = 0;
-      var evs = (M && M.events) || [];
-      for (var ei = 0; ei < evs.length; ei++) {
-        var e0 = evs[ei];
-        if (e0 && e0.kind === "personnel" && fin(e0.y, 1) * 12 + fin(e0.m, 1) === ym) cnt++;
-      }
-      if (cnt >= 1) return null;
-    }
+    /* 每年一月任免一次登几十条，条条拉四份自述会把信访成串顶高。
+       本人任免照常落地；其余任免/查处每月最多一条「各说」，没轮到的照常登在邸报里，只是不再额外拉出四份自述。 */
+    var isPc = !!(G.pcName && title.indexOf(G.pcName) >= 0);
+    if (!isPc && monthPersonnelLanded(G) >= 1) return null;
     return land(G, { kind: "personnel", title: title, sub: String(text || "").slice(0, 60), place: "", outlet: "", ref: "gz:" + absY(G, G.year) + "|" + fin(G.month, 1) + "|" + title });
   }
   function onDisaster(G, ev) {
@@ -71356,7 +71465,7 @@ function hxFacTick(){
     if (P.polStab < 38) {
       var k = (38 - P.polStab) / 38;
       if (typeof st.trust === "number") st.trust = clamp(r1(st.trust - (0.4 + k * 1.4)), 0, 100);
-      if (typeof lo.petition === "number") lo.petition = clamp(r1(lo.petition + (0.4 + k * 1.2)), 0, 100);
+      if (typeof lo.petition === "number") lo.petition = clamp(r1(lo.petition + (0.3 + k * 0.9)), 0, 100);
       if (typeof lo.safety === "number") lo.safety = clamp(r1(lo.safety - (0.25 + k * 0.75)), 0, 100);
       if (P.polStab < 30 && P.flags.stabWarnYm !== ym) {
         P.flags.stabWarnYm = ym;
@@ -75867,6 +75976,17 @@ function eventHtml(head){
      才知道下一步该去查谁。但弹窗没有关闭按钮，一格都点不动就是这个月彻底卡死，
      所以 choiceGates 是全有全无：只要还剩一格能点，才拦得住。 */
   var gs=choiceGates(ev);
+  var recIdx=-1,recWhy="";
+  try{
+    if(typeof paceSmartPick==="function"){
+      var _ri=paceSmartPick(ev,gs||[]);
+      if(typeof _ri==="number"&&_ri>=0&&_ri<ev.choices.length){
+        recIdx=_ri;
+        var _rc=ev.choices[_ri];
+        if(_rc&&_rc.fx&&typeof paceFxWhy==="function")recWhy=paceFxWhy(_rc.fx,(typeof focusOf==="function")?focusOf():[],2);
+      }
+    }
+  }catch(eRec){}
   /* 打听与连载（见 src/events/chains.js）：没打听过的卡，遮住的那几笔不给看；
      打听过了，多出来的那一格棋才走得出来。模块不在（旧构建）就按老样子全给看。 */
   var CH=(window.HX&&HX.chain)?HX.chain:null;
@@ -75886,8 +76006,9 @@ function eventHtml(head){
     /* 纸上没写的那半页：fog 点名的账目先遮住，打听过再露出来 */
     var fxc=c.fx,fogN=0;
     if(CH&&ev.fog&&!intelOn){var mk=CH.mask(c.fx,ev.fog,false);fxc=mk.fx;fogN=mk.hidden;}
-    return '<button class="choice '+(c.cls==="danger"?"danger":"")+'" onclick="choose('+i+',this)">'
-      +'<span class="ct">'+esc(fillNames(c.t))+'</span>'
+    var isRec=(i===recIdx);
+    return '<button class="choice '+(c.cls==="danger"?"danger":"")+(isRec?" is-rec":"")+'" onclick="choose('+i+',this)">'
+      +'<span class="ct">'+esc(fillNames(c.t))+(isRec?'<span class="choice-rec" style="display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:#8E2F28;color:#fff;font-size:11px;font-weight:600;vertical-align:middle;line-height:1.5">建议'+(recWhy?' · '+esc(recWhy):'')+'</span>':'')+'</span>'
       +(c.d?'<span class="cd">'+esc(fillNames(c.d))+'</span>':"")
       /* 花出去的那一页也排在后果那一行里：交出去就收不回来，得在点之前看见 */
       +'<span class="cost-preview">'+fxPreviewTop(v?fxScaled(fxc,v.mul):fxc,new RNG(1),3)

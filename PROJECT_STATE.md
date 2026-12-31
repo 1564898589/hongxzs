@@ -18,7 +18,7 @@
 
 ## 基线
 
-- 分支 rebuild-v2，版本 1.4.1（2026-12-31；版本号以 `index.html` 的 `GAME_VERSION` 与 `git log -1` 为准，本页不逐批更新）。可运行产物 `index.html`（83 个内联 script 标签，其中 75 个 data-build 块，2026-12-30 复核）。禁止运行 `_dev/build.mjs`。
+- 分支 rebuild-v2，版本 1.4.2（2026-12-31；版本号以 `index.html` 的 `GAME_VERSION` 与 `git log -1` 为准，本页不逐批更新）。可运行产物 `index.html`（83 个内联 script 标签，其中 75 个 data-build 块，2026-12-30 复核）。禁止运行 `_dev/build.mjs`。
 - 结构：G 为运行及存档主状态。`G.juris.prov.list` 持省账本和企业，`G.macro` 持宏观与招商，`G.world` 持人物、风闻、关系边、关系留痕（`G.world.bondLog`）、人物生平（`npc.lifeEv`）、人物生年档案（`npc.bio`，0.92.3：出生年/求学各段校名与起止/毕业/首任一次落定）与各家人口底账（`G.world.famStat`），`G.annals` 持编年，`G.story.kin` 为家口账（`HX.dossier.kinOf` 生成），`G.story.famTree` 为 V15 家族关系数据层版本记号（`HX.famTree` 从 kin 账与 world.npcs 派生户号 F|头人/配偶 sid/子女 nid/姻亲边，不存第二本人物账；玩家这一户 `F|pc` 由 `G.fam` 现译 `pcKin`，子女镜像进配偶那一页 kin 账），`G.story.romRoster` 为社会面适龄未婚人家名册（`HX.romance` 生成、随档走），`G.fam.rom` 为玩家婚恋追求状态，`G.fam.marEv` 为玩家婚事流水（上限 48 条，旧档无此账时由家口账年份现推）。`G.stock` 为东澜证券交易所（`HX.stock`，旧档缺账时当场开市），持仓市值并进 `HX.wealth.netWorth` 与月结快照；`G.estate` 为房与车（`HX.estate`，旧档缺账当场立账），房产车辆押金欠费并进 `netWorth` 并接月结。年度入口 yearEnd 联结 `HX.intl`、`HX.economy`、`HX.macro`、`HX.dyn`，年结跑 `npcLifeTick`、`famTickYear`（含 `HX.romance.yearTick`）与 `HX.npcMarriage.yearTick`；`G.warHome` 持战火家户账本（`HX.warHome`，旧档缺账当场立账）。
 - 已交付基线模块：仕途与治理、地图、国际模拟、政策、会议及交办、个人财务、牌桌、人物语域（含档案卡月出口风）、人物记忆 MEM v2、关系变化留痕与人生时间线、人物自己的目标与十三类人生节点（`family` 节点现也承载婚育丧离）、婚恋阶段机与配偶筛查、家族关系数据层、家族联姻与族谱 UI、婚姻事件库（17 类，含世上婚事按实况落卡）、谈话系统 v2（闲话/交涉/摊牌三档，`HX.talk`）。实现细节与缺口查 `_dev/V13_逐条对账.md`。
 
@@ -200,3 +200,11 @@
 - 人物关系与人物档案去黑话改白话（弧光→人物关系、好感分/善意分、翻脸反水、十个方面、立场与情报标签说人话），同步 15 个受影响探针的期望文案；补陈嘉豪 FIXED_LORE 固定设定（外号嘉豪/爱吃香蕉/爱盯人/爱谈政治）。
 - 探针夹具修正：probe-v9dossier 解包 SAVE_PACK_FIELDS 压缩块（$hxPack）后校验 story.kin；probe-arclight C2 夹具把 G.rank 抬到对方职级避免 rateWarn 双夹下限 2。
 - 版本 1.4.0 build 2026-12-31.167，公告 RL-1.4.0-20261231 已发布（37 篇）；sw.js 注释同步；CHANGELOG 已补。
+
+## 1.4.2 批次（2026-12-31）
+
+- 信访压力数值修复：BAL.drift.petition 1.3→0.45，新增民生/平安高于 52 部分每月自动消化积案（driftPetitionGoodFrom/W），政局不稳度推高系数 0.4+k*1.2→0.3+k*0.9，家庭困难推高信访上限 2.4→1.8；各说 multiVoice 人事类通报（邸报任免/查处/讣告及人事类新闻）每月最多落地一条（本人任免照常），不动 pinned 常量与 land()。实测：什么都不办 24 个月 48→67.3（原 48→92.9）；平衡打法 12 年 y3 69.4→y7 31.5→y13 31.2，debugCheckPacing flags 为空。probe-citytrack138 C1 期望改为无红项 23/23；probe-multivoice 14/15→仅版本项待 1.4.2 公告；probe-mvarc 5/6→同。
+- 手动档便利：主屏「本格建议」条（按建议办这一格/跳过本格，不开启自动推进）+ 事件卡推荐选项「推荐」徽标；实测 1440/390 渲染正常、跳过本格 sched 0→1、无横向溢出（截图 _dev/shots/_verify-main-1440.png、_verify-main-390.png，_dev/shots 已 gitignore 不入库）。
+- 音乐连续性：移除事件关闭 choose() 内的 stopMusic()；probe-musicdyn 11/11。
+- 公告清理：公告/更新说明去除 NPC 姓名；版本 1.4.2 build 2026-12-31.169，公告 RL-1.4.2-20261231 已发布（39 篇）；CHANGELOG/sw.js 同步。
+- 关联回归：probe-visitlogic 19/19、probe-linkage137 5/5、probe-v9dossier 6/6、probe-v15marrlib 19/19、probe-pace-default 4/4、probe-autoauth 7/7。
