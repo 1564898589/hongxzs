@@ -5383,12 +5383,14 @@ table.rank tr.me td:first-child{box-shadow:inset 3px 0 0 var(--brand);}
 .dsk-row .pv{flex:1;min-width:0;color:var(--ink-3,#5F676E);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dsk-row button{all:unset;flex:none;cursor:pointer;font-size:11.5px;color:var(--seal,#8C3A2B);border-bottom:1px dotted var(--seal,#8C3A2B);padding:0 2px}
 .desk-cell.foldable{position:relative}
-.desk-cell.foldable > .card > .card-b{position:relative;max-height:150px;overflow:hidden}
+.desk-cell.foldable:not(.open) > .card > .card-b{position:relative;max-height:150px;overflow:hidden}
+.desk-cell.foldable.open > .card > .card-b{max-height:none;overflow:visible}
 .desk-cell.foldable:not(.open) > .card > .card-b:after{content:"";position:absolute;left:0;right:0;bottom:0;height:48px;background:linear-gradient(180deg,rgba(255,253,248,0),#FFFDF8);pointer-events:none}
 .desk-fold-btn{all:unset;cursor:pointer;align-self:center;font-size:11.5px;color:var(--ink-3,#5F676E);padding:2px 10px;border-bottom:1px dotted var(--ink-3,#5F676E)}
 .desk-fold-btn:hover{color:var(--seal,#8C3A2B)}
 .side-cell.foldable{position:relative;display:flex;flex-direction:column;gap:4px}
-.side-cell.foldable > .card > .card-b{position:relative;max-height:120px;overflow:hidden}
+.side-cell.foldable:not(.open) > .card > .card-b{position:relative;max-height:120px;overflow:hidden}
+.side-cell.foldable.open > .card > .card-b{max-height:none;overflow:visible}
 .side-cell.foldable:not(.open) > .card > .card-b:after{content:"";position:absolute;left:0;right:0;bottom:0;height:40px;background:linear-gradient(180deg,rgba(255,253,248,0),#FFFDF8);pointer-events:none}
 @media(max-width:767px){
   .hxa-office,.hxa-office img{max-height:76px;}
@@ -54503,15 +54505,52 @@ function topPowerScreenHtml(){
      ⑤ 带 name 的是大型更新，name 就是这一批的名号；不带的是补丁。
    ============================================================ */
 
-var GAME_VERSION="1.3.10";
-var GAME_BUILD="2026-12-31.161";
+var GAME_VERSION="1.3.11";
+var GAME_BUILD="2026-12-31.162";
 /* 正式版对外版本号：玩家界面、公告、手册与关于页统一读这一格。
    自 1.0.0 起 GAME_VERSION 与玩家可见版本号一致；1.0.0 之前的 0.93.x
    条目保留在 PATCHNOTES 里作为内部开发档案，不再进入任何玩家可见界面。 */
-var GAME_RELEASE="1.3.10";
+var GAME_RELEASE="1.3.11";
 function playerVersion(){ return (typeof GAME_RELEASE!=="undefined"&&GAME_RELEASE)?GAME_RELEASE:GAME_VERSION; }
 /* <ANNOUNCEMENT_DATA_BEGIN> */
 var HX_ANNOUNCEMENTS=[
+  {
+    "id": "RL-1.3.11-20261231",
+    "version": "1.3.11",
+    "title": "《红线之上》1.3.11 版本更新说明",
+    "category": "update",
+    "date": "2026-12-31",
+    "summary": "修复「展开细目」点了没反应的问题：展开后完整显示，不再被裁切；总览旁新增全部展开/收起。",
+    "pinned": false,
+    "published": true,
+    "isNew": true,
+    "important": false,
+    "saveCompat": {
+      "status": "compatible",
+      "label": "存档兼容性说明",
+      "text": "本次更新与 1.0.0 正式版存档兼容，可继续读取原有存档。"
+    },
+    "body": [
+      {
+        "quote": "各位玩家：\n有玩家反馈「展开细目」点了没反应，查下来是折叠样式把最大高度写死在了展开态之外，这一版修好了。"
+      },
+      {
+        "h": "一、问题修复"
+      },
+      {
+        "list": [
+          "「展开细目」点了没反应：以前展开后卡片仍被裁在 150px/120px 高度里，只换了按钮文字。现在只在收起时限高，展开后完整显示；切换时保持页面滚动位置不回顶。",
+          "总览标题旁新增「全部展开/收起」，一键切换所有细节卡与侧栏长卡。"
+        ]
+      },
+      {
+        "h": "二、存档兼容性说明"
+      },
+      {
+        "p": "本次更新与 1.0.0 至 1.3.10 正式版存档兼容，可继续读取原有存档，无需重新开局。"
+      }
+    ]
+  },
   {
     "id": "RL-1.3.10-20261231",
     "version": "1.3.10",
@@ -61496,7 +61535,14 @@ function syncScreenFocus(root,scr){try{if(!root)return;var hasModal=!!document.q
 function syncRefocus(root){try{var s=_refocusSnap;_refocusSnap=null;if(!s||!root)return;if(document.activeElement!==document.body)return;if(document.querySelector(".overlay,.hs-modal"))return;var cand=null;if(s.id){var byId=document.getElementById(s.id);if(byId&&root.contains(byId)&&byId.getClientRects().length)cand=byId;}if(!cand&&s.oc!==null){var els=root.querySelectorAll("[onclick]"),best=null,bestScore=-1;var st=(s.cls||"").split(/\s+/).filter(function(t){return t;});for(var i=0;i<els.length;i++){var e=els[i];if(e.getAttribute("onclick")!==s.oc||e.tagName!==s.tag)continue;if(!e.getClientRects().length)continue;var ec=typeof e.className==="string"?e.className:"";var ct=ec.split(/\s+/).filter(function(t){return t;});var share=0;for(var j=0;j<st.length;j++){if(ct.indexOf(st[j])>=0)share++;}if(ec!==s.cls&&share===0)continue;var et=(e.textContent||"").replace(/\s+/g," ").trim().slice(0,80);var sc=(ec===s.cls?100:share*10)+(et===s.txt?20:0);if(sc>bestScore){bestScore=sc;best=e;}}cand=best;}if(cand&&cand.focus){try{cand.focus({preventScroll:true});}catch(eR1){try{cand.focus();}catch(eR2){}}}}catch(eRF2){}}
 function armLandmarks(root){try{if(!root)return;var ss=root.querySelectorAll(".screen,.stk-wrap");for(var i=0;i<ss.length;i++){if(!ss[i].hasAttribute("role"))ss[i].setAttribute("role","main");}var hs=root.querySelectorAll(".st-t,.gl-title > span:not(.gl-sub),.stk-title,.screen .hs-top h2");for(var j=0;j<hs.length;j++){var h=hs[j];if(!h.hasAttribute("role")&&h.tagName!=="H2")h.setAttribute("role","heading");if(!h.hasAttribute("aria-level"))h.setAttribute("aria-level","1");}}catch(eLM){}}
 function armClickables(root){try{if(!root)return;var els=root.querySelectorAll("[onclick]");for(var i=0;i<els.length;i++){var el=els[i],tag=el.tagName;if(tag==="BUTTON"||tag==="A"||tag==="INPUT"||tag==="SELECT"||tag==="TEXTAREA"||tag==="OPTION")continue;if(el.classList&&(el.classList.contains("overlay")||el.classList.contains("hs-modal")))continue;var isSvg=!!(el.namespaceURI&&el.namespaceURI.indexOf("svg")>=0);if(isSvg&&(tag==="svg"||(tag==="RECT"&&el.classList&&el.classList.contains("wm-sea"))))continue;if(!isSvg&&el.closest&&el.closest('button,a,[tabindex="0"]'))continue;if(isSvg&&el.parentNode&&el.parentNode.closest&&el.parentNode.closest('button,a,[tabindex="0"]'))continue;if(isSvg&&!el.hasAttribute("aria-label")){var tt=el.querySelector&&el.querySelector("title");var lb=tt?(tt.textContent||"").trim():(el.getAttribute("title")||"").trim();if(!lb)lb=(el.textContent||"").trim();if(lb)el.setAttribute("aria-label",lb.slice(0,80));else continue;}if(!isSvg&&!((el.textContent||"").trim())&&!el.hasAttribute("aria-label")){var t2=(el.getAttribute("title")||"").trim();if(t2)el.setAttribute("aria-label",t2.slice(0,80));else continue;}if(!el.hasAttribute("role"))el.setAttribute("role","button");if(el.hasAttribute("tabindex"))continue;el.setAttribute("tabindex","0");}}catch(eAC){}}
-function toggleDesk(id){window._deskOpen=window._deskOpen||{};window._deskOpen[id]=!window._deskOpen[id];if(typeof render==="function")render();}
+function toggleDesk(id){window._deskOpen=window._deskOpen||{};window._deskOpen[id]=!window._deskOpen[id];var sy=window.scrollY||0;if(typeof render==="function")render();try{window.scrollTo(0,sy);}catch(e){}}
+function toggleAllDesk(){
+  var ids=['project','cpg','feng','case','people','scheme','plot','dyn','intel','log','rumor','side-cr','side-clue','side-hist','side-ledger','side-echo','side-profile'];
+  window._deskOpen=window._deskOpen||{};
+  var any=false;ids.forEach(function(k){if(window._deskOpen[k])any=true;});
+  ids.forEach(function(k){window._deskOpen[k]=!any;});
+  var sy=window.scrollY||0;if(typeof render==="function")render();try{window.scrollTo(0,sy);}catch(e){}
+}
 function openDesk(id){window._deskOpen=window._deskOpen||{};window._deskOpen[id]=true;if(typeof render==="function")render();try{var el=document.getElementById("desk-"+id);if(el&&el.scrollIntoView)el.scrollIntoView({behavior:"smooth",block:"start"});}catch(e){}}
 function gameHtml(){
   var role=ROLES[G.rank],tt=curTimeType();
@@ -61551,7 +61597,7 @@ function gameHtml(){
   var _pv=function(h){return String(h||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().slice(0,46);};
   var _chips=BARS.slice(0,6).map(function(b){return '<span class="dsk-chip">'+esc(b.l)+' <b>'+Math.round(G.stats[b.k])+'</b></span>';}).join('')
     +'<span class="dsk-chip">精力 <b>'+Math.round(G.energy)+'</b></span>';
-  var _overview='<div class="desk-overview"><h3>总览 <em>'+esc(slotLabel(G.sched.cur))+' · 点哪张展开哪张</em></h3>'
+  var _overview='<div class="desk-overview"><h3>总览 <em>'+esc(slotLabel(G.sched.cur))+' · 点哪张展开哪张 <button type="button" class="desk-fold-btn" style="margin-left:6px" onclick="toggleAllDesk()">全部展开/收起</button></em></h3>'
     +'<div class="dsk-chips">'+_chips+'</div>'
     +_cells.map(function(c){return '<div class="dsk-row"><span class="nm">'+esc(c.nm)+'</span><span class="pv">'+esc(_pv(c.html))+'</span><button type="button" onclick="openDesk(\''+c.id+'\')">'+(_dOpen[c.id]?'已展开':'展开')+'</button></div>';}).join('')
     +'</div>';
