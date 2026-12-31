@@ -26,14 +26,16 @@ export default async function (page) {
       first0:(function(){for(var i=0;i<pub.length;i++)if(pub[i].version==="1.0.0")return {published:pub[i].published,pinned:pub[i].pinned,important:pub[i].important,bodyLen:(pub[i].body||[]).length};return null;})(),
       pn0:(typeof PATCHNOTES!=='undefined'&&PATCHNOTES[0])?PATCHNOTES[0].v:null,
       pnHist:(typeof PATCHNOTES!=='undefined')?PATCHNOTES.filter(function(x){return x&&/^0\\.93\\./.test(x.v);}).length:0,
+      pnLen:(typeof PATCHNOTES!=='undefined')?PATCHNOTES.length:-1,oldIds:pub.filter(function(x){return x.version!=='1.0.0';}).length,
+      saveVer:(typeof SAVE_DATA_VERSION!=='undefined')?SAVE_DATA_VERSION:null,
       pNotes:(typeof playerNotes==='function')?playerNotes()[0].v:null};
   }catch(e){return {err:String(e)};}})()`);
-  ok("AN-1 当前版本号统一、最新公告数据结构齐备、首发公告保留置顶、旧开发记录留作内部档案",
-    !A1.err && /^1\.\d+\.\d+$/.test(A1.ver) && A1.rel === A1.ver && A1.pv === A1.ver && A1.pn0 === A1.ver
-      && A1.pubN >= 1 && A1.miss.length === 0 && A1.a.version === A1.ver && A1.a.published === true
-      && A1.a.isNew === true && A1.a.bodyLen >= 1
+  ok("AN-1 当前版本号统一、最新公告数据结构齐备、首发公告保留置顶、旧开发记录与旧版本公告已清出游戏文件",
+    !A1.err && A1.ver === '1.0.0' && /^1\.\d+\.\d+$/.test(A1.ver) && A1.rel === A1.ver && A1.pv === A1.ver && A1.pn0 === A1.ver
+      && A1.pubN >= 1 && A1.oldIds === 0 && A1.miss.length === 0 && A1.a.version === A1.ver && A1.a.published === true
+      && A1.a.isNew === true && A1.a.category === 'release' && A1.a.bodyLen >= 1
       && A1.first0 && A1.first0.published === true && A1.first0.pinned === true && A1.first0.important === true && A1.first0.bodyLen >= 8
-      && A1.pnHist > 100 && A1.pNotes === A1.ver, A1);
+      && A1.pnHist === 0 && A1.pnLen === 1 && A1.saveVer === 3 && A1.pNotes === A1.ver, A1);
 
   // AN-2 数据文件同步（published.json 与运行时数据一致）
   const A2 = await page.eval(`(async function(){try{
@@ -177,7 +179,7 @@ export default async function (page) {
   const A10 = await page.eval(`(function(){try{
     var a=HX.announce.published().filter(function(x){return x.version==='1.0.0';})[0]||{};
     var txt=(a.title||'')+'\\n'+(a.summary||'')+'\\n'+(a.body||[]).map(function(b){return b.h||b.p||b.quote||(b.list||[]).join('')||b.sig||'';}).join('\\n');
-    var must=['正式发布','关于这款游戏','世界','你可以体验什么','存档与体验说明','开发目标','后续维护','感谢','四种开局','世界时钟','人口','存档','1.0.0'];
+    var must=['正式版','关于这款游戏','你可以体验什么','电脑与手机','存档与体验说明','开发目标','后续维护','感谢','出身','存档','1.0.0'];
     var miss=must.filter(function(k){return txt.indexOf(k)<0;});
     return {miss:miss, len:txt.length, hasOld:/0\\.93\\./.test(txt), hasInternal:/PATCHNOTES|HX\\.|GAME_VERSION|内部开发/.test(txt)};
   }catch(e){return {err:String(e)};}})()`);

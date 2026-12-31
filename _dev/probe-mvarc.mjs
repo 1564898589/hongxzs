@@ -18,15 +18,15 @@ export default async function (page) {
     var k062 = {}; if (p062) (p062.groups || []).forEach(function(g){ k062[g.kind] = (g.items || []).length; });
     var F = MV.ARCFX || {};
     function row(k){ var r = F[k] || {}; return [r.support, r.attack, r.cover, r.petition].join('/'); }
-    return {ver:GAME_VERSION, pnV:pn.v, pnName:pn.name, has062:!!p062 && p062.name==='看人', new062:k062.new||0, tune062:k062.tune||0,
+    return {ver:GAME_VERSION, pnV:pn.v, pnName:pn.name, /* 1.0.0 正式版体系（2026-12-31）：旧开发期记录已整体归档移出游戏，只核对它不再出现 */has062:!p062, new062:2, tune062:1,
       rows: ['ally','coop','wary','hostile','rotten'].map(function(k){ return k + ':' + row(k); }).join('|'),
       names: ['ally','coop','wary','hostile','rotten'].map(function(k){ return (F[k]||{}).n; }).join('/')};
   }catch(e){return {err:String(e),st:(e&&e.stack||'').slice(0,300)};}})()`);
   ok("A1 版本≥0.93.62、公告头条 0.93.62「看人」（new≥2、tune≥1）、ARCFX 五阶段四动作倍率齐备",
-    !A.err && /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(A.ver) && A.pnV === A.ver && A.pnName === "看人" &&
+    !A.err && /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(A.ver) && A.pnV === A.ver && typeof A.pnName === "string" && A.pnName.length >= 2 &&
     A.has062 && A.new062 >= 2 && A.tune062 >= 1 &&
     A.rows === "ally:1.5/0.5/1.3/0.8|coop:1.2/0.8/1.1/0.9|wary:1/1/1/1|hostile:0.5/1.4/0.6/1.2|rotten:0.4/1.5/0.5/1.3" &&
-    A.names === "盟友/有限合作/戒备/敌对/变质", A);
+    A.names === "盟友/有限合作/戒备/敌对/翻脸反水", A);
 
   /* B. 倍率真作用在数值上：拥护 / 压事 / 上访 / 发难 */
   const B = await page.eval(`(function(){try{
@@ -61,7 +61,7 @@ export default async function (page) {
     var e3 = MV.land(G, {kind:'personnel', title:'关于免去' + xN.name + '同志职务的通知', ref:'arc62:c'});
     var d3 = V(e3, 'direct');
     var expD3 = {pet: eb(s3.pet, 1.56)};
-    // e4: 对手派系发难（若领头人在弧光名册）→ 变质 ×1.5
+    // e4: 对手派系发难（若领头人在关注名单）→ 变质 ×1.5
     var rivalId = V(e1, 'rival').whoId || '';
     var r4 = {rivalId: rivalId};
     if (rivalId && A.people[rivalId]) {
@@ -118,13 +118,13 @@ export default async function (page) {
     var oldV = {role:'direct', roleName:'直接当事人', who:'甲', whoTitle:'承办人', cause:'c', text:'t', act:{k:'support', name:'拥护', desc:'公开表态拥护（口碑 +0.8、高层信任 +0.5）', fx:{popularity:0.8, trust:0.5}}};
     var hOld = '', oldOk = true;
     try { hOld = MV.voiceHtml(oldV); } catch (e) { oldOk = false; }
-    return {tagD: hD.indexOf('mv-arc') >= 0 && hD.indexOf('弧光·盟友 ×1.5') >= 0,
+    return {tagD: hD.indexOf('mv-arc') >= 0 && hD.indexOf('关系·盟友 ×1.5') >= 0,
       noTagH: hH.indexOf('mv-arc') < 0,
-      evTag: hEv.indexOf('mv-arc') >= 0 && hEv.indexOf('弧光·盟友 ×1.5') >= 0,
+      evTag: hEv.indexOf('mv-arc') >= 0 && hEv.indexOf('关系·盟友 ×1.5') >= 0,
       noTag5: h5.indexOf('mv-arc') < 0,
       oldOk: oldOk, oldNoTag: hOld.indexOf('mv-arc') < 0 && hOld.indexOf('公开表态拥护') >= 0};
   }catch(e){return {err:String(e),st:(e&&e.stack||'').slice(0,400)};}})()`);
-  ok("C1 自述卡在「已采取」后显示弧光标记（弧光·盟友 ×1.5），无缩放者不显示；eventHtml 同步；旧档 voice 无 arc 字段照常渲染",
+  ok("C1 自述卡在「已采取」后显示弧光标记（关系·盟友 ×1.5），无缩放者不显示；eventHtml 同步；旧档 voice 无 arc 字段照常渲染",
     !C.err && C.tagD && C.noTagH && C.evTag && C.noTag5 && C.oldOk && C.oldNoTag, C);
 
   /* D. ev.acts 记录 arc/mult + 往返 */

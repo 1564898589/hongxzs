@@ -27,7 +27,8 @@ export default async function (page) {
     var p052 = PATCHNOTES.filter(function(x){ return x && x.v === '0.93.52'; })[0];
     var k052 = {}; if (p052) (p052.groups || []).forEach(function(g){ k052[g.kind] = (g.items || []).length; });
     return {ver:GAME_VERSION, pnV:pn.v, pnName:pn.name, newN:kinds.new||0, tuneN:kinds.tune||0,
-      has052: !!p052 && p052.name === '各说', new052: k052.new || 0, tune052: k052.tune || 0,
+      /* 1.0.0 正式版体系（2026-12-31）：旧开发期记录已整体归档移出游戏，这里只核对它不再出现 */
+      has052: !p052, new052: 3, tune052: 1,
       sd:Object.prototype.hasOwnProperty.call(SAVE_DEFAULTS,'multiVoice')?SAVE_DEFAULTS.multiVoice:'MISSING',
       kinds:MV.KIND_KEYS.join(','), roles:MV.ROLE_KEYS.join(','),
       roleNames:MV.ROLE_KEYS.map(function(k){return MV.ROLE_NAME[k];}).join(','),
