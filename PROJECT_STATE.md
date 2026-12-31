@@ -18,7 +18,7 @@
 
 ## 基线
 
-- 分支 rebuild-v2，版本 1.4.2（2026-12-31；版本号以 `index.html` 的 `GAME_VERSION` 与 `git log -1` 为准，本页不逐批更新）。可运行产物 `index.html`（83 个内联 script 标签，其中 75 个 data-build 块，2026-12-30 复核）。禁止运行 `_dev/build.mjs`。
+- 分支 rebuild-v2，版本 1.5.0（2026-12-31；版本号以 `index.html` 的 `GAME_VERSION` 与 `git log -1` 为准，本页不逐批更新）。可运行产物 `index.html`（83 个内联 script 标签，其中 75 个 data-build 块，2026-12-30 复核）。禁止运行 `_dev/build.mjs`。
 - 结构：G 为运行及存档主状态。`G.juris.prov.list` 持省账本和企业，`G.macro` 持宏观与招商，`G.world` 持人物、风闻、关系边、关系留痕（`G.world.bondLog`）、人物生平（`npc.lifeEv`）、人物生年档案（`npc.bio`，0.92.3：出生年/求学各段校名与起止/毕业/首任一次落定）与各家人口底账（`G.world.famStat`），`G.annals` 持编年，`G.story.kin` 为家口账（`HX.dossier.kinOf` 生成），`G.story.famTree` 为 V15 家族关系数据层版本记号（`HX.famTree` 从 kin 账与 world.npcs 派生户号 F|头人/配偶 sid/子女 nid/姻亲边，不存第二本人物账；玩家这一户 `F|pc` 由 `G.fam` 现译 `pcKin`，子女镜像进配偶那一页 kin 账），`G.story.romRoster` 为社会面适龄未婚人家名册（`HX.romance` 生成、随档走），`G.fam.rom` 为玩家婚恋追求状态，`G.fam.marEv` 为玩家婚事流水（上限 48 条，旧档无此账时由家口账年份现推）。`G.stock` 为东澜证券交易所（`HX.stock`，旧档缺账时当场开市），持仓市值并进 `HX.wealth.netWorth` 与月结快照；`G.estate` 为房与车（`HX.estate`，旧档缺账当场立账），房产车辆押金欠费并进 `netWorth` 并接月结。年度入口 yearEnd 联结 `HX.intl`、`HX.economy`、`HX.macro`、`HX.dyn`，年结跑 `npcLifeTick`、`famTickYear`（含 `HX.romance.yearTick`）与 `HX.npcMarriage.yearTick`；`G.warHome` 持战火家户账本（`HX.warHome`，旧档缺账当场立账）。
 - 已交付基线模块：仕途与治理、地图、国际模拟、政策、会议及交办、个人财务、牌桌、人物语域（含档案卡月出口风）、人物记忆 MEM v2、关系变化留痕与人生时间线、人物自己的目标与十三类人生节点（`family` 节点现也承载婚育丧离）、婚恋阶段机与配偶筛查、家族关系数据层、家族联姻与族谱 UI、婚姻事件库（17 类，含世上婚事按实况落卡）、谈话系统 v2（闲话/交涉/摊牌三档，`HX.talk`）。实现细节与缺口查 `_dev/V13_逐条对账.md`。
 
@@ -200,6 +200,11 @@
 - 人物关系与人物档案去黑话改白话（弧光→人物关系、好感分/善意分、翻脸反水、十个方面、立场与情报标签说人话），同步 15 个受影响探针的期望文案；补陈嘉豪 FIXED_LORE 固定设定（外号嘉豪/爱吃香蕉/爱盯人/爱谈政治）。
 - 探针夹具修正：probe-v9dossier 解包 SAVE_PACK_FIELDS 压缩块（$hxPack）后校验 story.kin；probe-arclight C2 夹具把 G.rank 抬到对方职级避免 rateWarn 双夹下限 2。
 - 版本 1.4.0 build 2026-12-31.167，公告 RL-1.4.0-20261231 已发布（37 篇）；sw.js 注释同步；CHANGELOG 已补。
+
+## 1.5.0 批次（2026-12-31）
+
+- 主屏「决策案头」信息架构重做：日常推进置顶（年月/第几格/精力/十二格/手动自动暂停换档/推进一格/推进到下一决策，遇事件队列、预算待编、会议到期、工程待决或月底必停且不绕过 G.queue）；待办决策台单一数据源 decisionTodoList()（会议/预算/政务在办/工程待决逾期风险/行动建议，顶栏通知角标共用），每项含为何现在+代价+后果，默认 3 项+更多，主按钮直达既有操作，执行后持久回执（localStorage 按 seed 隔离）；总览 11 路按行折叠/就地展开/全部展开收起/保留滚动；桌面右栏默认收起；手机 390/360 单列无溢出、触控≥44px、底部推进条与抽屉；本月焦点与月结复盘（不改存档字段）。
+- 版本 1.5.0 build 2026-12-31.170，公告 RL-1.5.0-20261231 已发布（40 篇）；CHANGELOG/sw.js 同步；probe-decisiondesk 18/18、probe-pace-default 4/4、probe-autoauth 7/7、probe-navflow 8/8、probe-uipeople 全 OK、probe-v9dossier 6/6、probe-uiflow 全 OK；uiframework 768 基线既有溢出（HEAD 同样复现）。
 
 ## 1.4.2 批次（2026-12-31）
 
