@@ -1,0 +1,108 @@
+{
+ "at": "2026-12-31T07:54:00.555Z",
+ "base": "http://127.0.0.1:8792/b6_merged.html",
+ "out": [
+  {
+   "opt": {
+    "persona": "balanced",
+    "origin": "county",
+    "seed": 777001,
+    "home": "P06"
+   },
+   "ms": 40360,
+   "ended": "supreme",
+   "rankEnd": 14,
+   "stopped": false,
+   "at": "43/1/12/-/-",
+   "startAbs": 2000,
+   "endAbs": 2042,
+   "months": 504,
+   "steps": 4468,
+   "events": 2323,
+   "meets": 1408,
+   "admins": 1496,
+   "decisions": 9695,
+   "perMonth": 19.24,
+   "milestones": {
+    "ke": 6,
+    "chu": 11,
+    "ting": 19,
+    "shengbu": 25,
+    "fuguo": 33,
+    "zhengguo": 35,
+    "top": 39
+   },
+   "estHours10s": 26.93,
+   "estHours20s": 53.86,
+   "estHours8s": 21.54
+  },
+  {
+   "opt": {
+    "persona": "steady",
+    "origin": "farmer",
+    "seed": 4242,
+    "home": "P11"
+   },
+   "ms": 31439,
+   "ended": "retire_invest",
+   "rankEnd": 10,
+   "stopped": false,
+   "at": "41/1/12/-/-",
+   "startAbs": 2000,
+   "endAbs": 2040,
+   "months": 480,
+   "steps": 4308,
+   "events": 2196,
+   "meets": 1089,
+   "admins": 1380,
+   "decisions": 8973,
+   "perMonth": 18.69,
+   "milestones": {
+    "ke": 7,
+    "chu": 14,
+    "ting": 24,
+    "shengbu": 32,
+    "fuguo": null,
+    "zhengguo": null,
+    "top": null
+   },
+   "estHours10s": 24.93,
+   "estHours20s": 49.85,
+   "estHours8s": 19.94
+  },
+  {
+   "opt": {
+    "persona": "party",
+    "origin": "student",
+    "seed": 8888,
+    "home": "P11"
+   },
+   "ms": 45873,
+   "ended": "supreme",
+   "rankEnd": 14,
+   "stopped": false,
+   "at": "46/1/12/-/-",
+   "startAbs": 2000,
+   "endAbs": 2045,
+   "months": 540,
+   "steps": 4800,
+   "events": 2605,
+   "meets": 1606,
+   "admins": 1560,
+   "decisions": 10571,
+   "perMonth": 19.58,
+   "milestones": {
+    "ke": 4,
+    "chu": 11,
+    "ting": 21,
+    "shengbu": 27,
+    "fuguo": 37,
+    "zhengguo": 39,
+    "top": 43
+   },
+   "estHours10s": 29.36,
+   "estHours20s": 58.73,
+   "estHours8s": 23.49
+  }
+ ]
+}
