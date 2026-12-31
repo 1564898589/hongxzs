@@ -253,9 +253,9 @@ export default async function (page) {
           var news0=(G.news&&G.news.items)?G.news.items.length:0;
           var initEnts=0; try{ initEnts=(G.juris.prov.list.filter(function(e){return !e.isNation;})[0].enterprises||[]).length; }catch(e){}
           /* 本项测的是世界自主运转，不是玩家养生：分段跑并在健康见底前补一口气，避免主角中途病故截断世界观测 */
-          for(var cy=0;cy<8&&!G.ended;cy++){
-            if((G.stats.health||0)<55) G.stats.health=80;
-            try{ simRunYears(5,{persona:'balanced'}); }catch(e){ errs.push('sim:'+String(e&&e.message||e)); break; }
+          for(var cy=0;cy<40&&!G.ended;cy++){
+            if((G.stats.health||0)<65) G.stats.health=85;
+            try{ simRunYears(1,{persona:'balanced'}); }catch(e){ errs.push('sim:'+String(e&&e.message||e)); break; }
           }
           var alive=0,initAlive=0,newN=0,gone=0;
           (G.world.npcs||[]).forEach(function(n){ if(!n||!n.id) return; var dead=(n.alive===false||n.status==='dead'||n.status==='retired'||n.status==='retire'); if(!dead)alive++; if(init[n.id]){ if(dead)gone++; else initAlive++; } else newN++; });

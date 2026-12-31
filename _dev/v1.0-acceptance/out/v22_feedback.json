@@ -1,0 +1,79 @@
+{
+  "passed": 7,
+  "total": 7,
+  "detail": {
+    "V22-A 直辖市高配：市长正部级/副市长副部级/区长正厅级/副区长副厅级，普通省口径不变": {
+      "muni": {
+        "isMuni": true,
+        "r6": "正部级",
+        "r5": "副部级",
+        "r4": "正厅级",
+        "r3": "副厅级"
+      },
+      "prov": {
+        "isMuni": false,
+        "r6": "正厅级",
+        "r5": "副厅级",
+        "r4": "正处级",
+        "r3": "副处级"
+      }
+    },
+    "V22-B 省长→副部长按调任/级别下调提示（日志写调任、仪式写不是提拔与级别变化、列出考核主责）": {
+      "lv": {
+        "old": 8,
+        "next": 7
+      },
+      "rank": 9,
+      "grade": "副部级",
+      "down": true,
+      "note": "正部级 → 副部级（下调）",
+      "hasTiaoren": true,
+      "hasDownTxt": true,
+      "hasGradeRow": true,
+      "hasFocusRow": true
+    },
+    "V22-C 任命仪式折叠阶段三~五、按钮栏 bottom:0 固定可见、跳过动画后内容仍在且印章静置": {
+      "hasFold": true,
+      "hasSummary": true,
+      "hasBtns": true,
+      "sticky0": true,
+      "fastSkip": true,
+      "stampStill": true,
+      "stampNoDelay": true,
+      "keepContent": true
+    },
+    "V22-D 选线屏提供「沿用现在的路线」，沿用后路线与走过的线不新增、托管优先不换线": {
+      "cur": "party",
+      "candOk": true,
+      "hasKeep": true,
+      "hasBtn": true,
+      "auto": "party",
+      "afterTrack": "party",
+      "histN": 1,
+      "pick7": "party",
+      "rank": 7
+    },
+    "V22-E 工程超期进 must 待办；托管推进自动办结关口并留痕；跨月默认落地写日志": {
+      "todo": {
+        "must": true,
+        "prio": 2,
+        "title": "工程超期：「测试超期工程」超 2 月"
+      },
+      "pend0": 1,
+      "drv": true,
+      "pend1": 0,
+      "autoLog": true,
+      "flushLog": true
+    },
+    "V22-F 事件卡片标出说话人姓名与当前职位（npc 字符串/对象两种写法）": {
+      "name": "胡省身",
+      "title": "",
+      "bar": "<div class=\"ev-who\" style=\"margin-top:6px;font-size:12px;color:var(--ink-2)\">说话人：<b style=\"color:var(--navy)\">胡省身</b>（青屿省 · 省委书记） · 与你：上级</div>",
+      "bar2": "<div class=\"ev-who\" style=\"margin-top:6px;font-size:12px;color:var(--ink-2)\">说话人：<b style=\"color:var(--navy)\">胡省身</b>（青屿省 · 省委书记） · 与你：上级</div>",
+      "hasWho": true,
+      "hasTitle": true,
+      "evHas": true
+    },
+    "V22-G 全程无 JS 运行时错误": []
+  }
+}

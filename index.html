@@ -1718,6 +1718,11 @@ table.rank tr:last-child td{border-bottom:none;}
   font-size:14.5px; color:var(--ink); line-height:1.75;}
 
 /* 分管方向选择（晋升体系 阶段 3）—— 副职上任前选分管口 */
+.tp-keep{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+  margin-top:10px; padding:10px 12px; border:1px solid var(--pine); border-radius:9px; background:var(--paper-2);}
+.tp-keep-t{flex:1 1 260px; min-width:0; font-size:12.5px; line-height:1.65; color:var(--ink-2);}
+.tp-keep-t b{display:block; font-size:13.5px; color:var(--navy); margin-bottom:2px;}
+.tp-keep .btn{flex:none;}
 .tp-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px;}
 .tp-card{border:1px solid var(--line); border-radius:10px; padding:12px;
   background:var(--paper-2); display:flex; flex-direction:column; gap:7px;}
@@ -2023,8 +2028,12 @@ table.rank tr:last-child td{border-bottom:none;}
 .cer-idc-row{display:flex; flex-wrap:wrap; gap:4px 9px; font-size:11.5px; color:var(--navy);}
 .cer-idc-row span{background:var(--paper-2); border-radius:4px; padding:2px 7px;}
 .cer-idc-f{color:var(--seal)!important;}
-.cer-btns{position:sticky; bottom:-17px; padding-top:10px; margin-bottom:-4px;
-  background:linear-gradient(to top,var(--paper-2) 72%,rgba(252,250,243,0));}
+.cer-btns{position:sticky; bottom:0; z-index:6; padding:10px 0 6px; margin-bottom:0;
+  background:var(--paper-2); border-top:1px solid var(--line); box-shadow:0 -6px 12px rgba(24,28,33,.05);}
+.cer-btns .btn{flex:1 1 auto;}
+.cer-fold{margin-top:10px; border:1px solid var(--line); border-radius:8px; background:var(--paper-2); padding:6px 10px;}
+.cer-fold>summary{cursor:pointer; font-size:12px; font-weight:700; letter-spacing:.4px; color:var(--navy); padding:4px 0;}
+.cer-fold[open]>summary{margin-bottom:6px;}
 @media (max-width:600px){
   .cer-cols{grid-template-columns:1fr;}
   .cer-kv b{flex-basis:66px;}
@@ -6890,6 +6899,23 @@ function jurisNow(){
   if(G&&G.place2)return G.place2;
   return {town:WORLD.town,county:WORLD.county,city:WORLD.city,prov:WORLD.province};
 }
+/* 当前任职地是不是直辖市（云津/天岚/临港/锦原）：读世界表里真实那一格，不靠地名后缀猜 */
+function jurisIsMuni(){
+  try{
+    var j=(typeof jurisNow==="function")?jurisNow():null;
+    var pn=j&&j.prov;
+    if(!pn)return false;
+    if(typeof MAP_REGIONS!=="undefined"&&MAP_REGIONS&&MAP_REGIONS.length){
+      for(var i=0;i<MAP_REGIONS.length;i++){var r=MAP_REGIONS[i];if(r&&r.n===pn)return r.kind==="muni"||r.kind==="capital";}
+    }
+    if(window.HX&&HX.world&&HX.world.get){
+      var W=HX.world.get("hx2027");
+      if(W&&W.provinces)for(var k=0;k<W.provinces.length;k++){var pv=W.provinces[k];if(pv.name===pn)return pv.kind==="直辖市";}
+    }
+    if(window.HX&&HX.names&&HX.names.MUNIS)return HX.names.MUNIS.some(function(d){return d.name===pn;});
+  }catch(e){}
+  return false;
+}
 /* 一级科员这一格是否已落在乡镇：家族接班写死 override，或从副镇长降下来（含旧档 prevRank）。
    正常市级/县级起点的一级科员不算，仍按原分口口径。 */
 function rank0TownFixed(){
@@ -9297,7 +9323,22 @@ function tierNameOf(tier){ return TIER_NAME[tier]||""; }
 function gradeOf(rank){
   var r=ROLES[rank||0]||ROLES[0];
   if(!r)return "";
+  /* 直辖市高配：直辖市市长正部级、副市长副部级；直辖市辖区区长正厅级、副区长副厅级。
+     原来一律按普通地市/普通县区读（市长还是正厅），在直辖市任职的玩家看着就是降格。 */
+  if(typeof jurisIsMuni==="function"&&jurisIsMuni()){
+    var rr=Number(rank||0);
+    if(r.tier==="city")return rr>=6?"正部级":"副部级";
+    if(r.tier==="county")return rr>=4?"正厅级":"副厅级";
+  }
   return r.grade||TIER_GRADE[r.tier]||"";
+}
+/* 职级表自带的级别序（不看任职地），用来判断一次调任是升还是降 */
+var GRADE_LV={"科员级":0,"副科级":1,"正科级":2,"副处级":3,"正处级":4,"副厅级":5,"正厅级":6,"副部级":7,"正部级":8,"副国级":9,"正国级":10};
+function gradeLevelRaw(rank){
+  var r=ROLES[rank||0]||ROLES[0];
+  if(!r)return -1;
+  var g=r.grade||TIER_GRADE[r.tier]||"";
+  return (GRADE_LV[g]===undefined)?-1:GRADE_LV[g];
 }
 
 /* 5 · 制服肩章：肩章三星 · 银边（等级唯一能穿在身上的读法）
@@ -9909,6 +9950,9 @@ function trackCandidates(rank){
 function autoPickTrack(target){
   var cands=trackCandidates(target).filter(function(c){return c.ok||c.broken;});
   if(!cands.length)return null;
+  /* 托管不主动换线：现路线还走得通就原样沿用，免得模拟与托管里三五年换一条口 */
+  try{var _ck=(typeof curTrackKey==="function")?curTrackKey():null;
+    if(_ck&&cands.some(function(c){return c.k===_ck&&c.ok;}))return _ck;}catch(eCk){}
   var best=null,bv=-1e9;
   cands.forEach(function(c){
     var s=0;
@@ -9920,6 +9964,7 @@ function autoPickTrack(target){
     if(c.ok)s+=4;                 /* 能不破格就不破格 */
     s+=bossFavor(c.k)*3;          /* 上级倾向 */
     s+=localFit(c.k);             /* 对口当前短板 */
+    if(typeof curTrackKey==="function"&&c.k===curTrackKey())s+=6;  /* 托管不主动换线 */
     if(s>bv){bv=s;best=c.k;}
   });
   return best;
@@ -10054,10 +10099,23 @@ function pickTrackHtml(head){
         +(c.ok?"分管这一口":(c.broken?"破格争取":"不可选"))+'</button>'
       +'</div>';
   }).join("");
+  /* 沿用现路线：每次升职都强制换口，等于干几年就换一条线（玩家原话"路线换叼了十来年"）。
+     现路线还走得通时，给一张不用换口的入口，考核口径与走过的线都原样延续。 */
+  var curK=null;try{curK=(typeof curTrackKey==="function")?curTrackKey():null;}catch(eK){}
+  var curC=curK?cands.filter(function(x){return x.k===curK;})[0]:null;
+  var keepHtml="";
+  if(curK&&curC&&curC.ok){
+    var cfTxt=(curC.focus||[]).map(function(k){return (typeof statName==="function")?statName(k):k;}).join("、");
+    keepHtml='<div class="tp-keep">'
+      +'<div class="tp-keep-t"><b>沿用现在的路线：'+esc(trackName(curK))+'</b>'
+      +'<span>不换口、不破格；考核主责不变'+(cfTxt?'（'+esc(cfTxt)+'）':'')+'，走过的线也不会再多一条。</span></div>'
+      +'<button class="btn seal" onclick="applyTrackPick(\''+curK+'\',this)">沿用这条线</button></div>';
+  }
   return '<div class="overlay"><div class="modal wide roomy"><div class="card-h">'
     +'<h2>晋升去向 · '+esc(titleOf(target))+'</h2><span class="right">'+absYear()+'年'+G.month+'月</span></div>'
     +'<div class="card-b">'
-    +'<div class="scene-kicker">组织上给了 '+cands.length+' 条方向。选一条，就去分管这一口。</div>'
+    +'<div class="scene-kicker">组织上给了 '+cands.length+' 条方向。选一条，就去分管这一口；也可以沿用现在的路线。</div>'
+    +keepHtml
     +'<details class="sh-fold"><summary>这些去向是怎么算出来的</summary><div class="sh-body">'
       +'手上的增减照行动表判；谁支持谁反对，照你历次选择攒下的名声判；'+
       '能不能去、要不要破格，照你的年纪、旧账和这一格的空缺判。'
@@ -11494,7 +11552,7 @@ function openCeremony(opt){
     rank:newRank,title:titleOf(newRank),place:rolePlace(newRank),
     unit:(typeof orgTrackPost==="function"&&orgTrackPost(newRank))?rolePlace(newRank):((typeof routePlaceText==="function")?routePlaceText(newTrack,newRank):rolePlace(newRank)),
     loc:(typeof orgTrackPost==="function"&&orgTrackPost(newRank))?rolePlace(newRank):((typeof routeLocality==="function")?routeLocality(newRank):rolePlace(newRank)),
-    track:newTrack,grade:gradeOf(newRank),
+    track:newTrack,grade:gradeOf(newRank),gradeFrom:opt.gradeFrom||null,gradeDown:!!opt.gradeDown,
     from:titleOf(oldRank),
     gain:grid.gain.slice(0,6),lose:grid.lose.slice(0,6)};
   G.appointments.push(rec);
@@ -11524,6 +11582,8 @@ function openCeremony(opt){
        存整个对象就等于存一份会过期的快照。阶段五按 id 回读现值。 */
     ho:(opt.hoRecv||[]).map(function(p){return p.id;}),
     vis:opt.vis||visibleInfoGain(oldRank,newRank),
+    gradeNote:(opt.gradeDown&&opt.gradeFrom)?(opt.gradeFrom+" → "+gradeOf(newRank)+"（下调）"):"",
+    gradeDown:!!opt.gradeDown,
     fell:opt.fall||null,after:opt.after||resumeBudgetAfterQueue
   }});
   save();render();
@@ -11563,6 +11623,7 @@ function ceremonyHtml(head){
       +'<span class="cer-old-in">'+esc(rec.title||titleOf(G.rank))+'</span></div>'
     +'<div class="cer-p">上一段的起止、考核档次、经手的事项，随这一纸任命一并移交。</div>'
     +'<div class="cer-p cer-hist">'+esc(c.history)+'</div>'
+    +(c.gradeDown?'<div class="cer-p cer-warn">这次是调任、不是提拔：行政级别由 '+esc(rec.gradeFrom||"")+' 下调为 '+esc(rec.grade||"")+'。</div>':"")
     +((function(){
       /* 旧职的离任评价就是刚归档的那一页（0.38.0）：对不上原职的不画按钮，
          免得从一份旧文件里翻出上一段的评价。 */
@@ -11573,9 +11634,12 @@ function ceremonyHtml(head){
     })())+'</div>';
   /* 阶段二：任命文件出现（职位 / 部门 / 地点 / 级别 / 日期 / 来源 / 路线）
      失败仪式在这一段换成"组织评价 / 当前职位变化 / 竞争者反应 / 可继续发展的路线 / 延迟后果" */
+  var focusTxt=(function(){try{var f=(typeof focusOf==="function")?focusOf():[];return f.length?f.map(function(k){return (typeof statName==="function")?statName(k):k;}).join("、"):"岗位全面工作";}catch(e){return "";}})();
   var kv=[["新职位",rec.title],["新部门",rec.unit],["任职地点",rec.loc],
     ["行政级别",rec.grade],["任命日期",absYear()+"年"+G.month+"月"],
-    ["任命来源",rec.src],["当前路线",trackName(rec.track)]];
+    ["任命来源",rec.src],["当前路线",trackName(rec.track)],
+    ["考核主责",focusTxt+"（这一格在年度考核里权重更高）"]];
+  if(c.gradeNote)kv.push(["级别变化",c.gradeNote]);
   var d2=i++;
   /* 落款与那一枚印：文件一段一段落纸，印章在这一段的末尾才压下来，
      落点就在落款右侧 —— 需求里"印章落下"是任命仪式的一拍，不是装饰。 */
@@ -11661,7 +11725,9 @@ function ceremonyHtml(head){
   return '<div class="overlay cer-overlay"><div class="modal cer-modal">'
     +'<div class="card-h"><h2>'+(c.fell?"组织评价与去向":"任命仪式 · "+esc(rec.title||""))+'</h2>'
       +'<span class="right">'+absYear()+'年'+G.month+'月</span></div>'
-    +'<div class="card-b">'+s1+s2+s3+s4+s5
+    +'<div class="card-b">'+s1+s2
+    +'<details class="cer-fold"'+((c.fell||fast)?" open":"")+'><summary>阶段三~五 · 权力变化 / 人物反应 / 任职落地（点开看）</summary>'
+    +s3+s4+s5+'</details>'
     +'<div class="btn-row cer-btns"'+cerDelay(i,fast)+'>'
       +(fast?'':'<button class="btn ghost" onclick="ceremonySkip()">跳过动画</button>')
       +'<button class="btn seal" onclick="closeCeremony(this)">'+(c.fell?"收下这份评价":"进入新职位")+'</button>'
@@ -38224,6 +38290,12 @@ function promote(d){
   try{leaveDocArchive({kind:"promote",toTitle:titleOf(target)});}catch(eLv){}
   /* 到任前先谈话（0.40.0）：任前谈话记录在这一刻落档，读的是离开旧职、尚未改职级时的状态 */
   try{if(typeof talkDocArchive==="function")talkDocArchive({kind:"pre",targetRank:target,toTitle:titleOf(target)});}catch(eTk){}
+  var oldGradeT=(typeof gradeOf==="function")?gradeOf(oldRank):"";
+  var newGradeT=(typeof gradeOf==="function")?gradeOf(target):"";
+  /* 省长（正部级）转任副部长（副部级）这类：职级序号往上走、行政级别却降了。
+     不能再说"提拔"，也不能闷着不吭声 —— 仪式和日志都按"调任、级别下调"写清楚。 */
+  var gradeDown=(typeof gradeLevelRaw==="function"&&gradeLevelRaw(target)>=0&&gradeLevelRaw(oldRank)>=0
+    &&gradeLevelRaw(target)<gradeLevelRaw(oldRank));
   G.rank++;G.tenure=0;
   var role=(typeof orgTrackPost==="function"&&orgTrackPost(G.rank))||ROLES[G.rank];
   /* 县直轨道的头两步在本系统内往上走，路线跟着这条系统走（民政→民生线、住建→发改线） */
@@ -38278,8 +38350,13 @@ function promote(d){
     gzMyPost(role.tier,placeOf(G.rank),role.title,
       postStamp(oldTier,placeOf(oldRank),titleOf(oldRank)));
   }
-  pushLog("晋升："+role.title,"up");
-  toast("经组织研究，提拔为"+role.title);
+  if(gradeDown){
+    pushLog("调任："+role.title+"（级别由"+oldGradeT+"调整为"+newGradeT+"）","warn");
+    toast("经组织研究，改任"+role.title+"（"+newGradeT+"）");
+  }else{
+    pushLog("晋升："+role.title,"up");
+    toast("经组织研究，提拔为"+role.title);
+  }
   /* 新官上任：部分数值回落，防止一路顺风滚雪球 */
   G.stats.trust=clamp(G.stats.trust-4,0,100);
   G.stats.peers=clamp(G.stats.peers-3,0,100);
@@ -38313,7 +38390,8 @@ function promote(d){
      屏幕上的每一项都是从真实状态里读的（文档 1685–1696：动画展示的内容
      必须来自真实状态）。放在 promote 开头就只能显示"将要变成什么"。 */
   if(typeof openCeremony==="function"){
-    openCeremony({oldRank:oldRank,newRank:G.rank,up:true,hoRecv:hoRecv,
+    openCeremony({oldRank:oldRank,newRank:G.rank,up:!gradeDown,hoRecv:hoRecv,
+      gradeFrom:oldGradeT,gradeDown:gradeDown,
       tierChanged:role.tier!==oldTier,
       deptChanged:(typeof curDeptKey==="function")&&curDeptKey()!==oldDept,
       trackChanged:!!(G.track&&G.track!==oldTrack)});
@@ -47034,6 +47112,7 @@ function projGateFlush(){
     if(!g){p.gatePending=null;return;}
     p.gatePending=null;
     projGateApply(p,g,g.choices[0]);
+    pushLog("工程关口未决，「"+p.name+"」"+g.title+"按默认口径落地","warn");
   });
 }
 /* 把某个选项的后果落到项目上。玩家点击与跨月默认走的是同一个函数。 */
@@ -63392,7 +63471,7 @@ function decisionTodoList(){
     (G.projects||[]).forEach(function(pr){
       if(!pr||pr.done)return;
       if((pr.overrun||0)>0&&!seen["proj-gate-"+pr.id]){
-        add({id:"proj-ov-"+pr.id,kind:"工程",must:false,prio:3,
+        add({id:"proj-ov-"+pr.id,kind:"工程",must:true,prio:2,
           title:"工程超期：「"+pr.name+"」超 "+pr.overrun+" 月",
           why:"工期已经拖过计划 "+pr.overrun+" 个月。",
           cost:"拨钱/调手续/督一次，打开工程卡决定。",
@@ -63614,6 +63693,21 @@ function paceAutoMeeting(){
   try{ G.paceNote="智能托管：已代办一场普通会议，关键会议仍会停下"; }catch(e){}
   return true;
 }
+/* V22 智能托管：工程关口不再拖到月底默认落地 —— 推进时当场按保守口径（choices[0]）办结并留痕，
+   让托管真的"把待办算进去"，而不是绕开待办、月底再让玩家吃一笔说不清的超期损耗。 */
+function paceProjDrive(){
+  if(!G||G.ended||typeof paceKey!=="function"||paceKey()!=="full")return false;
+  if(G.screen||typeof decProjPendingGates!=="function"||typeof projGateApply!=="function")return false;
+  var gs=decProjPendingGates();
+  if(!gs.length)return false;
+  var o=gs[0],p=o.p,g=o.g;
+  if(!p||!g||!g.choices||!g.choices.length)return false;
+  p.gatePending=null;
+  try{ projGateApply(p,g,g.choices[0]); }catch(e){ return false; }
+  try{ pushLog("智能托管：工程关口「"+p.name+"」"+g.title+" 按稳妥口径办结（"+g.choices[0].t+"）",""); }catch(e1){}
+  try{ G.paceNote="智能托管：工程关口已按保守口径办结并留痕"; }catch(e2){}
+  return true;
+}
 function decDecStopReason(){
   if(!G||G.ended)return "";
   if(G.screen)return "先办完当前界面";
@@ -63647,6 +63741,7 @@ function decDecStopReason(){
   }
   /* V21-1b：工程关口不挡路、月底本来就会按保守口径自动落地，待办决策台与工程卡照样列着；
      托管档下不再为它把「推进到下一决策」拦下来，玩家想管随时能点，不想管就交给月底默认口径。 */
+  if(_full&&typeof paceProjDrive==="function"){var _pgi=0;while(_pgi++<12&&paceProjDrive()){}}
   if(!_full&&decProjPendingGates().length)return "工程有关口待决";
   if(G.flow||G.meetState||G.pickState)return "有进行中的流程";
   if(!G.sched||G.sched.cur>=monthCellsN())return "已到月底";
@@ -77815,6 +77910,24 @@ function evQuickSkip(){
     if(typeof toast==="function")toast("已按稳妥口径代办");
   }catch(e){}
 }
+/* 事件说话人：卡片上把开口那个人的姓名、职务与关系一并标出来（玩家原话"显示一下人物对话职位是哪个"） */
+function eventSpeakerBar(ev,head){
+  try{
+    var n=null;
+    if(ev&&ev.npc){
+      if(typeof ev.npc==="string")n=(typeof findNpc==="function")?findNpc(ev.npc):null;
+      else if(ev.npc.wid&&typeof findNpc==="function")n=findNpc(ev.npc.wid);
+      else n=ev.npc;
+    }
+    if(!n&&head&&head.npcId)n=(typeof findNpc==="function")?findNpc(head.npcId):null;
+    if(!n&&ev&&ev.person&&typeof findNpc==="function")n=findNpc(ev.person);
+    if(!n||!n.name)return "";
+    var ti="";try{ti=(typeof npcTitleOf==="function")?npcTitleOf(n):(n.title||"");}catch(e1){}
+    var rel="";try{rel=(typeof npcRelWordToPc==="function")?npcRelWordToPc(n):"";}catch(e2){}
+    return '<div class="ev-who" style="margin-top:6px;font-size:12px;color:var(--ink-2)">说话人：<b style="color:var(--navy)">'
+      +esc(n.name)+'</b>'+(ti?'（'+esc(ti)+'）':'')+(rel?' · 与你：'+esc(rel):'')+'</div>';
+  }catch(e){return "";}
+}
 function eventHtml(head){
   var ev=head.event;
   if(!ev)return "";
@@ -77885,6 +77998,7 @@ function eventHtml(head){
     /* 事件分类条：原型事件带"池名 · 机制"，回声事件带"历史回声 · 重提方式"。
        玩家得先认出这是哪一类事，才谈得上按类别做判断。 */
     +(ev.kicker?'<div class="ev-tag">'+esc(fillNames(ev.kicker))+'</div>':"")
+    +((typeof eventSpeakerBar==="function")?eventSpeakerBar(ev,head):"")
     +((typeof evPostBar==="function")?evPostBar(ev):"")
     /* 连载卡报一下这是第几段：读者得知道自己接着读的是哪一桩没落地的事 */
     +(ev.series&&CH?'<div class="ev-series">'+esc(CH.series(ev))+'</div>':"")
