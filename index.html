@@ -5411,6 +5411,86 @@ table.rank tr.me td:first-child{box-shadow:inset 3px 0 0 var(--brand);}
   .card-b .action-grid .act .ad{-webkit-line-clamp:1;}
   .desk-grid .card-b{font-size:12px;}
 }
+
+/* ---------- 决策案头（1.5.0）：主屏三块 / 待办决策台 / 总览就地展开 / 月结复盘 ---------- */
+.dec-pace .dec-dots{display:flex;gap:4px;margin:0 0 10px}
+.dec-dot{flex:1;height:6px;border-radius:3px;background:#E7DFCC}
+.dec-dot.done{background:#2F6B52}
+.dec-dot.now{background:#B03A2E}
+.dec-adv-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.dec-btn{min-height:40px;padding:8px 16px;font-size:13px}
+.dec-top-grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:16px;align-items:start}
+@media(max-width:1039px){.dec-top-grid{grid-template-columns:minmax(0,1fr)}}
+.dec-todo .dec-rcp{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:0 0 10px;padding:8px 12px;border:1px solid #D8C9A8;border-left:4px solid #2F6B52;border-radius:8px;background:#FBF7EC;font-size:12.5px;line-height:1.5;color:#3A342B}
+.dec-rcp-tag{font-weight:700;color:#2F6B52}
+.dec-rcp b{font-weight:600;color:#5F676E}
+.dec-rcp-d{font-weight:700;color:#8C3A2B;font-variant-numeric:tabular-nums}
+.dec-rcp-x{all:unset;margin-left:auto;cursor:pointer;padding:4px 8px;color:#5F676E;border-radius:6px}
+.dec-rcp-x:focus-visible{outline:2px solid #B03A2E;outline-offset:2px}
+.dec-focus{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px;font-size:12px}
+.dec-focus-t{font-weight:700;color:#8C3A2B;letter-spacing:.5px}
+.dec-fchip{padding:2px 8px;border-radius:10px;border:1px solid #D8CFBB;background:#fff;color:#4A5666;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dec-fchip.done{color:#2F6B52;border-color:#A9C7B6;background:#F2F8F4}
+.dec-todo-it{border-top:1px dashed #E6DECB;padding:10px 0 8px}
+.dec-todo-it:first-of-type{border-top:0;padding-top:0}
+.dec-ti-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:13.5px;color:#27384B;margin-bottom:4px}
+.dec-ti-k{font-size:11px;font-weight:700;letter-spacing:1px;color:#8C3A2B;border:1px solid #E0C3B6;border-radius:4px;padding:0 5px;flex:none}
+.dec-ti-line{font-size:12.5px;line-height:1.6;color:#3A342B;display:flex;gap:8px;align-items:baseline}
+.dec-k{flex:none;width:72px;color:#8A7F6D;font-size:11.5px;letter-spacing:.5px}
+.dec-ti-act{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.dec-todo-main,.dec-todo-more{min-height:40px;padding:6px 14px;font-size:13px}
+.dec-more-btn{all:unset;cursor:pointer;display:block;margin-top:8px;font-size:12.5px;color:#8C3A2B;border-bottom:1px dotted #8C3A2B;padding:4px 2px}
+.dec-empty{font-size:12.5px;color:#5F676E;line-height:1.6;padding:2px 0}
+.dec-overview-card .card-b{padding-top:8px}
+.dsk-chip.warn{color:#8C3A2B;border-color:#E0C3B6;background:#FBF2EE}
+.dec-ov-item{border-top:1px dashed #E6DECB}
+.dec-ov-row{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;cursor:pointer;padding:6px 2px;font-size:12.5px;line-height:1.6;color:#4A5666}
+.dec-ov-row .nm{flex:none;width:56px;font-weight:600}
+.dec-ov-row .pv{flex:1;min-width:0;color:#5F676E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dec-badge{flex:none;font-size:11px;padding:1px 7px;border-radius:9px;border:1px solid #D8CFBB;background:#fff;color:#4A5666;white-space:nowrap}
+.dec-badge.warn{color:#8C3A2B;border-color:#E0C3B6;background:#FBF2EE}
+.dec-ov-tg{flex:none;font-size:11.5px;color:#8C3A2B}
+.dec-ov-row:focus-visible,.dec-todo-main:focus-visible,.dec-todo-more:focus-visible,.dec-more-btn:focus-visible,.dec-btn:focus-visible{outline:2px solid #B03A2E;outline-offset:2px}
+.dec-ov-body{display:none;padding:4px 0 10px}
+.dec-ov-body.open{display:block}
+.dec-ov-body .desk-cell.foldable{margin-top:4px}
+.dec-ov-body .desk-cell.foldable > .desk-fold-btn{display:none}
+.dec-ov-body .desk-cell.foldable > .card > .card-b{max-height:none;overflow:visible}
+.dec-ov-body .desk-cell.foldable > .card > .card-b:after{display:none}
+.dec-recap .dec-rc-lines{display:flex;flex-direction:column;gap:6px;font-size:12.5px;line-height:1.6}
+.dec-recap .dec-rc-lines > div{display:flex;gap:8px;align-items:baseline}
+.dec-recap .dec-k{width:84px}
+.dec-recap-mini{margin-top:10px;padding:8px 10px;border:1px dashed #C9BFA9;border-radius:8px;background:rgba(255,255,255,.55);font-size:12px;line-height:1.6;color:#3A342B}
+.dec-todo-modal{max-width:560px}
+.dec-detail p{margin:6px 0;font-size:13px;line-height:1.65;color:#3A342B}
+@media(min-width:961px){
+  #side .side-close{display:flex;justify-content:center;align-items:center;min-height:34px;padding:4px 10px;margin-bottom:4px;background:var(--paper-2,rgba(0,0,0,.04));border:1px solid var(--line-2);border-radius:6px;color:var(--ink-2);font-size:12px;cursor:pointer;}
+  .hx-dock-adv{display:none !important;}
+}
+@media(max-width:960px){
+  .hx-pace-dock{left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));max-width:none;padding:8px 10px 10px;border-radius:12px;}
+  .hx-pace-dock .hx-dock-btn{min-height:44px;min-width:44px;padding:6px 10px;font-size:13px;display:inline-flex;align-items:center;justify-content:center;}
+  .hx-pace-dock .hx-dock-title{font-size:13px;}
+  .hx-pace-dock .hx-dock-sub{display:none;}
+  .layout{padding-bottom:160px;}
+}
+@media(max-width:767px){
+  .dec-top-grid{gap:13px}
+  .dec-btn,.dec-todo-main,.dec-todo-more{min-height:44px;padding:10px 16px;font-size:13.5px}
+  .dec-more-btn{min-height:44px;display:flex;align-items:center;border-bottom:0;padding:4px 2px}
+  .dec-ov-row{min-height:40px;font-size:13px}
+  .dec-k{width:64px;font-size:11px}
+  .dec-ti-h{font-size:13.5px}
+  .dec-ti-line{font-size:13px}
+  .dec-ov-body .card-b{font-size:13px}
+  .dec-pace .dec-adv-row .dec-btn{flex:1 1 auto;justify-content:center}
+  .dec-pace .card-h{flex-wrap:wrap;row-gap:2px}
+  .dec-pace .card-h h2{white-space:nowrap}
+}
+@media (prefers-reduced-motion: reduce){
+  .dec-ov-body,.dec-dot,.dec-rcp,.side-pulse{animation:none!important;transition:none!important}
+}
+
 </style>
 <link rel="stylesheet" href="assets/fonts/noto-serif-sc/fonts.css" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="assets/fonts/noto-serif-sc/fonts.css"></noscript>
@@ -36385,10 +36465,11 @@ function manualSkipSlot(){
   advanceSlot();
   try{toast("本格已跳过");}catch(e){}
 }
+
 function paceDockHtml(){
   if(!G||G.ended||typeof location==="undefined"||location.hash!=="#/game")return "";
   var manual=paceKey()==="fine",L=(Array.isArray(G.paceLog)?G.paceLog[0]:null);
-  var pos=G.month+"月 · "+(G.sched?("第"+(fin(G.sched.cur,0)+1))+"/12格":"");
+  var pos=G.month+"月 · "+(G.sched?("第"+(fin(G.sched.cur,0)+1))+"/12格": "");
   var lastTxt=L?(L.t+(L.w?(" · "+L.w):"")):(manual?"不会自动推进":"已就绪");
   var helpBtn=(G.screen&&G.screen!=="handbook"&&typeof SCREEN_HELP!=="undefined"&&SCREEN_HELP[G.screen])
     ?'<button type="button" class="hx-dock-btn hx-dock-help" onclick="openScreenHelp()" title="看这一屏怎么点">玩法</button>':"";
@@ -36396,6 +36477,8 @@ function paceDockHtml(){
     +'<span class="hx-dock-dot"></span><b class="hx-dock-title">'+esc(paceStatusHtml())+'</b>'
     +'<span class="hx-dock-pos">'+esc(pos)+'</span>'
     +'<button type="button" class="hx-dock-btn hx-dock-gear" onclick="cyclePace()" title="切换节奏档位">换档</button>'
+    +'<button type="button" class="hx-dock-btn hx-dock-adv" onclick="decStepOne()" title="推进一格">推进一格</button>'
+    +'<button type="button" class="hx-dock-btn hx-dock-adv primary" onclick="decNextDecision()" title="推进到下一决策">下一决策</button>'
     +helpBtn
     +(manual?'<button type="button" class="hx-dock-btn" onclick="setPace(\'month\')" title="开启自动排程">开启自动</button>'
       :'<button type="button" class="hx-dock-btn primary" onclick="paceHoldToggle()">'+(paceHeld()?"继续自动":"暂停自动")+'</button>')
@@ -36613,6 +36696,7 @@ function choose(ci,el){
 /* ---------- 推进月份 / 年度 ---------- */
 function advanceMonth(){
   G.autoResting=false;              /* 进入新月，自动排满模式结束 */
+  var _dcPrev=null;try{if(typeof decRecapCapture==="function")_dcPrev=decRecapCapture();}catch(e){}
   /* ★ 批次 4-C：月末结算"这个月该办没办的制度性议程" —— 必须在 G.month++
      之前记，因为 noteMissedCalendar 判的是"本月"。记完下个月才会挂出补救行动。 */
   if(typeof noteMissedCalendar==="function"){try{noteMissedCalendar();}catch(e){}}
@@ -36636,7 +36720,7 @@ function advanceMonth(){
   if(typeof letterMonthResolve==="function"){try{letterMonthResolve();}catch(eLT){}}
   /* 跨年那一月拿不到下面 livingTickMonth 的末段（直接 return），资金月结在这里补一次，
      否则每年一月没有工资、没有结息、没有月供，一年凭空少记十二分之一。 */
-  if(G.month>12){G.month=1;G.year++;G.age++;livingTickYear();if(window.HX&&HX.wealth){try{HX.wealth.monthTick(G);}catch(eBW){}}if(window.HX&&HX.stock){try{HX.stock.tick(G);}catch(eSt){}}if(window.HX&&HX.familyBiz){try{HX.familyBiz.monthTick(G);}catch(eFB){}}yearEnd();return;}
+  if(G.month>12){G.month=1;G.year++;G.age++;livingTickYear();if(window.HX&&HX.wealth){try{HX.wealth.monthTick(G);}catch(eBW){}}if(window.HX&&HX.stock){try{HX.stock.tick(G);}catch(eSt){}}if(window.HX&&HX.familyBiz){try{HX.familyBiz.monthTick(G);}catch(eFB){}}yearEnd();try{if(_dcPrev&&typeof decMonthRecapFinish==="function")decMonthRecapFinish(_dcPrev,JSON.parse(JSON.stringify(G.stats||{})));}catch(eR1){}return;}
   if(digest)G.queue.push({endMonthConfirm:true,remain:0,digest:digest});
   startOfMonth();
   /* 地方账与世界动态带出来的视察：放在月初，和年度触发共用冷却与去重 */
@@ -36646,7 +36730,7 @@ function advanceMonth(){
   if(window.HX&&HX.chain&&HX.chain.tick){try{HX.chain.tick();}catch(e){}}
   if(window.HX&&HX.live&&HX.live.monthTick){try{HX.live.monthTick(G);}catch(eLv){}}
   if(window.HX&&HX.news&&HX.news.monthTick){try{HX.news.monthTick(G);}catch(eNm){}}
-  livingTickMonth();save();render();
+  livingTickMonth();try{if(_dcPrev&&typeof decMonthRecapFinish==="function")decMonthRecapFinish(_dcPrev,JSON.parse(JSON.stringify(G.stats||{})));}catch(eR2){}save();render();
 }
 function startOfMonth(){
   try{if(window.HX&&HX.items&&HX.items.eraYearTick)HX.items.eraYearTick(G,null);}catch(eES){}
@@ -62243,16 +62327,15 @@ function tbFinHtml(){
   var tip=b.applied?("本年预算已下达，共 "+b.total+" 档"):("已排 "+used+' / '+b.total+' 档，还没提交');
   return '<button class="tb-chip tb-fin'+(b.applied?"":" warn")+'" onclick="openBudget()" title="'+esc(tip)+'"><span class="lb">财政</span><b>'+used+'/'+b.total+' 档</b></button>';
 }
+
 function hxNotiList(){
-  var items=[];
-  if(typeof meetingDue==="function"&&meetingDue())items.push({t:"有会议该上了",go:"openMeetingPicker()"});
-  /* 预算待编只由顶栏财政 chip 报一次，不再重复计入通知 */
-  var adm=(window.HX&&HX.admin&&G&&!G.ended)?HX.admin.ensure(G):null;
-  if(adm){
-    var n=adm.issues.filter(function(x){return x&&x.stage!=="closed";}).length;
-    if(n)items.push({t:n+" 件政务在办",go:"openScreen('admin')"});
-  }
-  return items;
+  /* 单一数据源（1.5.0）：顶栏通知角标与待办决策台共用 decisionTodoList() */
+  try{
+    if(typeof decisionTodoList==="function"){
+      return decisionTodoList().map(function(x){return {t:x.title,id:x.id};});
+    }
+  }catch(e){}
+  return [];
 }
 function tbNotiHtml(){
   var items=hxNotiList();
@@ -62263,10 +62346,8 @@ function tbNotiHtml(){
 function hxNotiGo(){
   var items=hxNotiList();
   if(!items.length){toast("眼下没有新的待办");return;}
-  var go=items[0].go;
-  if(/openMeetingPicker/.test(go))openMeetingPicker();
-  else if(/openBudget/.test(go))openBudget();
-  else openScreen('admin');
+  if(items[0].id&&typeof decTodoRunById==="function"){decTodoRunById(items[0].id);return;}
+  openScreen('admin');
 }
 var _navSheetBtns=[];
 function navSheetClose(){try{var ov=document.getElementById("hxNavSheet");if(ov&&ov.parentNode)ov.parentNode.removeChild(ov);try{if(typeof syncModalLock==="function")syncModalLock();}catch(e0){}}catch(e){}}
@@ -62543,44 +62624,367 @@ function toggleAllDesk(){
   var sy=window.scrollY||0;if(typeof render==="function")render();try{window.scrollTo(0,sy);}catch(e){}
 }
 function openDesk(id){window._deskOpen=window._deskOpen||{};window._deskOpen[id]=true;if(typeof render==="function")render();try{var el=document.getElementById("desk-"+id);if(el&&el.scrollIntoView)el.scrollIntoView({behavior:"smooth",block:"start"});}catch(e){}}
-function gameHtml(){
-  var role=ROLES[G.rank],tt=curTimeType();
-  /* ★ 行动格改由动态层生成（getAvailableActions）：
-     它负责"这个时段该出哪几格"+"为什么现在能做"，以及"被筛掉的格子为什么不在"。
-     时段筛选搬进了动态层，所以这里不再自己判 time。 */
-  var avail=(typeof getAvailableActions==="function")
-    ? getAvailableActions() : null;
-  var acts=avail
-    ? avail.shown.map(function(it){
-        var a=it.act, v=it.view||a, ok=canDo(a);
-        var why=(!ok&&typeof actionBlockWhy==="function")?actionBlockWhy(a):"";
-        /* 为什么现在能做（政治日历 / 事件 / 议程 / 一次性）——没有特殊理由就不占位 */
-        var vwhy=it.visibleReason||"";
-        return renderActBtn(a,v,ok,why,vwhy);
-      }).join("")
-    : "";
-  var hiddenActs=avail?avail.hidden:[];
-  var headTitle=tt==="night"?"今晚怎么安排":"这个时段做什么";
-  var _dOpen=(window._deskOpen||{});
-  var deskCell=function(id,html,wide){return html?('<div class="desk-cell foldable'+(wide?' wide':'')+(_dOpen[id]?' open':'')+'" id="desk-'+id+'">'+html
-    +'<button class="desk-fold-btn" type="button" onclick="toggleDesk(\''+id+'\')">'+(_dOpen[id]?'收起 ▴':'展开细目 ▾')+'</button></div>'):"";};
-  var primaryCard='<div class="card desk-primary" id="main" tabindex="-1"><div class="card-h"><h2>'+headTitle+'</h2>'
-    +'<span class="tagline">'+esc(slotLabel(G.sched.cur))+' · 精力 '+Math.round(G.energy)+'</span></div>'
-    +'<div class="card-b">'
-    +(typeof paceBannerHtml==="function"?paceBannerHtml():"")
-    +(paceKey()==="fine"&&typeof manualAdviceHtml==="function"?manualAdviceHtml():"")
-    +((window.HX&&HX.assets)?HX.assets.officeBanner(G):"")
-    +'<div class="act-ctx"><span class="scene-kicker">'+esc(WORLD.country)+' · '+esc(placeOf(G.rank))+'</span>'
-    +'<span class="scene-title">'+esc(titleOf(G.rank))+'</span>'
-    +'<span class="scene-text act-duty">分管：'+esc(roleDutyOf(G.rank))+'</span></div>'
-    +calBadgesHtml()
-    +'<div class="action-grid" style="margin-top:12px">'+acts+'</div>'
-    +goneActionsHtml(hiddenActs)
-    +'<div class="btn-row" style="margin-top:16px">'
-    +'<button class="btn seal" onclick="askEndMonth()">提前结束本月</button>'
-    +'<button class="btn ghost side-toggle" onclick="toggleSide()">看看自己的近况</button>'
-    +'</div></div></div>';
-  /* 总览面板：先给一行摘要与关键数，细节卡默认收起 —— 想细看再点开，桌面不再一屏全是字 */
+
+/* ================= 决策案头（1.5.0）：单一待办数据源 / 持久回执 / 本月焦点 / 月结复盘 ================= */
+function decRcpKey(){return "hx-dec-receipt-"+((typeof G!=="undefined"&&G&&G.seed)||1);}
+var _decReceipt=null,_decReceiptFor="";
+function decReceiptGet(){
+  var key=decRcpKey();
+  if(_decReceipt&&_decReceiptFor===key)return _decReceipt;
+  try{var s=localStorage.getItem(key);if(s){var o=JSON.parse(s);if(o&&o.title){_decReceipt=o;_decReceiptFor=key;return o;}}}catch(e){}
+  return null;
+}
+function decReceiptSet(o){_decReceipt=o;_decReceiptFor=decRcpKey();try{localStorage.setItem(decRcpKey(),JSON.stringify(o));}catch(e){}}
+function decReceiptClear(){_decReceipt=null;_decReceiptFor="";try{localStorage.removeItem(decRcpKey());}catch(e){}}
+function decSnap(){
+  var out={energy:Math.round((G&&G.energy)||0),stats:{}};
+  try{BARS.slice(0,6).forEach(function(b){out.stats[b.k]=Math.round((G.stats&&G.stats[b.k])||0);});}catch(e){}
+  return out;
+}
+function decDiff(before,after){
+  if(!before||!after)return "";
+  var seg=[];
+  try{
+    BARS.slice(0,6).forEach(function(b){
+      var a=before.stats[b.k],z=after.stats[b.k];
+      if(a!==undefined&&z!==undefined&&a!==z)seg.push(b.l+" "+a+"→"+z);
+    });
+  }catch(e){}
+  if(before.energy!==after.energy)seg.push("精力 "+before.energy+"→"+after.energy);
+  return seg.join(" · ");
+}
+function decFocusKey(){return (typeof absYear==="function"?absYear():"")+"-"+(G?G.month:"")+"-"+(G?G.seed:"");}
+var _decFocus=null;
+function decFocusEnsure(){
+  var key=decFocusKey();
+  if(_decFocus&&_decFocus.key===key)return _decFocus;
+  var items=[];
+  try{items=decisionTodoList().slice(0,3).map(function(x){return {id:x.id,title:x.title,must:!!x.must};});}catch(e){}
+  _decFocus={key:key,items:items,done:{}};
+  return _decFocus;
+}
+function decProjPendingGates(){
+  var out=[];
+  try{(G.projects||[]).forEach(function(p){
+    if(!p||p.done)return;
+    var g=(typeof projGateOf==="function")?projGateOf(p.gatePending):null;
+    if(g&&!(p.gateDone&&p.gateDone[g.id]))out.push({p:p,g:g});
+  });}catch(e){}
+  return out;
+}
+function decisionTodoList(){
+  if(!G||G.ended)return [];
+  var out=[],seen={};
+  function add(it){if(!it||!it.id||seen[it.id])return;seen[it.id]=1;out.push(it);}
+  try{
+    if(typeof meetingDue==="function"&&meetingDue()){
+      add({id:"meeting",kind:"会议",must:true,prio:1,title:"有会议该上了",
+        why:"会期一月一场，本月还没开（本月还有会议可选）。",
+        cost:"占 1 个时段，进会议桌定议题、表态表决。",
+        cons:"不办：月结记一次漏会，上级信任往下扣。",
+        detail:"本月制度性会议已到点：打开会议桌挑一个议题上会，开完会记进月度台账。",
+        goTxt:"去开会",
+        run:function(){if(typeof openMeetingPicker==="function")openMeetingPicker();},
+        doneTxt:"会议：待上会 → 已打开会议桌"});
+    }
+  }catch(e){}
+  try{
+    var b=G.budget||null;
+    if(G.pendingBudget||!b||!b.applied){
+      var budWhy=G.pendingBudget?"本年预算还没编，财政挂着待编制。":(!b?"还没编过预算。":"预算分了档但还没提交。");
+      add({id:"budget",kind:"预算",must:true,prio:1,title:"预算待编",
+        why:budWhy,
+        cost:"开预算屏把科目分完并提交（一次办完，不占时段）。",
+        cons:"不编：部门用款卡在账上，年初各项推进吃亏。",
+        detail:"在预算屏里把总档分到各科目，分满后点提交；提交后本年按这份预算走。",
+        goTxt:"去编预算",
+        run:function(){if(typeof openBudget==="function")openBudget();},
+        doneTxt:"预算：待编制 → 已打开预算屏"});
+    }
+  }catch(e){}
+  try{
+    var gates=decProjPendingGates();
+    gates.forEach(function(o){
+      var pr=o.p,g=o.g;
+      add({id:"proj-gate-"+pr.id,kind:"工程",must:true,prio:2,
+        title:"工程待决：「"+pr.name+"」",
+        why:"关口挂着没拍板："+(g.title||"待决关口"),
+        cost:"在工程卡里点一项（不占时段）。",
+        cons:"不决：月底按默认第一项落地。",
+        detail:String(g.text||"").replace("[PJ]","「"+pr.name+"」")+"\n不处理的话，这个月过完会按第一项办。",
+        goTxt:"去拍板",
+        run:function(){if(typeof openDesk==="function")openDesk("project");},
+        doneTxt:"工程关口：待决 → 已展开工程卡"});
+      seen["proj-ov-"+pr.id]=1;seen["proj-risk-"+pr.id]=1;
+    });
+    (G.projects||[]).forEach(function(pr){
+      if(!pr||pr.done)return;
+      if((pr.overrun||0)>0&&!seen["proj-gate-"+pr.id]){
+        add({id:"proj-ov-"+pr.id,kind:"工程",must:false,prio:3,
+          title:"工程超期：「"+pr.name+"」超 "+pr.overrun+" 月",
+          why:"工期已经拖过计划 "+pr.overrun+" 个月。",
+          cost:"拨钱/调手续/督一次，打开工程卡决定。",
+          cons:"继续拖：风险往上走，拖到上限就停工烂尾。",
+          detail:"超期的工地会继续吃风险与精力，打开工程卡看追加概算与推进选项。",
+          goTxt:"去处理",
+          run:function(){if(typeof openDesk==="function")openDesk("project");},
+          doneTxt:"工程超期：已展开工程卡"});
+        seen["proj-risk-"+pr.id]=1;
+      }else if((pr.risk||0)>=45&&!seen["proj-gate-"+pr.id]){
+        add({id:"proj-risk-"+pr.id,kind:"工程",must:false,prio:3,
+          title:"工程高风险：「"+pr.name+"」风险 "+Math.round(pr.risk),
+          why:"风险已到 "+Math.round(pr.risk)+"，再涨容易出事故。",
+          cost:"打开工程卡排查隐患或叫停。",
+          cons:"不管：风险继续累积，可能出事故被问责。",
+          detail:"风险过 45 的工地随时可能爆雷，趁还压得住去工程卡处理。",
+          goTxt:"去处理",
+          run:function(){if(typeof openDesk==="function")openDesk("project");},
+          doneTxt:"工程风险：已展开工程卡"});
+      }
+    });
+  }catch(e){}
+  try{
+    var adm=(window.HX&&HX.admin&&HX.admin.ensure&&G)?HX.admin.ensure(G):null;
+    if(adm&&adm.issues){
+      var live=adm.issues.filter(function(x){return x&&x.stage!=="closed";});
+      if(live.length){
+        var top=live.filter(function(x){return x.stage==="new";})[0]||live[0];
+        add({id:"admin",kind:"政务",must:false,prio:3,
+          title:"政务在办："+live.length+" 件（第 "+top.no+" 号）",
+          why:"批办件有办理期限，按 请示→批示→承办→督办→反馈 走一步就少一件。",
+          cost:"按流程办一步（占 1 次批办）。",
+          cons:"不办：逾期扣上级信任，记一笔提醒。",
+          detail:"在办批办件共 "+live.length+" 件，最新一件是第 "+top.no+" 号「"+(top.t||top.title||"批办件")+"」。",
+          goTxt:"去办政务",
+          run:function(){if(typeof openScreen==="function")openScreen("admin");},
+          doneTxt:"政务：在办 "+live.length+" 件 → 已打开政务屏"});
+      }
+    }
+  }catch(e){}
+  try{
+    var key=null;try{key=(typeof paceSlotPick==="function")?paceSlotPick():null;}catch(e){}
+    var a=(key&&typeof findAction==="function")?findAction(key):null;
+    if(a&&typeof canDo==="function"&&canDo(a)){
+      var v=(typeof actionView==="function"&&actionView(a))||a;
+      var nm=(v&&v.name)||a.name||key;
+      var cc=(typeof actCostOf==="function")?Math.round(actCostOf(a)):0;
+      var why="",vwhy="";
+      try{
+        var av=(typeof getAvailableActions==="function")?getAvailableActions():null;
+        var hit=av&&av.shown?av.shown.filter(function(x){return x.act&&x.act.key===key;})[0]:null;
+        if(hit&&hit.visibleReason)vwhy=hit.visibleReason;
+      }catch(e2){}
+      try{if(a.fx&&typeof paceFxWhy==="function")why=paceFxWhy(a.fx,(typeof focusOf==="function")?focusOf():[],2);}catch(e3){}
+      var cons="不办：这一格空过，本月少一次推进。";
+      try{
+        if(a.fx&&typeof focusOf==="function"){
+          var fk=focusOf(),parts=[];
+          (fk||[]).forEach(function(k){
+            if(a.fx[k]!==undefined)parts.push((typeof labelOf==="function"?labelOf(k,"fx"):k)+" 有推进空间");
+          });
+          if(parts.length)cons="不办：主责这一格没有进展（可 "+parts.join("、")+"）。";
+        }
+      }catch(e4){}
+      add({id:"act-"+key,kind:"行动",must:false,prio:4,
+        title:"本格可办："+nm,
+        why:(vwhy||why||"按当前局面，这一格最值得做。"),
+        cost:(cc<0?("养回精力 "+(-cc)):("精力 −"+cc)),
+        cons:cons,
+        detail:"这一格推荐「"+nm+"」；想先看数值后果可以点「先看后果」打开预看卡。",
+        goTxt:"办这一格",
+        run:function(){if(typeof perform==="function")perform(key);},
+        doneTxt:"行动：「"+nm+"」已办",
+        brief:key});
+    }
+  }catch(e){}
+  out.sort(function(x,y){return (x.prio||9)-(y.prio||9);});
+  return out;
+}
+function decTodoExec(i){
+  if(!G||G.ended)return;
+  var L=decisionTodoList(),it=L[i];if(!it)return;
+  var before=decSnap();
+  try{if(typeof it.run==="function")it.run();}catch(e){}
+  var after=(G&&!G.ended)?decSnap():before;
+  var d=decDiff(before,after);
+  try{
+    var fr=decFocusEnsure();
+    if(fr&&fr.items)fr.items.forEach(function(x){if(x.id===it.id)fr.done[x.id]=true;});
+    decReceiptSet({title:it.title,txt:it.doneTxt||("已办理："+it.title),delta:d,at:(typeof absYear==="function"?absYear():"")+"年"+(G?G.month:"")+"月",id:it.id});
+  }catch(e){}
+  if(G&&!G.ended){try{if(typeof save==="function")save();}catch(e){}}
+  try{if(typeof render==="function")render();}catch(e){}
+  try{if(typeof toast==="function")toast(it.doneTxt||("已办理："+it.title));}catch(e){}
+}
+function decTodoRunById(id){
+  var L=decisionTodoList();
+  for(var i=0;i<L.length;i++)if(L[i].id===id){decTodoExec(i);return;}
+}
+function decTodoClose(){
+  var e=document.getElementById("decTodoOv");
+  if(e&&e.parentNode)e.parentNode.removeChild(e);
+  try{if(typeof syncModalLock==="function")syncModalLock();}catch(e){}
+}
+function decTodoExecById(id){
+  var L=decisionTodoList();
+  for(var i=0;i<L.length;i++)if(L[i].id===id){decTodoClose();decTodoExec(i);return;}
+  decTodoClose();
+}
+function decTodoDetail(id){
+  var it=null;
+  try{it=decisionTodoList().filter(function(x){return x.id===id;})[0];}catch(e){}
+  if(!it)return;
+  decTodoClose();
+  var escf=(typeof esc==="function")?esc:function(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});};
+  var d=document.createElement("div");
+  d.className="overlay dec-todo-ov";d.id="decTodoOv";
+  d.setAttribute("onclick","if(event.target===this)decTodoClose()");
+  d.innerHTML='<div class="modal dec-todo-modal" role="dialog" aria-modal="true" aria-label="'+escf(it.title)+'"><div class="card-h"><h2>'+escf(it.title)+'</h2></div><div class="card-b">'
+    +'<div class="dec-detail"><p><b>为什么现在：</b>'+escf(it.why)+'</p><p><b>代价：</b>'+escf(it.cost)+'</p><p><b>不做的后果：</b>'+escf(it.cons)+'</p>'
+    +(it.detail?('<p>'+escf(it.detail)+'</p>'):"")
+    +'</div><div class="btn-row" style="margin-top:14px"><button type="button" class="btn seal dec-btn" onclick="decTodoExecById(\''+escf(it.id)+'\')">'+escf(it.goTxt||"去做")+'</button>'
+    +(it.brief?'<button type="button" class="btn ghost dec-btn" onclick="decTodoClose();openActionBrief(\''+escf(it.brief)+'\')">先看后果</button>':"")
+    +'<button type="button" class="btn ghost dec-btn" onclick="decTodoClose()">关闭</button></div></div></div>';
+  document.body.appendChild(d);
+  try{if(typeof syncModalLock==="function")syncModalLock();}catch(e){}
+}
+function decTodoMoreToggle(){
+  window._decTodosMore=!window._decTodosMore;
+  var sy=window.scrollY||0;
+  if(typeof render==="function")render();
+  try{window.scrollTo(0,sy);}catch(e){}
+}
+function decTodoHtml(){
+  var L=decisionTodoList();
+  var rcp=decReceiptGet();
+  var fr=decFocusEnsure();
+  var openMore=!!window._decTodosMore;
+  var shown=openMore?L:L.slice(0,3);
+  var moreN=Math.max(0,L.length-3);
+  var h='<div class="card dec-todo" id="decTodo"><div class="card-h"><h2>待办决策台</h2>'
+    +'<span class="tagline">'+esc(L.length?("现在该拍板 "+L.length+" 件"):"眼下没有必办的事")+'</span></div><div class="card-b">';
+  if(rcp&&rcp.title){
+    h+='<div class="dec-rcp" id="decReceipt" role="status"><span class="dec-rcp-tag">最近回执</span><b>'+esc(rcp.at||"")+'</b> '+esc(rcp.txt||rcp.title)
+      +(rcp.delta?('<span class="dec-rcp-d">'+esc(rcp.delta)+'</span>'):"")
+      +'<button type="button" class="dec-rcp-x" onclick="decReceiptClear();render()" aria-label="收起回执">×</button></div>';
+  }
+  if(fr&&fr.items&&fr.items.length){
+    h+='<div class="dec-focus"><span class="dec-focus-t">本月焦点</span>'+fr.items.map(function(x){
+      var done=fr.done&&fr.done[x.id];
+      return '<span class="dec-fchip'+(done?' done':'')+'">'+esc(x.title)+(x.must?' · 必办':' · 可选')+(done?' ✓':'')+'</span>';
+    }).join("")+'</div>';
+  }
+  if(!L.length){
+    h+='<div class="dec-empty">眼下没有待拍的板：可按「推进一格」往下走，或去本月日程里安排这个月。</div>';
+  }else{
+    h+=shown.map(function(it){
+      var idx=L.indexOf(it);
+      return '<div class="dec-todo-it'+(it.must?' must':'')+'" data-id="'+esc(it.id)+'">'
+        +'<div class="dec-ti-h"><span class="dec-ti-k">'+esc(it.kind||"待办")+'</span><b>'+esc(it.title)+'</b></div>'
+        +'<div class="dec-ti-line"><span class="dec-k">为什么现在</span><span>'+esc(it.why)+'</span></div>'
+        +'<div class="dec-ti-line"><span class="dec-k">代价</span><span>'+esc(it.cost)+'</span></div>'
+        +'<div class="dec-ti-line"><span class="dec-k">不做的后果</span><span>'+esc(it.cons)+'</span></div>'
+        +'<div class="dec-ti-act"><button type="button" class="btn seal dec-todo-main" data-id="'+esc(it.id)+'" onclick="decTodoExecById(\''+esc(it.id)+'\')">'+esc(it.goTxt||"去做")+'</button>'
+        +'<button type="button" class="btn ghost dec-todo-more" onclick="decTodoDetail(\''+esc(it.id)+'\')">细看</button></div>'
+        +'</div>';
+    }).join("");
+    if(moreN>0){
+      h+='<button type="button" class="dec-more-btn" onclick="decTodoMoreToggle()" aria-expanded="'+(openMore?'true':'false')+'">'+(openMore?'收起':('更多 '+moreN+' 项'))+'</button>';
+    }
+  }
+  h+='</div></div>';
+  return h;
+}
+function decDecStopReason(){
+  if(!G||G.ended)return "";
+  if(G.screen)return "先办完当前界面";
+  if(G.queue&&G.queue.length)return "有事件/待决要你定夺";
+  if(G.pendingBudget)return "预算待编，先定预算";
+  if(typeof meetingDue==="function"&&meetingDue())return "本月会议到点了";
+  if(decProjPendingGates().length)return "工程有关口待决";
+  if(G.flow||G.meetState||G.pickState)return "有进行中的流程";
+  if(!G.sched||G.sched.cur>=12)return "已到月底";
+  return "";
+}
+function decStepOne(){
+  if(!G||G.ended)return;
+  var stop=decDecStopReason();
+  if(stop){try{toast("先停下："+stop);}catch(e){}return;}
+  var before=G.sched.cur;
+  var key=null;try{key=(typeof paceSlotPick==="function")?paceSlotPick():null;}catch(e){}
+  var a=key&&typeof findAction==="function"?findAction(key):null;
+  if(a&&typeof canDo==="function"&&canDo(a)){try{perform(key);}catch(e){}}
+  if(G&&!G.ended&&G.sched&&G.sched.cur===before&&!(G.queue&&G.queue.length)&&!G.screen&&!G.pendingBudget){try{if(typeof advanceSlot==="function")advanceSlot();}catch(e){}}
+  if(G&&!G.ended){try{if(typeof save==="function")save();}catch(e){}try{if(typeof render==="function")render();}catch(e){}}
+  try{if(G&&!G.ended)toast("推进一格 · 精力 "+Math.round(G.energy));}catch(e){}
+}
+function decNextDecision(){
+  if(!G||G.ended)return;
+  var guard=0,steps=0,stop=decDecStopReason();
+  while(!stop&&guard++<16){
+    var before=G.sched.cur;
+    var key=null;try{key=(typeof paceSlotPick==="function")?paceSlotPick():null;}catch(e){}
+    var a=key&&typeof findAction==="function"?findAction(key):null;
+    if(a&&typeof canDo==="function"&&canDo(a)){try{perform(key);}catch(e){}}
+    if(!G||G.ended)break;
+    stop=decDecStopReason();
+    if(stop)break;
+    if(G.sched&&G.sched.cur===before){try{if(typeof advanceSlot==="function")advanceSlot();}catch(e){}}
+    steps++;
+    stop=decDecStopReason();
+  }
+  if(G&&!G.ended){try{if(typeof save==="function")save();}catch(e){}try{if(typeof render==="function")render();}catch(e){}}
+  try{if(typeof toast==="function")toast(stop?("已推进 "+steps+" 格，停下："+stop):("已推进 "+steps+" 格"));}catch(e){}
+}
+function decLineBadge(id){
+  try{
+    if(id==="project"){
+      var ps=(G.projects||[]).filter(function(p){return p&&!p.done;});
+      var gates=decProjPendingGates().length;
+      if(gates)return {t:"待决 "+gates,warn:true};
+      if(ps.length)return {t:"在建 "+ps.length};
+      return {t:"空"};
+    }
+    if(id==="case"){
+      var cs=Array.isArray(G.cases)?G.cases:(G.cases&&G.cases.list)||[];
+      var open=cs.filter(function(c){return c&&c.stage!=="closed"&&c.closed!==true;}).length;
+      if(open)return {t:"在办 "+open,warn:open>0};
+    }
+    if(id==="people"){
+      var n=0;try{var w=G.world&&G.world.npcs;if(Array.isArray(w))n=w.length;else if(w&&typeof w==="object")n=Object.keys(w).length;}catch(e){}
+      if(n)return {t:n+" 人"};
+    }
+    if(id==="log"){
+      var lg=Array.isArray(G.log)?G.log.length:(Array.isArray(G.logs)?G.logs.length:0);
+      if(lg)return {t:lg+" 条"};
+    }
+    if(id==="rumor"){
+      var rf=Array.isArray(G.rumors)?G.rumors.length:0;
+      if(rf)return {t:rf+" 条",warn:true};
+    }
+  }catch(e){}
+  return {t:"常态"};
+}
+function decNetChip(){
+  try{
+    if(window.HX&&HX.wealth&&HX.wealth.netWorth){
+      if(HX.wealth._state)HX.wealth._state();
+      var nw=HX.wealth.netWorth(G);
+      if(typeof nw==="number"&&isFinite(nw))return '<span class="dsk-chip">净资产 <b>¥'+Math.round(nw)+'</b></span>';
+    }
+  }catch(e){}
+  return "";
+}
+function decFinChip(){
+  try{
+    var b=G.budget;
+    if(!b)return '<span class="dsk-chip warn">财政 <b>待编制</b></span>';
+    var used=(typeof budgetUsed==="function")?budgetUsed():0;
+    return '<span class="dsk-chip'+(b.applied?"":" warn")+'">财政 <b>'+used+'/'+b.total+'</b>'+(b.applied?"":" 未提交")+'</span>';
+  }catch(e){return "";}
+}
+function decOverviewHtml(deskCell){
+  var _dOpen=window._deskOpen||{};
   var _cells=[
     {id:'project',nm:'工程',wide:true,html:projectCardHtml()},
     {id:'cpg',nm:'专项',wide:true,html:cpgCardHtml()},
@@ -62593,15 +62997,161 @@ function gameHtml(){
     {id:'intel',nm:'情报',wide:true,html:intelCardHtml()},
     {id:'log',nm:'日志',wide:false,html:logCardHtml()},
     {id:'rumor',nm:'风闻',wide:false,html:rumorCardHtml()}
-  ].filter(function(c){return !!c.html;});
-  var _pv=function(h){return String(h||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().slice(0,46);};
-  var _chips=BARS.slice(0,6).map(function(b){return '<span class="dsk-chip">'+esc(b.l)+' <b>'+Math.round(G.stats[b.k])+'</b></span>';}).join('')
-    +'<span class="dsk-chip">精力 <b>'+Math.round(G.energy)+'</b></span>';
-  var _overview='<div class="desk-overview"><h3>总览 <em>'+esc(slotLabel(G.sched.cur))+' · 点哪张展开哪张 <button type="button" class="desk-fold-btn" style="margin-left:6px" onclick="toggleAllDesk()">全部展开/收起</button></em></h3>'
-    +'<div class="dsk-chips">'+_chips+'</div>'
-    +_cells.map(function(c){return '<div class="dsk-row"><span class="nm">'+esc(c.nm)+'</span><span class="pv">'+esc(_pv(c.html))+'</span><button type="button" onclick="openDesk(\''+c.id+'\')">'+(_dOpen[c.id]?'已展开':'展开')+'</button></div>';}).join('')
-    +'</div>';
-  var deskHtml='<div class="desk-grid">'+_overview+_cells.map(function(c){return deskCell(c.id,c.html,c.wide);}).join('')+'</div>';
+  ];
+  var _pv=function(h){
+    var t=String(h||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+    return t.length>30?t.slice(0,29)+'…':t;
+  };
+  var chips=BARS.slice(0,6).map(function(b){return '<span class="dsk-chip">'+esc(b.l)+' <b>'+Math.round(G.stats[b.k])+'</b></span>';}).join('')
+    +'<span class="dsk-chip">精力 <b>'+Math.round(G.energy)+'</b></span>'
+    +decFinChip()+decNetChip();
+  var h='<div class="card dec-overview-card" id="decOverview"><div class="card-h"><h2>总览</h2>'
+    +'<span class="tagline">先看数，点行就地展开 <button type="button" class="desk-fold-btn" style="margin-left:6px" onclick="toggleAllDesk()">全部展开/收起</button></span></div>'
+    +'<div class="card-b"><div class="dsk-chips">'+chips+'</div>';
+  h+=_cells.map(function(c){
+    var open=!!_dOpen[c.id];
+    var bd=c.html?decLineBadge(c.id):{t:"未开启",warn:false};
+    var pvTxt=c.html?_pv(c.html):"这条线眼下还没有内容";
+    var bodyTxt=open?(c.html?deskCell(c.id,c.html,c.wide):'<div class="dec-empty">这条线眼下还没有内容，等解锁后再看。</div>'):'';
+    return '<div class="dec-ov-item'+(open?' open':'')+'" data-id="'+c.id+'">'
+      +'<button type="button" class="dec-ov-row" onclick="toggleDesk(\''+c.id+'\')" aria-expanded="'+(open?'true':'false')+'" aria-controls="desk-'+c.id+'">'
+      +'<span class="nm">'+esc(c.nm)+'</span><span class="pv">'+esc(pvTxt)+'</span>'
+      +'<span class="dec-badge'+(bd.warn?' warn':'')+'">'+esc(bd.t)+'</span>'
+      +'<span class="dec-ov-tg">'+(open?'收起 ▴':'展开 ▾')+'</span></button>'
+      +'<div class="dec-ov-body'+(open?' open':'')+'">'+bodyTxt+'</div>'
+      +'</div>';
+  }).join("");
+  h+='</div></div>';
+  return h;
+}
+function decRecapCapture(){
+  if(!G)return null;
+  var fr=decFocusEnsure();
+  var pending=[];
+  try{pending=decisionTodoList().map(function(x){return x.id;});}catch(e){}
+  return {
+    y:G.year,m:G.month,
+    cells:(G.sched&&Array.isArray(G.sched.cells))?G.sched.cells.map(function(c){return {name:c&&c.name};}):[],
+    stats:JSON.parse(JSON.stringify(G.stats||{})),
+    focus:{items:(fr&&fr.items||[]).map(function(x){return {id:x.id,title:x.title,must:!!x.must};}),done:Object.assign({},(fr&&fr.done)||{}),pending:pending}
+  };
+}
+function decMonthRecapFinish(prev,after){
+  if(!G||!prev)return;
+  var cells=(prev.cells||[]).filter(function(c){return c&&c.name;});
+  var by={};cells.forEach(function(c){var k=String(c.name).split("·")[0];by[k]=(by[k]||0)+1;});
+  var doneTxt=Object.keys(by).map(function(k){return k+"×"+by[k];}).join(" · ");
+  var doneFocus=[],missFocus=[];
+  try{
+    (prev.focus.items||[]).forEach(function(it){
+      var done=!!(prev.focus.done&&prev.focus.done[it.id]);
+      var still=(prev.focus.pending||[]).indexOf(it.id)>=0;
+      if(done||!still)doneFocus.push(it.title);else missFocus.push(it.title);
+    });
+  }catch(e){}
+  var deltas=[];
+  try{
+    BARS.slice(0,6).forEach(function(b){
+      var a=Math.round((prev.stats&&prev.stats[b.k])||0),z=Math.round((after&&after[b.k])||0);
+      if(a!==z)deltas.push(b.l+" "+a+"→"+z);
+    });
+  }catch(e){}
+  var next=[];
+  try{next=decisionTodoList().slice(0,2).map(function(x){return x.title;});}catch(e){}
+  var _rk="hx-dec-recap-"+((G.seed)||1);
+  var rec={y:prev.y,m:prev.m,done:doneTxt||"这个月没排格子",doneFocus:doneFocus,missFocus:missFocus,delta:deltas,next:next,at:Date.now(),_k:_rk};
+  window._decRecap=rec;
+  try{localStorage.setItem(_rk,JSON.stringify(rec));}catch(e){}
+  try{
+    if(typeof pushLog==="function")pushLog("月结 · "+prev.m+"月收束："+rec.done+(deltas.length?("；"+deltas.slice(0,4).join(" · ")):"")+(missFocus.length?("；焦点未办："+missFocus.join("、")):""),"auto");
+  }catch(e){}
+}
+function decRecapGet(){
+  var key="hx-dec-recap-"+((G&&G.seed)||1);
+  if(window._decRecap&&window._decRecap._k===key)return window._decRecap;
+  try{var s=localStorage.getItem(key);if(s){var o=JSON.parse(s);if(o&&o.m){o._k=key;window._decRecap=o;return o;}}}catch(e){}
+  return null;
+}
+function decRecapToggle(){
+  window._decRecapOpen=!(window._decRecapOpen!==false);
+  var sy=window.scrollY||0;
+  if(typeof render==="function")render();
+  try{window.scrollTo(0,sy);}catch(e){}
+}
+function decRecapHtml(){
+  var r=decRecapGet();if(!r)return "";
+  var open=(window._decRecapOpen!==false);
+  var h='<div class="card dec-recap'+(open?' open':'')+'" id="decRecap"><div class="card-h"><h2>上月收束 · '+esc(r.m)+'月</h2>'
+    +'<span class="tagline"><button type="button" class="desk-fold-btn" onclick="decRecapToggle()" aria-expanded="'+(open?'true':'false')+'">'+(open?'收起 ▴':'展开 ▾')+'</button></span></div>';
+  if(open){
+    h+='<div class="card-b"><div class="dec-rc-lines">'
+      +'<div><span class="dec-k">完成了什么</span><span>'+esc(r.done||"—")+(r.doneFocus&&r.doneFocus.length?('；焦点办成：'+esc(r.doneFocus.join("、"))):"")+'</span></div>'
+      +'<div><span class="dec-k">没做完</span><span>'+esc(r.missFocus&&r.missFocus.length?r.missFocus.join("、"):"本月焦点都办完或自然了结")+'</span></div>'
+      +'<div><span class="dec-k">关键数值</span><span>'+esc(r.delta&&r.delta.length?r.delta.join(" · "):"核心数值没有变动")+'</span></div>'
+      +'<div><span class="dec-k">下月第一焦点</span><span>'+esc(r.next&&r.next.length?r.next.join("；"):"暂无必办，按建议推进即可")+'</span></div>'
+      +'</div></div>';
+  }
+  h+='</div>';
+  return h;
+}
+function gameHtml(){
+  var role=ROLES[G.rank],tt=curTimeType();
+  /* ★ 行动格改由动态层生成（getAvailableActions）：
+     它负责"这个时段该出哪几格"+"为什么现在能做"，以及"被筛掉的格子为什么不在"。 */
+  var avail=(typeof getAvailableActions==="function")
+    ? getAvailableActions() : null;
+  var acts=avail
+    ? avail.shown.map(function(it){
+        var a=it.act, v=it.view||a, ok=canDo(a);
+        var why=(!ok&&typeof actionBlockWhy==="function")?actionBlockWhy(a):"";
+        var vwhy=it.visibleReason||"";
+        return renderActBtn(a,v,ok,why,vwhy);
+      }).join("")
+    : "";
+  var hiddenActs=avail?avail.hidden:[];
+  var headTitle=tt==="night"?"今晚怎么安排":"这个时段做什么";
+  var _dOpen=(window._deskOpen||{});
+  var deskCell=function(id,html,wide){return html?('<div class="desk-cell foldable dec-ov-cell'+(wide?' wide':'')+(_dOpen[id]?' open':'')+'" id="desk-'+id+'">'+html
+    +'<button class="desk-fold-btn" type="button" onclick="toggleDesk(\''+id+'\')">'+(_dOpen[id]?'收起 ▴':'展开细目 ▾')+'</button></div>'):"";};
+
+  /* 一、日常推进（置顶，放在行动格之前） */
+  var paceCard='<div class="card dec-pace" id="decPace"><div class="card-h"><h2>日常推进</h2>'
+    +'<span class="tagline">'+esc(absYear())+'年 '+esc(G.month)+'月 · '+esc(slotLabel(G.sched.cur))+' · 第 '+(fin(G.sched.cur,0)+1)+'/12 格 · 精力 '+Math.round(G.energy)+'</span></div>'
+    +'<div class="card-b"><div class="dec-dots" aria-hidden="true">';
+  for(var di=0;di<12;di++)paceCard+='<span class="dec-dot'+(di<G.sched.cur?' done':(di===G.sched.cur?' now':''))+'"></span>';
+  paceCard+='</div>'
+    +(typeof paceBannerHtml==="function"?paceBannerHtml():"")
+    +'<div class="dec-adv-row">'
+    +'<button type="button" class="btn ghost dec-btn" onclick="decStepOne()" title="只推进眼下这一格">推进一格</button>'
+    +'<button type="button" class="btn seal dec-btn" onclick="decNextDecision()" title="自动推进到下一件需要你拍板的事为止">推进到下一决策</button>'
+    +'<button type="button" class="btn ghost dec-btn" onclick="toggleSide()" title="打开近况侧栏">近况</button>'
+    +'</div>'
+    +(paceKey()==="fine"&&typeof manualAdviceHtml==="function"?manualAdviceHtml():"")
+    +'</div></div>';
+
+  /* 二、待办决策台 */
+  var todoCard=decTodoHtml();
+  /* 三、总览一个完整面板（默认全收起，点行就地展开） */
+  var ovCard=decOverviewHtml(deskCell);
+
+  /* 四、主行动格 */
+  var primaryCard='<div class="card desk-primary" id="main" tabindex="-1"><div class="card-h"><h2>'+headTitle+'</h2>'
+    +'<span class="tagline">'+esc(slotLabel(G.sched.cur))+' · 精力 '+Math.round(G.energy)+'</span></div>'
+    +'<div class="card-b">'
+    +((window.HX&&HX.assets)?HX.assets.officeBanner(G):"")
+    +'<div class="act-ctx"><span class="scene-kicker">'+esc(WORLD.country)+' · '+esc(placeOf(G.rank))+'</span>'
+    +'<span class="scene-title">'+esc(titleOf(G.rank))+'</span>'
+    +'<span class="scene-text act-duty">分管：'+esc(roleDutyOf(G.rank))+'</span></div>'
+    +calBadgesHtml()
+    +'<div class="action-grid" style="margin-top:12px">'+acts+'</div>'
+    +goneActionsHtml(hiddenActs)
+    +'<div class="btn-row" style="margin-top:16px">'
+    +'<button class="btn seal" onclick="askEndMonth()">提前结束本月</button>'
+    +'<button class="btn ghost side-toggle" onclick="toggleSide()">看看自己的近况</button>'
+    +'</div></div></div>';
+
+  /* 五、月度收束复盘（可收起，不挡操作） */
+  var recapCard=(typeof decRecapHtml==="function")?decRecapHtml():"";
   /* 侧栏文字减负：社情/线索/履历/台账/回声/画像默认收起，近况与地方态势照旧常开 */
   var _sfold=function(id,html){
     if(!html)return "";
@@ -62612,10 +63162,12 @@ function gameHtml(){
   return '<button class="skip-link" type="button" onclick="skipToMain()">跳到主内容</button>'+topbarHtml()
    +'<div class="layout"><div class="main has-nav">'
     +navbarHtml()
+    +paceCard
+    +'<div class="dec-top-grid">'+todoCard+ovCard+'</div>'
     +primaryCard
     +((window.HX&&HX.admin&&HX.admin.panelHtml)?HX.admin.panelHtml():"")
     +schedCardHtml()
-    +deskHtml
+    +recapCard
     +'</div>'
     /* 侧栏顺序（0.18.22）：近况数值卡永远在第一格——它是玩家长 glance 的那一张，
    不能随着游戏推进被后插进来的卡（倒计时/画像/危机）一路挤到下面去。 */
@@ -62694,7 +63246,7 @@ function toggleGone(btn){
    以前窄屏只做了 display 切换——面板排在整列内容的下面，点开之后页面既不滚动也不弹窗，
    玩家看到的就是"按钮点了没反应"。 */
 /* 宽屏那一栏整栏收起来：侧栏摊给正文，顶栏「近况」再点回来。 */
-var _sideOpen=false,_sideOff=false,_sideWas=false,_sideFocus=null;
+var _sideOpen=false,_sideOff=true,_sideWas=false,_sideFocus=null;
 function sideIsDrawer(){return window.matchMedia("(max-width:960px)").matches;}
 function sideCloseHtml(){
   return '<button class="btn ghost side-close" onclick="sideCloseClick()">收起近况</button>';
@@ -76335,8 +76887,17 @@ function paceRowHtml(){
 function endMonthConfirmHtml(head){
   /* 月结档的月末摘要：这个月自动排掉的那几格，一眼看完就走 */
   if(head.digest){
+    var _rc="";
+    try{
+      var _r=(typeof decRecapGet==="function")?decRecapGet():null;
+      if(_r&&_r.m)_rc='<div class="dec-recap-mini"><b>上月收束：</b>'+esc(_r.done||"")
+        +(_r.delta&&_r.delta.length?(' · '+esc(_r.delta.join(" · "))):"")
+        +(_r.missFocus&&_r.missFocus.length?(' · 未办：'+esc(_r.missFocus.join("、"))):"")
+        +(_r.next&&_r.next.length?(' · 下月焦点：'+esc(_r.next.join("；"))):"")+'</div>';
+    }catch(eRc){}
     return '<div class="overlay"><div class="modal"><div class="card-h"><h2>本月自动排完</h2></div>'
      +'<div class="card-b"><div class="scene-text">'+esc(head.digest)+'。</div>'
+     +_rc
      +paceRowHtml()
      +'<div class="btn-row" style="margin-top:16px"><button class="btn seal" onclick="confirmEndMonth(true,this)">下一月</button></div>'
      +'</div></div></div>';
@@ -82211,17 +82772,20 @@ var PERSON_SAY={
   /* 直来直去，先给自己划边，答应下来的事咬着牙也办。 */
   "陈嘉豪":{
     first:[
-      {s:"新来的？我姓陈。有事直说，别绕。",addr:1},
-      {s:"桌上的材料先分一分，不会的问我。"}],
+      {s:"新来的？我姓陈，叫嘉豪就行。有事直说，别绕。",addr:1},
+      {s:"桌上的材料先分一分，不会的问我。"},
+      {s:"抽屉里常备着香蕉，想吃自己拿，别客气。"}],
     cover:[
       {s:"丑话说前头：我答应的事，只答应我做得到的。",g:"他把袖口往上捋了捋，像先给自己划个尺寸。"},
       {s:"要我帮就明说。绕三圈，我反倒不敢接。"}],
     probe:[
       {s:"这事卡在谁手里？给我个名字，我去问。",g:"他眉头一皱，身子往前探。"},
-      {s:"你刚说到一半。后半截是没想好，还是不想说？"}],
+      {s:"你刚说到一半。后半截是没想好，还是不想说？"},
+      {s:"这楼里谁跟谁走得近、谁最近出了什么事，我可都盯着。你先说，我再对一对。",g:"他剥了根香蕉，不紧不慢地看你一眼。"}],
     sting:[
       {s:"别拿场面话糊弄我。真到办不成那天，丢人的是我。",g:"他把手里的本子往桌上一扣。"},
-      {s:"这么办不行。你要觉得行，先把后果写下来给我。"}]
+      {s:"这么办不行。你要觉得行，先把后果写下来给我。"},
+      {s:"要论时局，县里人事到国际局势我都能聊上一晚；可正事得先办，别拿话头绕我。",g:"他把话岔回正题，认死理似的。"}]
   },
   /* 慢声细语，凡事留三分余地，可真话还是肯替人递一半。 */
   "李昊轩":{
