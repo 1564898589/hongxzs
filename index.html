@@ -6573,8 +6573,12 @@ var TIER_NAME={town:"乡镇",county:"县市级",city:"地市级",prov:"省级",n
 function orgTrackPost(rank){
   try{
     if(typeof G==="undefined"||!G||!G.origin||typeof originBandOf!=="function")return null;
-    if(originBandOf(G.origin)!=="city")return null;
+    var _band=originBandOf(G.origin);
     var r=Number(rank);
+    /* 县直起点：起步在县直机关，头两步也在本系统里往上走（副局长→局长），
+       不半路空降成副镇长。到了副县长那一级才并进县里班子。 */
+    if(_band==="county"&&r>=1&&r<=2)return orgCountyPost(r);
+    if(_band!=="city")return null;
     if(!(r>=1&&r<=4))return null;
     var sc=(typeof curSec==="function")?curSec():null,k=sc&&sc.k;
     if(k!=="c_zfb"&&k!=="c_zzb"&&k!=="c_fgw")k="c_zfb";
@@ -6622,6 +6626,52 @@ function orgTrackPost(rank){
       closeSet:{boss:m.bosses[i],disc:(r===4?"市纪委书记":"派驻纪检监察组长"),rival:m.rivals[i],peers:m.peers[i].slice()},
       staffRoles:m.staffRoles,staffKinds:m.staffKinds};
   }catch(eOrg){return null;}
+}
+/* 县直起点的头两步：科员 → 副局长/副主任 → 局长/主任（副科→正科）。
+   单位与分口跟着报到那一间走，走的是县直这条线；副县长（rank3）以后回到 ROLES 正表。 */
+function orgCountyPost(r){
+  try{
+    if(typeof G==="undefined"||!G||typeof originBandOf!=="function")return null;
+    if(originBandOf(G.origin)!=="county")return null;
+    r=Number(r);
+    if(!(r>=1&&r<=2))return null;
+    var sc=(typeof curSec==="function")?curSec():null,k=sc&&sc.k;
+    var grp=(k==="zws"||k==="zwd"||k==="zwf")?"zb":((k==="zad"||k==="zaj"||k==="zan")?"zj":"mz");
+    var GM={
+      mz:{unit:"{county}民政局",
+        titles:["民政局副局长","民政局局长"],shorts:["副局长","局长"],
+        duties:["分管社会事务、社会救助与基层政权建设","主持本局全面工作"],
+        bosses:["局长","分管副县长"],rivals:["县人社局副局长","县发改局局长"],
+        peers:[["办公室主任","社会事务股股长","基层政权股股长"],
+               ["县财政局局长","县人社局局长","县卫健委主任"]],
+        staffRoles:["办公室干事","社会事务股干事"],staffKinds:["材料骨干","基层联络员"],track:"social"},
+      zb:{unit:"{countyUnit}办公室",
+        titles:["办公室副主任","办公室主任"],shorts:["副主任","主任"],
+        duties:["分管综合文字、督查与值班工作","主持办公室全面工作"],
+        bosses:["办公室主任","县长"],rivals:["督查室主任","县发改局局长"],
+        peers:[["秘书股股长","督查室主任","总值班员"],
+               ["县财政局局长","县发改局局长","县教育局局长"]],
+        staffRoles:["秘书股干事","综合股干事"],staffKinds:["材料骨干","基层联络员"],track:"party"},
+      zj:{unit:"{county}住建局",
+        titles:["住建局副局长","住建局局长"],shorts:["副局长","局长"],
+        duties:["分管工程质量安全监督与竣工验收","主持本局全面工作"],
+        bosses:["局长","分管副县长"],rivals:["县自然资源局副局长","县交通局局长"],
+        peers:[["质安站站长","监督股股长","检测室主任"],
+               ["县财政局局长","县发改局局长","县自然资源局局长"]],
+        staffRoles:["质安站干事","办公室干事"],staffKinds:["材料骨干","项目负责人"],track:"drc"}
+    };
+    var g=GM[grp],i=r-1,ro=ROLES[r]||ROLES[1];
+    var rw=function(x){return (typeof countyReword==="function")?countyReword(x):x;};
+    /* 主责口径与职务表同一套键（事件按分管口筛人时认的就是这几个） */
+    var GF={mz:[["livelihood","popularity"],["livelihood","popularity"]],
+            zb:[["achievement","livelihood"],["achievement","economy"]],
+            zj:[["achievement","safety"],["achievement","economy"]]};
+    var focus=(GF[grp]&&GF[grp][i])?GF[grp][i].slice():["achievement"];
+    return {rank:r,title:rw(g.titles[i]),tier:"county",unit:g.unit,grade:ro.grade,tenure:ro.tenure,
+      duty:rw(g.duties[i]),dutyTag:rw(g.titles[i]),focus:focus,short:rw(g.shorts[i]),track:g.track,
+      closeSet:{boss:g.bosses[i],disc:"派驻纪检监察组组长",rival:g.rivals[i],peers:g.peers[i].slice()},
+      staffRoles:g.staffRoles,staffKinds:g.staffKinds};
+  }catch(eC){return null;}
 }
 function roleTitle(rank){
   var r=ROLES[rank||0]||ROLES[0];
@@ -6770,7 +6820,7 @@ function postTier(rank){
     var b=originBandOf(G.origin);
     if(b==="city"||b==="county")return b;
   }
-  if(typeof orgTrackPost==="function"&&orgTrackPost(r))return "city";
+  if(typeof orgTrackPost==="function"){var _opt=orgTrackPost(r);if(_opt)return _opt.tier||"city";}
   return (typeof ROLES!=="undefined"&&ROLES[r])?ROLES[r].tier:"town";
 }
 /* 出生地（WORLD 字段）变化后，重算所有职务的单位名，
@@ -9046,7 +9096,7 @@ function curTrackKey(){
 function trackForRole(rank){
   var r=ROLES[rank||0]||ROLES[0];
   if(!r)return "party";
-  if(typeof orgTrackPost==="function"&&orgTrackPost(rank))return "party";
+  if(typeof orgTrackPost==="function"){var _optT=orgTrackPost(rank);if(_optT)return _optT.track||"party";}
   if(r.tier==="state")return "party";
   if(r.tier==="nation"){
     var dk=curDeptKey();
@@ -10338,7 +10388,7 @@ function nomSeats(target,k){
   var out=[],seen={},role=ROLES[target];
   if(!role||!G||!G.npc)return out;
   var _opN=(typeof orgTrackPost==="function")?orgTrackPost(target):null;
-  var tier=_opN?"city":role.tier,set=closeSetFor(target)||{};
+  var tier=_opN?(_opN.tier||"city"):role.tier,set=closeSetFor(target)||{};
   function push(kind,title,npc){
     var p=npc||npcAtTitle(tier,title);
     if(p&&seen[p.id])return p;
@@ -12004,7 +12054,7 @@ function kidMidGame(){
   var r=famRng("kid");
   var gd=r.chance(0.5)?"男":"女";
   var sur=(typeof pcSurname==="function")?pcSurname():"";
-  var k={name:sur+nameGivenOnly(worldName(r,gd)),gender:gd,birth:y};
+  var k={name:sur+nameGivenOnly(worldName(r,gd)),gender:gd,birth:y,named:false};
   f.kids.push(k);
   f.kids.sort(function(a,b){return a.birth-b.birth;});
   mirrorKidToKin(f,k);
@@ -12274,6 +12324,26 @@ function kidSchoolLine(k){
   if(!got.length)return "";
   return k.name+"那几杠上落过的笔 —— "+got.map(function(p){return p.n+"："+p.v;}).join("；")+"。";
 }
+/* 孩子长到哪一步、往后做什么：上学按岁数给，工作去向只由名字与出生年定，不落档 */
+var KID_WORK_POOL=[
+  "在县里一家单位上班","在中学教书","在市医院上班","自己开了一间小店","在外地公司上班",
+  "在镇政府做事","在银行上班","跑运输做生意","在省城做技术活","回本地承包果园"
+];
+function kidWorkPlace(k){
+  var s=(typeof strHash==="function")?strHash("kidwork|"+(k&&k.name||"")+"|"+(k&&k.birth||0)):0;
+  return KID_WORK_POOL[Math.abs(s)%KID_WORK_POOL.length];
+}
+function kidGrowLine(k){
+  if(!k)return "";
+  var a=kidAge(k),ab=kidNodeGet(k,"abroad");
+  if(a<3)return "";
+  if(a<6)return "在幼儿园";
+  if(a<12)return "在小学";
+  if(a<15)return "在初中";
+  if(a<18)return "在高中";
+  if(a<22)return ab?("出境念书："+ab):"在读大学";
+  return "已经工作 · "+kidWorkPlace(k);
+}
 /* 孩子的小时候（0.92.15）：四到十一岁逐年一句，落在出生年那一带，读城镇幼年池；
    只由「kid|种子|名字|出生年」哈希定句，不落档，不改家口账里的任何字段 */
 function kidEarlyRows(k){
@@ -12412,7 +12482,8 @@ function famStoryTick(f){
       var aliveKids=(f.kids||[]).filter(function(k){return k&&k.alive!==false&&!k.dead;});
       var bornRecent=(f.kids||[]).some(function(k){return k&&(yNow-fin(k.birth,yNow))<2;});
       var sAge=fin(f.spouse.age,pAge);
-      if(aliveKids.length<2&&!bornRecent&&pAge>=22&&pAge<=48&&sAge<=45){
+      var kidPlan=(f.kidPlan==="want"||f.kidPlan==="hold")?f.kidPlan:"natural";
+      if(kidPlan!=="hold"&&aliveKids.length<2&&!bornRecent&&pAge>=22&&pAge<=48&&sAge<=45){
         var bProb=aliveKids.length===0?0.42:0.30;
         if((f.bond||60)>=70)bProb+=0.08;
         else if((f.bond||60)<40)bProb-=0.08;
@@ -12420,7 +12491,8 @@ function famStoryTick(f){
         if((f.spouse.sick||0)>=2)bProb*=0.25;
         if(pAge>=42)bProb*=0.55;
         else if(pAge>=38)bProb*=0.85;
-        bProb=clamp(bProb,0.04,0.55);
+        if(kidPlan==="want")bProb+=0.18;
+        bProb=clamp(bProb,0.04,kidPlan==="want"?0.72:0.55);
         if(r01("fert|"+genTag+"|"+f.marry+"|"+aliveKids.length+"|"+pAge)<bProb){
           if(typeof kidMidGame==="function")kidMidGame();
         }
@@ -14710,7 +14782,7 @@ function buildActionBrief(a,ctx){
     ctx=ctx||actionContext();
     var v=(typeof actionView==="function")?actionView(a):a;
     var s=v||a;
-    var role=ROLES[G.rank]||ROLES[0];
+    var role=(typeof orgTrackPost==="function"&&orgTrackPost(G.rank))||ROLES[G.rank]||ROLES[0];
 
     /* ---------- ① 为什么现在能做 ---------- */
     var whyParts=[];
@@ -18121,6 +18193,10 @@ var EVENT_RANK={
   /* 正国级收束二幕（_p6.txt）：只落在总理以上那三格。
      到没到那一步由 cond 判（到龄前那一两年 / 纪律记录起来没有），
      这张表只回答"这件事轮不轮到这一级的你"。 */
+  /* 1.3.14 新增八件：按位子划窗口 */
+  win_inspect:[0,2,"town,county"], town_road_name:[1,2,"town"], old_lane_lift:[2,5],
+  mid_year_ask:[2,5,"county,city"], new_hire_quit:[1,4], night_market:[1,3,"town,county"],
+  drought_well:[2,5,"town,county"], org_talk:[1,5],
   retirement_goodbye:[12,14,"state"],  cold_water_end:[12,14,"state"]
 };
 
@@ -18178,7 +18254,15 @@ var EVENT_FOCUS={
   nat_prov_lobby:["economy","achievement"],
   nat_biz_lobby:["economy"],
   nat_local_debt:["finance","economy"],
-  nat_reform_push:["achievement","economy"]
+  nat_reform_push:["achievement","economy"],
+  win_inspect:["popularity","livelihood","petition"],
+  town_road_name:["popularity","economy","achievement"],
+  old_lane_lift:["livelihood","popularity","safety"],
+  mid_year_ask:["finance","economy","achievement"],
+  new_hire_quit:["achievement","livelihood"],
+  night_market:["popularity","safety","economy"],
+  drought_well:["environment","livelihood","safety"],
+  org_talk:["achievement","economy"]
 };
 function applyEventFocus(){
   if(typeof EVENTS==="undefined"||!EVENTS)return 0;
@@ -18820,7 +18904,7 @@ function lintArchetypes(){
      某一档一个都碰不到，那一级的玩家等于没有这一层 —— 原来只按 rankMin≤1 数，
      科员那一格其实一条都出不来，检查却是绿的。 */
   function rankCover(r){
-    var role=ROLES[r]||{},n=0;
+    var role=(typeof orgTrackPost==="function"&&orgTrackPost(r))||ROLES[r]||{},n=0;
     HISTORY_ARCHETYPES.forEach(function(a){
       var c=a.triggerConditions||{};
       if(c.tier&&c.tier.length&&c.tier.indexOf(role.tier)<0)return;
@@ -35923,6 +36007,39 @@ function paceAutoScreen(){
   }
   return false;
 }
+/* 智能托管接手批办件（HX.admin）：请示→批示→承办→督办→反馈。
+   批办件逾期每月扣上级信任、逾期销号扣得更重；托管原先从不碰它，再高的起点也会被拖死在科员。 */
+function paceAdminDrive(){
+  if(!G||G.ended)return null;
+  if(!(window.HX&&HX.admin&&HX.admin.act&&HX.admin.ensure))return null;
+  var hp=fin(G.stats&&G.stats.health,80),en=fin(G.energy,0);
+  if(hp<38||en<12)return null;
+  var A=null;try{A=HX.admin.ensure(G);}catch(e){return null;}
+  var list=((A&&A.issues)||[]).filter(function(it){return it&&it.stage!=="closed";});
+  if(!list.length)return null;
+  list.sort(function(a,b){
+    var ao=(a.overdue||0)>0?0:1,bo=(b.overdue||0)>0?0:1;
+    if(ao!==bo)return ao-bo;
+    return (a.due||0)-(b.due||0)||(a.no||0)-(b.no||0);
+  });
+  var it=list[0],step="",ch=0,actName="";
+  if(it.stage==="new"){step="pet";ch=1;actName="带方案请示";}
+  else if(it.stage==="inst"){step="run";ch=1;actName="交办分管部门";}
+  else if(it.stage==="run"){step="sup";ch=(en>=24?0:1);actName=ch===0?"实地督查":"书面调度";}
+  else if(it.stage==="fb"){step="fb";ch=0;actName="据实反馈";}
+  else return null;
+  var ok=false;
+  try{ok=HX.admin.act(it.no,step,ch);}catch(e1){ok=false;}
+  if(!ok){
+    try{
+      if(step==="pet")ok=HX.admin.act(it.no,step,2);
+      else if(step==="run")ok=HX.admin.act(it.no,step,1);
+      else if(step==="sup")ok=HX.admin.act(it.no,step,1);
+    }catch(e2){ok=false;}
+  }
+  if(!ok)return null;
+  return {no:it.no,title:it.t,step:step,actName:actName};
+}
 function paceStep(){
   _paceTimer=0;
   if(!G||G.ended||paceKey()==="fine"||paceHeld())return;
@@ -35967,6 +36084,20 @@ function paceStep(){
     G.paceNote="当前有进行中的流程，停下等你推进完这一步";
     syncPaceDock();
     return;
+  }
+  if(paceKey()==="full"){
+    var adm=paceAdminDrive();
+    if(adm){
+      var bAdm=paceSnapText(paceSnapObj()),bcAdm=G.sched.cur;
+      if(G&&!G.ended&&G.sched&&G.sched.cur===bcAdm&&!G.queue.length&&!G.screen&&!G.flow&&!G.pendingBudget)advanceSlot();
+      if(G){
+        paceRecord("自动办理批办件 第"+adm.no+"号 · "+adm.actName,"智能托管按 请示→批示→承办→督办→反馈 推进在办批办件，避免逾期扣上级信任",bAdm,paceSnapText(paceSnapObj()),false);
+        try{pushLog("自动排程 · 批办件第"+adm.no+"号「"+adm.title+"」"+adm.actName,"auto");}catch(eL){}
+      }
+      syncPaceDock();
+      paceArm();
+      return;
+    }
   }
   var key=paceSlotPick();
   var before=paceSnapText(paceSnapObj()),beforeCur=G.sched.cur;
@@ -37418,6 +37549,8 @@ function promote(d){
   try{if(typeof talkDocArchive==="function")talkDocArchive({kind:"pre",targetRank:target,toTitle:titleOf(target)});}catch(eTk){}
   G.rank++;G.tenure=0;
   var role=(typeof orgTrackPost==="function"&&orgTrackPost(G.rank))||ROLES[G.rank];
+  /* 县直轨道的头两步在本系统内往上走，路线跟着这条系统走（民政→民生线、住建→发改线） */
+  if(role&&role.track&&!d.trackPicked)G.track=role.track;
   /* 异地交流（0.18.21）：升任正职或跨入更高一层，人跟着位子走。
      现实的规矩：县委书记极少就地转任，省长更不会是本省升上来的。 */
   (function(){
@@ -41009,7 +41142,7 @@ function economyInit(){
 var LOCAL_BACK_W={town:0.04,county:0.08,city:0.16,prov:1.0};
 function localBookWriteback(G){
   if(!G||!G.local||!G.juris||!G.juris.prov||!G.juris.prov.list)return null;
-  var role=(typeof ROLES!=="undefined"&&G.rank!==undefined)?ROLES[G.rank]:null;
+  var role=(typeof orgTrackPost==="function"&&orgTrackPost(G.rank))||((typeof ROLES!=="undefined"&&G.rank!==undefined)?ROLES[G.rank]:null);
   var tier=role&&role.tier;
   var W=LOCAL_BACK_W[tier];
   if(!W)return null;                                   /* 中央岗位没有辖区账 */
@@ -45459,7 +45592,7 @@ function setRankView(t){
 /* 这一级的一把手是不是你：职务写着"主持……全面工作"才算。
    副职在榜上冒充主官，是这一屏最容易露的一处假。 */
 function leadsLocalBoard(){
-  var role=ROLES[G.rank];
+  var role=(typeof orgTrackPost==="function"&&orgTrackPost(G.rank))||ROLES[G.rank];
   if(!role||role.tier==="nation"||role.tier==="state")return false;
   return /主持/.test(String(role.duty||""));
 }
@@ -45568,7 +45701,7 @@ function projSeatOpen(rank,tk){
   return sh.narrow?projKouHasTpl(rank,tk):true;
 }
 function projSeat(){
-  var r=ROLES[G.rank]||ROLES[0];
+  var r=(typeof orgTrackPost==="function"&&orgTrackPost(G.rank))||ROLES[G.rank]||ROLES[0];
   var tk=curTrackKey();
   function none(why){return {want:0,base:0,extra:0,narrow:false,track:tk,why:why};}
   if(!r||r.tier==="state")return none(PROJ_SEAT_WHY.state);
@@ -54528,15 +54661,70 @@ function topPowerScreenHtml(){
      ⑤ 带 name 的是大型更新，name 就是这一批的名号；不带的是补丁。
    ============================================================ */
 
-var GAME_VERSION="1.3.13";
-var GAME_BUILD="2026-12-31.164";
+var GAME_VERSION="1.3.14";
+var GAME_BUILD="2026-12-31.165";
 /* 正式版对外版本号：玩家界面、公告、手册与关于页统一读这一格。
    自 1.0.0 起 GAME_VERSION 与玩家可见版本号一致；1.0.0 之前的 0.93.x
    条目保留在 PATCHNOTES 里作为内部开发档案，不再进入任何玩家可见界面。 */
-var GAME_RELEASE="1.3.13";
+var GAME_RELEASE="1.3.14";
 function playerVersion(){ return (typeof GAME_RELEASE!=="undefined"&&GAME_RELEASE)?GAME_RELEASE:GAME_VERSION; }
 /* <ANNOUNCEMENT_DATA_BEGIN> */
 var HX_ANNOUNCEMENTS=[
+  {
+    "id": "RL-1.3.14-20261231",
+    "version": "1.3.14",
+    "title": "《红线之上》1.3.14 版本更新说明",
+    "category": "update",
+    "date": "2026-12-31",
+    "summary": "乡镇、县直、市直三种起点晋升轨道彻底分开，新增八个带专属配图的事件。",
+    "pinned": false,
+    "published": true,
+    "isNew": true,
+    "important": false,
+    "saveCompat": {
+      "status": "compatible",
+      "label": "存档兼容性说明",
+      "text": "本次更新与 1.0.0 至 1.3.13 正式版存档兼容，可继续读取原有存档，无需重新开局。"
+    },
+    "body": [
+      {
+        "quote": "各位玩家：\n感谢大家体验《红线之上》。这次把三种起步单位的晋升路线分开走，并补了八个新事件，具体内容如下。"
+      },
+      {
+        "h": "一、新增内容"
+      },
+      {
+        "list": [
+          "新增八个岗位日常与群众身边的事件，各配一张专属现场图：暗访的人排在队尾（便民大厅）、新修的路该叫什么名（乡镇主路）、老楼加装电梯（老小区）、年中的追加报告（财政预算）、新来的想走（机关办公室）、夜市要腾地方（河堤夜市）、四十天没下一场透雨（抗旱保水）、考察组来听意见（组织谈话）。"
+        ]
+      },
+      {
+        "h": "二、系统优化"
+      },
+      {
+        "list": [
+          "乡镇起点：一级科员（乡镇机关）→ 副镇长 → 镇长 → 副县长（区长）……",
+          "县直起点：一级科员（县直机关）→ 副局长 / 办公室副主任 → 局长 / 办公室主任 → 副县长（区长）……单位与系统跟着报到那一间走（民政局、县政府办公室、住建局），头两步在本系统内往上走，到副县长一级才并进县里班子。",
+          "市级起点：一级科员（市直机关）→ 副科长 → 科长 → 办公室副主任 → 办公室主任 → 副市长……",
+          "岗位层级、主责方向、身边人班子、辖区口径、考核鉴定与述职开头、干部身份卡与档案里的层级显示，全部按三条轨道读取，县直起点不会再出现「副镇长」「主持镇政府全面工作」这类错位。"
+        ]
+      },
+      {
+        "h": "三、问题修复"
+      },
+      {
+        "list": [
+          "县直起点在区、管委会建制的县区任职时，职务与职责随建制换算，不再一律写成「县」。"
+        ]
+      },
+      {
+        "h": "四、存档兼容性说明"
+      },
+      {
+        "p": "本次更新与 1.0.0 至 1.3.13 正式版存档兼容，可继续读取原有存档，无需重新开局。"
+      }
+    ]
+  },
   {
     "id": "RL-1.3.13-20261231",
     "version": "1.3.13",
@@ -60448,8 +60636,10 @@ function famCardHtml(){
     }
     var ks=f.kids||[];
     if(ks.length)h+=ks.map(function(k){
-      return '<div class="dv fam-p"><b>'+esc(k.name)+'</b><span class="fam-r">'
-        +(k.gender==="女"?"女儿":"儿子")+'</span> · '+kidAge(k)+'岁 · '+esc(kidStage(k))+'</div>'
+      var gl=(typeof kidGrowLine==="function")?kidGrowLine(k):"";
+      return '<div class="dv fam-p"><b>'+esc(k.name)+'</b>'+(k.named===false?'<span class="fam-ap">还没定名</span>':'')
+        +'<span class="fam-r">'+(k.gender==="女"?"女儿":"儿子")+'</span> · '+kidAge(k)+'岁 · '+esc(kidStage(k))+'</div>'
+        +(gl?'<div class="dv fam-note">'+esc(gl)+'</div>':"")
         +(typeof kidSchoolLine==="function"&&kidSchoolLine(k)
           ?('<div class="dv fam-note">'+esc(kidSchoolLine(k))+'</div>'):"");
     }).join("");
@@ -62601,7 +62791,7 @@ function debugCheckRumor(){
 var _idFoldOpen=false;
 function idFoldToggle(el){_idFoldOpen=!!el.open;}
 function idCardHtml(){
-  var role=ROLES[G.rank];
+  var role=(typeof orgTrackPost==="function"&&orgTrackPost(G.rank))||ROLES[G.rank];
   var j=myJurisdiction();
   var nat=isNational();
   var focus=roleFocus(G.rank);
@@ -69155,6 +69345,25 @@ function hxFacTick(){
     if (!G || (type !== "personnel" && type !== "notice")) return null;
     if (!title || /督办台账|办理情况通报|工作情况通报/.test(title)) return null;
     if (!/任|免|调|提|查|通|退|辞|换|选|就|奖|处/.test(title)) return null;
+    /* 每年一月全国任免一次登几十条，条条按玩家头上抽「各说」的信任，单月就能抽干一整年。
+       本地（本省/本市/本县/本镇或玩家本人）的任免照常落地；外地任免每月最多一条，其余只登报。 */
+    var W = root.WORLD || {};
+    var locs = [W.province, W.city, W.county, W.town, G.place2 && G.place2.city, G.place2 && G.place2.town];
+    var mine = false;
+    for (var li = 0; li < locs.length; li++) {
+      var lv = locs[li];
+      if (lv && title.indexOf(String(lv)) >= 0) { mine = true; break; }
+    }
+    if (G.pcName && title.indexOf(G.pcName) >= 0) mine = true;
+    if (!mine) {
+      var M = ensure(G), ym = fin(G.year, 1) * 12 + fin(G.month, 1), cnt = 0;
+      var evs = (M && M.events) || [];
+      for (var ei = 0; ei < evs.length; ei++) {
+        var e0 = evs[ei];
+        if (e0 && e0.kind === "personnel" && fin(e0.y, 1) * 12 + fin(e0.m, 1) === ym) cnt++;
+      }
+      if (cnt >= 1) return null;
+    }
     return land(G, { kind: "personnel", title: title, sub: String(text || "").slice(0, 60), place: "", outlet: "", ref: "gz:" + absY(G, G.year) + "|" + fin(G.month, 1) + "|" + title });
   }
   function onDisaster(G, ev) {
@@ -72423,7 +72632,7 @@ function mapScreenHtml(){
    ============================================================ */
 function dossierScreenHtml(){
   if(!G.juris)return gameHtml();
-  var role=ROLES[G.rank];
+  var role=(typeof orgTrackPost==="function"&&orgTrackPost(G.rank))||ROLES[G.rank];
   var me=myJurisdiction();
   var hr=homeRegion(G.home),tl=homeTalent(G.home);
   var homeProv=(regionByKey(G.home)||{}).n||"";
@@ -99990,6 +100199,72 @@ var FENG_EVENTS=[
    gate:{rule:"style"},fx:{integrity:[3,5],popularity:[1,3],peers:[-3,-1]},runKey:"feng_red.c",feng:[["waste",-12]]}]}
 ];
 EVENTS=EVENTS.concat(FENG_EVENTS);
+EVENTS=EVENTS.concat([
+ /* ---------- 1.3.14 新增：岗位日常与群众身边的十件难事（各配专属现场图） ---------- */
+ {id:"win_inspect", tier:["town","county"], w:8, cd:{months:18},
+  title:"暗访的人排在队尾",
+  text:"早上九点，便民大厅的号已经排到七十多。队尾有个穿夹克的人不声不响站了四十分钟，轮到他时只问了一句：这个证明为什么非要跑第二趟。旁边窗口的同事低声说，那人像是上面来暗访的。",
+  choices:[
+   {t:"当场把材料收下，能并的环节并掉", d:"队伍没散，事当天办了", fx:{popularity:[4,6],achievement:[2,3],competence:[1,2]}},
+   {t:"按流程解释，让他补齐材料再来", d:"规矩没破，人心凉了半截", fx:{popularity:[-3,-1],integrity:[1,2]}},
+   {t:"先让人把队伍安抚住，回头再改流程", d:"今天过去了，明天还排这么长", fx:{popularity:[1,3],achievement:[-2,-1]}}]},
+
+ {id:"town_road_name", tier:["town"], w:7, cd:{months:24},
+  title:"新修的路该叫什么名",
+  text:"镇里新修的一条主路通了车，路牌还没挂。本地一位老教师联名递话，说路名该用老地名；镇上几家厂子的老板也来打招呼，愿意出钱把路修到厂门口，条件是路名里带上企业字号。",
+  choices:[
+   {t:"用老地名，企业冠名的事回绝", d:"老人说这条路还是原来的样子", fx:{popularity:[4,6],integrity:[2,3],economy:[-2,-1]}},
+   {t:"让企业冠名，钱拿来把路修完", d:"路宽了，街坊的话也多了", fx:{economy:[3,5],achievement:[2,3],popularity:[-4,-2]}},
+   {t:"挂两个牌子，主路用老地名，支路给企业", d:"两头都不得罪，也有人说不伦不类", fx:{popularity:[1,2],economy:[1,2],competence:[1,2]}}]},
+
+ {id:"old_lane_lift", tier:["town","county","city"], w:7, cd:{months:20},
+  title:"老楼加装电梯",
+  text:"建成快三十年的老小区想加装电梯，楼上住户签字签得很快，一楼二楼的却把门关上了：挡光、吵、还占着门口那块地。施工队已经来看过两回，居民在楼下吵到了晚饭点。",
+  choices:[
+   {t:"按楼层分摊费用，低层少出甚至不出", d:"账算平了，电梯才装得下去", fx:{popularity:[4,6],livelihood:[2,3],finance:[-2,-1]}},
+   {t:"让住户自己协商，谈拢一户装一户", d:"半年过去，一个单元也没谈成", fx:{competence:[1,2],popularity:[-2,-1]}},
+   {t:"先停一停，等居民意见统一了再说", d:"没有矛盾了，事也没人再提", fx:{popularity:[-1,1],achievement:[-2,-1],safety:[1,2]}}]},
+
+ {id:"mid_year_ask", tier:["county","city"], w:7, cd:{months:18},
+  title:"年中的追加报告",
+  text:"才过半年，财政局就收到一摞追加预算的报告：学校要修屋顶，医院要换设备，两个在建项目说材料涨了价。账上能动的钱只够批其中一笔，每份报告的最后都写着“否则影响年底考核”。",
+  choices:[
+   {t:"先保学校和医院，项目缓一缓", d:"民生的事等不起", fx:{livelihood:[4,6],popularity:[2,3],achievement:[-3,-1]}},
+   {t:"先保在建项目，不能成半拉子", d:"工期保住了，学校的屋顶还在漏", fx:{achievement:[3,5],economy:[2,3],livelihood:[-2,-1]}},
+   {t:"退回重报，让各家把账算细再来", d:"钱没乱花，事也慢了半拍", fx:{competence:[2,3],finance:[2,3],popularity:[-1,1]}}]},
+
+ {id:"new_hire_quit", tier:["town","county","city"], w:8, cd:{months:20},
+  title:"新来的想走",
+  text:"去年考进来的年轻人把辞职信放在你桌上。他说写材料、迎检查、周末值班都认了，可连着三个月没休过完整的一天，家里人也催他回去。同一批进来的另外两个，最近也在打听别处的岗位。",
+  choices:[
+   {t:"把周末值班表重排，先让他休一个整周", d:"人留下了，活还是那么多", fx:{peers:[3,4],competence:[1,2],trust:[1,2]}},
+   {t:"找他谈一次，把往后的路讲明白", d:"话说透了，去留让他自己定", fx:{peers:[1,2],trust:[2,3],achievement:[-1,1]}},
+   {t:"把辞职信签了，机关不缺人", d:"少了一个人，活分给了剩下的人", fx:{peers:[-3,-1],competence:[-2,-1],achievement:[1,2]}}]},
+
+ {id:"night_market", tier:["town","county"], w:7, cd:{months:22},
+  title:"夜市要腾地方",
+  text:"入夏以后，河堤下的夜市摆到了马路上，最火的一排摊子把路口占去一半。摊主说一家老小靠这个吃饭，周边居民却打了十几次电话，说消防车进不来，夜里也吵得睡不着。",
+  choices:[
+   {t:"划一块空地，把摊子整体迁过去", d:"摊子有了去处，人气也跟着走", fx:{popularity:[3,5],safety:[3,4],economy:[1,2],finance:[-2,-1]}},
+   {t:"划定摊位线，超线就收", d:"线画了，夜里还得有人守着", fx:{safety:[2,3],popularity:[1,2],competence:[1,2]}},
+   {t:"先紧着居民休息，把夜市停了", d:"安静了，摊主的生计没了着落", fx:{safety:[3,4],popularity:[-4,-2],economy:[-2,-1]}}]},
+
+ {id:"drought_well", tier:["town","county"], w:7, cd:{months:20},
+  title:"四十天没下一场透雨",
+  text:"连续四十多天没下过一场透雨，几个村的水井见了底，稻田裂了口子。上游水库还能放几天水，可下游两个村为谁先放吵了起来，有人把抽水机直接架到了渠口。",
+  choices:[
+   {t:"按亩数排放水表，干部到渠上守着", d:"水按表走，人守在渠边", fx:{popularity:[3,5],safety:[2,3],competence:[2,3]}},
+   {t:"打应急井，先保住人畜饮水", d:"井打下去，水慢慢渗出来", fx:{livelihood:[4,6],finance:[-3,-2],achievement:[2,3]}},
+   {t:"让各村自己商量，镇里不插手", d:"商量了三天，渠口先动了手", fx:{popularity:[-3,-1],safety:[-3,-1],competence:[-1,1]}}]},
+
+ {id:"org_talk", tier:["town","county","city"], w:7, cd:{months:24},
+  title:"考察组来听意见",
+  text:"考察组进驻的第三天，约你谈话。聊完工作，对方合上本子随口问了一句：这次民主推荐，你自己怎么看？话很轻，走廊里却正好有人经过。",
+  choices:[
+   {t:"只讲自己做过的事，不评价别人", d:"话不多，句句有底", fx:{trust:[2,3],integrity:[2,3]}},
+   {t:"把同批几个人的长短都说了", d:"说得越细，听的人记得越清", fx:{peers:[-2,1],trust:[1,2],competence:[1,2]}},
+   {t:"托人打听一下考察组的口风", d:"口风没打听到，话先传了出去", fx:{trust:[-3,-1],integrity:[-3,-2],suspicion:[2,3]}}]}
+]);
 
 /* 职级窗口：科员不该接镇长该拍板的事，省长也不该替窗口跑腿
    形式主义那两张原先收到 [0,4] 与 [1,6]：八局「照常升迁、每逢这类卡都挑最脏那一格」的生涯实测，
@@ -100805,10 +101080,17 @@ function apprRowsOf(){
   return rows;
 }
 function apprOpening(){
-  var r=ROLES[G.rank]||ROLES[0],t=r.tier;
-  if(G.rank===0)return "该同志在乡镇机关做具体事务，办文办会、跑腿落实，是机关里最靠前的一双手。";
-  if(G.rank===2)return "该同志主持镇政府全面工作，上面的千条线要在这一层落到一根针上。";
-  if(G.rank===4)return "该同志主持县政府全面工作，发展、民生、稳定三本账都要在县这一级算平。";
+  var r=(typeof orgTrackPost==="function"&&orgTrackPost(G.rank))||ROLES[G.rank]||ROLES[0],t=r.tier;
+  if(G.rank===0)return "该同志在"+(postTier()==="town"?"乡镇":(postTier()==="county"?"县直":"市直"))+"机关做具体事务，办文办会、跑腿落实，是机关里最靠前的一双手。";
+  if(G.rank===2){
+    if(postTier()==="town")return "该同志主持镇政府全面工作，上面的千条线要在这一层落到一根针上。";
+    var d2=roleDutyOf(2)||"";
+    return "该同志"+d2.replace(/：.*$/,"")+(/全面工作$/.test(d2)?"。":"全面工作。");
+  }
+  if(G.rank===4){
+    if(/县长$|区长$|州长$/.test(titleOf(4)))return "该同志主持县政府全面工作，发展、民生、稳定三本账都要在县这一级算平。";
+    return "该同志"+(roleDutyOf(4)||"主持本单位全面工作")+"。";
+  }
   if(G.rank===6)return "该同志主持市政府全面工作，产业、财政与城市建设几副担子一起挑。";
   if(G.rank===8)return "该同志主持省政府全面工作，全省的盘子与中央的要求要在这一层对上。";
   if(G.rank===10)return "该同志主持一个部委的全面工作，政策出了部委就落到全国。";
@@ -100897,7 +101179,7 @@ function apprDocFor(head){
   var appr=clamp(Math.round((head.appr===undefined)?computeAppraisal():fin(head.appr,0)),0,100);
   var decision=head.decision||{action:"stay",rating:ratingOf(appr)};
   var rating=head.rating||decision.rating||ratingOf(appr);
-  var r=ROLES[G.rank]||ROLES[0];
+  var r=(typeof orgTrackPost==="function"&&orgTrackPost(G.rank))||ROLES[G.rank]||ROLES[0];
   var boss=G.npc&&G.npc.boss?String(G.npc.boss.name||""):"";
   var members=[];
   if(G.npc&&G.npc.peers&&G.npc.peers[0])members.push(String(G.npc.peers[0].name||""));
@@ -101544,10 +101826,17 @@ var DUTY_PLAN={
   sentiment:"对敏感话题提前研判，回应讲清事实，不躲不拖。"
 };
 function dutyOpening(){
-  var r=ROLES[G.rank]||ROLES[0],t=r.tier;
+  var r=(typeof orgTrackPost==="function"&&orgTrackPost(G.rank))||ROLES[G.rank]||ROLES[0],t=r.tier;
   if(G.rank===0)return "一年来，我在机关承担具体事务，办文办会、跑腿落实，按时完成交办事项。";
-  if(G.rank===2)return "一年来，我主持镇政府全面工作，把上级部署落到村组、落到项目上。";
-  if(G.rank===4)return "一年来，我主持县政府全面工作，围绕发展、民生、稳定三本账推进各项任务。";
+  if(G.rank===2){
+    if(postTier()==="town")return "一年来，我主持镇政府全面工作，把上级部署落到村组、落到项目上。";
+    var d2=roleDutyOf(2)||"";
+    return "一年来，我"+d2.replace(/：.*$/,"")+(/全面工作$/.test(d2)?"":"全面工作")+"，把上级部署落到具体事项上。";
+  }
+  if(G.rank===4){
+    if(/县长$|区长$|州长$/.test(titleOf(4)))return "一年来，我主持县政府全面工作，围绕发展、民生、稳定三本账推进各项任务。";
+    return "一年来，我"+(roleDutyOf(4)||"主持本单位全面工作")+"，把上级部署落到具体事项上。";
+  }
   if(G.rank===6)return "一年来，我主持市政府全面工作，统筹产业、财政与城乡建设。";
   if(G.rank===8)return "一年来，我主持省政府全面工作，对照中央要求抓全省的盘子。";
   if(G.rank===10)return "一年来，我主持本部门全面工作，推动政策制定与监管落到全国。";
@@ -101662,7 +101951,7 @@ function dutyDocFor(head){
   var ay=absYear(),py=ay-1;
   var appr=clamp(Math.round((head.appr===undefined)?computeAppraisal():fin(head.appr,0)),0,100);
   var rating=head.rating||((typeof ratingOf==="function")?ratingOf(appr):"称职");
-  var r=ROLES[G.rank]||ROLES[0];
+  var r=(typeof orgTrackPost==="function"&&orgTrackPost(G.rank))||ROLES[G.rank]||ROLES[0];
   var prev=null;
   if(Array.isArray(G.apprHist)&&G.apprHist.length){
     var e=G.apprHist[G.apprHist.length-1];
@@ -107588,6 +107877,14 @@ var HX_SCENE_LIB = [
   { id:"gov-gate", cat:"event", use:["event","story"], tags:["机关大门","门卫","来访"], region:null, industry:null, ptype:null, cond:null, w:1280, h:720, source:"aigen", license:"project" },
   { id:"petition-room", cat:"event", use:["event","story"], tags:["信访接待","来访群众","反映问题"], region:null, industry:null, ptype:null, cond:null, w:1280, h:720, source:"aigen", license:"project" },
   { id:"discipline-talk-room", cat:"event", use:["event","story"], tags:["纪委谈话","约谈","了解情况"], region:null, industry:null, ptype:null, cond:null, w:1280, h:720, source:"aigen", license:"project" },
+  { id:"county-corridor", cat:"event", use:["event","story"], tags:["机关走廊","县直","谈话"], region:null, industry:null, ptype:null, cond:null, w:1280, h:720, source:"aigen", license:"project" },
+  { id:"ev-win-hall", cat:"event", use:["event","story"], tags:["政务大厅","排队","暗访"], region:null, industry:null, ptype:null, cond:null, w:1280, h:720, source:"aigen", license:"project" },
+  { id:"ev-town-road", cat:"event", use:["event","story"], tags:["乡镇","修路","路牌"], region:null, industry:null, ptype:null, cond:null, w:1280, h:720, source:"aigen", license:"project" },
+  { id:"ev-old-lane", cat:"event", use:["event","story"], tags:["老小区","加装电梯","居民"], region:null, industry:null, ptype:null, cond:null, w:1280, h:720, source:"aigen", license:"project" },
+  { id:"ev-fin-meeting", cat:"event", use:["event","story"], tags:["预算","财政","会议"], region:null, industry:null, ptype:null, cond:null, w:1280, h:720, source:"aigen", license:"project" },
+  { id:"ev-office-youth", cat:"event", use:["event","story"], tags:["办公室","年轻干部","辞职"], region:null, industry:null, ptype:null, cond:null, w:1280, h:720, source:"aigen", license:"project" },
+  { id:"ev-night-market", cat:"event", use:["event","story"], tags:["夜市","摊位","河堤"], region:null, industry:null, ptype:null, cond:null, w:1280, h:720, source:"aigen", license:"project" },
+  { id:"ev-drought-field", cat:"event", use:["event","story"], tags:["干旱","农田","水渠"], region:null, industry:null, ptype:null, cond:null, w:1280, h:720, source:"aigen", license:"project" },
   { id:"audit-office", cat:"event", use:["event","story"], tags:["审计","查账","凭证"], region:null, industry:null, ptype:null, cond:null, w:1280, h:720, source:"aigen", license:"project" },
   { id:"bid-room", cat:"event", use:["event","story"], tags:["开标","招标","投标"], region:null, industry:null, ptype:null, cond:null, w:1280, h:720, source:"aigen", license:"project" },
   { id:"canteen", cat:"event", use:["event","story"], tags:["食堂","后厨","营养餐"], region:null, industry:null, ptype:null, cond:null, w:1280, h:720, source:"aigen", license:"project" },
@@ -121974,7 +122271,10 @@ var HX_GD = (function () {
     "hc_d2":"office-staff", "fac_st_dev_1":"office-staff", "fac_st_dev_2":"office-staff", "fac_st_dev_3":"audit-office",
     "fac_st_stab_1":"ent-construction", "fac_st_stab_2":"ev-accident", "fac_st_stab_3":"meet-report", "fac_st_live_1":"market",
     "fac_st_live_2":"market", "fac_st_live_3":"market", "fac_st_eco_1":"ev-pollution", "fac_st_eco_2":"ent-bankrupt",
-    "fac_st_eco_3":"ev-pollution", "fac_st_prag_1":"dept-fiscal", "fac_st_prag_2":"ent-construction", "fac_st_prag_3":"audit-office"
+    "fac_st_eco_3":"ev-pollution", "fac_st_prag_1":"dept-fiscal", "fac_st_prag_2":"ent-construction", "fac_st_prag_3":"audit-office",
+    "win_inspect":"ev-win-hall", "town_road_name":"ev-town-road", "old_lane_lift":"ev-old-lane",
+    "mid_year_ask":"ev-fin-meeting", "new_hire_quit":"ev-office-youth", "night_market":"ev-night-market",
+    "drought_well":"ev-drought-field", "org_talk":"county-corridor"
   };
   function forEvent(ev) {
     var st = forEvent._stats;
@@ -130604,7 +130904,34 @@ var HX_GD = (function () {
     ".rm-hbody p{margin:1px 0 0;font-size:11.5px;color:#5a5040}",
     ".rm-hact{flex:none;display:flex;gap:5px;flex-wrap:wrap}",
     ".rm-wedline{font-size:12.5px;line-height:1.8;color:#3b352b;margin:4px 0}",
-    "@media(max-width:640px){.rom-cands{grid-template-columns:1fr}.rm-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.rm-hrow{gap:4px 6px}.rm-hbody{min-width:140px}.rm-cm{min-width:0}}"
+    ".rom-how{background:#FBF7EC;border-color:#E2D6BA}",
+    ".rom-howgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin-top:6px}",
+    ".rom-hows{display:flex;flex-direction:column;gap:2px;background:#fff;border:1px solid #E7DEC9;border-radius:8px;padding:7px 9px}",
+    ".rom-hows i{font-style:normal;width:18px;height:18px;border-radius:50%;background:#8C3A2B;color:#FFFDF8;font-size:11px;display:flex;align-items:center;justify-content:center}",
+    ".rom-hows b{font-size:12.5px;color:#27384B}",
+    ".rom-hows span{font-size:11.5px;line-height:1.55;color:#5a5040}",
+    ".rom-pacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}",
+    ".rm-pbtn{display:flex;flex-direction:column;align-items:flex-start;gap:1px;border:1px solid #D8CFBB;background:#FCFAF3;border-radius:8px;padding:6px 10px;text-align:left;cursor:pointer;color:#2B3542}",
+    ".rm-pbtn b{font-size:12.5px;color:#27384B}",
+    ".rm-pbtn span{font-size:11px;color:#5F676E}",
+    ".rm-pbtn.on{border-color:#8C3A2B;background:#FBF1E4;box-shadow:0 0 0 1px #8C3A2B inset}",
+    ".rm-pbtn.on b{color:#8C3A2B}",
+    ".rom-kids-h{font-size:12px;color:#5a5040;margin-top:10px;padding-top:8px;border-top:1px dashed #ECE6D8}",
+    ".rom-kids-h b{color:#27384B}",
+    ".rom-kid{background:#FBF8F0;border:1px solid #E7DEC9;border-radius:9px;padding:8px 10px;margin-top:7px}",
+    ".rom-kid.new{border-color:#C99A8B;background:#FDF4EF}",
+    ".rom-kid-top{display:flex;flex-wrap:wrap;align-items:baseline;gap:5px 8px}",
+    ".rom-kid-top b{font-size:13.5px;color:#27384B}",
+    ".rom-kid-g{font-size:11px;border-radius:5px;padding:0 6px;line-height:18px;background:#EAF0F5;color:#2D4A63}",
+    ".rom-kid-g.f{background:#F6EAF0;color:#7A3558}",
+    ".rom-kid-a{font-size:11.5px;color:#5F676E}",
+    ".rom-kid-newtag{font-size:10.5px;border-radius:5px;padding:0 6px;line-height:18px;background:#8C3A2B;color:#FFFDF8}",
+    ".rom-kid-line{font-size:11.5px;color:#4a4438;line-height:1.6;margin-top:3px}",
+    ".rom-kid-ren{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}",
+    ".rom-kidin{flex:1;min-width:120px;font-size:12.5px;padding:5px 8px;border:1px solid #D8CFBB;border-radius:6px;background:#fff;color:#2B3542}",
+    ".rom-kid-fold{margin-top:2px;font-size:11.5px;color:#5a5040}",
+    ".rom-kid-fold summary{cursor:pointer;color:#5a5040}",
+    "@media(max-width:640px){.rom-cands{grid-template-columns:1fr}.rm-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.rm-hrow{gap:4px 6px}.rm-hbody{min-width:140px}.rm-cm{min-width:0}.rom-howgrid{grid-template-columns:1fr}}"
   ].join("\n");
   function injectCss() {
     if (typeof document === "undefined" || document.getElementById("rom-css")) return;
@@ -130831,6 +131158,7 @@ var HX_GD = (function () {
     var h = '<div class="rom-status"><span>家里那一栏：<b>还空着</b></span><span>你今年 ' + (g.age || 0) + ' 岁</span>'
       + '<span>眼下能托人相看的：<b>' + all.length + '</b> 位</span>'
       + '<span>合现在条件的：<b>' + list(g, F).length + '</b> 位</span></div>';
+    h += howMarryHtml(g, f);
     if (!all.length) {
       return h + handCardHtml(g, all) + romHistCardHtml(g, f) + '<div class="rom-empty">名下认得的人里，眼下没有能说亲的。往上升一升、多认得几个人，再回来看看。<br><button class="mini-btn" onclick="closeScreen()">先回去</button></div>';
     }
@@ -131010,6 +131338,8 @@ var HX_GD = (function () {
       if (kd) {
         body = '<b>' + esc(kd.name) + '</b> · ' + (kd.gender === "女" ? "女儿" : "儿子") + ' · ' + kidAgeOf(kd) + '岁'
           + '<p>' + esc(kd.birth + "年生") + '；' + esc(kidStageOf(kd)) + '。</p>'
+          + (kd.named === false ? '<p>名字还等着定，可以在「婚事」页的「家庭计划 · 孩子」里取名。</p>' : "")
+          + (typeof root.kidGrowLine === "function" && root.kidGrowLine(kd) ? '<p>' + esc(root.kidGrowLine(kd)) + '。</p>' : "")
           + (typeof root.kidSchoolLine === "function" && root.kidSchoolLine(kd) ? '<p>' + esc(root.kidSchoolLine(kd)) + '</p>' : "");
         var ke = (typeof root.kidEarlyRows === "function") ? root.kidEarlyRows(kd) : [];
         if (ke.length) {
@@ -131158,6 +131488,108 @@ var HX_GD = (function () {
   function uiPick(k) { _pick = (_pick === k) ? "" : String(k); rerender(); }
   function uiSpExp() { _spExp = !_spExp; rerender(); }
 
+  function kidPlanOf(f) { return (f && (f.kidPlan === "want" || f.kidPlan === "hold")) ? f.kidPlan : "natural"; }
+  function kidPlanLine(f) {
+    var p = kidPlanOf(f);
+    if (p === "want") return "明说想要孩子：每年添丁的把握往上加一档；年纪、身体或两地分居仍会打折扣，最多两个。";
+    if (p === "hold") return "眼下先不要孩子：年度添丁暂缓，想再要时点回「顺其自然」或「想要孩子」即可。";
+    return "顺其自然：按年纪、感情与身体照常算，最多两个；想快一点或缓一缓，点上面两档。";
+  }
+  function kidGrowOf(k) {
+    try { return (typeof root.kidGrowLine === "function") ? root.kidGrowLine(k) : ""; } catch (e) { return ""; }
+  }
+  function uiKidPlan(k) {
+    var g = G0(), f = fam(g); if (!f || !f.spouse) return;
+    f.kidPlan = (k === "want" || k === "hold") ? k : "natural";
+    _msg = { ok: true, text: (f.kidPlan === "want" ? "家里商量好了：想再添一口。" : (f.kidPlan === "hold" ? "家里商量好了：眼下先不要孩子。" : "家里商量好了：孩子的事顺其自然。")) };
+    rerender();
+  }
+  function uiKidKeep(i) {
+    var g = G0(), f = fam(g); if (!f) return;
+    var k = (f.kids || [])[+i]; if (!k) return;
+    k.named = true;
+    _msg = { ok: true, text: "就沿用现在这个名字：" + (k.name || "孩子") + "。" };
+    rerender();
+  }
+  function uiKidName(i) {
+    var g = G0(), f = fam(g); if (!f) return;
+    var k = (f.kids || [])[+i]; if (!k) return;
+    var el = root.document ? root.document.getElementById("rom-kidnm-" + i) : null;
+    var raw = String(el ? el.value : "").replace(/\s+/g, "").replace(/[^\u4e00-\u9fa5A-Za-z·]/g, "");
+    if (!raw) { _msg = { ok: false, text: "名字不能空着；可以只填名，也可以填全名。" }; rerender(); return; }
+    if (raw.length > 6) raw = raw.slice(0, 6);
+    var sur = (typeof root.pcSurname === "function") ? root.pcSurname() : "";
+    if (sur && raw === sur) { _msg = { ok: false, text: "只写了一个姓，还得起个名。" }; rerender(); return; }
+    if (sur && raw.indexOf(sur) !== 0 && raw.length <= 2) raw = sur + raw;
+    var old = k.name || "";
+    if ((f.kids || []).some(function (x) { return x && x !== k && x.name === raw; })) {
+      _msg = { ok: false, text: "家里已经有个孩子叫这个名字，换一个吧。" }; rerender(); return;
+    }
+    k.name = raw; k.named = true;
+    try {
+      if (old && old !== raw && f.marEv && f.marEv.length) {
+        f.marEv.forEach(function (e) { if (e && e.t && e.t.indexOf(old) >= 0) e.t = e.t.split(old).join(raw); });
+      }
+    } catch (e1) {}
+    try {
+      var kin = root.G && root.G.story && root.G.story.kin;
+      if (kin) Object.keys(kin).forEach(function (kk) {
+        var rec = kin[kk]; if (!rec || !rec.children) return;
+        rec.children.forEach(function (c) { if (c && c.name === old && (c.bornY == null || +c.bornY === +k.birth)) c.name = raw; });
+      });
+    } catch (e2) {}
+    try { if (typeof root.famEvPush === "function") root.famEvPush(f, "rename", "给孩子定下名字：" + raw + "（" + (k.gender === "女" ? "女儿" : "儿子") + "）。"); } catch (e3) {}
+    _msg = { ok: true, text: "名字定下了：" + raw + "。" };
+    rerender();
+  }
+  function howMarryHtml(g, f) {
+    var steps = [
+      ["相看", "在下面名单里挑一位，点「托人引见」先见一面"],
+      ["处感情", "每月点一回「拉家常 / 谈工作 / 搭把手」，照「下一步怎么处最划算」把好感聊上去"],
+      ["见家长、商定", "好感到位后见两边老人、谈婚期条件（订婚可不订）"],
+      ["登记成家", "条件谈拢去登记，配偶与家口记进档案"]
+    ];
+    return '<div class="rm-card rom-how"><div class="rm-ch"><b>成家怎么走</b><span>四步，按月来；走不成也不扣大件</span></div>'
+      + '<div class="rom-howgrid">' + steps.map(function (st, i) {
+        return '<div class="rom-hows"><i>' + (i + 1) + '</i><b>' + esc(st[0]) + '</b><span>' + esc(st[1]) + '</span></div>';
+      }).join("") + '</div>'
+      + '<div class="stat-help" style="margin-top:6px">登记成了家，下一年起才会添丁；孩子最多两个，出生后在「家庭计划 · 孩子」里取名、看上学和工作。</div></div>';
+  }
+  function familyPlanHtml(g, f) {
+    if (!f || !f.spouse) return "";
+    var ks = f.kids || [], cur = kidPlanOf(f);
+    function pbtn(k, nm, d) {
+      return '<button type="button" class="rm-pbtn' + (cur === k ? " on" : "") + '" aria-pressed="' + (cur === k ? "true" : "false") + '" onclick="HX.romance.uiKidPlan(\'' + k + '\')"><b>' + nm + '</b><span>' + d + '</span></button>';
+    }
+    var h = '<div class="rm-card"><div class="rm-ch"><b>家庭计划 · 孩子</b><span>年度算一次，不占每月时辰</span></div>'
+      + '<div class="rom-pacts">' + pbtn("natural", "顺其自然", "按年纪与感情照常") + pbtn("want", "想要孩子", "添丁把握加一档") + pbtn("hold", "暂不要孩子", "先缓一缓，随时改") + '</div>'
+      + '<div class="stat-help" style="margin-top:6px">' + esc(kidPlanLine(f)) + '</div>';
+    if (!ks.length) {
+      return h + '<div class="stat-help" style="margin-top:6px">眼下还没有孩子。成了家、想添一口时，按上面的计划等年度消息就行。</div></div>';
+    }
+    h += '<div class="rom-kids-h">名下孩子 <b>' + ks.length + '</b> 个' + (ks.length >= 2 ? "（到顶了，最多两个）" : "（最多两个）") + '</div><div class="rom-kids">';
+    ks.forEach(function (k, i) {
+      if (!k) return;
+      var boy = k.gender !== "女", gl = kidGrowOf(k), nn = k.named === false;
+      var sch = (typeof root.kidSchoolLine === "function") ? root.kidSchoolLine(k) : "";
+      h += '<div class="rom-kid' + (nn ? " new" : "") + '">'
+        + '<div class="rom-kid-top"><b>' + esc(k.name || "孩子") + '</b>'
+        + '<span class="rom-kid-g' + (boy ? "" : " f") + '">' + (boy ? "男孩 · 儿子" : "女孩 · 女儿") + '</span>'
+        + '<span class="rom-kid-a">' + kidAgeOf(k) + '岁 · ' + esc(kidStageOf(k)) + '</span>'
+        + (nn ? '<span class="rom-kid-newtag">刚出生 · 名字等你定</span>' : '') + '</div>'
+        + (gl ? '<div class="rom-kid-line">' + esc(gl) + '</div>' : '')
+        + (sch ? '<div class="rom-kid-line">' + esc(sch) + '</div>' : '')
+        + (nn
+          ? '<div class="rom-kid-ren"><input id="rom-kidnm-' + i + '" class="rom-kidin" aria-label="给刚出生的孩子取名" placeholder="只填名自动随你姓，也可填全名" maxlength="12" value="">'
+            + '<button type="button" class="mini-btn" onclick="HX.romance.uiKidName(' + i + ')">就定这个名字</button>'
+            + '<button type="button" class="mini-btn" onclick="HX.romance.uiKidKeep(' + i + ')">沿用现在的名字</button></div>'
+          : '<details class="rom-kid-fold"><summary>改名</summary><div class="rom-kid-ren"><input id="rom-kidnm-' + i + '" class="rom-kidin" aria-label="给孩子改名" placeholder="只填名自动随你姓，也可填全名" maxlength="12" value="' + esc(k.name || "") + '">'
+            + '<button type="button" class="mini-btn" onclick="HX.romance.uiKidName(' + i + ')">定这个名字</button></div></details>')
+        + '</div>';
+    });
+    return h + '</div></div>';
+  }
+
   function bodyHtml(g, f) {
     var body;
     if (_tab === "tree") {
@@ -131166,7 +131598,7 @@ var HX_GD = (function () {
       var card = (typeof root.famCardHtml === "function") ? root.famCardHtml() : "";
       var spGone = f.spouse.alive === false;
       body = '<div class="rom-status"><span>家里那一栏：<b>' + (spGone ? "成过家" : "已成了家") + '</b></span><span>' + esc(f.spouse.name) + (spGone ? '（已故）' : ' · ' + esc(f.spouse.job)) + '</span>'
-        + '<span>' + esc(f.spouse.meet) + '</span></div>' + card
+        + '<span>' + esc(f.spouse.meet) + '</span></div>' + card + familyPlanHtml(g, f)
         + '<div class="stat-help" style="margin-top:10px">' + (spGone
           ? "那一位走了，档案与族谱上都留着这一页；家里的事往后由你带着孩子过。"
           : "成了家，家口那几栏就跟着档案走：配偶有她（他）自己的单位与日子，不归你调遣，也不在你手下当差。") + '</div>'
@@ -131231,6 +131663,8 @@ var HX_GD = (function () {
     uiTab: uiTab, uiZoom: uiZoom, uiHome: uiHome, uiPick: uiPick, uiSpExp: uiSpExp,
     uiSort: uiSort, uiPeek: uiPeek, sortMode: function () { return _sort; },
     famView: function () { return { tab: _tab, zoom: _zoom, cx: _cx, cy: _cy, pick: _pick, spExp: _spExp }; },
+    kidPlanOf: kidPlanOf, kidPlanLine: kidPlanLine, familyPlanHtml: familyPlanHtml, howMarryHtml: howMarryHtml,
+    uiKidPlan: uiKidPlan, uiKidName: uiKidName, uiKidKeep: uiKidKeep,
     filters: function () { return F; }, msg: function () { return _msg; }
   };
 })(typeof window !== "undefined" ? window : this);
@@ -133714,7 +134148,7 @@ var HX_GD = (function () {
     G = G || curG();
     if (!G || !k) return false;
     try {
-      var role = (typeof root.ROLES !== "undefined" && root.ROLES && root.ROLES[G.rank]) || null;
+      var role = (typeof root.orgTrackPost === "function" && root.orgTrackPost(G.rank)) || (typeof root.ROLES !== "undefined" && root.ROLES && root.ROLES[G.rank]) || null;
       var tier = role ? role.tier : "";
       if (tier === "nation" || tier === "state") return true;
       if (tier === "prov") {
