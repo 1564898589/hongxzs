@@ -1,0 +1,371 @@
+{
+  "base": "http://127.0.0.1:8791/index.html",
+  "pass": 20,
+  "total": 20,
+  "checks": [
+    {
+      "name": "A1 开局每个省级行政区恰有 1 名在职省委书记（无 pv/jc/w 双黄蛋）",
+      "ok": true,
+      "detail": {
+        "multiChief": 0,
+        "chiefMismatch": 0,
+        "pcOnBoard": 0,
+        "nonNationRows": 61,
+        "badSample": []
+      }
+    },
+    {
+      "name": "A2 四层榜单全部 chiefId 指向本辖区 active 主官且不写 PC_ID 占位",
+      "ok": true,
+      "detail": {
+        "multiChief": 0,
+        "chiefMismatch": 0,
+        "pcOnBoard": 0,
+        "nonNationRows": 61,
+        "badSample": []
+      }
+    },
+    {
+      "name": "A3 玩家跨市调动并跑一次年度 rankUpdate 后，所有榜单 chiefId 仍指向本辖区在职 NPC",
+      "ok": true,
+      "detail": {
+        "mv": "昌阳市",
+        "mis": 0,
+        "selfRowCity": "昌阳市"
+      }
+    },
+    {
+      "name": "B1 county 异地交流只去同建制县/区（无同建制目标时原地不动也不跨建制），杜绝「玉山县的区长」",
+      "ok": true,
+      "detail": {
+        "crossPicks": 0,
+        "moved": 0,
+        "refuseNoMove": 12,
+        "sameFormPoolMax": 0
+      }
+    },
+    {
+      "name": "B2 晋升正职异地交流后：新 boss 与新身边人 jur 全部落在当前任职辖区（不留老家 jur）",
+      "ok": true,
+      "detail": {
+        "rank": 4,
+        "bossJur": "岭山区",
+        "curCounty": "岭山区",
+        "bossTitle": "区委书记",
+        "badJur": 0,
+        "totalClose": 9,
+        "chiefAfterId": "w21",
+        "chiefBeforeId": "w21",
+        "chiefAfterJur": "岭山区",
+        "chiefAfterActive": true,
+        "pcLeftover": false,
+        "myTitle": "区长",
+        "myPlace": "岭山区人民政府",
+        "sameForm": "区"
+      }
+    },
+    {
+      "name": "B3 晋升后 county self 行 chiefId 是该 self 县区的在职主官（jur===行名、title===boardChiefTitle）",
+      "ok": true,
+      "detail": {
+        "rowName": "岭山区",
+        "cid": "w21",
+        "cTitle": "区委书记",
+        "cJur": "岭山区",
+        "cActive": true,
+        "bt": "区委书记"
+      }
+    },
+    {
+      "name": "B4 flatTransfer 平调跨辖区后真实刷新身边人与下级县域链（j.town 属于新县、boss 与身边人 jur 各按所属层级落在当前任职链）",
+      "ok": true,
+      "detail": {
+        "beforeCounty": "岭山区",
+        "afterCounty": "源河区",
+        "afterCity": "松岭市",
+        "bossJur": "松岭市",
+        "bossTier": "city",
+        "bossExpJur": "松岭市",
+        "bossPlace": "松岭市人民政府办公室综合科",
+        "curCounty": "源河区",
+        "countyBelongs": true,
+        "townBelongs": true,
+        "closeJurBad": 0,
+        "closeTotal": 8
+      }
+    },
+    {
+      "name": "B5 successorFor 在异地非主县榜行主官空缺时仍认该县现任主官、不跨回玩家老家县抓人",
+      "ok": true,
+      "detail": {
+        "otherCounty": "瑞泉县",
+        "homeCounty": "岭山区",
+        "bt": "县委书记",
+        "sId": "b5_local_chief",
+        "sJur": "瑞泉县",
+        "sTitle": "县委书记",
+        "sBelongsLocal": true,
+        "directOk": true
+      }
+    },
+    {
+      "name": "B6 standingSeats 覆盖四层政府正职（TIER_GOVTOP），县长/区长退休出缺后 fillWorldVacancies 真补位",
+      "ok": true,
+      "detail": {
+        "govTop": "区长",
+        "missingSeats": [],
+        "vacantBefore": true,
+        "refilled": true
+      }
+    },
+    {
+      "name": "C1 现任 boss/staff 满 69 岁不被误退圈（inCurCircle 生效），非在圈 69 岁 close 仍正常退休",
+      "ok": true,
+      "detail": {
+        "bossStatus": "active",
+        "bossClose": true,
+        "staffStatus": "active",
+        "outStatus": "retire",
+        "bossAge": 69
+      }
+    },
+    {
+      "name": "D1 本地会议与会名单不含外县（jur 非本辖区）人物，且不抽空本桌人数",
+      "ok": true,
+      "detail": {
+        "opened": true,
+        "crossJurAtt": 0,
+        "totalRoll": 22
+      }
+    },
+    {
+      "name": "D2 formalPowerWhy 在玩家异地后放行当前任职辖区下级、同时仍拦截外省辖区（双向验证）",
+      "ok": true,
+      "detail": {
+        "mv": "",
+        "curJ": "岭山区",
+        "subJur": "岭山区",
+        "whyLocal": null,
+        "whyForeign": "不是你管的那个口子"
+      }
+    },
+    {
+      "name": "E1 补选候选池：无正职降级混入、无外省/外县跨辖区候选、补选职务名为本辖区政府副职（非党委副书记）",
+      "ok": true,
+      "detail": {
+        "runs": 53,
+        "totalC": 145,
+        "chiefInPool": 0,
+        "crossJurC": 0,
+        "badSeatForm": 0,
+        "badChiefSeat": 0
+      }
+    },
+    {
+      "name": "E2 补选真实计票胜出的当选者完整落座（title/level/place/jur/terms/lifeEv 一致且绝不降职）",
+      "ok": true,
+      "detail": [
+        {
+          "tier": "town",
+          "won": true,
+          "title": "副镇长",
+          "seat": "副镇长",
+          "level": 0,
+          "expLevel": 0,
+          "jur": "中浦镇",
+          "curJ": "中浦镇",
+          "place": "中浦镇",
+          "afterG": 1,
+          "seatG": 1,
+          "beforeG": 1,
+          "ltTitle": "副镇长",
+          "hasLifeEv": true
+        },
+        {
+          "tier": "county",
+          "won": true,
+          "title": "副区长",
+          "seat": "副区长",
+          "level": 1,
+          "expLevel": 1,
+          "jur": "岭山区",
+          "curJ": "岭山区",
+          "place": "岭山区",
+          "afterG": 3,
+          "seatG": 3,
+          "beforeG": 2,
+          "ltTitle": "副区长",
+          "hasLifeEv": true
+        }
+      ]
+    },
+    {
+      "name": "F1 对手胜出时结果页显示对手当选+落选提示（不绿显「你当选」、不说「你就是新一任」）",
+      "ok": true,
+      "detail": {
+        "htmlHasWinBanner": false,
+        "htmlRtClass": "class=\"rt no\"",
+        "htmlHasRivalNameTitle": true,
+        "htmlHasSelfPromotePromise": false,
+        "htmlHasLoseHint": true,
+        "lvPass": true,
+        "lvWinnerKey": "c_w31",
+        "myKey": "c_w31",
+        "seatT": "区长",
+        "rBefore": "常务副区长",
+        "rAfter": "区长",
+        "rnJur": "岭山区",
+        "curJur": "岭山区",
+        "holdersCount": 1,
+        "holdersIds": [
+          "w31"
+        ],
+        "rnId": "w31",
+        "playerRank": 3,
+        "electLogLen": 1,
+        "failsForTarget": 1,
+        "targetUsed": 4,
+        "lastPass": false,
+        "lastBy": "黎靖远",
+        "priorLen": 115,
+        "priorHasUndef": false,
+        "playerStillActiveTitle": "副区长",
+        "snymCount": 1
+      }
+    },
+    {
+      "name": "F2 对手胜出后真实落座目标正职（职务/jur 更新、本地同名在岗者唯一、玩家仍留原级）",
+      "ok": true,
+      "detail": {
+        "htmlHasWinBanner": false,
+        "htmlRtClass": "class=\"rt no\"",
+        "htmlHasRivalNameTitle": true,
+        "htmlHasSelfPromotePromise": false,
+        "htmlHasLoseHint": true,
+        "lvPass": true,
+        "lvWinnerKey": "c_w31",
+        "myKey": "c_w31",
+        "seatT": "区长",
+        "rBefore": "常务副区长",
+        "rAfter": "区长",
+        "rnJur": "岭山区",
+        "curJur": "岭山区",
+        "holdersCount": 1,
+        "holdersIds": [
+          "w31"
+        ],
+        "rnId": "w31",
+        "playerRank": 3,
+        "electLogLen": 1,
+        "failsForTarget": 1,
+        "targetUsed": 4,
+        "lastPass": false,
+        "lastBy": "黎靖远",
+        "priorLen": 115,
+        "priorHasUndef": false,
+        "playerStillActiveTitle": "副区长",
+        "snymCount": 1
+      }
+    },
+    {
+      "name": "F3 对手胜出即落选入账：G.electLog 增一条 pass:false、electFailsFor 与 electPriorHtml 可读且无 undefined",
+      "ok": true,
+      "detail": {
+        "htmlHasWinBanner": false,
+        "htmlRtClass": "class=\"rt no\"",
+        "htmlHasRivalNameTitle": true,
+        "htmlHasSelfPromotePromise": false,
+        "htmlHasLoseHint": true,
+        "lvPass": true,
+        "lvWinnerKey": "c_w31",
+        "myKey": "c_w31",
+        "seatT": "区长",
+        "rBefore": "常务副区长",
+        "rAfter": "区长",
+        "rnJur": "岭山区",
+        "curJur": "岭山区",
+        "holdersCount": 1,
+        "holdersIds": [
+          "w31"
+        ],
+        "rnId": "w31",
+        "playerRank": 3,
+        "electLogLen": 1,
+        "failsForTarget": 1,
+        "targetUsed": 4,
+        "lastPass": false,
+        "lastBy": "黎靖远",
+        "priorLen": 115,
+        "priorHasUndef": false,
+        "playerStillActiveTitle": "副区长",
+        "snymCount": 1
+      }
+    },
+    {
+      "name": "F4 阳性对照：玩家赢下大会正职选举真实晋级、结果页绿显当选、胜选同样入账",
+      "ok": true,
+      "detail": {
+        "rank": 4,
+        "okBanner": true,
+        "logLen": 1,
+        "lastPass": true,
+        "lastTarget": 4,
+        "failsFor4": 0,
+        "snym": 1
+      }
+    },
+    {
+      "name": "F5 同一正职落选 4 次使 planDecision 推上选举概率精确折 0.60（触底 0.08），别的职位落选不误伤本级",
+      "ok": true,
+      "detail": {
+        "okMain": true,
+        "otherUnchanged": true,
+        "r0ps": [
+          0.42428571428571427,
+          0.7
+        ],
+        "r4ps": [
+          0.42428571428571427,
+          0.09999999999999998
+        ],
+        "d04": {
+          "lenA": 2,
+          "lenB": 2,
+          "diffs": 1,
+          "idx": [
+            1
+          ],
+          "p0": [
+            0.7
+          ],
+          "p1": [
+            0.09999999999999998
+          ]
+        },
+        "d0o": {
+          "lenA": 2,
+          "lenB": 2,
+          "diffs": 0,
+          "idx": [],
+          "p0": [],
+          "p1": []
+        },
+        "a0": "promote",
+        "a4": "stay",
+        "audit0": {
+          "need": 1,
+          "eff": 96,
+          "apprFloor": 55
+        }
+      }
+    },
+    {
+      "name": "G1 点名发言只对主持人首位方案加分（+0.10），对同题对立选项不白加分",
+      "ok": true,
+      "detail": {
+        "d0": 0.1,
+        "d1": 0
+      }
+    }
+  ]
+}

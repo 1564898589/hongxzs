@@ -10301,6 +10301,7 @@ function discHeadTitle(tier){
    到了中枢才按机关各归其主。 */
 function lineHeadTitle(tier,k,def){
   if(tier==="nation")return def;
+  if(k==="gov")return (typeof TIER_GOVTOP!=="undefined"&&TIER_GOVTOP[tier])||def;
   if(k==="disc")return discHeadTitle(tier);
   if(k==="rnd")  return tier==="state"?"全国议会议长":(tier==="town"?"议会主席":"议会主任");
   if(k==="cppcc")return tier==="state"?"全国协商会议主席":(tier==="town"?null:"协商会议主席");
@@ -37594,7 +37595,8 @@ function planDecision(appr){
        而"今年有没有坑"本来就不是同一件事。 */
     var trCut=trCohortCut();
     var bgChance=0;try{bgChance=bgPromoEdge().chance;}catch(eBgCh){}  /* 顶配背景：考察通过率略高 */
-    if(r.chance(clamp(BAL.promoChance-trCut+bgChance+pushCh,0.1,0.97))){
+    var efMeet=(MEET_ELECT_RANKS[target]&&typeof electFailsFor==="function")?electFailsFor(target):0;
+    if(r.chance(clamp(BAL.promoChance-trCut+bgChance-efMeet*0.15+pushCh,0.08,0.97))){
       /* 骰子过了才轮到坑这一层。顺位册只回收已经落定的那一年：
          它不挪比较线，也不回头改你够不够格（见 _p10 十·F）。
          写在成功分支里面，是为了让这一道闸只吃本来已经到手的那一年。 */
@@ -38836,8 +38838,11 @@ function openMeeting(typeKey,opts){
   var hostId=(def.hostTag==="boss"&&seated(G.npc.boss&&G.npc.boss.wid))?G.npc.boss.wid:null;
   /* 再从同层级世界人物里补足。原先这里挂着 !x.jur，而 jur 在建人时就盖满了全员，
      等于把这条路堵死 —— 名单只剩「你认识的六个人」，旧班子于是整个搬上桌。 */
+  var _meetJur=(tier==="town"||tier==="county"||tier==="city"||tier==="prov")?((typeof jurisNow==="function"&&jurisNow()[tier])||W_PLACE[tier]):null;
   var extra=shuffle(G.world.npcs.filter(function(x){
-    return x.tier===tier&&x.alive&&x.status==="active"&&pool.indexOf(x.id)<0;
+    if(!(x.tier===tier&&x.alive&&x.status==="active"&&pool.indexOf(x.id)<0))return false;
+    if(_meetJur&&x.jur&&x.jur!==_meetJur)return false;
+    return true;
   }),r);
   var want=Math.max(3,def.size[0]+r.range(0,def.size[1]-def.size[0]));
   pool=pool.concat(extra.slice(0,Math.max(0,want-pool.length)).map(function(x){return x.id;}));
@@ -40038,11 +40043,17 @@ function meetElectSettleByl(ms,ag,lv){
   }
   var row=null;lv.candRows.forEach(function(c){if(c.key===lv.winnerKey)row=c;});
   var n=row&&row.id?findNpc(row.id):null;
-  if(!n)return;
+  if(!n||n.alive===false||n.status!=="active")return;
   var oldT=n.title;
+  var curJur=(typeof jurisNow==="function"&&jurisNow()[n.tier])||W_PLACE[n.tier]||E.seatPlace||"";
   n.title=E.seat;
+  n.level=TIER_LEVEL[n.tier];
+  if(curJur){n.jur=curJur;n.place=curJur;}
+  n.note=absYear()+"年升任"+E.seat;
   if(!Array.isArray(n.terms))n.terms=[];
-  n.terms.push({y:absYear(),title:E.seat,place:E.seatPlace||""});
+  var _lt=n.terms[n.terms.length-1];
+  if(!_lt||_lt.title!==E.seat)n.terms.push({y:G.year,title:E.seat});
+  if(typeof lifeEvAdd==="function")lifeEvAdd(n,"promotion","晋升","坐到"+E.seat+"的位子上，头一年就没睡过几个囫囵觉。","rise");
   pushLog("大会补选："+n.name+"当选"+E.seat+"（原任"+oldT+"）","up");
   try{pushRumor("insider",n.name+"在大会上补选当选"+E.seat+"，原任是"+oldT+"。",0,[n.id],"大会");}catch(eR){}
   try{gazettePersonnel([{kind:"transfer",depth:0,related:[n.id],text:n.name+"当选"+E.seat+"。"}]);}catch(eG){}
@@ -40204,8 +40215,8 @@ function meetElectResultHtml(ms){
   var win=null;v.candRows.forEach(function(c){if(c.key===v.winnerKey)win=c;});
   var title,cls;
   if(E.mode==="promote"){
-    cls=v.pass?"ok":"no";
-    title=v.pass?("当选"+v.seat):("未当选"+v.seat);
+    cls=(v.pass&&v.winnerKey==="you")?"ok":"no";
+    title=(v.pass&&v.winnerKey==="you")?("当选"+v.seat):(win?(win.name+" 当选"+v.seat):("未当选"+v.seat));
   }else{
     cls=v.pass?"ok":"no";
     title=v.pass?((win?win.name:"")+" 当选"+v.seat):("补选"+v.seat+"未选出");
@@ -40242,7 +40253,7 @@ function meetElectResultHtml(ms){
   }).join("");
   var myLine="";
   if(E.mode==="promote"){
-    myLine=v.pass
+    myLine=(v.pass&&v.winnerKey==="you")
       ?("到会实到代表共 "+v.total+" 人，你拿到 "+v.sup+" 票，过了 "+v.need+" 票这条线。")
       :(v.winnerKey&&win?("到会实到代表共 "+v.total+" 人，你拿到 "+(selfRow?selfRow.votes:0)+" 票；"+win.name+"以 "+win.votes+" 票过了 "+v.need+" 票这条线。")
         :("到会实到代表共 "+v.total+" 人，门槛 "+v.need+" 票，没有人拿到过半数，这次选举没有结果。"));
@@ -40267,7 +40278,7 @@ function meetElectResultHtml(ms){
     +tallyHtml
     +'<div class="sec-t" style="margin-top:16px">逐人投票</div><div class="attend">'+det+'</div>'
     +(E.mode==="promote"?('<div class="stat-help" style="margin-top:10px">'
-      +(v.pass?"选举有效，程序走完你就是新一任"+esc(v.seat)+"。点「公布结果」宣布当选。":"点「公布结果」宣布结果，这一年的收尾按落选办。")+'</div>')
+      +((v.pass&&v.winnerKey==="you")?"选举有效，程序走完你就是新一任"+esc(v.seat)+"。点「公布结果」宣布当选。":"点「公布结果」宣布结果，这一年的收尾按落选办。")+'</div>')
       :'')
     +'</div>';
 }
@@ -40317,15 +40328,24 @@ function startPromoteElection(d){
   return true;
 }
 function buildByElectAgenda(typeKey,tier,r,roll,present){
-  var seat=ELECT_OFFICE[tier]||null;
+  var curJur=(typeof jurisNow==="function"&&jurisNow()[tier])||W_PLACE[tier]||"";
+  var seat=(typeof ELECT_OFFICE!=="undefined"&&ELECT_OFFICE[tier])||null;
+  if(tier==="town"&&typeof TOWN_FORM!=="undefined"&&typeof townFormOf==="function"){
+    var _tf=TOWN_FORM[townFormOf(curJur||WORLD.town)];if(_tf&&_tf.deputy)seat=_tf.deputy;
+  }else if(tier==="county"&&typeof COUNTY_FORM!=="undefined"&&typeof countyFormOf==="function"){
+    var _cf=COUNTY_FORM[countyFormOf(curJur||WORLD.county)];if(_cf&&_cf.deputy)seat=_cf.deputy;
+  }
   if(!seat)return null;
   var year=absYear();
   if(year%5!==0&&!r.chance(0.35))return null;
-  var seatRank=0;
-  ROLES.forEach(function(rl,i){if(rl&&rl.tier===tier&&rl.title===seat&&!seatRank)seatRank=i;});
+  var seatG=(typeof GRADE_TIER!=="undefined"&&GRADE_TIER[tier])?GRADE_TIER[tier][0]:1;
+  var chiefG=(typeof GRADE_TIER!=="undefined"&&GRADE_TIER[tier])?GRADE_TIER[tier][1]:2;
   var pool=shuffle(G.world.npcs.filter(function(x){
-    return x&&x.alive&&x.status==="active"&&x.tier===tier&&(!roll||roll.indexOf(x.id)<0)
-      &&npcGradeRank(x)>=seatRank&&!/书记$/.test(x.title||"")&&x.title!==seat
+    if(!(x&&x.alive&&x.status==="active"&&x.tier===tier))return false;
+    if(curJur&&x.jur&&x.jur!==curJur)return false;
+    if(roll&&roll.indexOf(x.id)>=0)return false;
+    var cg=npcGradeRank(x);
+    return cg>=Math.max(0,seatG-1)&&cg<chiefG&&!/书记$/.test(x.title||"")&&x.title!==seat
       &&!(G.npc.boss&&x.id===G.npc.boss.wid);
   }),r);
   if(pool.length<2)return null;
@@ -40351,7 +40371,7 @@ function buildByElectAgenda(typeKey,tier,r,roll,present){
     t:"补选"+seat,tier:[tier],w:99,options:[],
     d:"大会议程末尾插进一项补选："+seat+"的位子出缺，按程序由本级大会补选。下面这几位各有各的支持，名单上没有你。",
     stake:"代表一人一票，得票过到会实到代表半数者当选。你这一票投给谁，谁记你的情；也可以投弃权票。",
-    elect:{mode:"byelection",targetRank:null,seat:seat,seatPlace:"",cands:candList,mine:false,
+    elect:{mode:"byelection",targetRank:null,seat:seat,seatPlace:curJur,cands:candList,mine:false,
       platform:null,promise:false,visited:{},visitUsed:0}};
 }
 function meetPromoElectFinish(ms){
@@ -40368,6 +40388,14 @@ function meetPromoElectFinish(ms){
     }
   }catch(eDoc){}
   G.meetState=null;G.screen=null;
+  if(lv&&lv.elect){
+    if(!G.electLog)G.electLog=[];
+    var winR=null,selfV=0;(lv.candRows||[]).forEach(function(c){if(c.key===lv.winnerKey)winR=c;if(c.key==="you")selfV=c.votes||0;});
+    var totP=lv.total||0,tgE=(ms.electDec&&ms.electDec.target!==undefined)?ms.electDec.target:tgt;
+    G.electLog.push({y:G.year,ay:absYear(),age:G.age,target:tgE,score:selfV,sup:lv.sup||0,total:totP,
+      rate:totP?Math.round(selfV/totP*100):0,need:totP?Math.round((lv.need||0)/totP*100):50,
+      pass:won,by:(winR&&winR.key!=="you")?winR.name:"",against:lv.opp||0,via:"org",tone:"",said:"",unsaid:0,promised:0});
+  }
   if(won){
     G.stall=0;
     pushLog("大会选举：当选"+d.toTitle,"up");
@@ -40385,6 +40413,33 @@ function meetPromoElectFinish(ms){
       var w=null;(lv.candRows||[]).forEach(function(c){if(c.key===lv.winnerKey)w=c;});
       why="得票没有过到会实到代表的半数。"+(w?("对手 "+w.name+" 以 "+w.votes+" 票当选。"):"");
     }else why="得票没有过到会实到代表的半数，这次选举没有结果。";
+    var wRow=null;(lv&&lv.candRows||[]).forEach(function(c){if(c.key===(lv&&lv.winnerKey))wRow=c;});
+    var rn=wRow&&wRow.id?findNpc(wRow.id):null;
+    if(rn&&rn.alive!==false&&rn.status==="active"){
+      var tierR=rn.tier||postTier(),seatR=d.toTitle||titleOf(tgt);
+      var curJR=(typeof jurisNow==="function"&&jurisNow()[tierR])||W_PLACE[tierR]||rn.jur||"";
+      G.world.npcs.forEach(function(x){
+        if(x!==rn&&x.tier===tierR&&x.title===seatR&&x.alive!==false&&x.status==="active"&&(!x.jur||!curJR||x.jur===curJR)){
+          x.status="retire";x.note=absYear()+"年离任";x.close=false;
+        }
+      });
+      rn.tier=tierR;rn.title=seatR;rn.level=TIER_LEVEL[tierR];
+      if(curJR){rn.place=curJR;rn.jur=curJR;}
+      rn.note=absYear()+"年升任"+seatR;
+      if(!Array.isArray(rn.terms))rn.terms=[];
+      var _ltR=rn.terms[rn.terms.length-1];
+      if(!_ltR||_ltR.title!==seatR)rn.terms.push({y:G.year,title:seatR});
+      if(typeof lifeEvAdd==="function")lifeEvAdd(rn,"promotion","晋升","坐到"+seatR+"的位子上，头一年就没睡过几个囫囵觉。","rise");
+      var rg=getRel(rn.id);if(rg)rg.known=Math.max(fin(rg.known,0),2);
+      var outR=[{kind:"gazette",depth:0,related:[rn.id],text:"邸报："+rn.name+"任"+postStamp(tierR,curJR,seatR)+"。"}];
+      outR.forEach(function(x){pushRumor(x.kind,x.text,x.depth,x.related);});
+      if(typeof gazettePersonnel==="function")gazettePersonnel(outR);
+      try{
+        var rrC=new RNG(G.seed+G.year*19+7);
+        makeClosePeople(rrC);relinkAllToWorld(rrC);
+        if(typeof rebuildPlayerBonds==="function")rebuildPlayerBonds(rrC);
+      }catch(eRc){}
+    }
     pushLog("大会选举：未当选"+d.toTitle+"——"+why,"warn");
     enqueueTip("大会选举未当选",
       why+"\n\n你继续留在"+titleOf(G.rank)+"的位子上；这一年的考评不受影响，但会上的票数大家都看见了。",false,
@@ -40776,13 +40831,17 @@ function successorFor(lg){
   var e=hoBoardEntry(ho);
   /* 摊子认到哪一格，人就按那一格的等级找 —— 地名与等级不能各说各话 */
   var tier=(e&&e.tier)||ho.tier;
-  if(e&&e.chiefId){
+  var head=hoHeadTitle(tier),chiefT=boardChiefTitle(tier,(e&&e.name)||ho.place||jurisNow()[tier]);
+  if(e&&e.chiefId&&(!ho.place||e.name===ho.place||String(ho.place).indexOf(e.name)===0)){
     var c=findNpc(e.chiefId);
-    if(c&&c.status==="active"&&c.alive!==false)return c;
+    if(c&&c.status==="active"&&c.alive!==false&&c.title===chiefT&&(!c.jur||!ho.place||c.jur===ho.place))return c;
   }
-  var head=hoHeadTitle(tier);
-  return npcAtTitle(tier,lineHeadTitle(tier,ho.track||"gov",head))
-    ||npcAtTitle(tier,head);
+  var curJ=ho.place||(e&&e.name)||(typeof jurisNow==="function"&&jurisNow()[tier])||W_PLACE[tier];
+  if(typeof npcHoldingPost==="function"){
+    var h1=npcHoldingPost(tier,boardChiefTitle(tier,curJ),curJ,null)||npcHoldingPost(tier,head,curJ,null);
+    if(h1)return h1;
+  }
+  return npcAtTitle(tier,boardChiefTitle(tier,curJ))||npcAtTitle(tier,head);
 }
 /* 这件事落在哪一块摊子上：台账记的是报到单位（岭山区民政局办公室），
    榜单记的是地名（岭山区 / 中浦镇）。拿地名去撞单位名的前缀，还得挑对那一级 ——
@@ -41252,11 +41311,29 @@ function jurisMkChief(r,name,tier,title){
   var p=makePerson(r,{id:id,tier:tier,title:title,place:name,level:TIER_LEVEL[tier],close:false});
   p.jur=name;G.world.npcs.push(p);return id;
 }
+function npcHoldingPost(tier,title,jur,excludeIds){
+  if(!G||!G.world||!G.world.npcs||!title)return null;
+  var hit=null;
+  G.world.npcs.forEach(function(x){
+    if(!x||x.tier!==tier||x.title!==title||x.alive===false||x.status!=="active")return;
+    if(excludeIds&&excludeIds[x.id])return;
+    var xj=x.jur||x.place||"";
+    if(jur&&xj!==jur)return;
+    if(!hit){hit=x;return;}
+    if(x.close&&!hit.close){hit=x;return;}
+    if(!hit.provK&&x.provK){hit=x;return;}
+    if(String(hit.id).indexOf("jc")===0&&String(x.id).indexOf("jc")!==0)hit=x;
+  });
+  return hit;
+}
 function jurisChiefFor(r,name,isSelf,tier,title){
   if(isSelf&&G.npc.boss&&G.npc.boss.wid){
     var b=findNpc(G.npc.boss.wid);
-    if(b&&b.tier===tier)return G.npc.boss.wid;
+    if(b&&b.tier===tier&&b.alive!==false&&b.status==="active"&&b.title===title
+      &&(!b.jur||b.jur===name||b.jur===jurisNow()[tier]||b.jur===W_PLACE[tier]))return b.wid;
   }
+  var have=npcHoldingPost(tier,title,name,null);
+  if(have)return have.id;
   return jurisMkChief(r,name,tier,title);
 }
 function jurisEntry(r,name,tier,title,gdp,pop,isSelf){
@@ -41308,7 +41385,7 @@ function buildJurisdictions(r){
   /* 省级榜：10 个省级区域（含首都特区）+ 一行「全国」。
      「全国」是各省的加权平均：在省级时它是参考基准，到了中央部委/政务院它就是你的成绩单。 */
   var provList=MAP_REGIONS.map(function(p){
-    var row=jurisEntry(r,p.n,"prov",p.kind==="capital"?"云津市市长":"省委书记",p.gdp,p.pop,false);
+    var row=jurisEntry(r,p.n,"prov",p.kind==="capital"?"云津市市长":"省委书记",p.gdp,p.pop,p.n===WORLD.province);
     row.trait=p.trait;row.coastal=!!p.coastal;
     return row;
   });
@@ -45528,13 +45605,34 @@ function hxMoveJurisdiction(tier){
   var old=null;
   b.list.forEach(function(e){if(e.self)old=e;});
   var pool=b.list.filter(function(e){return !e.isNation&&e!==old;});
+  if(tier==="county"){
+    var curF=countyFormOf(jurisNow().county||WORLD.county||"");
+    var sameF=pool.filter(function(e){return countyFormOf(e.name)===curF;});
+    if(sameF.length)pool=sameF;else return "";
+  }
   if(!pool.length)return "";
   var r=new RNG(G.seed+G.year*431+tier.length*97+7);
   var to=pool[Math.floor(r.next()*pool.length)%pool.length];
-  if(old){old.self=false;if(old.chiefId===PC_ID)old.chiefId=null;}
-  to.self=true;to.chiefId=PC_ID;
+  if(old)old.self=false;
+  to.self=true;
+  var curC=to.chiefId&&to.chiefId!==PC_ID?findNpc(to.chiefId):null;
+  if(!curC||curC.alive===false||curC.status!=="active"){
+    to.chiefId=jurisChiefFor(r,to.name,true,tier,boardChiefTitle(tier,to.name));
+  }
   var j=G.place2=G.place2||{town:WORLD.town,county:WORLD.county,city:WORLD.city,prov:WORLD.province};
   j[tier]=to.name;
+  try{
+    var hk=WORLD.home||"P06";
+    if(tier==="city"){
+      var cts=countiesOfCity(hk,to.name)||[];
+      if(cts.length&&cts[0].n)j.county=cts[0].n;
+      if(j.county){var tws=townsOfCounty(hk,to.name,j.county)||[];if(tws.length&&tws[0].n)j.town=tws[0].n;}
+    }else if(tier==="county"){
+      var tws2=townsOfCounty(hk,j.city||WORLD.city,to.name)||[],hasT=false;
+      tws2.forEach(function(t){if(t.n===j.town)hasT=true;});
+      if(!hasT&&tws2.length&&tws2[0].n)j.town=tws2[0].n;
+    }
+  }catch(eGeo){}
   /* 地方态势按新辖区现况重算：榜上那本账就是这个地方的家底 */
   var bl=baseLocal();
   RANK_DIM.forEach(function(d){
@@ -45544,6 +45642,12 @@ function hxMoveJurisdiction(tier){
   G.local.debt=clamp(Math.round(bl.debt+r.range(0,14)),0,100);
   /* 单位名缓存跟着换，别让仪式与履历还念旧地名 */
   ROLES.forEach(function(rl){rl.place=rolePlace(rl.rank);});
+  /* 平调与跨区调任同样换身边的人：不刷新的话 G.npc.boss 还挂在旧县旧单位上 */
+  try{
+    var rc=new RNG(G.seed+G.year*17+strHash(to.name));
+    makeClosePeople(rc);relinkAllToWorld(rc);
+    if(typeof rebuildPlayerBonds==="function")rebuildPlayerBonds(rc);
+  }catch(eCl){}
   return to.name;
 }
 function isNational(){
@@ -46857,14 +46961,16 @@ function closeSetFor(rank){
 function closeJur(rank){
   var _hasR=(rank!==undefined&&rank!==null);
   rank=rank||0;
-  if(!rank&&rank0TownFixed())return W_PLACE.town;
+  var _jn=(typeof jurisNow==="function")?jurisNow():WORLD;
+  if(!rank&&rank0TownFixed())return _jn.town||W_PLACE.town;
   if(!rank&&G&&typeof originStartPlace==="function"){
     var tpl=originStartPlace()||"";
-    if(tpl.indexOf("{county")>=0)return W_PLACE.county;
-    if(tpl.indexOf("{city")>=0)return W_PLACE.city;
-    if(tpl.indexOf("{town")>=0)return W_PLACE.town;
+    if(tpl.indexOf("{county")>=0)return _jn.county||W_PLACE.county;
+    if(tpl.indexOf("{city")>=0)return _jn.city||W_PLACE.city;
+    if(tpl.indexOf("{town")>=0)return _jn.town||W_PLACE.town;
   }
-  return W_PLACE[_hasR?postTier(rank):postTier()];
+  var _tk=_hasR?postTier(rank):postTier();
+  return _jn[_tk]||W_PLACE[_tk];
 }
 /* ---------- 乡级建制换算：把按「镇」写死的班子表换成乡 / 街道 ----------
    W_TITLES.town、CLOSE_SET 前三格、TIER_GOVTOP 全按「镇」起草。
@@ -46971,13 +47077,20 @@ function closeHasChief(rank){return (rank||0)<13;}
 function makeClosePeople(r){
   if(!G.world)G.world={npcs:[],bonds:[],rumors:[],seq:0};
   var tier=postTier(),place=rolePlace(G.rank),set=closeSetFor(G.rank);
-  var old=G.npc||{};
+  var old=G.npc||{},curJur=closeJur(G.rank),usedIds={};
   function fresh(tag,title,ar){
+    var ex=(typeof npcHoldingPost==="function")?npcHoldingPost(tier,title,curJur,usedIds):null;
+    if(ex&&(!ex.close||ex.closeTag===tag)&&!ex.staffRole){
+      ex.close=true;ex.closeTag=tag;if(!ex.jur)ex.jur=curJur;
+      if(!ex.metAt)ex.metAt=pcMonthIdx();
+      usedIds[ex.id]=1;return ex;
+    }
     var id="n"+(++G.world.seq);
     var p=makePerson(r,{id:id,tier:tier,title:title,place:place,level:TIER_LEVEL[tier],
       age:r.range(ar[0],ar[1]),close:true});
     p.closeTag=tag;G.world.npcs.push(p);
-    p.jur=closeJur(G.rank);p.metAt=pcMonthIdx();   /* 身边人也有明确的辖区/单位，也从今天起数共事的日子 */
+    p.jur=curJur;p.metAt=pcMonthIdx();   /* 身边人也有明确的辖区/单位，也从今天起数共事的日子 */
+    usedIds[p.id]=1;
     return p;
   }
   /* 换岗位不换掉所有熟人：同一班子里职务还对得上的那位原样跟着你走。
@@ -46986,10 +47099,12 @@ function makeClosePeople(r){
   function keep(prev,title,tag){
     if(!prev||prev.role!==title||!prev.wid)return null;
     var p=findNpc(prev.wid);
-    if(!p||p.alive===false)return null;
-    if(p.place!==place)return null;
+    if(!p||p.alive===false||p.status!=="active"||usedIds[p.id])return null;
+    if(p.place!==place&&p.jur!==curJur)return null;
     p.close=true;p.closeTag=tag;p.place=place;p.tier=tier;p.level=TIER_LEVEL[tier];
+    if(!p.jur)p.jur=curJur;
     if(!p.metAt)p.metAt=pcMonthIdx();
+    usedIds[p.id]=1;
     return p;
   }
   function slot(tag,title,ar){return keep(old[tag],title,tag)||fresh(tag,title,ar);}
@@ -47242,6 +47357,8 @@ function npcGradeRank(n){
   if(T.chiefs.indexOf(t)>=0)return g[1];
   if(t===T.vice[0])return g[1];
   if(T.vice.indexOf(t)>=0)return g[0];
+  if(n.tier==="town"&&typeof TOWN_FORM!=="undefined"){for(var _fk in TOWN_FORM){if(TOWN_FORM[_fk].deputy===t)return g[0];if(TOWN_FORM[_fk].chief===t)return g[1];}}
+  if(n.tier==="county"&&typeof COUNTY_FORM!=="undefined"){for(var _ck in COUNTY_FORM){if(COUNTY_FORM[_ck].deputy===t)return g[0];if(COUNTY_FORM[_ck].chief===t)return g[1];}}
   return Math.max(0,g[0]-1);
 }
 /* 差不了几岁的人才有"同期"的意义。同职对手按定义就是同期 ——
@@ -48928,7 +49045,7 @@ function livingTickYear(){
     if(p.close&&p.status==="active"){
       /* 0.93.136 近臣/旧班子到龄退场：不再永久活到 150+ 岁触发年龄越界修复 */
       var inCurCircle=false;
-      if(G.npc){if(G.npc.boss===p)inCurCircle=true;else if(Array.isArray(G.npc.staff)&&G.npc.staff.indexOf(p)>=0)inCurCircle=true;}
+      if(G.npc){if(G.npc.boss&&G.npc.boss.wid===p.id)inCurCircle=true;else if(Array.isArray(G.npc.staff)&&G.npc.staff.some(function(w){return w&&w.wid===p.id;}))inCurCircle=true;}
       if((!inCurCircle&&p.age>=68)||(p.age>=84)){
         var rc0=new RNG(strHash(p.id)+G.year*101+7);
         p.close=false;p.closeTag=null;
@@ -49677,7 +49794,8 @@ function formalPowerWhy(n,kind){
   var myTL=TIER_LEVEL[postTier(G.rank)]||0;
   if(npcGradeRank(n)>=G.rank||(TIER_LEVEL[n.tier]||0)>myTL)
     return kind==="suppress"?"他与你平级或更高，你压不动他":"你的位子还不够高，安排不了这种罪名";
-  if(!n.close&&n.jur&&W_PLACE[n.tier]&&n.jur!==W_PLACE[n.tier])return "不是你管的那个口子";
+  var _fj=(typeof jurisNow==="function"&&jurisNow()[n.tier])||W_PLACE[n.tier];
+  if(!n.close&&n.jur&&_fj&&n.jur!==_fj&&n.jur!==W_PLACE[n.tier])return "不是你管的那个口子";
   return null;
 }
 /* 私下提拔能落子的空位（纯函数，不抽骰子，need 与 done 共用同一份结果）：
@@ -150233,8 +150351,8 @@ function stanceDetail(n,ag,opt){
   if(window.HX&&HX.intGroups)s+=HX.intGroups.meetStanceShift(n,ag,opt);
   if(window.HX&&HX.extPol)s+=HX.extPol.meetStanceShift(n,ag,opt);
   if(window.HX&&HX.arcLight)s+=HX.arcLight.meetStanceShift(n,ag,opt);
-  /* 主持人点了他的名：被点到的人要先说话，说话前总要往主持人那边靠半步 */
-  if(n.calledOn===ag.id)s+=0.10;
+  /* 主持人点了他的名：被点到的人要先说话，往主持人摆在首位的方案那边靠半步 */
+  if(n.calledOn===ag.id&&ag.options.indexOf(opt)===0)s+=0.10;
   var th=(BAL.meetStanceTh!==undefined?BAL.meetStanceTh:0.16);
   var st=s>=th?"support":(s<=-th?"oppose":"swing");
   return {st:st,s:s,lv:stanceLevelOfScore(s)};

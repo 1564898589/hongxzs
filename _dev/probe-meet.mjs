@@ -115,24 +115,36 @@ export default async function (page) {
   const call = await page.eval(`(function(){
     try{
       var ms=_mtOpen("exec");if(!ms)return {err:"no meeting"};
-      var ag=G.meetState.agendas[0],target=null;
-      G.meetState.attendees.forEach(function(id){
-        if(target||id===G.meetState.hostId)return;
-        var n=findNpc(id);if(!n)return;
-        if(stanceDetail(n,ag,ag.options[0]).st==="swing")target=n;
-      });
-      if(!target)return {err:"no swing"};
+      var ag=null,target=null,aiPick=0;
+      for(var ai=0;ai<ms.agendas.length&&!target;ai++){
+        var candAg=ms.agendas[ai];if(!candAg.options||!candAg.options.length)continue;
+        ms.attendees.forEach(function(id){
+          if(target||id===ms.hostId)return;
+          var n=findNpc(id);if(!n)return;
+          if(stanceDetail(n,candAg,candAg.options[0]).st==="swing"){target=n;ag=candAg;aiPick=ai;}
+        });
+      }
+      if(!target){
+        ms.calledThis=0;meetStepAct("call");
+        var noneCalled=ms.attendees.every(function(id){var n=findNpc(id);return !n||!n.calledOn;});
+        return {noSwingTruthful:noneCalled&&!ms.calledThis};
+      }
+      ms.idx=aiPick;ms.calledThis=0;
       var s0=stanceDetail(target,ag,ag.options[0]).s;
+      var sOther0=ag.options[1]?stanceDetail(target,ag,ag.options[1]).s:null;
       meetStepAct("call");
       var s1=stanceDetail(target,ag,ag.options[0]).s;
+      var sOther1=ag.options[1]?stanceDetail(target,ag,ag.options[1]).s:null;
       var again=meetActAvail("call");
       return {name:target.name,called:target.calledOn===ag.id,s0:Math.round(s0*1000)/1000,s1:Math.round(s1*1000)/1000,
+        otherDelta:(sOther1!==null)?Math.round((sOther1-sOther0)*1000)/1000:0,
         again:again.ok,againWhy:again.why||"",logs:G.log.filter(function(x){return String(x.text||x.what||"").indexOf("点名")>=0;}).length};
     }catch(e){return {err:e.message};}
   })()`);
-  chk("CALL 点名请摇摆者先发言：他在那一题上的分数往上挪一档，同一题不能再点第二次",
-    !!call && !call.err && call.called && call.s1 > call.s0 && !call.again &&
-    /点过名/.test(call.againWhy || ""), call);
+  chk("CALL 点名请摇摆者先发言：主方案分数往上挪一档、对立选项不白加、同一题不能再点第二次（整桌真无摇摆者时不假点）",
+    !!call && !call.err && (call.noSwingTruthful ||
+      (call.called && call.s1 > call.s0 && call.otherDelta === 0 && !call.again &&
+        /点过名/.test(call.againWhy || ""))), call);
 
   /* 5) 保留意见进账：记下之后表决通过，台账那条决议要带着你保留意见的标记 */
   const dissent = await page.eval(`(function(){
