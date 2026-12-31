@@ -124061,7 +124061,7 @@ var HX_GD = (function () {
       var _tn = (typeof findNpc === "function") ? findNpc(tok.NPC_ID) : null;
       var _tf = _tn && _tn.gender === "女";
       tok.TA = _tf ? "她" : "他"; tok.TA_DE = _tf ? "她的" : "他的";
-    } else { tok.TA = "他"; tok.TA_DE = "他的"; }
+    } else if (!tok.TA) { tok.TA = "他"; tok.TA_DE = "他的"; }
     var fresh = "v9_" + p.id + "_" + absY() + "_" + (G.month || 1) + "_" + (++s.seq);
     var chs = [];
     var rawChoices = p.choices;
@@ -124846,15 +124846,15 @@ var HX_GD = (function () {
     id: "v9-spousesick", kind: "life", cat: "家庭私人", theme: "home", title: "病房外的长凳",
     kicker: "家事 · 病中", once: false, cooldown: 0,
     when: function () { return true; },
-    bind: function (c, it) { return { NAME: (c.spouse && c.spouse.name) || (it && it.name) || "爱人" }; },
-    text: "医生说，{NAME}这次得住上一阵子。检查单叠在手里，比任何一份文件都沉。\n这些年你出门早、回来晚，家里的事全靠她一个人张罗。她躺在病床上还惦记着让你把降压药按时吃了。\n走廊尽头的灯一夜没灭。你突然想起结婚那年，你们说好等日子安稳了，要出去走一走。",
+    bind: function (c, it) { var _f = (c.G && c.G.gender === "女"); return { NAME: (c.spouse && c.spouse.name) || (it && it.name) || "爱人", TA: _f ? "他" : "她", TA_DE: _f ? "他的" : "她的" }; },
+    text: "医生说，{NAME}这次得住上一阵子。检查单叠在手里，比任何一份文件都沉。\n这些年你出门早、回来晚，家里的事全靠{TA}一个人张罗。{TA}躺在病床上还惦记着让你把降压药按时吃了。\n走廊尽头的灯一夜没灭。你突然想起结婚那年，你们说好等日子安稳了，要出去走一走。",
     choices: [
       { t: "把会议往后推，这几天在医院陪着", d: "有些会，别人也能开。", fx: { family: 4, energy: -5, achievement: -1 },
-        v9: { chron: { cat: "家事", title: "陪床", text: "{NAME}住院，你推掉会议在医院陪了几天。", tags: ["家庭", "病中"], ch: 9 }, bond: 5, promise: { who: "{NAME}", text: "等忙过这阵，陪{NAME}出去走一走", years: 3, tag: "spouse" }, mem: { k: "陪床", t: "她住院那几天，你每天守在床边。", w: 3 } } },
+        v9: { chron: { cat: "家事", title: "陪床", text: "{NAME}住院，你推掉会议在医院陪了几天。", tags: ["家庭", "病中"], ch: 9 }, bond: 5, promise: { who: "{NAME}", text: "等忙过这阵，陪{NAME}出去走一走", years: 3, tag: "spouse" }, mem: { k: "陪床", t: "{TA}住院那几天，你每天守在床边。", w: 3 } } },
       { t: "白天上班，晚上赶去医院", d: "两头都放不下，只能两头都撑着。", fx: { family: 2, health: -3 },
         v9: { chron: { cat: "家事", title: "两头跑", text: "{NAME}住院期间，你白天上班夜里去医院。", tags: ["家庭", "病中"], ch: 9 }, bond: 2, promise: { who: "{NAME}", text: "忙过这阵，好好陪陪{NAME}", years: 3, tag: "spouse" } } },
       { t: "托家里人照看，周末再过去", d: "手头那项工作正到关口。", fx: { achievement: 2, family: -3 },
-        v9: { chron: { cat: "家事", title: "周末探病", text: "{NAME}住院，你只周末去了一次。", tags: ["家庭", "亏欠"], ch: 9 }, bond: -3, regret: { text: "{NAME}生病时，你没能多陪几天。", w: 3, tag: "family" }, mem: { k: "亏欠", t: "她住院时你来得少，护士都问起你是不是很忙。", w: 3 } } }
+        v9: { chron: { cat: "家事", title: "周末探病", text: "{NAME}住院，你只周末去了一次。", tags: ["家庭", "亏欠"], ch: 9 }, bond: -3, regret: { text: "{NAME}生病时，你没能多陪几天。", w: 3, tag: "family" }, mem: { k: "亏欠", t: "{NAME}住院时你来得少，护士都问起你是不是很忙。", w: 3 } } }
     ]
   });
   def({
@@ -133463,11 +133463,11 @@ var HX_GD = (function () {
         var sc = (c.G && c.G.gender === "女")
           ? "你在产房里熬了大半夜，听着门外来回走动的脚步声，攥紧了床单，等听见那一声响亮的哭，整个人才松了下来"
           : "你在产房外来来回回地走，手心里全是汗，护士推门出来两回，都只说一句还早，让家属别在走廊里站着干着急";
-        return { NAME: "你", KID: k.name, WHO: k.gender === "女" ? "女儿" : "儿子", KY: String(k.birth), SCENE: sc };
+        return { NAME: "你", KID: k.name, WHO: k.gender === "女" ? "女儿" : "儿子", KY: String(k.birth), SCENE: sc, SP: (f.spouse && f.spouse.name) || "爱人" };
       }
       return null;
     },
-    text: "夜里十一点多，医院走廊里静得只剩鞋跟声，灯白晃晃地照在水磨石地上。{SCENE}。\n孩子是后半夜生的，是个{WHO}，起名叫{KID}。护士裹着小被子抱出来让家属看了一眼，小脸皱巴巴的，眼睛还没睁开，哭起来嗓门倒不小。\n{KY}年家里添了这一口，你看着那个小小的襁褓，心里又热又沉：往后吃的穿的、看病上学，样样都得提前打算，肩上的担子跟从前不一样了。",
+    text: "夜里十一点多，医院走廊里静得只剩鞋跟声，灯白晃晃地照在水磨石地上。{SCENE}。\n孩子是后半夜生的，是个{WHO}，起名叫{KID}。护士裹着小被子抱出来让家属看了一眼，小脸皱巴巴的，眼睛还没睁开，哭起来嗓门倒不小。{SP}把孩子接过去抱了一会儿，才递到你手上。\n{KY}年家里添了这一口，你看着那个小小的襁褓，心里又热又沉：往后吃的穿的、看病上学，样样都得提前打算，肩上的担子跟从前不一样了。",
     choices: [
       { t: "请几天假，留在医院和家里搭把手", d: "刚生完这几天，最缺人手。", fx: { family: 3, energy: -4 },
         v9: { chron: { cat: "家事", title: "守在床边", text: "{KID}出生，请假几日守在家中。", tags: ["家事", "添丁"], ch: 9 }, bond: 3 } },
