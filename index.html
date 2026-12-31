@@ -29992,10 +29992,40 @@ function balBadLeaf(v,k){
 }
 
 /* 月度闸门：startOfMonth 调一次。修过什么写进 G.stateAudit，调试面板可查 */
+/* 一把手位子只有一个：书记、市长、县长、镇长、省长、部长这类位子，同一辖区只能有一位在职者。
+   无论从哪条路叠上去的（野心上位、被查者查清回任、补位），每月开月与读档时统一对一遍账：
+   在任最久的留下，多出来的那位调离。 */
+function isChiefTitle(t){
+  return /^(?!.*副).*(书记|市长|县长|镇长|省长|区长|部长|主席|议长|总理|议事长)$/.test(String(t||""));
+}
+function seatSince(x){
+  var t=(x.terms||[]).filter(function(q){return q.title===x.title;});
+  return t.length?fin(t[0].y,0):9999;
+}
+function reconcileChiefSeats(out){
+  if(!G||!G.world||!Array.isArray(G.world.npcs))return 0;
+  var m={},n=0;
+  G.world.npcs.forEach(function(x){
+    if(!x||x.alive===false||x.status!=="active"||x.biz||!isChiefTitle(x.title))return;
+    var k=x.tier+"|"+x.title+"|"+(x.tier==="state"?"":(x.jur||x.place||""));
+    (m[k]=m[k]||[]).push(x);
+  });
+  Object.keys(m).forEach(function(k){
+    var a=m[k];if(a.length<2)return;
+    a.sort(function(u,v){return seatSince(u)-seatSince(v);});
+    a.slice(1).forEach(function(x){
+      x.status="transfer";x.note=absYear()+"年调离";x.close=false;n++;
+      closeCircleRefill(x,"调离");
+      if(out&&out.push)out.push({kind:"gazette",depth:0,related:[x.id],text:"邸报："+x.name+"不再担任"+x.title+"，另行安排。"});
+    });
+  });
+  return n;
+}
 function worldGate(){
   var rep;
   try{rep=validateWorldState();}
   catch(e){rep={ok:false,issues:["validate 抛异常："+e],repairs:[]};}
+  try{var seatFixed=reconcileChiefSeats(null);if(seatFixed)(rep.repairs=rep.repairs||[]).push("一把手位子重复 "+seatFixed+" 处，多出来的已调离");}catch(eSeat){}
   G.stateAudit={seq:monthSeqOf(),ok:!!rep.ok,issues:rep.issues||[],repairs:rep.repairs||[]};
   if(rep.issues&&rep.issues.length&&typeof console!=="undefined"&&console.warn){
     console.warn("[worldGate]",rep.issues);
@@ -37126,8 +37156,9 @@ function advanceMonth(){
   if(window.HX&&HX.reach&&HX.reach.monthTick){try{HX.reach.monthTick(G);}catch(eRC){}}
   /* 往来函（0.48.0）：上个月发出去的商洽函，这个月对方机关复函 */
   if(typeof letterMonthResolve==="function"){try{letterMonthResolve();}catch(eLT){}}
-  /* 跨年那一月拿不到下面 livingTickMonth 的末段（直接 return），资金月结在这里补一次，
-     否则每年一月没有工资、没有结息、没有月供，一年凭空少记十二分之一。 */
+  /* 跨年那一月走不到下面的 monthWorldTick（直接 return），资金月结在这里补一次，
+     否则每年一月没有工资、没有结息、没有月供；其余世界月度 tick 由年报定案后的
+     startNewYearMonth() 补上，两边各跑一次、不重复。 */
   if(G.month>12){try{if(typeof deptTaskYearEnd==="function")deptTaskYearEnd();}catch(eDTY){}G.month=1;G.year++;G.age++;livingTickYear();if(window.HX&&HX.wealth){try{HX.wealth.monthTick(G);}catch(eBW){}}if(window.HX&&HX.stock){try{HX.stock.tick(G);}catch(eSt){}}if(window.HX&&HX.familyBiz){try{HX.familyBiz.monthTick(G);}catch(eFB){}}yearEnd();try{if(_dcPrev&&typeof decMonthRecapFinish==="function")decMonthRecapFinish(_dcPrev,JSON.parse(JSON.stringify(G.stats||{})));}catch(eR1){}return;}
   if(digest)G.queue.push({endMonthConfirm:true,remain:0,digest:digest});
   startOfMonth();
@@ -37136,9 +37167,7 @@ function advanceMonth(){
   /* 连载的下文：上一张卡上定过 then 的那几段，到月就自己找回来。
      排在随机事件之前 —— 玩家先看见自己那件事的后话，再应付新上门的。 */
   if(window.HX&&HX.chain&&HX.chain.tick){try{HX.chain.tick();}catch(e){}}
-  if(window.HX&&HX.live&&HX.live.monthTick){try{HX.live.monthTick(G);}catch(eLv){}}
-  if(window.HX&&HX.news&&HX.news.monthTick){try{HX.news.monthTick(G);}catch(eNm){}}
-  livingTickMonth();try{if(_dcPrev&&typeof decMonthRecapFinish==="function")decMonthRecapFinish(_dcPrev,JSON.parse(JSON.stringify(G.stats||{})));}catch(eR2){}save();render();
+  monthWorldTick();try{if(_dcPrev&&typeof decMonthRecapFinish==="function")decMonthRecapFinish(_dcPrev,JSON.parse(JSON.stringify(G.stats||{})));}catch(eR2){}save();render();
 }
 function startOfMonth(){
   try{if(window.HX&&HX.items&&HX.items.eraYearTick)HX.items.eraYearTick(G,null);}catch(eES){}
@@ -37843,6 +37872,11 @@ function startNewYearMonth(){
   G.budget=null;   /* 新年度重新编制，旧预算不可重复生效 */
   save();render();
   if(!G.ended&&!G.queue.length)openBudget();
+  /* 一月的世界也要转：先把这一年的预算摆上桌，再走和普通月份相同的视察与世界月度 tick
+     （人物行动、密谋、查案、回告、上门都在这里）。原来这一段只在普通月份有，
+     每年一月整月没有人物自主行动与案件推进。 */
+  try{if(typeof inspectMonthTick==="function")inspectMonthTick();}catch(eIM){}
+  monthWorldTick(true);
   /* 新年这段下文排在预算之后：先把这一年的钱摆上桌，再看旧事的下半页 */
   if(!G.ended&&window.HX&&HX.chain&&HX.chain.tick){try{HX.chain.tick();}catch(e){}}
 }
@@ -47930,6 +47964,17 @@ function applyAmbRung(p,g,out){
   if(g.displace){
     var cur=G.world.npcs.filter(function(x){return x.tier===g.tier&&x.title===g.displace&&x.alive&&x.status==="active"&&x!==p;})[0];
     if(cur){cur.status="retire";cur.note=absYear()+"年离任";cur.close=false;}
+  }else if(isChiefTitle(g.title)){
+    /* 一把手位子只有一个：走到书记、市长、省长、部长这类位子上，在位的那位得让位（调离）。
+       原来只有标了 displace 的位子才请人下去，其余直接叠上去 —— 四年后同一个市有三个市长。 */
+    var tj=W_PLACE[g.tier];
+    G.world.npcs.forEach(function(x){
+      if(x===p||x.tier!==g.tier||x.title!==g.title||x.alive===false||x.status!=="active")return;
+      if(g.tier!=="state"&&((x.jur||x.place||"")!==tj))return;
+      x.status="transfer";x.note=absYear()+"年调离";x.close=false;
+      closeCircleRefill(x,"调离");
+      out.push({kind:"gazette",depth:0,related:[x.id],text:"邸报："+x.name+"调离，"+g.title+"一职由"+p.name+"接任。"});
+    });
   }
   p.tier=g.tier;p.title=g.title;
   p.level=TIER_LEVEL[g.tier];p.place=W_PLACE[g.tier];p.jur=W_PLACE[g.tier];
@@ -48982,6 +49027,15 @@ function livingTickMonth(){
   if(window.HX&&HX.stock){try{HX.stock.tick(G);}catch(eSt){}}
   if(window.HX&&HX.familyBiz){try{HX.familyBiz.monthTick(G);}catch(eFB){}}
   if(window.HX&&HX.globe){try{HX.globe.tick(G);}catch(eGl){}}
+  livingTickMonthWorld();
+}
+/* 世界月度 tick（不含资金与全球经济月结）：交办对期、人物自主行动、派系季度行动、
+   干部健康、关系生灭、密谋、查案、回告、上门。
+   单独成函数，是为了让每年一月也走同一段：跨年那一月走的是年报这条路，资金月结在
+   advanceMonth 的跨年分支补、全球经济在 yearEnd 补，而下面这些原来整月漏掉，
+   一年只有十一个月在动（人物少行动一次、案件停摆一个月、季初派系不动）。 */
+function livingTickMonthWorld(){
+  if(!G.world)return;
   /* 交办单对期：上会定了的事到期没回告就转「逾期未回」，记一条警告（见 world/meet_exec.js） */
   if(typeof meetExecTick==="function"){try{meetExecTick();}catch(eMx){}}
   /* NPC 目标决策层：全层级按长期目标自主行动（HX_ACT，ZCode 维护）。
@@ -49032,6 +49086,14 @@ function livingTickMonth(){
      放在最后，是因为它会往 G.queue 里塞事件 —— 前面几条已经排好的东西，
      不该被一次上门挤掉；npcCallTick 自己会先看队列是不是空的。 */
   if(typeof npcCallTick==="function")npcCallTick();
+}
+/* 每个月都要走的月度收尾：直播、新闻、资金月结、世界动态。普通月份在 advanceMonth 月初调用。
+   每年一月由 startNewYearMonth 在年报定案后调用并传 true：资金月结已在 advanceMonth 的
+   跨年分支补过，只走世界部分，两边各跑一次、不重复发工资。 */
+function monthWorldTick(january){
+  if(window.HX&&HX.live&&HX.live.monthTick){try{HX.live.monthTick(G);}catch(eLv){}}
+  if(window.HX&&HX.news&&HX.news.monthTick){try{HX.news.monthTick(G);}catch(eNm){}}
+  if(january)livingTickMonthWorld();else livingTickMonth();
 }
 /* ---------- 重罪的长期后果 ----------
    线索不会消失，只会沉睡。嫌疑越高，越容易被重新想起；
@@ -49593,6 +49655,7 @@ function livingTickYear(){
      才知道今年从这一格动走的是哪几个（见十·F 顺位册）。 */
   peerMarkYear();
   var out=[];
+  _ccInYearTick=true;
   G.world.npcs.forEach(function(p){
     if(!p.alive)return;
     var _ayL=absYear(); if(p._agedY!==_ayL){p.age++;p._agedY=_ayL;}
@@ -49675,6 +49738,10 @@ function livingTickYear(){
   try{if(typeof HX!=="undefined"&&HX.npcMarriage&&HX.npcMarriage.yearTick)HX.npcMarriage.yearTick(G,out);}catch(eM3){}
   npcGovernTick(out);
   fillWorldVacancies(out);
+  /* 一把椅子一个人：这一年里叠上去的一把手位子（野心上位、查清回任、职级梯），年报印出来之前先对一遍账 */
+  try{reconcileChiefSeats(out);}catch(eRS){}
+  /* 空位补完再补身边人：这样接任领导的就是刚补上那个位子的人，不是另冒出来一个 */
+  _ccInYearTick=false;closeCircleFlush();
   archiveDeadNpcs();
   fadeBondsYear(out);
   /* 收年对一遍人头：今年从这一格动走的，登进顺位册（见十·F）。
@@ -49703,6 +49770,20 @@ function npcMoveUp(p,r,out){
     p.tier=nt;p.level=TIER_LEVEL[nt];p.place=W_PLACE[nt];moved=true;
   }else if(inDept){newTitle=T.vice[T.vice.length-1];moved=true;}
   if(!moved)return;
+  /* 一把椅子一个人：书记、市长、部长这类位子已经有人坐着，就不再往里提拔。
+     原来这里照提不误，同一个镇一年冒出三个武装部长 —— 对账时再调离，等于每年提一个、调一个空转。
+     位子被占就在同一份候选名单里换一个空位，没有空位今年不动。 */
+  if(isChiefTitle(newTitle)){
+    var tt=nt||p.tier,jt=W_PLACE[tt];
+    var holds=function(t){return G.world.npcs.some(function(x){return x!==p&&x.tier===tt&&x.title===t&&x.alive!==false&&x.status==="active"
+      &&(tt==="state"||((x.jur||x.place||"")===jt));});};
+    if(holds(newTitle)){
+      var pool=(inVice&&nt)?W_TITLES[nt].vice.slice():(nt?W_TITLES[nt].depts.concat(W_TITLES[nt].vice.slice(-2)):T.vice.slice());
+      var free=pool.filter(function(z){return z!==newTitle&&(!isChiefTitle(z)||!holds(z));});
+      if(!free.length){if(nt){p.tier=TIER_ORDER[ti];p.level=TIER_LEVEL[p.tier];p.place=W_PLACE[p.tier];}return;}
+      newTitle=r.pick(free);
+    }
+  }
   p.title=newTitle;p.terms.push({y:G.year,title:newTitle});p.note=absYear()+"年升任"+newTitle;
   /* 升了级，单位就得跟着换：jur 是人物卡、同级榜、邸报共用的那一格"他在哪个单位"，
      以前只在生成时写一次，此后不管升到哪一层都还挂着报到那天的单位 ——
@@ -49796,6 +49877,7 @@ function resolveInvestigation(p,r,out){
   var severe=(1-p.probity)+p.risk/200;
   if(r.chance(clamp(severe*.7,.2,.85))){
     p.status="removed";p.note=absYear()+"年被撤职";
+    closeCircleRefill(p,"被撤职");
     out.push({kind:"fall",depth:0,related:[p.id],
       text:"风闻"+p.name+"的问题查实了，已被撤职，办公室早几天就搬空了。"});
     /* 靠山倒了，门生要被问话 —— 提携得越深，牵连越重（按关系强度加权） */
@@ -49830,9 +49912,33 @@ function resolveInvestigation(p,r,out){
       text:p.name+"的事算是过去了，听说换了个清闲位子。"});
   }
 }
+/* 身边人走了（去世、退休、被撤职），他在你那一圈里的位子当场补人。
+   原来要等下次升迁或换届才重建身边人，中间这几个月，已经去世的领导还会被请来主持会议、
+   当谈话的主持人。年度循环里只登记、等补完空位后统一补，避免边遍历名册边往里添人。 */
+var _ccWhy=[],_ccInYearTick=false;
+function closeCircleRefill(p,why){
+  if(!G||!G.world||!p||!G.npc)return;
+  var hit=["boss","disc","rival"].some(function(k){return G.npc[k]&&G.npc[k].wid===p.id;})
+    ||["staff","peers"].some(function(k){return Array.isArray(G.npc[k])&&G.npc[k].some(function(w){return w&&w.wid===p.id;});});
+  if(!hit)return;
+  _ccWhy.push(why||"");
+  if(_ccInYearTick)return;
+  closeCircleFlush();
+}
+function closeCircleFlush(){
+  var why=_ccWhy;_ccWhy=[];
+  if(!why.length||!G||!G.world)return;
+  var oldB=(G.npc&&G.npc.boss)?G.npc.boss.wid:null;
+  try{var r=new RNG(strHash("ccfill")+G.year*131+G.month*17+7);makeClosePeople(r);relinkAllToWorld(r);}catch(e){return;}
+  try{
+    var nb=(G.npc&&G.npc.boss)?G.npc.boss:null,bp=(nb&&nb.wid)?findNpc(nb.wid):null;
+    if(bp&&nb.wid!==oldB)pushRumor("insider",bp.name+"接过了这一摊，往后你的报告先送到他桌上。",1,[bp.id]);
+  }catch(e2){}
+}
 function npcRetire(p,r,out){
   if(!p||p.status==="retire"||p.alive===false)return;
   p.status="retire";p.close=false;p.retireYear=absYear();p.note=absYear()+"年退休";
+  closeCircleRefill(p,"退休");
   if(typeof lifeEvAdd==="function")
     lifeEvAdd(p,"homeRetire","归乡","到龄办了退休，回了"+p.home+"，侍弄几分菜地，偶尔回城里开个会。","");
   if(out&&out.push)out.push({kind:"retire",depth:0,related:[p.id],text:p.name+"到龄办了退休，听说打算回原籍养老。"});
@@ -49840,6 +49946,7 @@ function npcRetire(p,r,out){
 function npcDie(p,r,out){
   if(!p||(!p.alive&&p.status==="dead"))return;
   p.alive=false;p.status="dead";p.close=false;p.deadYear=absYear();p.note=absYear()+"年去世";
+  closeCircleRefill(p,"去世");
   if(out&&out.push)out.push({kind:"death",depth:0,related:[p.id],text:p.name+"走了，单位发了讣告，不少人去送了最后一程。"});
   try{
     if(typeof HX!=="undefined"&&HX.dossier&&HX.dossier.kinDeath
@@ -50976,8 +51083,9 @@ function schemeResolve(s){
     }
   }
   else if(s.key==="fabricate"){
-    n.status="investigate";n.note=absYear()+"年接受谈话";
-    n.caseBy="fabricate";n.caseUntil=(G.year*12+G.month)+r.range(2,5);
+    /* 人已经不在位上（中途退休、调走、被带走）就不再给他安一个"接受谈话" */
+    if(n.status==="active"){n.status="investigate";n.note=absYear()+"年接受谈话";
+      n.caseBy="fabricate";n.caseUntil=(G.year*12+G.month)+r.range(2,5);}
     pushRumor("investigate","风闻"+n.name+"被请去了解情况，这些天没怎么在单位露面。",0,[n.id]);
     G.stats.integrity=clamp(G.stats.integrity-6,0,100);
     G.hidden.discipline=clamp(G.hidden.discipline+7,0,100);
@@ -51257,14 +51365,17 @@ function schemeAfterFire(a){
   }else if(a.kind==="fabricate_after"){
     if(!t||!t.alive)return;
     var rel=getRel(t.id);
+    /* 只在他还处在这一桩谈话里时才动状态：中途退休、调走、已经结案（撤职或澄清）的，
+       不能被三个月后的后续材料改回去 —— 原来这里无条件写 active，退休和撤职的人会被"复活"。 */
+    var under=t.status==="investigate";
     if(t.probity<0.5){
-      t.status="investigate";t.note=absYear()+"年接受谈话";
+      if(under)t.note=absYear()+"年接受谈话";
       t.probity=clamp(t.probity-0.08,0,1);
       schemeStory("仕途","一纸材料立住了",a.tname+"那件事有了初步结论，问题不小。",["谋划","构陷"]);
       schemeMemToward(t,"立案","有人递了材料告我，这件事有了初步结论。",-2);
       pushRumor("investigate","风闻 "+a.tname+" 的事有了初步结论，据说问题不小。",0,[t.id]);
     }else{
-      t.status="active";
+      if(under)t.status="active";
       rel.like=clamp(rel.like-25,-100,100);
       schemeStory("仕途","一纸材料没能扳倒他",a.tname+"被找去谈了几回话，最后澄清了，人又回到了岗位上。",["谋划","构陷"]);
       schemeMemToward(t,"澄清","有人递材料告我，谈了几回话总算澄清了。",-2);
@@ -94140,7 +94251,7 @@ function hxPlotResolve(s,by,tg,out){
     var th=null;
     bondsOf(tg.id).forEach(function(b){
       if(th||(b.type!=="friend"&&b.type!=="ally"))return;
-      var o=otherOf(b,tg.id);
+      var o=findNpc(otherOf(b,tg.id));   /* 原来拿 id 字符串当人物对象用，离间从来没成过 */
       if(o&&o.id!==by.id&&hxCanAct(o))th=o;
     });
     if(th){
@@ -94208,14 +94319,18 @@ function hxPlotsTick(out,r){
     s.progress=clamp(s.progress+6+Math.round(pr.guile*8)+(new RNG(strHash(s.id)+G.year*17+s.months).range(-2,5)),0,100);
     if(s.progress>=100)hxPlotResolve(s,by,tg,out);
   });
+  /* 起意的门槛：原来要 itch≥.16，只有反派和握着把柄的人才够得着，四年里 NPC 之间只起过两桩。
+     降到 .06，有野心的普通干部也会琢磨对手；再加一道月度总闸（约三分之一的月份有人起意），
+     一年起四五桩、每桩走上大半年 —— 世界有暗流，但不喧宾夺主。 */
+  var gate=lr.chance(clamp(.35*plotP,.1,.6));
   var started=0;
   G.world.npcs.forEach(function(n){
-    if(started>=1)return;
+    if(!gate||started>=1)return;
     if(!hxCanAct(n)||n.id===PC_ID)return;
     if(G.npcPlots.some(function(s){return s.by===n.id&&s.status==="active";}))return;
     var goal=hxGoalOf(n), pr=hxPlotP(n.persona);
     var itch=goal.w.strike+(n.villain?.15:0)+goal.w.cover*.4;
-    if(itch<.16)return;
+    if(itch<.06)return;
     if(!lr.chance(clamp((.05+pr.guile*.04)*plotP,.02,.22)))return;
     var key=hxPlotPickKey(n), ts=hxPlotTargets(n,key);
     if(!ts.length)return;
@@ -94293,14 +94408,20 @@ function hxNpcActTick(out){
           out.push({kind:"insider",depth:1,related:[n.id,foe.id],
             text:"有人在饭桌上看似无意地提了一句"+foe.name+"和"+t2.name+"的旧账——这两位近来生分了不少。"});}}
     }else if(act==="court"){
-      var sup=others.filter(function(x){var rk=npcRankFine(x);return rk>npcRankFine(n)&&getRel(n.id).trust>25;})[0];
-      if(sup){var rl=getRel(n.id);
-        if(rl.favor>=0){rl.favor+=0;remember(sup,n.name+"专程来走了动。",null);}
+      /* 拉拢上级：找职级比自己高、不是对头、够得着的人。走动一次，情分厚一分（有盟友边就加厚，
+         没有就结一条），双方各留一笔记忆。原这里拿"他跟玩家的信任"挑人，favor+=0 也是空转。 */
+      var rk0=npcRankFine(n);
+      var sup=others.filter(function(x){var rk=npcRankFine(x);return rk>rk0&&rk-rk0<=2&&!bondBetween(n.id,x.id,"rival");})[0];
+      if(sup){
+        if(bondBetween(n.id,sup.id,"ally")||bondBetween(n.id,sup.id,"friend"))strengthenBond(n.id,sup.id,0.06);
+        else if(canBond(n.id,"ally")&&canBond(sup.id,"ally"))addBond(n.id,sup.id,"ally",0.25,"专程走动");
+        remember(sup,n.name+"前阵子常来走动，看着是个懂事的人。",null);
+        remember(n,"往"+sup.name+"那里走动了几趟，话说到了。",null);
         out.push({kind:"insider",depth:1,related:[n.id,sup.id],
           text:"据说"+n.name+"前阵子常往"+sup.name+"那边跑。"});}
     }else if(act==="probe"){
-      var tg=G.npc&&G.npc.boss?findNpc(G.npc.boss.wid):null;
-      if(tg&&tg.alive!==false&&getRel(n.id).fear<30){}
+      /* 试探自保：看清风向，先把自己收起来一点。原来这里是空的，"保底一步棋"什么也没做。 */
+      n.risk=clamp(fin(n.risk,0)-4,0,98);
     }else if(act==="shift"){
       /* 转移视线：把手里的材料往Player方向的空气里放一点 */
       if(holdsOnYou(n).length>0){
@@ -94345,11 +94466,17 @@ function callSafe(f){try{return f.apply(null,[].slice.call(arguments,1));}catch(
 /* 玩家反制：施压止损。耗精力 8，进度 -35，对方畏惧+10；
    压到 30 以下暗账作废，对方记账。每次反制留痕（风闻+记忆）。 */
 function hxNpcSchemeCounter(sid){
-  var G=window.G; if(!G)return;
+  var G=window.G; if(!G||G.ended)return;
+  if(typeof playerCustody==="function"&&playerCustody()){toast("这纸文件落不到你手里");return;}
   var by=findNpc(sid); if(!by)return;
   var s=(G.hxNpcSchemes||[]).filter(function(x){return x.by===sid&&x.status==="active";})[0];
   var plot=(G.npcPlots||[]).filter(function(x){return x.by===sid&&x.status==="active";})[0];
   if(!s&&!plot)return;
+  /* 底层再验一遍"看得见"：两个界面入口都只对已显形的暗账给按钮，这里不靠藏按钮 */
+  var seen=(typeof hxNpcSchemesVisible==="function"&&hxNpcSchemesVisible().some(function(x){return x.by===sid;}))
+    ||(typeof hxWatchSchemes==="function"&&hxWatchSchemes().some(function(x){return x.by&&x.by.id===sid;}))
+    ||(typeof hxWatchPlots==="function"&&hxWatchPlots().some(function(x){return x.by&&x.by.id===sid;}));
+  if(!seen){toast("还看不清是谁在背后动手，先摸清门路再说");return;}
   if(G.energy<8){toast("精力不够，压不动这一场");return;}
   G.energy-=8;
   var rel=getRel(sid); rel.fear=clamp(rel.fear+10,0,100);

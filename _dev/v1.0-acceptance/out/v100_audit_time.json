@@ -1,0 +1,52 @@
+{
+ "y0": 1,
+ "m0": 1,
+ "end": [
+  4,
+  1
+ ],
+ "ended": null,
+ "expMonths": 35,
+ "janMonths": 2,
+ "miss": [],
+ "missN": 0,
+ "dup": [],
+ "dupN": 0,
+ "mediaMissN": 0,
+ "unwrapped": [],
+ "qCut": 0,
+ "repairsSeen": {},
+ "newEntries": 72,
+ "entryTypes": {
+  "salary": 36,
+  "interest": 36
+ },
+ "dupSalaryKeys": 0,
+ "dupKeys": [],
+ "lastEntries": [
+  {
+   "y": 2003,
+   "m": 1,
+   "ty": "salary",
+   "k": "salary|2003|1",
+   "amt": 4200,
+   "from": "ext",
+   "to": "demand",
+   "note": "1月工资"
+  },
+  {
+   "y": 2003,
+   "m": 1,
+   "ty": "interest",
+   "k": "dint|2003|1",
+   "amt": 37.97,
+   "from": "ext",
+   "to": "demand",
+   "note": "活期结息"
+  }
+ ],
+ "cashStart": 12000,
+ "cashEnd": 12000,
+ "ledgerStart": 1,
+ "ledgerEnd": 73
+}

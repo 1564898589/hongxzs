@@ -1,0 +1,10 @@
+### _dev/probe-v14npc.mjs
+UI 风闻卡：谋划风声真实渲染在风闻行里 EXPECT MISMATCH {"hit":false,"rows":0}
+SUMMARY: 9/10 passed
+### _dev/probe-lifecycle-save.mjs
+ASSERTIONS: [{"n":"A1 存档落盘成功且非空","ok":true},{"n":"A2 读档瞬间无重复年/月结算（年龄、NPC年龄和、编年数完全一致）","ok":true},{"n":"A3 读档后推进一个月只跨一个月","ok":true},{"n":"A4 存档文本不含省略缓存字段 hxNpcGoals","ok":true},{"n":"B1 第 1 槽真实落盘完整","ok":true},{"n":"B2 三档并存时三档都能完整写入 localStorage（游戏设计预期应全部可写）","ok":true},{"n":"C1 接棒后真实存读档代际/年龄/年份/祖先档案一致且真实写盘成功","ok":true},{"n":"C
+PARTB: {"slots":[{"slot":1,"gameRelYear":11,"absY":2010,"writtenLen":1585926,"onDiskLen":1585926,"slotBytes":1585926,"SAVE_FAIL":"","matches":true},{"slot":2,"gameRelYear":12,"absY":2011,"writtenLen":1616125,"onDiskLen":1616125,"slotBytes":1616125,"SAVE_FAIL":"","matches":true},{"slot":3,"gameRelYear":13,"absY":2012,"writtenLen"
+SUMMARY 8/9
+### _dev/probe-p0-worldnpc.mjs
+SUMMARY probe-p0-worldnpc 4/4
+BASE DONE

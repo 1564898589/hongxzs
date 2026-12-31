@@ -104,7 +104,8 @@ export default async function (page) {
     try{
       G.npcPlots.length=0;(G.hxNpcSchemes||[]).length=0;
       var ns=G.world.npcs.filter(function(x){return x.alive!==false&&x.status==='active'&&x.id!==PC_ID;});
-      var by=ns[0],tg=ns[1]||ns[0];
+      /* v1.0.0：反制入口在底层也验「看得见」——密谋的对象得是你的盟友，面板上才有这一桩 */
+      var by=ns[0],tg=ns.filter(function(x){return x!==by&&!bondBetween(PC_ID,x.id);})[0]||ns[1];addBond(PC_ID,tg.id,'ally',.6,'探针用');
       by.persona={amb:.3,guile:.3,warm:.8,risk:.2};by.villain=false;
       var s=hxPlotStart(by,'dig',{n:tg});s.progress=90;
       G.energy=30;var f0=getRel(by.id).fear;
@@ -126,7 +127,8 @@ export default async function (page) {
     try{
       G.npcPlots.length=0;(G.hxNpcSchemes||[]).length=0;
       var ns=G.world.npcs.filter(function(x){return x.alive!==false&&x.status==='active'&&x.id!==PC_ID;});
-      var by=ns[0],tg=ns[1]||ns[0];
+      /* v1.0.0：反制入口在底层也验「看得见」——密谋的对象得是你的盟友，面板上才有这一桩 */
+      var by=ns[0],tg=ns.filter(function(x){return x!==by&&!bondBetween(PC_ID,x.id);})[0]||ns[1];addBond(PC_ID,tg.id,'ally',.6,'探针用');
       by.persona={amb:.8,guile:.8,warm:.2,risk:.8};by.villain=true;
       var s=hxPlotStart(by,'frame',{n:tg});s.progress=50;
       G.energy=30;
@@ -199,7 +201,8 @@ export default async function (page) {
     try{
       G.npcPlots.length=0;
       var ns=G.world.npcs.filter(function(x){return x.alive!==false&&x.status==='active'&&x.id!==PC_ID;});
-      var by=ns[0],tg=ns[1]||ns[0];
+      /* v1.0.0：反制入口在底层也验「看得见」——密谋的对象得是你的盟友，面板上才有这一桩 */
+      var by=ns[0],tg=ns.filter(function(x){return x!==by&&!bondBetween(PC_ID,x.id);})[0]||ns[1];addBond(PC_ID,tg.id,'ally',.6,'探针用');
       hxPlotStart(by,'margin',{n:tg});
       save();flushSave();
       G=null;

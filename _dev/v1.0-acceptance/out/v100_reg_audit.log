@@ -1,0 +1,36 @@
+### _dev/probe-annc.mjs
+FAIL AN-10 1.0.0 首发公告章节与要点齐全、不出现内部编号或内部实现名  :: {"miss":[],"len":1016,"hasOld":false,"hasInternal":false}
+SUMMARY 11/12
+### _dev/probe-copy-b6.mjs
+SUMMARY 8/8
+### _dev/probe-decisiondesk.mjs
+SUMMARY 18/18
+### _dev/probe-eco-tabs.mjs
+SUMMARY 7/7 OK
+### _dev/probe-lifecycle-save.mjs
+SUMMARY 8/9
+### _dev/probe-migrate.mjs
+SUMMARY: 6/6 passed
+### _dev/probe-multivoice.mjs
+SUMMARY 15/15
+### _dev/probe-mvarc.mjs
+SUMMARY 6/6
+### _dev/probe-npcstatus.mjs
+SUMMARY probe-npcstatus 5/5
+### _dev/probe-p0-save.mjs
+SUMMARY probe-p0-save 6/6
+### _dev/probe-p0-worldnpc.mjs
+FAIL P0-3.2 百年世界代谢：退休 90+ 岁滞留为 0、热名册 ≤550、冷归档 ≥200 且 findNpc 透明回查、史料全保、年轻在任 ≥20、age 越界修复 = 0 {"span":110,"totalNpcs":480,"retAliveN":129,"ret90":1,"youngAct":23,"npcAgeClampTotal":0,"arcN":733,"findNpcOk":true,"histKept":true,"histTotal":80}
+SUMMARY probe-p0-worldnpc 3/4
+### _dev/probe-pace-default.mjs
+SUMMARY probe-pace-default 4/4
+### _dev/probe-v14npc.mjs
+SUMMARY: 6/10 passed
+### _dev/probe-v14scheme.mjs
+SUMMARY: 7/7 passed
+### _dev/probe-v17audit.mjs
+### _dev/v1.0-acceptance/probe-accept-ui.mjs
+SUMMARY 6/6
+### _dev/v1.0-acceptance/probe-v21-dept.mjs
+SUMMARY 6/6
+BATCH DONE

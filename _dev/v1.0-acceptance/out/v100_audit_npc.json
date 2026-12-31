@@ -1,0 +1,54 @@
+{
+ "direct": {
+  "sow": {
+   "w0": 0.8,
+   "w1": 0.68,
+   "weakened": true,
+   "rumor": "荣穆然在两处饭局上把话递得恰到好处——车澄之和党丹霞眼下生分了。",
+   "mem": false
+  },
+  "fab": {
+   "retireKept": true,
+   "removedKept": true,
+   "clearedToActive": true
+  },
+  "counter": {
+   "custodyBlocked": true,
+   "endedBlocked": true,
+   "unseenBlocked": true,
+   "visibleWorks": true
+  },
+  "refill": {
+   "dieReplaced": true,
+   "dieNewOk": true,
+   "retireReplaced": true,
+   "removedReplaced": true
+  }
+ },
+ "long": {
+  "ended": null,
+  "end": [
+   5,
+   1
+  ],
+  "circleN": 8,
+  "badCircle": [],
+  "deadActive": 0,
+  "leadBad": 0,
+  "dupSeats": 0,
+  "dupList": [],
+  "dupAll": 20,
+  "plots": {
+   "rest": 10,
+   "active": 11
+  },
+  "plotSeq": 21,
+  "courtBonds": 26,
+  "courtMems": 192,
+  "npcN": 349,
+  "deadN": 40,
+  "retN": 62,
+  "plotsDone": 10,
+  "bossNow": "白松岩"
+ }
+}
