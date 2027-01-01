@@ -91,14 +91,14 @@ export default async function (page) {
       ok5:rr5 && rr5.ok, arc5:c5.react && c5.react.arc,
       pX:{score:pX.score, moral:pX.moral, stage:pX.stage}, id1:c1.id, id2:c2.id, id3:c3.id};
   }catch(e){return {err:String(e),st:(e&&e.stack||'').slice(0,400)};}})()`);
-  ok("C1 顺着官话接：在场人关系分 +4、善度 +1（39/50 → 43/51，戒备转有限合作），fx.arcScore/arcMoral、card.react.arc、效果行「在场人…关系分 +4、善度 +1」「在场人转为有限合作」齐备",
+  ok("C1 顺着官话接：在场人好感分 +4、善意分 +1（39/50 → 43/51，戒备转有限合作），fx.arcScore/arcMoral、card.react.arc、效果行「在场人…好感分 +4、善意分 +1」「在场人转为有限合作」齐备",
     !C.err && C.ok1 === true && C.fx1 && C.fx1.arcScore === 4 && C.fx1.arcMoral === 1 &&
     C.arc1 && C.arc1.id && C.arc1.changed === true && C.arc1.from === "wary" && C.arc1.to === "coop" && C.arc1.toName === "有限合作" &&
-    C.pX && C.ft1.indexOf("在场人") >= 0 && C.ft1.indexOf("关系分 +4") >= 0 && C.ft1.indexOf("善度 +1") >= 0 && C.ft1.indexOf("在场人转为有限合作") >= 0, C);
-  ok("C2 当众点破：在场人关系分 -5、善度 -2（41/50 → 36/48，有限合作转戒备），效果行含「关系分 -5」「在场人转为戒备」",
+    C.pX && C.ft1.indexOf("在场人") >= 0 && C.ft1.indexOf("好感分 +4") >= 0 && C.ft1.indexOf("善意分 +1") >= 0 && C.ft1.indexOf("在场人转为有限合作") >= 0, C);
+  ok("C2 当众点破：在场人好感分 -5、善意分 -2（41/50 → 36/48，有限合作转戒备），效果行含「好感分 -5」「在场人转为戒备」",
     !C.err && C.ok2 === true && C.fx2 && C.fx2.arcScore === -5 && C.fx2.arcMoral === -2 &&
     C.arc2 && C.arc2.changed === true && C.arc2.from === "coop" && C.arc2.to === "wary" && C.arc2.toName === "戒备" &&
-    C.ft2.indexOf("关系分 -5") >= 0 && C.ft2.indexOf("在场人转为戒备") >= 0, C);
+    C.ft2.indexOf("好感分 -5") >= 0 && C.ft2.indexOf("在场人转为戒备") >= 0, C);
   ok("C3 私下打听不动关系账（无 arcScore、react.arc 为 null、效果行无「在场人」）；whoId 不在名册或为空时接话照常成功、不写弧光",
     !C.err && C.ok3 === true && C.fx3 && C.fx3.arcScore === undefined && (C.arc3 === null || C.arc3 === undefined) && C.ft3.indexOf("在场人") < 0 &&
     C.ok4 === true && C.fx4 && C.fx4.arcScore === undefined && (C.arc4 === null || C.arc4 === undefined) && C.ft4.indexOf("在场人") < 0 &&
@@ -117,14 +117,14 @@ export default async function (page) {
       react:{k:'follow', n:'顺着官话接', y:1, m:1, ay:2000, fx:{trust:0.3, popularity:-0.2}, text:'场面上的话顺了下去。', fxText:'高层信任 +0.3、口碑 -0.2'}};
     var hOld = '', oldOk = true;
     try { hOld = TS.reactHtml(oldCard) + TS.cardHtml(oldCard); } catch (e) { oldOk = false; }
-    return {hF: hF.indexOf('关系分 +4') >= 0 && hF.indexOf('在场人转为有限合作') >= 0,
-      hC: hC.indexOf('关系分 -5') >= 0 && hC.indexOf('在场人转为戒备') >= 0,
+    return {hF: hF.indexOf('好感分 +4') >= 0 && hF.indexOf('在场人转为有限合作') >= 0,
+      hC: hC.indexOf('好感分 -5') >= 0 && hC.indexOf('在场人转为戒备') >= 0,
       hD: hD.indexOf('在场人') < 0,
-      cardF: cardF.indexOf('在场人') >= 0 && cardF.indexOf('关系分 +4') >= 0,
-      miniF: miniF.indexOf('你的接话：顺着官话接') >= 0 && miniF.indexOf('关系分 +4') >= 0,
+      cardF: cardF.indexOf('在场人') >= 0 && cardF.indexOf('好感分 +4') >= 0,
+      miniF: miniF.indexOf('你的接话：顺着官话接') >= 0 && miniF.indexOf('好感分 +4') >= 0,
       oldOk: oldOk, oldNoArc: hOld.indexOf('在场人') < 0 && hOld.indexOf('你的接话：顺着官话接') >= 0};
   }catch(e){return {err:String(e),st:(e&&e.stack||'').slice(0,400)};}})()`);
-  ok("D1 大卡/小卡显示在场人关系账（关系分 +4 / -5 与阶段变化）；私下打听卡不显示；旧档 react 无 arc 字段照常渲染",
+  ok("D1 大卡/小卡显示在场人关系账（好感分 +4 / -5 与阶段变化）；私下打听卡不显示；旧档 react 无 arc 字段照常渲染",
     !D.err && D.hF && D.hC && D.hD && D.cardF && D.miniF && D.oldOk && D.oldNoArc, D);
 
   /* E. 存档往返 */

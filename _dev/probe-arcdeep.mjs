@@ -55,13 +55,13 @@ export default async function (page) {
     G.personView = pv0;
     var m = AL.probMods(G, rid);
     return {hasBadge: badge.indexOf('al-pbadge') >= 0, hasStage: badge.indexOf('data-stage="' + p.stage + '"') >= 0,
-      hasScore: badge.indexOf('关系分 ' + p.score) >= 0 && badge.indexOf('善度 ' + p.moral) >= 0,
-      hasMods: badge.indexOf('私交成功率 ' + (m.interact > 0 ? '+' : '') + m.interact + '%') >= 0 && badge.indexOf('会议表态 ' + (m.stance > 0 ? '+' : '') + m.stance) >= 0 && badge.indexOf('决议执行 ' + (m.exec > 0 ? '+' : '') + m.exec) >= 0,
+      hasScore: badge.indexOf('好感分 ' + p.score) >= 0 && badge.indexOf('善意分 ' + p.moral) >= 0,
+      hasMods: badge.indexOf('私下走动效果 ' + (m.interact > 0 ? '+' : '') + m.interact + '%') >= 0 && badge.indexOf('会上表态 ' + (m.stance > 0 ? '+' : '') + m.stance) >= 0 && badge.indexOf('办事配合 ' + (m.exec > 0 ? '+' : '') + m.exec) >= 0,
       badgeU: badgeU, untracked: !!untracked,
       menuT: menuT.indexOf('al-pbadge') >= 0 && menuT.indexOf('data-id="' + rid + '"') >= 0,
       menuU: menuU.indexOf('al-pbadge') < 0};
   }catch(e){return {err:String(e),st:(e&&e.stack||'').slice(0,300)};}})()`);
-  ok("B1 被追踪者徽章：al-pbadge + 当前阶段 + 关系分/善度 + 私交/表态/执行三项修正；未追踪者不出徽章",
+  ok("B1 被追踪者徽章：al-pbadge + 当前阶段 + 好感分/善意分 + 私交/表态/执行三项修正；未追踪者不出徽章",
     !B.err && B.hasBadge && B.hasStage && B.hasScore && B.hasMods && (B.untracked ? B.badgeU === "" : true), B);
   ok("B2 真实人物面板（personMenuHtml）：被追踪者显示弧光徽章，未追踪者不显示",
     !B.err && B.menuT && B.menuU, B);
@@ -104,11 +104,11 @@ export default async function (page) {
       btnN: before.split('al-act-btn').length - 1, btnHas: before.indexOf('data-act="concede"') >= 0 && before.indexOf('data-act="forgive"') >= 0 && before.indexOf('data-act="ally"') >= 0,
       afterHas: after.indexOf('al-act-btn') >= 0, afterLen: after.length, afterP: after.indexOf('al-p') >= 0, afterHtmlHead: after.slice(0, 160)};
   }catch(e){return {err:String(e),st:(e&&e.stack||'').slice(0,300)};}})()`);
-  ok("C1 当面让利：精力 -1、关系分 +7（0→7）、善度 +2（30→32）、记 manualYm、acts.concede+1；同月再摊被拒「本月已经和他当面谈过了」",
+  ok("C1 当面让利：精力 -1、好感分 +7（0→7）、善意分 +2（30→32）、记 manualYm、acts.concede+1；同月再摊被拒「本月已经和他当面谈过了」",
     !C.err && C.r1ok && C.s1 && C.s1.score === 7 && C.s1.moral === 32 && C.s1.en === 49 && C.s1.acts === 1 && C.s1.mYm === C.s1.ym &&
     C.r2 && C.r2.ok === false && /本月已经和他当面谈过了/.test(C.r2.err || ""), C);
-  ok("C2 未知动作/不在名册被拒；换月后精力不足 3 时联手被拒「精力不足 3」；精力够时联手成功（精力 -3、关系分 +12、acts.ally+1、善度 +3）",
-    !C.err && C.rBad && C.rBad.ok === false && /未知动作/.test(C.rBad.err || "") && C.rNo && C.rNo.ok === false && /不在弧光名册/.test(C.rNo.err || "") &&
+  ok("C2 未知动作/不在名册被拒；换月后精力不足 3 时联手被拒「精力不足 3」；精力够时联手成功（精力 -3、好感分 +12、acts.ally+1、善意分 +3）",
+    !C.err && C.rBad && C.rBad.ok === false && /未知动作/.test(C.rBad.err || "") && C.rNo && C.rNo.ok === false && /不在关注名单/.test(C.rNo.err || "") &&
     C.rLow && C.rLow.ok === false && /精力不足 3/.test(C.rLow.err || "") && C.r3ok && C.s3 && C.s3.score === 19 && C.s3.moral === 35 && C.s3.en === 47 && C.s3.allyN === 1 && C.s3.mYm > 0, C);
   ok("C3 面板每人 3 枚当面按钮（concede/forgive/ally）；actDom('act', id|forgive) 返回 ok 且真实记账（forgive+1、精力 -2）、弹层刷新仍带按钮",
     !C.err && C.btnN >= 3 && C.btnHas && C.r4 && C.r4.ok && C.r4.who && C.r4.act === "forgive" && C.r4.forgiveN === 1 && C.r4.en === 45 && C.afterHas, C);

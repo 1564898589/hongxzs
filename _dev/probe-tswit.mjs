@@ -105,7 +105,7 @@ export default async function (page) {
     var offEl = el && el.querySelector('.ts-official'), conEl = el && el.querySelector('.ts-contrast'), coldEl = el && el.querySelector('.ts-cold');
     var csOff = offEl ? getComputedStyle(offEl).backgroundColor : '', csCon = conEl ? getComputedStyle(conEl).backgroundColor : '';
     var fwCold = coldEl ? getComputedStyle(coldEl).fontWeight : '';
-    return {stage1:stage1, stage2:stage2, lay:lay, noArc:noArc, csDiff: csOff !== csCon && csOff.length > 0, fwCold: fwCold, arcChangedInFx: card.react.fxText.indexOf('关系分') >= 0};
+    return {stage1:stage1, stage2:stage2, lay:lay, noArc:noArc, csDiff: csOff !== csCon && csOff.length > 0, fwCold: fwCold, arcChangedInFx: card.react.fxText.indexOf('好感分') >= 0};
   }catch(e){return {err:String(e)};}})()`);
   ok("D1 说话人弧光徽章实时跟随阶段变化；三段底色/数字高亮/冷评加粗在 HTML 与 computedStyle 双重生效；无弧光人返回空",
     !D.err && D.stage1 && D.stage2 && D.lay && D.noArc && D.csDiff && (+D.fwCold >= 700 || D.fwCold === 'bold') && D.arcChangedInFx, D);

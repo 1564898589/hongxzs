@@ -72,15 +72,15 @@ export default async function (page) {
     !B.err && B.g0 === 0 && B.s0.ok === false && B.s0.err.indexOf("0 / 8") >= 0 &&
     B.g6 === 6 && B.s6.ok === false && B.s6.err.indexOf("6 / 8") >= 0 &&
     B.g8 === 8 && B.stBefore === "hostile" && B.scBefore === 13 && B.sLow.ok === false && B.sLow.err.indexOf("精力不足") >= 0, B);
-  ok("B2 收心成功：敌对 → 戒备（分数 24、善度 50），精力 -2、like/trust 各 +3、s sootheYm=manualYm=13、历史 kind=soothe、动作流水 kind=soothe、日志与编年史入档；同月再递拒绝",
+  ok("B2 收心成功：敌对 → 戒备（分数 24、善意分 50），精力 -2、like/trust 各 +3、s sootheYm=manualYm=13、历史 kind=soothe、动作流水 kind=soothe、日志与编年史入档；同月再递拒绝",
     !B.err && B.okS && B.okS.ok === true && B.okS.from === "hostile" && B.okS.to === "wary" && B.okS.changed === true && B.okS.energy === -2 &&
     B.after.sc === 24 && B.after.mo === 50 && B.after.st === "wary" && B.after.sYm === 13 && B.after.mYm === 13 &&
     B.after.energy === B.en0 - 2 && B.after.like === B.like0 + 3 && B.after.trust === B.tr0 + 3 &&
     B.after.histKind === "soothe" && B.after.actKind === "soothe" && B.sRepeat.ok === false && B.sRepeat.err.indexOf("本月已经给他递过台阶") >= 0 &&
     B.logHas && B.annHas, B);
   ok("B3 限制：非敌对/变质拒绝、不在名册拒绝、跨月好处归零（0 / 8）；manualAct 让利也计入好处（concede 后 giveAcc=7）",
-    !B.err && B.sWary.ok === false && B.sWary.err.indexOf("只有敌对或变质") >= 0 &&
-    B.sNoP.ok === false && B.sNoP.err.indexOf("不在弧光名册") >= 0 &&
+    !B.err && B.sWary.ok === false && B.sWary.err.indexOf("只有敌对或翻脸反水") >= 0 &&
+    B.sNoP.ok === false && B.sNoP.err.indexOf("不在关注名单") >= 0 &&
     B.gNew === 0 && B.sNewMonth.ok === false && B.sNewMonth.err.indexOf("0 / 8") >= 0 &&
     B.mOk === true && B.gManual === 7, B);
 

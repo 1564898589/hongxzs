@@ -77,6 +77,7 @@ export default async function (page) {
     try{save();}catch(e){return {err:'save:'+e.message};}
     var raw=localStorage.getItem(slotKey(curSlot()));
     var o=raw?JSON.parse(raw):null;
+    if(o&&o.story&&o.story.$hxPack&&typeof inflateSave==="function")o=inflateSave(o);
     var kin=o&&o.story&&o.story.kin;
     var keys=kin?Object.keys(kin).length:0;
     var pure=kin?JSON.stringify(kin).indexOf('function')<0:false;

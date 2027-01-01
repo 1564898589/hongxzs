@@ -162,6 +162,54 @@ export default async function (page) {
   ok("⑰ 同种子四档末态分布不同", uniq >= 2 && T.easy.y === T.legend.y,
     { sigs, T });
 
+  /* ⑱ 开局起点随难度真实变化（属性/精力/人脉/纪律热值/地方账），标准档不变 */
+  const S = await page.eval(`(function(){
+    return simSandbox(function(){
+      var D=HX.diff, r={};
+      r.stdNull=D.start({tier:"std"})===null;
+      r.c1Null=D.start({tier:"custom",custom:{promo:1,event:1}});
+      r.easy=D.start({tier:"easy"}); r.hard=D.start({tier:"hard"}); r.legend=D.start({tier:"legend"});
+      function snap(tier,custom){
+        startGame("county",515201,"P06",null,null,null,null,HX.diff.make(tier,custom||{}));
+        return {ach:G.stats.achievement,tr:G.stats.trust,comp:G.stats.competence,health:G.stats.health,
+          integ:G.stats.integrity,peers:G.stats.peers,energy:G.energy,conn:G.conn,
+          dis:G.hidden.discipline,aud:G.hidden.audit,heat:G.expose.heat,eco:G.local.economy,fin:G.local.finance};
+      }
+      r.snapStd=snap("std"); r.snapEasy=snap("easy"); r.snapHard=snap("hard"); r.snapLegend=snap("legend");
+      r.snapPromo=snap("custom",{promo:0.6});
+      r.snapPol=snap("custom",{politics:1.6});
+      r.snapLoc=snap("custom",{econ:0.6,finance:1.6});
+      _homePick="P06"; _originPick="county"; _diffCustom={};
+      _diffPick="std"; var bStd=startBriefStats();
+      _diffPick="hard"; var bHard=startBriefStats(); var hHtml=startBriefHtml();
+      _diffPick="std";
+      r.brief={stdDs:bStd.ds||null,hardDs:!!bHard.ds,stdAch:bStd.st.achievement,hardAch:bHard.st.achievement,
+        stdConn:bStd.conn,hardConn:bHard.conn,hasEnergy:hHtml.indexOf("起手精力")>=0};
+      return r;
+    });
+  })()`);
+  const S0 = S.snapStd;
+  ok("⑱ 非标准档有起手修正，标准档与全 1 自定义返回 null",
+    S.stdNull === true && S.c1Null === null && !!S.easy && !!S.hard && !!S.legend, S);
+  ok("⑲ 四档起手逐档收紧：属性/精力/人脉/纪律与热值/地方账",
+    S.snapEasy.ach > S0.ach && S.snapHard.ach < S0.ach && S.snapLegend.ach < S.snapHard.ach
+    && S.snapEasy.energy > S0.energy && S.snapHard.energy < S0.energy && S.snapLegend.energy < S.snapHard.energy
+    && S.snapEasy.conn >= S0.conn && S.snapHard.conn <= S0.conn && S.snapLegend.conn <= S.snapHard.conn
+    && S.snapEasy.dis < S0.dis && S.snapHard.dis > S0.dis && S.snapLegend.dis > S.snapHard.dis
+    && S.snapEasy.heat <= S0.heat && S.snapHard.heat > S0.heat && S.snapLegend.heat > S.snapHard.heat
+    && S.snapEasy.eco >= S0.eco && S.snapHard.eco <= S0.eco
+    && S.snapEasy.fin >= S0.fin && S.snapHard.fin <= S0.fin,
+    { std: S0, easy: S.snapEasy, hard: S.snapHard, legend: S.snapLegend });
+  ok("⑳ 自定义单改一项也落到开局：promo 改属性精力人脉，politics 改纪律热值，econ/finance 改地方账",
+    S.snapPromo.ach > S0.ach && S.snapPromo.energy > S0.energy && S.snapPromo.conn >= S0.conn
+    && S.snapPol.dis > S0.dis && S.snapPol.heat > S0.heat
+    && S.snapLoc.eco > S0.eco && S.snapLoc.fin < S0.fin,
+    { promo: S.snapPromo, pol: S.snapPol, loc: S.snapLoc, std: S0 });
+  ok("㉑ 入局草稿同步显示难度起手（属性与起手精力）",
+    S.brief.stdDs === null && S.brief.hardDs === true
+    && S.brief.hardAch < S.brief.stdAch && S.brief.hardConn <= S.brief.stdConn && S.brief.hasEnergy === true,
+    S.brief);
+
   console.log(out.join("\n"));
   const fails = out.filter(l => l.startsWith("FAIL")).length;
   console.log(fails ? "V14DIFFICULTY FAIL: " + fails : "V14DIFFICULTY ALL OK · " + out.length + " 项");

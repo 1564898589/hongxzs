@@ -108,7 +108,7 @@ export default async function (page) {
     var m=document.querySelector('.person-modal');
     var t=m?m.textContent:'';
     var sc=document.querySelector('.ph-scope')||document.querySelector('.dz-scope');
-    return {has:!!m,acts:document.querySelectorAll('.person-modal .pact').length,
+    return {has:!!m,acts:document.querySelectorAll('.person-modal .pact:not([disabled])').length,actsAll:document.querySelectorAll('.person-modal .pact').length,
       contact:t.indexOf('接触')>=0,why:t.indexOf('渠道：没有')>=0,
       scope:sc?sc.textContent:'',sw:document.documentElement.scrollWidth,iw:window.innerWidth};
   })()`);

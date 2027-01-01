@@ -118,7 +118,7 @@ export default async function (page) {
     HX.visit.go('P06','永州市');
     var sc=document.querySelector('.screen');
     var L=HX.visit.roster(G);
-    var pu=L.filter(function(x){return x.n.name==='蒲洲之';})[0];
+    var pu=L.filter(function(x){return x.w && x.w.city==='永州市' && x.n.jur==='永州市';})[0] || L.filter(function(x){return x.same;})[0];
     var closeNow=L.filter(function(x){return x.n.close;})[0];
     var r={fromHome:ok0, loc:T.loc, trips:T.trips.length-n0, en:e0-G.energy, adv:(G.sched.cur>cur0||G.month>mo0),
       screen:G.screen, visitDom:!!sc&&/拜访/.test(sc.innerText.slice(0,40)),

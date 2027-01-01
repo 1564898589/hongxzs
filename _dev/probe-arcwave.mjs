@@ -121,7 +121,7 @@ export default async function (page) {
       t2N: evs2.length, leakN: evs2.filter(function(e){ return e.kind === 'leak'; }).length, hasLeakAnn: hasLeakAnn,
       evH2Leak: evH2.indexOf('变质反水') >= 0};
   }catch(e){return {err:String(e),st:(e&&e.stack||'').slice(0,400)};}})()`);
-  ok("D1 编年史补齐：当面摊牌导致阶段转变记「人物弧光：你当面「联手 · 结盟」，…由…转为…」；变质且背刺者反水记「…（变质）把旧账递了上去，反水。」",
+  ok("D1 编年史补齐：当面摊牌导致阶段转变记「人物关系：你当面「联手 · 结盟」，…由…转为…」；变质且背刺者反水记「…（变质）把旧账递了上去，反水。」",
     !D.err && D.mOk === true && D.mChanged === true && D.hasManualAnn === true &&
     D.leakN === 1 && D.hasLeakAnn === true && D.evH2Leak === true, D);
 

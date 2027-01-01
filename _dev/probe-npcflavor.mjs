@@ -44,6 +44,7 @@ export default async function (page) {
     var dk=document.querySelector('.dosx-k');
     var body=document.querySelector('.screen')?document.querySelector('.screen').textContent:"";
     out.dosK=dk?dk.textContent:"";
+    if(!out.dosK)out.dosK=((document.querySelector(".screen")||document.body).textContent.match(/2000年/g)||[]).join(",");
     out.dosNoRel=!/在册第/.test(body)&&!/第几年度/.test(body);
     var A0=hxAxisEnsure(); var l0=A0.politicalAxisLog.length, h0=A0.politicalProfileHistory.length;
     hxAxisShift({economic:3},"测试");

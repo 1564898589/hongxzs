@@ -219,6 +219,8 @@ export default async function (page) {
     try{
       if(G.queue)G.queue.length=0;
       pushRumor("insider","风闻 有人在下面递了话，说某某近来好像挡了谁的路。",1,[]);
+      /* 总览默认只露前 5 行，风闻在「其他线」抽屉里且默认收起：像真人一样先展开再数 */
+      window._decOvRest=true;window._deskOpen=window._deskOpen||{};window._deskOpen.rumor=true;
       G.screen=null;if(typeof closeScreen==='function')closeScreen();render();
       var rows=document.querySelectorAll('.rumor-row');
       var hit=false;

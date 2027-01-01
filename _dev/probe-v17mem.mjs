@@ -54,7 +54,7 @@ export default async function (page) {
     var el=document.querySelector('.person-modal')||document.querySelector('.overlay');
     var t=el?el.innerText:'';
     var memRows=el?el.querySelectorAll('.mem-row').length:0;
-    var res={open:!!el, hasEval:/他对你的评价 · 十轴/.test(t), axes:EVAL_AXES.filter(function(a){return t.indexOf(a[1])>=0;}).length, hasLoc:/在/.test(t), memRows:memRows, hasBasis:/依据：/.test(t)};
+    var res={open:!!el, hasEval:/他对你的评价 · 十个方面/.test(t), axes:EVAL_AXES.filter(function(a){return t.indexOf(a[1])>=0;}).length, hasLoc:/在/.test(t), memRows:memRows, hasBasis:/依据：/.test(t)};
     closePerson();
     return res;
   })()`);
@@ -62,7 +62,7 @@ export default async function (page) {
 
   await page.eval("(function(){openPerson(window.__ns[0].id);return true;})()");
   await new Promise(function(r){setTimeout(r,900);});
-  await page.eval("(function(){var els=document.querySelectorAll('.person-modal .pgrp-t');for(var i=0;i<els.length;i++){if(els[i].textContent.indexOf('十轴')>=0){els[i].scrollIntoView({block:'start'});break;}}return true;})()");
+  await page.eval("(function(){var els=document.querySelectorAll('.person-modal .pgrp-t');for(var i=0;i<els.length;i++){if(els[i].textContent.indexOf('十个方面')>=0){els[i].scrollIntoView({block:'start'});break;}}return true;})()");
   await new Promise(function(r){setTimeout(r,400);});
   await page.shot("_dev/shot-v17mem-person.png");
   await page.send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });

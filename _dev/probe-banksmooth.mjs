@@ -16,7 +16,7 @@ export default async function (page) {
     return {v:GAME_VERSION, pnV:pn.v, has:!!p && p.name==='顺账', lead:pn.lead.slice(-1), tn:k.tune||0, rl: typeof HX.bank.refreshLocal === 'function'};
   }catch(e){return {err:String(e)};}})()`);
   ok("A1 版本 ≥0.93.116、公告含「顺账」且版本无关、refreshLocal 导出", !A.err &&
-    (function(){ var m = /^0\.93\.(\d+)$/.exec(A.v || ""); return !!m && +m[1] >= 116; })() &&
+    (function(){ var a = String(A.v || "").split(".").map(Number); return a.length >= 3 && isFinite(a[0]) && (a[0] > 0 || (a[1] > 93 || (a[1] === 93 && a[2] >= 116))); })() &&
     A.pnV === A.v && A.has && A.lead === "。" && A.tn >= 1 && A.rl === true, A);
 
   const B = await page.eval(`(function(){try{

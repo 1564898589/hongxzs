@@ -126,7 +126,7 @@ export default async function (page) {
   /* 5. 高风险摊牌才弹骰面：界面出现骰子，判果与骰面同一份 */
   const s5a = await page.eval(`(function(){
     var n=G.world.npcs.filter(function(x){return x.alive!==false&&x.close;})[0]||G.world.npcs[0];
-    var rel=getRel(n.id);rel.like=20;rel.trust=40;rel.known=50;rel.fear=10;
+    var rel=getRel(n.id);rel.like=20;rel.trust=40;rel.known=50;rel.fear=30;   /* 摊牌前提：对方位子高于你时需有几分畏惧（受职位约束） */
     G.energy=95;G.screen='visit';
     HX.talk.start(G,n.id,{via:'visit'});
     window.__pre={f:rel.fear,l:rel.like,t:rel.trust,m:(n.mem||[]).length};

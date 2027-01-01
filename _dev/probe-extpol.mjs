@@ -162,7 +162,7 @@ export default async function (page) {
     !E.err && E.aut.ok && E.aut.route === "autarky" && E.aut.damp1 === 0.08 && E.aut.damp2 > 0.08 && E.aut.dDev < 0 && E.aut.dStab > 0 &&
     Math.abs(E.aut.finD + 1.2) < 0.01 && E.aut.depPost < E.aut.rawDep - 10 && E.aut.pressPost < E.aut.pressPre && /缓冲/.test(E.aut.eff || ""), E);
 
-  /* F. 路线与压力反作用会议表态 + stanceDetail 真接入 */
+  /* F. 路线与压力反作用会上表态 + stanceDetail 真接入 */
   const F = await page.eval(`(function(){try{
     var P = HX.extPol.ensure(G);
     var stabNpc = {id:'epS', name:'稳定派测试', faction:'stab', persona:{amb:.4,guile:.5,warm:.5,risk:.3}, toneBias:-0.4, level:2, focus:['petition','safety'], probity:0.6};

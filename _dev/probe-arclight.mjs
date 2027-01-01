@@ -1,6 +1,6 @@
 // 0.93.53 弧光（31.10-5）：NPC 敌友与手段善恶动态弧光
 // 五段（敌对/戒备/有限合作/盟友/变质）；宽恕/让利/联手/背刺真实转移并写弧光档案；
-// interactRate 私交成功率、stanceDetail 会议表态、execVerdict 决议执行折扣真实随阶段改变；月结漂移与敌对递话。
+// interactRate 私下走动效果、stanceDetail 会上表态、execVerdict 办事配合折扣真实随阶段改变；每月自然变化与敌对递话。
 export default async function (page) {
   const base = process.env.HX_BASE || "http://127.0.0.1:8780/index.html";
   let pass = 0, fail = 0;
@@ -33,8 +33,8 @@ export default async function (page) {
   ok("A1 版本≥0.93.53、公告含 0.93.53「弧光」且头条为当前版本、SAVE_DEFAULTS.arcLight===null 已登记",
     !A.err && /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(A.ver) && A.pnV === A.ver && A.pnName.length >= 2 &&
     A.has053 && A.new053 >= 3 && A.tune053 >= 1 && A.sd === null, A);
-  ok("A2 五段齐备（敌对/戒备/有限合作/盟友/变质）、四类互动（宽恕/让利/联手/背刺）；ensure 已按真实名册纳入核心人物且含宿敌，字段齐全",
-    !A.err && A.stages === "hostile,wary,coop,ally,rotten" && A.names === "敌对,戒备,有限合作,盟友,变质" && A.actNames === "宽恕,让利,联手,背刺" &&
+  ok("A2 五段齐备（敌对/戒备/有限合作/盟友/翻脸反水）、四类互动（宽恕/让利/联手/背刺）；ensure 已按真实名册纳入核心人物且含宿敌，字段齐全",
+    !A.err && A.stages === "hostile,wary,coop,ally,rotten" && A.names === "敌对,戒备,有限合作,盟友,翻脸反水" && A.actNames === "宽恕,让利,联手,背刺" &&
     A.n >= 3 && A.allOk && A.hasRival, A);
 
   /* B. 四类互动真实转移 + 档案 + 关系/状态真改 + onInteract 映射 */
@@ -63,7 +63,7 @@ export default async function (page) {
     var afterForgive = {score:p.score, moral:p.moral, stage:p.stage, betrayN:p.acts.betray, like:rel.like, trust:rel.trust};
     var hist = p.history.map(function(h){ return {from:h.from, to:h.to, kind:h.kind, changed:h.changed}; });
     var logs = G.log.length - logs0, rumors = G.world.rumors.length - rumors0, actsN = A.acts.length - acts0;
-    var hasArcLog = G.log.slice(0, 6).some(function(x){ return x && /弧光/.test(x.text || ''); });
+    var hasArcLog = G.log.slice(0, 6).some(function(x){ return x && /^关系 · /.test(x.text || ''); });
     var actKinds = A.acts.slice(0, 8).map(function(x){ return x.kind; }).join(',');
     // onInteract 映射：敌对时上门走动算宽恕；提拔=联手；打压=背刺；美言=让利
     p.stage = 'hostile'; p.acts = {forgive:0,concede:0,ally:0,betray:0}; p.score = 5; p.moral = 35;
@@ -79,7 +79,7 @@ export default async function (page) {
   ok("B1 让利×3：宿敌由敌对升到戒备（score 0→21，G.rel.like 真加）；联手×4：再升到盟友（score 69）；档案逐笔记录 9 条",
     !B.err && B.r1ok && B.afterConcede.stage === "wary" && B.afterConcede.score === 21 && B.afterAlly.stage === "ally" && B.afterAlly.score === 69 &&
     B.hist.length === 9 && B.hist[2].from === "hostile" && B.hist[2].to === "wary" && B.hist[6].to === "ally", B);
-  ok("B2 背刺：盟友直接变质（score 47、善度 34、G.rel.like 真降 4 点到 -37、betray 计数 1）；宽恕一笔抵掉背刺并由变质回到有限合作（betray 0、善度 40）",
+  ok("B2 背刺：盟友直接变质（score 47、善意分 34、G.rel.like 真降 4 点到 -37、betray 计数 1）；宽恕一笔抵掉背刺并由变质回到有限合作（betray 0、善意分 40）",
     !B.err && B.afterBetray.stage === "rotten" && B.afterBetray.moral <= 44 && B.afterBetray.betrayN === 1 && Math.abs(B.afterBetray.like - (-37)) <= 0.1 &&
     B.afterForgive.stage === "coop" && B.afterForgive.betrayN === 0 && B.afterForgive.moral >= 38 && B.hist[7].to === "rotten" && B.hist[8].to === "coop", B);
   ok("B3 每次互动写入日志/流水/风闻（日志含「弧光 · 姓名：旧段 → 新段」），动作流水含 concede/ally/betray/forgive",
@@ -101,6 +101,7 @@ export default async function (page) {
     var actWarn = INTERACT.filter(function(a){ return a.key==='warn'; })[0];
     // 固定关系数值（同一份 rel 比较）
     rel.like = 10; rel.trust = 50; rel.favor = 1;
+    if(typeof npcRankFine==="function")G.rank = Math.max(G.rank, npcRankFine(rn));
     function rateOf(act){ return interactRate(act, rn, rel); }
     function sd(){ try { return stanceDetail(rn, ag, opt).s; } catch(e){ return null; } }
     p.stage = 'ally';
@@ -144,7 +145,7 @@ export default async function (page) {
   ok("C4 execVerdict 真接入：同一份决议与同一桌人，全员盟友阶段执行系数 mul 高于全员敌对阶段；私交/表态/执行/月结四处钩子均已挂上",
     !C.err && C.vPeople > 0 && C.vAllyMul > C.vHostileMul && C.hookInteract && C.hookRate && C.hookStance && C.hookExec, C);
 
-  /* D. 月结漂移、共同危机、幂等、敌对递话 */
+  /* D. 每月自然变化、共同危机、幂等、敌对递话 */
   const D = await page.eval(`(function(){try{
     var AL = HX.arcLight, A = AL.ensure(G);
     var snap = JSON.stringify({al:G.arcLight, rel:G.rel, lo:G.local, st:G.stats, ext:G.extPol, mon:G.month, yr:G.year, log:G.log.length, rum:G.world.rumors.length});
@@ -207,19 +208,19 @@ export default async function (page) {
 
   /* E. UI：派系屏卡片 + 弹层交互 */
   await page.eval("(function(){try{closeScreen();G.screen='factions';render();return true;}catch(e){return false;}})()");
-  await page.waitFor("document.querySelector('#hxArcLightCard') || document.body.innerText.indexOf('人物弧光')>=0");
+  await page.waitFor("document.querySelector('#hxArcLightCard') || document.body.innerText.indexOf('人物关系')>=0");
   const E = await page.eval(`(function(){try{
     var AL = HX.arcLight, A = AL.ensure(G);
     var card = document.getElementById('hxArcLightCard');
     var cardTxt = card ? card.innerText : '';
-    var cardOk = !!card && /人物弧光/.test(cardTxt) && /敌对/.test(cardTxt) && /盟友/.test(cardTxt) && /打开人物弧光/.test(cardTxt);
+    var cardOk = !!card && /人物关系/.test(cardTxt) && /敌对/.test(cardTxt) && /盟友/.test(cardTxt) && /查看人物关系/.test(cardTxt);
     var opened = AL.openDom();
     var ov = document.getElementById('hxArcLightOv'), body = document.getElementById('hxArcLightBody');
     var tabs = ov ? ov.querySelectorAll('.al-tab').length : 0;
     var total = Object.keys(A.people).length;
     var pN = ov ? ov.querySelectorAll('.al-p').length : 0;
     var bN = ov ? ov.querySelectorAll('.al-badge').length : 0;
-    var hasProb = ov ? /后续行为概率：私交成功率/.test(ov.innerText) && /宽恕 \\d+ · 让利 \\d+ · 联手 \\d+ · 背刺 \\d+/.test(ov.innerText) : false;
+    var hasProb = ov ? /态度会怎么影响他：私下走动效果/.test(ov.innerText) && /宽恕 \\d+ · 让利 \\d+ · 联手 \\d+ · 背刺 \\d+/.test(ov.innerText) : false;
     // 切到敌对栏
     var act1 = AL.actDom('tab', 'hostile');
     var ov2 = document.getElementById('hxArcLightOv');
@@ -232,7 +233,7 @@ export default async function (page) {
     var closed = AL.closeDom() && !document.getElementById('hxArcLightOv');
     return {cardOk:cardOk, opened:opened, tabs:tabs, total:total, pN:pN, bN:bN, hasProb:hasProb, act1ok:act1.ok, onTab:onTab, hostN:hostN, allHost:allHost, act2ok:act2.ok, allN:allN, closed:closed};
   }catch(e){return {err:String(e),st:(e&&e.stack||'').slice(0,300)};}})()`);
-  ok("E1 派系格局屏渲染出「人物弧光」入口卡；弹层打开后 6 枚筛选标签、人员卡数与追踪人数一致、每人有阶段徽章、行为概率与四类互动计数都显示",
+  ok("E1 派系格局屏渲染出「人物关系」入口卡；弹层打开后 6 枚筛选标签、人员卡数与追踪人数一致、每人有阶段徽章、行为概率与四类互动计数都显示",
     !E.err && E.cardOk && E.opened && E.tabs === 6 && E.total >= 3 && E.pN === E.total && E.bN === E.total && E.hasProb, E);
   ok("E2 弹层筛选：切到敌对栏后只留敌对人员且标签高亮，切回全部恢复；关闭后容器移除",
     !E.err && E.act1ok && E.onTab === "hostile" && E.allHost && E.act2ok && E.allN === E.total && E.closed, E);
@@ -266,7 +267,7 @@ export default async function (page) {
       n0:n0, seq0:seq0, acts0:acts0, log0:log0, st0:st0, hist0:hist0, freshN:freshN, freshSeq:freshSeq, freshActs:freshActs, freshStagesOk:freshStagesOk,
       back:back, oldOk:oldOk, partialOk:partialOk};
   }catch(e){return {err:String(e),st:(e&&e.stack||'').slice(0,300)};}})()`);
-  ok("F1 确定性：同一状态同一互动记录两次，分数/善度/阶段逐项相同",
+  ok("F1 确定性：同一状态同一互动记录两次，分数/善意分/阶段逐项相同",
     !F.err && F.det && F.st1.stage === F.st2.stage, F);
   ok("F2 存读档与旧档兼容：JSON 往返保留人员/阶段/档案/流水/seq；null 或缺失字段可 ensure 重建并重新纳入核心人物；残缺对象自动补齐",
     !F.err && F.freshN >= 3 && F.freshSeq === 0 && F.freshActs === 0 && F.freshStagesOk &&

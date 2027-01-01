@@ -41,7 +41,7 @@ export default async function (page) {
     window.__t = {t1:t1, t2:t2, med1:med1, med2:med2};
     return {noMed:rNoMed, stage:rStage, badMed:rBadMed, lowEn:rLowEn, med1Id:med1, med2Id:med2, cands:AL.meditorsFor(G, t1).map(function(q){return q.id;})};
   }catch(e){return {err:String(e)};}})()`);
-  ok("B1 无可用出面人 / 目标本为合作 / 指定不在候选的人 / 精力不足 四类拒绝文案准确，候选按关系分降序",
+  ok("B1 无可用出面人 / 目标本为合作 / 指定不在候选的人 / 精力不足 四类拒绝文案准确，候选按好感分降序",
     !B1.err && B1.noMed.ok === false && B1.noMed.err.indexOf("手上还没有能出面说和") >= 0 &&
     B1.stage.ok === false && B1.stage.err.indexOf("本来就站在你这边") >= 0 &&
     B1.badMed.ok === false && B1.badMed.err.indexOf("不便出面") >= 0 &&
@@ -64,7 +64,7 @@ export default async function (page) {
       hasActMed:A.acts.some(function(a){return a.kind==='mediate' && a.who===p.id;}), hasActOut:A.acts.some(function(a){return a.kind==='mediate_out' && a.who===m.id;}),
       ev0:A.events[0], evHtml:AL.eventsHtml(G, A), pMedYm:p.mediateYm, mOutYm:m.medOutYm, mScore:m.score};
   }catch(e){return {err:String(e)};}})()`);
-  ok("B2 托 med2 说和：目标分 19→25 跨到戒备、善度 +2、好处累计 6、like/trust +2/+1；出面人 42→38 掉到戒备、信任 -1、medOutYm 记账、事件区与流水留痕",
+  ok("B2 托 med2 说和：目标分 19→25 跨到戒备、善意分 +2、好处累计 6、like/trust +2/+1；出面人 42→38 掉到戒备、信任 -1、medOutYm 记账、事件区与流水留痕",
     !B2.err && B2.r.ok === true && B2.r.from === "hostile" && B2.r.to === "wary" && B2.r.dScore === 6 && B2.r.dMoral === 2 &&
     B2.r.score === 25 && B2.r.moral === 47 && B2.r.giveAcc === 6 && B2.r.medFrom === "coop" && B2.r.medStage === "wary" &&
     B2.r.medScoreDelta === -4 && B2.mScore === 38 && B2.pl1 - B2.pl0 === 2 && B2.pt1 - B2.pt0 === 1 && B2.mt1 - B2.mt0 === -1 &&
@@ -75,7 +75,7 @@ export default async function (page) {
     B2.t2AgainMed.ok === false && B2.t2AgainMed.err.indexOf("已经替你出面说过一次话") >= 0 &&
     B2.candsLeft.indexOf(B2.r.medId) < 0, B2);
 
-  /* B3. 不指定出面人时自动挑剩余最高分者，且未跨阶段也如实记录关系分增量 */
+  /* B3. 不指定出面人时自动挑剩余最高分者，且未跨阶段也如实记录好感分增量 */
   const B3 = await page.eval(`(function(){try{
     var AL = HX.arcLight, A = AL.ensure(G), T = window.__t, p2 = A.people[T.t2];
     p2.stage='wary'; p2.score=20; p2.moral=50;

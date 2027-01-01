@@ -55,9 +55,9 @@ export default async function (page) {
     TS.closeDom();
     return out;
   })()`);
-  ok("B1 声望条按档位显示加成：一言九鼎「93% · 关系分+1」、镇得住场「91% · 关系分+1」、熟门熟路无提示，且标已达最高称谓",
-    /私下打听把握 93%/.test(E.p1) && /接话关系分 \+2/.test(E.p1) && /已达最高称谓/.test(E.b1) && E.tier === "3"
-    && /私下打听把握 91%/.test(E.p2) && /接话关系分 \+1/.test(E.p2) && !/93%/.test(E.p2) && !E.p3, E);
+  ok("B1 声望条按档位显示加成：一言九鼎「93% · 好感分+1」、镇得住场「91% · 好感分+1」、熟门熟路无提示，且标已达最高称谓",
+    /私下打听把握 93%/.test(E.p1) && /接话好感分 \+2/.test(E.p1) && /已达最高称谓/.test(E.b1) && E.tier === "3"
+    && /私下打听把握 91%/.test(E.p2) && /接话好感分 \+1/.test(E.p2) && !/93%/.test(E.p2) && !E.p3, E);
 
   const F = await page.eval(`(function(){
     var TS=HX.toneShow;

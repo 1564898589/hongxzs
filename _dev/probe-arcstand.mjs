@@ -1,5 +1,5 @@
 import { writeFileSync } from "node:fs";
-// 0.93.87 借势：场合声望接入托人说和——最高档位达到镇得住场/一言九鼎时，出面人少扣关系分 1/2
+// 0.93.87 借势：场合声望接入托人说和——最高档位达到镇得住场/一言九鼎时，出面人少扣好感分 1/2
 export default async function (page) {
   const base = process.env.HX_BASE || "http://127.0.0.1:8780/index.html";
   let pass = 0, fail = 0;
@@ -58,10 +58,10 @@ export default async function (page) {
     return {tier:r.standTier, saved:r.standSaved, cost:r.medCost, delta:r.medScoreDelta, med:A.people[ks[5]].score, dScore:r.dScore, dMoral:r.dMoral, score:r.score, moral:r.moral, to:r.to, from:r.from,
       energy:en0 - G.energy, ev0: A.events[0] ? A.events[0].text : ""};
   }catch(e){return {err:String(e)};}})()`);
-  ok("C1 任一摊到镇得住场（声望 6）：standTier=2、standSaved=1、medCost=3、出面人 42→39（-3）、目标 19→25 与事件文案「关系分 -3」",
+  ok("C1 任一摊到镇得住场（声望 6）：standTier=2、standSaved=1、medCost=3、出面人 42→39（-3）、目标 19→25 与事件文案「好感分 -3」",
     !C.err && C.tier === 2 && C.saved === 1 && C.cost === 3 && C.delta === -3 && C.med === 39 && C.dScore === 6 && C.dMoral === 2 &&
     C.score === 25 && C.moral === 47 && C.from === "hostile" && C.to === "wary" && C.energy === 1 &&
-    C.ev0.indexOf("关系分 -3") >= 0, C);
+    C.ev0.indexOf("好感分 -3") >= 0, C);
 
   /* D. 档位 3（一言九鼎）：出面人少扣 2，-4→-2；跨档取最高 */
   const D = await page.eval(`(function(){try{
@@ -80,7 +80,7 @@ export default async function (page) {
   ok("D1 多摊取最高档（一言九鼎 10）：standTier=3、standSaved=2、medCost=2、出面人 42→40（-2）、历史备注与事件文案同步为 -2",
     !D.err && D.tier === 3 && D.saved === 2 && D.cost === 2 && D.delta === -2 && D.med === 40 && D.drop === 2 &&
     D.mhNote.indexOf("-2") >= 0 && D.dScore === 6 && D.score === 25 && D.to === "wary" &&
-    D.ev0.indexOf("关系分 -2") >= 0, D);
+    D.ev0.indexOf("好感分 -2") >= 0, D);
 
   /* E. 弹层 UI：说和栏加成提示 / data-boost / 手机 390 不溢出 */
   await page.send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
@@ -100,11 +100,11 @@ export default async function (page) {
     var htmlHi = AL.mediateHtml(A.people[tHi]);
     window.__e = {tHi:tHi, tLo:tLo, med:med};
     return {hasBox:!!boxHi, boost:boxHi?boxHi.getAttribute('data-boost'):null, boostTxt:boostHi?boostHi.textContent:"",
-      loBoost: htmlLo.indexOf('al-med-boost') >= 0, loData: htmlLo.indexOf('data-boost="0"') >= 0, loHint: htmlLo.indexOf('关系分 -4') >= 0,
-      hiData: htmlHi.indexOf('data-boost="2"') >= 0, hiTxt: htmlHi.indexOf('少扣关系分 2') >= 0, hiHint: htmlHi.indexOf('关系分 -2') >= 0};
+      loBoost: htmlLo.indexOf('al-med-boost') >= 0, loData: htmlLo.indexOf('data-boost="0"') >= 0, loHint: htmlLo.indexOf('好感分 -4') >= 0,
+      hiData: htmlHi.indexOf('data-boost="2"') >= 0, hiTxt: htmlHi.indexOf('少扣好感分 2') >= 0, hiHint: htmlHi.indexOf('好感分 -2') >= 0};
   }catch(e){return {err:String(e)};}})()`);
-  ok("E1 说和栏：一言九鼎档 data-boost=2 且显示「场合声望加成：出面人少扣关系分 2」、提示语同步为「关系分 -2」；未达档 data-boost=0 且无加成文字、提示仍为 -4",
-    !E.err && E.hasBox && E.boost === "2" && E.boostTxt.indexOf("场合声望加成：出面人少扣关系分 2") >= 0 &&
+  ok("E1 说和栏：一言九鼎档 data-boost=2 且显示「场合声望加成：出面人少扣好感分 2」、提示语同步为「好感分 -2」；未达档 data-boost=0 且无加成文字、提示仍为 -4",
+    !E.err && E.hasBox && E.boost === "2" && E.boostTxt.indexOf("场合声望加成：出面人少扣好感分 2") >= 0 &&
     E.loBoost === false && E.loData === true && E.loHint === true && E.hiData === true && E.hiTxt === true && E.hiHint === true, E);
 
   await page.send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });

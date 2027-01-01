@@ -111,13 +111,13 @@ export default async function (page) {
       resp:{k:'handle', name:'照单处置', y:1, m:1, ay:2000, fx:{energy:-2, petition:-1.6, popularity:0.4, trust:0.6, integrity:0.3}, echo:[], followDone:false}};
     var hOld = '', oldOk = true;
     try { hOld = MV.respHtml(oldEv); } catch (e) { oldOk = false; }
-    return {rArc: hR.indexOf('关系账：') >= 0 && hR.indexOf('直接当事人') >= 0 && hR.indexOf('关系分 +4') >= 0 && hR.indexOf('善度 +1') >= 0 && hR.indexOf('上级组织者') >= 0 && hR.indexOf('关系分 -2') >= 0,
+    return {rArc: hR.indexOf('关系账：') >= 0 && hR.indexOf('直接当事人') >= 0 && hR.indexOf('好感分 +4') >= 0 && hR.indexOf('善意分 +1') >= 0 && hR.indexOf('上级组织者') >= 0 && hR.indexOf('好感分 -2') >= 0,
       rTrans: hR.indexOf('（转有限合作）') >= 0,
-      bArc: hB.indexOf('mv-art-arc') >= 0 && hB.indexOf('关系账：') >= 0 && hB.indexOf('关系分 +4') >= 0,
-      fArc: hF.indexOf('mv-follow-arc') >= 0 && hF.indexOf('关系账：') >= 0 && hF.indexOf('关系分 +2') >= 0,
+      bArc: hB.indexOf('mv-art-arc') >= 0 && hB.indexOf('关系账：') >= 0 && hB.indexOf('好感分 +4') >= 0,
+      fArc: hF.indexOf('mv-follow-arc') >= 0 && hF.indexOf('关系账：') >= 0 && hF.indexOf('好感分 +2') >= 0,
       oldOk: oldOk, oldNoArc: hOld.indexOf('你的处置：照单处置') >= 0 && hOld.indexOf('关系账：') < 0};
   }catch(e){return {err:String(e),st:(e&&e.stack||'').slice(0,400)};}})()`);
-  ok("D1 处置卡即时效果行带「；关系账：直接当事人…关系分 +4、善度 +1（转有限合作）；上级组织者…关系分 -2」；摘要卡与后账块同样带出关系账；旧档无 arc 照常渲染",
+  ok("D1 处置卡即时效果行带「；关系账：直接当事人…好感分 +4、善意分 +1（转有限合作）；上级组织者…好感分 -2」；摘要卡与后账块同样带出关系账；旧档无 arc 照常渲染",
     !D.err && D.rArc && D.rTrans && D.bArc && D.fArc && D.oldOk && D.oldNoArc, D);
 
   /* E. 往返 */

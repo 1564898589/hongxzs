@@ -27,14 +27,14 @@ export default async function (page) {
     var rr=TS.reactCard(G, c.id, key);
     var html=TS.reactHtml(c);
     return {ok:rr.ok, fx:rr.fx, boost:c.react.arcBoost||0, ft:c.react.fxText,
-      htmlHas6:/关系分 \\+6/.test(html), htmlHas7:/关系分 -7/.test(html), htmlHas5:/关系分 \\+5/.test(html), htmlHasM6:/关系分 -6/.test(html)};
+      htmlHas6:/好感分 \\+6/.test(html), htmlHas7:/好感分 -7/.test(html), htmlHas5:/好感分 \\+5/.test(html), htmlHasM6:/好感分 -6/.test(html)};
   })`;
 
   const T3f = await page.eval(runFn + "(10,'approve','follow')");
   const T3c = await page.eval(runFn + "(10,'approve','callout')");
-  ok("A1 一言九鼎（10）：顺着官话接关系分 +6/善度 +1，当众点破 -7/善度 -2，arcBoost 记 2，回执显示 +6/-7",
-    T3f.ok && T3f.fx.arcScore === 6 && T3f.fx.arcMoral === 1 && T3f.boost === 2 && T3f.ft.indexOf("关系分 +6") >= 0 && T3f.htmlHas6
-    && T3c.ok && T3c.fx.arcScore === -7 && T3c.fx.arcMoral === -2 && T3c.boost === 2 && T3c.ft.indexOf("关系分 -7") >= 0 && T3c.htmlHas7, { T3f, T3c });
+  ok("A1 一言九鼎（10）：顺着官话接好感分 +6/善意分 +1，当众点破 -7/善意分 -2，arcBoost 记 2，回执显示 +6/-7",
+    T3f.ok && T3f.fx.arcScore === 6 && T3f.fx.arcMoral === 1 && T3f.boost === 2 && T3f.ft.indexOf("好感分 +6") >= 0 && T3f.htmlHas6
+    && T3c.ok && T3c.fx.arcScore === -7 && T3c.fx.arcMoral === -2 && T3c.boost === 2 && T3c.ft.indexOf("好感分 -7") >= 0 && T3c.htmlHas7, { T3f, T3c });
 
   const T2f = await page.eval(runFn + "(6,'approve','follow')");
   const T2c = await page.eval(runFn + "(6,'approve','callout')");
@@ -53,8 +53,8 @@ export default async function (page) {
     TS.closeDom();
     return out;
   })()`);
-  ok("B1 声望条加成提示按档：一言九鼎「私下打听把握 93% · 接话关系分 +2」，镇得住场「91% · +1」",
-    /私下打听把握 93% · 接话关系分 \+2/.test(U.p3) && /私下打听把握 91% · 接话关系分 \+1/.test(U.p2) && !/\+2/.test(U.p2), U);
+  ok("B1 声望条加成提示按档：一言九鼎「私下打听把握 93% · 接话好感分 +2」，镇得住场「91% · +1」",
+    /私下打听把握 93% · 接话好感分 \+2/.test(U.p3) && /私下打听把握 91% · 接话好感分 \+1/.test(U.p2) && !/\+2/.test(U.p2), U);
 
   const D = await page.eval("({v:GAME_VERSION, b:GAME_BUILD, pn:PATCHNOTES[0].name, pv:PATCHNOTES[0].v, lead:PATCHNOTES[0].lead.slice(-1), has84:(function(){var p=PATCHNOTES.filter(function(x){return x&&x.v==='0.93.84';})[0]; return !!p&&p.name==='压秤';})()})");
   ok("D1 版本号与更新公告头部正确", /^(0\.93\.\d+|1\.\d+\.\d+)$/.test(D.v) && D.pv === D.v && D.lead === "。" && /^2026-12-25\.\d+$/.test(D.b) && D.has84, D);
