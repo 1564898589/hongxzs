@@ -17573,7 +17573,7 @@ var XUNSHI_ITEMS=[
    GDP 单位：亿元    人口单位：万人
    ⚠ 本图为虚构世界的示意地图，不对应任何真实国家、行政区划与疆域。
    ============================================================ */
-var GEO_NOTE="自然地理底图取自 Natural Earth 1:50m 海岸线与 AWS Terrain Tiles 高程晕渲（真实地理，含真实湖泊与按高程推算的河流）；省界、地名、行政层级与全部数字为虚构模拟，不对应任何现实国家或地区的行政区划与疆域";
+var GEO_NOTE="自然地理底图取自公开地理数据：海岸线与岛屿来自 Natural Earth 1:50m 公有领域数据集，高程晕渲来自 AWS 地形瓦片（真实地理，含真实湖泊与按高程推算的河流）；省界、地名、行政层级与全部数字为虚构模拟，不对应任何现实国家或地区的行政区划与疆域";
 var GEO_COUNTRY="东澜共和国";
 
 /* GDP / 人口 显示格式
@@ -56232,13 +56232,70 @@ function topPowerScreenHtml(){
    _dev/announcements/published.json）。PATCHNOTES 是内部发布台账，不渲染。
    ============================================================ */
 
-var GAME_VERSION="1.1.3";
-var GAME_BUILD="2027-01-01.192";
+var GAME_VERSION="1.1.4";
+var GAME_BUILD="2027-01-01.193";
 /* 正式版对外版本号：玩家界面、公告、手册与关于页统一读这一格。 */
-var GAME_RELEASE="1.1.3";
+var GAME_RELEASE="1.1.4";
 function playerVersion(){ return (typeof GAME_RELEASE!=="undefined"&&GAME_RELEASE)?GAME_RELEASE:GAME_VERSION; }
 /* <ANNOUNCEMENT_DATA_BEGIN> */
 var HX_ANNOUNCEMENTS=[
+  {
+    "id": "RL-1.1.4-20270101",
+    "version": "1.1.4",
+    "title": "《红线之上》1.1.4 版本更新说明",
+    "category": "release",
+    "date": "2027-01-01",
+    "summary": "清理玩家界面上残留的内部英文标识与代码字样：政策关联改为显示政策名称，财经新闻归档去掉内部事件键，派系格局去掉英文代号，企业所有制、档案编号与银行流水单号统一为中文表述。",
+    "pinned": false,
+    "published": true,
+    "isNew": true,
+    "important": true,
+    "saveCompat": {
+      "status": "compatible",
+      "label": "存档兼容性说明",
+      "text": "本次更新只改界面展示文案，不影响存档结构，与 1.0.0、1.1.0、1.1.1、1.1.2、1.1.3 正式版存档兼容，可继续读取原有存档。"
+    },
+    "body": [
+      {
+        "quote": "各位玩家：\n感谢大家体验《红线之上》。本次更新把界面上残留的内部代号和代码字样清了一遍，统一改成玩家看得懂的中文表述，具体内容如下。"
+      },
+      {
+        "h": "一、问题修复"
+      },
+      {
+        "list": [
+          "**政策详情更易读**：关联政策直接显示政策名称（如「铁路与物流枢纽建设」），不再出现内部编号；债务反馈与预算对比标题里的内部字段名和英文缩写改为中文。",
+          "**财经新闻归档去代码化**：归档条目显示中文分类与「企业 · 国家 · 日期」，不再显示内部事件键；分类名不再显示英文。",
+          "**派系格局更干净**：去掉英文派系代号与编号栏，只保留中文派系名、成立时间、成员与影响力。",
+          "**企业、档案与流水**：企业所有制统一显示「国有企业／集体企业／民营企业」等中文；档案编号改为「档案编号 15101 号」；银行流水单号改为「流水号 2000-01-0001」形式的年月流水号。",
+          "**说明文字中文化**：国史基线、音乐授权说明、地图底图来源与高级混音面板去掉内部模块名、文件路径与代码式英文，统一为中文说明。"
+        ]
+      },
+      {
+        "h": "二、系统优化"
+      },
+      {
+        "list": [
+          "**发布前自动把关**：新增可见文本回归检查，逐屏逐页签扫描界面文字，白名单之外的英文词与已知代码标识都会在发布前被拦下。GDP、CPI、M2、IPO、PE、PB 等通用缩写与授权方专名保留。"
+        ]
+      },
+      {
+        "h": "三、保留的通用缩写与专名"
+      },
+      {
+        "list": [
+          "**通用缩写保留**：GDP、CPI、M2、IPO、PE、PB、km/h 与理财风险等级 R1–R4 属于玩家熟悉的通用缩写，继续保留。",
+          "**授权方与数据来源专名保留**：音源库 GeneralUser GS、底图数据来源 Natural Earth 与 AWS 地形瓦片属于署名与授权要求，继续按原名标注。"
+        ]
+      },
+      {
+        "h": "四、存档兼容性说明"
+      },
+      {
+        "p": "本次更新只改界面展示文案，不影响存档结构，与 1.0.0、1.1.0、1.1.1、1.1.2、1.1.3 正式版存档兼容，可继续读取原有存档。"
+      }
+    ]
+  },
   {
     "id": "RL-1.1.3-20270101",
     "version": "1.1.3",
@@ -56995,7 +57052,7 @@ var HX_ANNOUNCEMENTS=[
     state:state,refreshBadges:refreshBadges,afterRender:afterRender,maybeRemind:maybeRemind,
     showReminder:showReminder,closeReminder:closeReminder,legacyNotes:legacyNotes,
     _redraw:draw,_esc:esc,_fmt:fmt,
-    version:"1.1.3"
+    version:"1.1.4"
   };
   window.HX=window.HX||{};
   window.HX.announce=api;
@@ -57045,6 +57102,11 @@ function playerNotes(){ return (window.HX&&HX.announce)?HX.announce.legacyNotes(
    2026-12-31 之前的开发期记录（0.10 ～ 1.6.0）已整体移出游戏文件，
    存档见 _dev/archive/PATCHNOTES_legacy_2026-12-31.json。 */
 var PATCHNOTES=[
+  {v:"1.1.4",date:"2027-01-01",name:"界面去代码化",
+   lead:"清理玩家界面上残留的内部英文标识与代码字样，把政策编号、事件键、派系代号、企业所有制、流水单号、档案编号等统一改成中文表述。",
+   groups:[
+     {kind:"fix",items:["政策详情的「关联政策」改为显示政策名称（如「铁路与物流枢纽建设」），不再露出内部编号；债务反馈与预算对比去掉内部字段名与英文缩写。","财经新闻归档条目改为显示分类、企业与日期，不再显示内部事件键；派系格局页去掉英文派系代号与编号，企业档案的所有制统一显示「国有企业／集体企业／民营企业」等中文。","银行流水单号改为按年月排序的中文流水号（如 2000-01-0001），玩家档案与人物档案编号改为「档案编号 15101 号」，国史与历史基线说明去掉内部模块名。","音乐授权说明、地图底图来源与混音面板去掉代码式英文与文件路径，统一为中文说明。"]}
+   ]},
   {v:"1.1.3",date:"2027-01-01",name:"古风随身听",
    lead:"古风曲库 9 首曲子改为内嵌在游戏文件里的小段音频，不再依赖网络拉流：打开游戏就能听，断网、弱网、本地双击打开都能播。",
    groups:[
@@ -70797,7 +70859,7 @@ function dossierScreenHtml(){
   var dutyTag=ptNow==="town"?(jp.city+" · "+jp.town):ptNow==="county"?(jp.city+" · "+jp.county):ptNow==="city"?(jp.prov+" · "+jp.city):ptNow==="prov"?jp.prov:placeOf(G.rank);
   function met(k,v){return '<div class="dosx-m"><span>'+k+'</span><b>'+v+'</b></div>';}
   /* V21-4：与人物档案卡（.dz）同一套版式：档案条 → 身份区 → 分页 → 面板；不再另起一套封面。 */
-  var hero='<div class="dz-head"><span class="dz-code">档案 № HX-PC-'+String(G.seed||0).slice(-5).padStart(5,"0")+' · 更新于 '+esc(absYear()+'年'+G.month+'月')+'</span><span class="dz-stamp">在册</span></div>'
+  var hero='<div class="dz-head"><span class="dz-code">档案编号 '+String(G.seed||0).slice(-5).padStart(5,"0")+' 号 · 更新于 '+esc(absYear()+'年'+G.month+'月')+'</span><span class="dz-stamp">在册</span></div>'
     +'<div class="dz-id">'
     +'<div class="dz-por">'+officialPortraitHtml(G.rank,{age:G.age,label:false})
       +'<div class="por-tag">'+esc(insigniaOf(role.grade))+' · '+esc(porTrackShort(curTrackKey()))+'制服</div></div>'
@@ -103398,7 +103460,7 @@ function letterDocStep(delta){
     return '<div class="overlay person-overlay" onclick="if(event.target===this)closePerson()"><div class="modal person-modal dz">'
       /* 档案头：编号 + 更新时间 + 状态印章 */
       + '<div class="dz-head">'
-      + '<span class="dz-code">档案 № HX-' + seedPart + ' · 更新于 ' + esc(G ? ((typeof absDateStr === "function" ? absDateStr() : (G.year + "年" + G.month + "月"))) : "") + '</span>'
+      + '<span class="dz-code">档案编号 ' + seedPart + ' 号 · 更新于 ' + esc(G ? ((typeof absDateStr === "function" ? absDateStr() : (G.year + "年" + G.month + "月"))) : "") + '</span>'
       + (stamp ? '<span class="dz-stamp ' + stampCls + '">' + esc(stamp) + '</span>' : '')
       + '</div>'
       /* 身份区：画像 + 姓名 + 职务（原任/现任分开） + 状态条 */
@@ -117108,7 +117170,7 @@ var HX_GD = (function () {
       + '<div class="cold"><i>代价与副作用</i><span>' + esc((er.neg.join("；") || "—") + (p.risks && p.risks.length ? ("；风险：" + p.risks.join("；")) : "")) + '</span></div>'
       + '<div><i>调整条件</i><span>' + esc(p.adjustCond || "—") + '</span></div>'
       + '<div><i>退出条件</i><span>' + esc(p.exitCond || "—") + '</span></div>'
-      + '<div><i>关联政策</i><span>相关：' + esc((p.related || []).join("、") || "—") + '；冲突：' + esc((p.conflicts || []).join("、") || "无") + '</span></div>'
+      + '<div><i>关联政策</i><span>相关：' + esc((p.related || []).map(function (x) { return (TPL[x] && TPL[x].name) || x; }).join("、") || "—") + '；冲突：' + esc((p.conflicts || []).map(function (x) { return (TPL[x] && TPL[x].name) || x; }).join("、") || "无") + '</span></div>'
       + '</div></div>'
       + '<div class="polx-dsec"><div class="polx-dsec-t">生命周期记录<span class="polx-dsec-sub">提出 → 论证 → 批准 → 实施 → 评估 → 调整/暂停/结束</span></div>'
       + '<div class="log polx-log">' + (recs || '<div class="empty">暂无记录</div>') + '</div></div>'
@@ -117210,9 +117272,9 @@ var HX_GD = (function () {
       return '<div class="era-row"><i>' + esc(pj.name) + '</i>' + chip(pj.stageLabel, pj.stage === "ended" ? "b" : "y") + ' ' + esc(pj.status) + ' · ' + esc(pj.dept) + ' · 所属政策《' + esc(pj.policyName) + '》</div>';
     }).join("");
     var body = '<div class="era-row"><i>年度政策预算</i>已批准实施 ' + fmtWan(plan.committed) + ' · 占接任年度财政收入 ' + pct(plan.share) + '（接任财政收入 ' + fmtWan(plan.capacity) + '）</div>'
-      + '<div class="era-row"><i>债务反馈</i>接任债务率 ' + pct(acc.debtRatio) + ' → 当前／任末 ' + pct(debtNow) + '；政策追加支出通过省级财政账本 queueSpend 计入下一年度支出并影响债务与财政质量。</div>'
+      + '<div class="era-row"><i>债务反馈</i>接任债务率 ' + pct(acc.debtRatio) + ' → 当前／任末 ' + pct(debtNow) + '；政策追加支出在省级财政账本单独挂账，计入下一年度支出并影响债务与财政质量。</div>'
       + '<div class="polx-budget-charts">'
-      + '<div><div class="sec-t">政策预算到位对比（累计计划 vs 累计到位）</div>' + (polRows.length ? vizBudgetBars(polRows) : '<div class="empty">暂无政策</div>') + '</div>'
+      + '<div><div class="sec-t">政策预算到位对比（累计计划与累计到位）</div>' + (polRows.length ? vizBudgetBars(polRows) : '<div class="empty">暂无政策</div>') + '</div>'
       + '<div><div class="sec-t">部门年度预算占比</div>' + (deptItems.length ? vizDonut(deptItems, fmtWan(plan.committed), "政策总预算") : '<div class="empty">暂无分工</div>') + '</div></div>'
       + '<div class="rank-wrap"><table class="rank"><thead><tr><th>政策</th><th>批准年度预算</th><th>累计计划</th><th>累计到位</th><th>到位率</th><th>累计支出</th><th>状态</th></tr></thead><tbody>'
       + (rowsHtml || '<tr><td colspan="7">暂无政策</td></tr>') + '</tbody></table></div>'
@@ -143813,10 +143875,10 @@ var HX_GD = (function () {
 
     var body = listHtml(G, M);
 
-    var credits = '<details class="mus-credits"><summary>作曲、音源与商业授权说明（GeneralUser GS License v2.0）</summary>'
+    var credits = '<details class="mus-credits"><summary>作曲、音源与授权说明（音源库采用 GeneralUser GS 授权）</summary>'
       + '<p><b>统一美学「庙堂与人间」</b>：山河（M1）、仕途（M2）、暗流（M3）、人间（M4）四组核心动机贯穿场景与人物曲。人物曲提供「常态 + 命运低谷」双版本，随人物审查、落马、病弱、退休或关系破裂自动切换变奏；七种结局各有独立成曲，自然收束不再循环。</p>'
-      + '<p><b>作曲与编曲</b>：《红线之上》项目组原创谱面与编曲，不含现成商业歌曲旋律。70 首器乐采用 <b>GeneralUser GS SoundFont</b>（作者 <b>S. Christian Collins</b>，许可证 <b>GeneralUser GS License v2.0</b>，允许商业使用与再分发，须保留署名）经 tinysoundfont 多声部离线采样渲染；另 2 首特殊曲（《冷水》《画像之前》）为项目自有录音经厅堂卷积立体声重建。</p>'
-      + '<p><b>交付规格</b>：44.1kHz 立体声 MP3（160kbps），循环曲 RMS 统一到同一响度（曲目间响度差 &lt; 0.3dB），首尾无缝交叠。署名与许可全文见 <a href="music/LICENSE-GeneralUser-GS.txt" target="_blank" rel="noopener">GeneralUser GS License v2.0 全文</a> 与 <code>music/CREDITS.md</code>。音效使用 CC0 1.0 公共领域拟音素材加工（详见 <code>audio/sfx/CREDITS.md</code>）。</p></details>';
+      + '<p><b>作曲与编曲</b>：《红线之上》项目组原创谱面与编曲，不含现成商业歌曲旋律。70 首器乐采用开源音源库 <b>GeneralUser GS</b>（作者 <b>S. Christian Collins</b>，许可允许商业使用与再分发，须保留署名）经多声部离线采样渲染；另 2 首特殊曲（《冷水》《画像之前》）为项目自有录音经厅堂卷积立体声重建。</p>'
+      + '<p><b>交付规格</b>：44.1kHz 立体声 MP3（160kbps），循环曲 RMS 统一到同一响度（曲目间响度差小于 0.3 分贝），首尾无缝交叠。署名与许可全文见 <a href="music/LICENSE-GeneralUser-GS.txt" target="_blank" rel="noopener">音源库许可全文</a>，音乐与音效的署名清单见随包附带的署名说明文件。音效使用 CC0 1.0 公共领域拟音素材加工。</p></details>';
 
     var top = (typeof root.screenTop === "function")
       ? root.screenTop("音乐鉴赏室", "原创配乐 " + TRACKS.length + " 首全上线 · 34 国专属 · 人物命运变奏 · 独立结局", '<button type="button" class="icon-btn" onclick="closeScreen()">返回</button>')
@@ -145485,7 +145547,7 @@ var HX_GD = (function () {
       return '<div style="margin-top:10px;border-top:1px solid var(--line,#D8CFBB);padding-top:10px">'
         + '<div style="font-size:12.5px;font-weight:600;letter-spacing:.08em;color:#27384B">声音设置（配乐与音效独立控制）</div>'
         + settingsHtml()
-        + '<details style="margin-top:8px;font-size:12px;color:#5D646C"><summary style="cursor:pointer">高级混音（分声部 dB 微调）</summary>'
+        + '<details style="margin-top:8px;font-size:12px;color:#5D646C"><summary style="cursor:pointer">高级混音（分声部音量微调）</summary>'
         + (A._origBusPanel ? A._origBusPanel() : "") + '</details></div>';
     };
   }
@@ -146687,13 +146749,14 @@ var HX_GD = (function () {
       + '<div class="bk-card"><div class="bk-h">名下贷款 <span class="s">' + W.loans.length + " 笔</span></div>" + rows + "</div>";
   }
   function tabFlow(G, W) {
-    var rows = W.ledger.slice().reverse().slice(0, 80).map(function (e) {
+    var rows = W.ledger.slice().reverse().slice(0, 80).map(function (e, ri) {
       var dir = e.from === "ext" ? "入" : (e.to === "ext" ? "出" : "转");
       var cls = e.from === "ext" ? "bk-pos" : (e.to === "ext" ? "bk-neg" : "");
       var acctTxt = (e.from === "cash" ? "现金" : e.from === "demand" ? "活期" : e.from === "ext" ? "外部" : "")
         + (e.to && e.to !== "ext" && !(e.from === e.to) ? " → " + (e.to === "cash" ? "现金" : e.to === "demand" ? "活期" : "") : "");
+      var seqNo = String(W.ledger.length - ri).padStart(4, "0");
       return '<div class="bk-row"><span class="when">' + e.y + "." + e.m + '</span><div class="g"><div class="n">' + esc(e.note || e.ty) + '</div>'
-        + '<div class="d">' + (acctTxt || dir) + (e.k ? " · 单号 " + esc(String(e.k).slice(0, 26)) : "") + "</div></div>"
+        + '<div class="d">' + (acctTxt || dir) + " · 流水号 " + e.y + "-" + String(e.m).padStart(2, "0") + "-" + seqNo + "</div></div>"
         + '<span class="bk-num ' + cls + '">' + dir + " " + yuan(e.amt) + "</span></div>";
     }).join("") || '<div class="bk-empty">还没有流水。</div>';
     return '<div class="bk-card bk-flow"><div class="bk-h">交易流水 <span class="s">最近 80 笔 · 每笔都能追到来源与去向</span></div>' + rows + "</div>";
@@ -159274,7 +159337,7 @@ function meetOrdersCardHtml(){
     var ents = (H.enterprises || []).slice().sort(function (a, b) { return fin(b.rev99, 0) - fin(a.rev99, 0); }).slice(0, 4).map(function (e) {
       return { id: e.id, name: e.name, industry: e.industryName || e.industry || "产业", founded: e.founded || 0,
         status: "在营", listed: stockAt[e.name] || 0,
-        note: [e.ownershipType || "", e.prov || "", e.scale ? e.scale + "企业" : ""].filter(Boolean).join(" · ") };
+        note: [e.ownershipTypeName || ({ state: "国有企业", collective: "集体企业", private: "民营企业", foreign: "外资企业", jv: "合资企业" }[e.ownershipType] || ""), e.prov || "", e.scale ? e.scale + "企业" : ""].filter(Boolean).join(" · ") };
     });
     if (!ents.length) ents = (H.legacyEnterprises || []).slice(0, 4).map(function (e) {
       return { id: e.id, name: e.name, industry: e.industryName || e.industry || "产业", founded: e.founded || 0,
@@ -159286,7 +159349,7 @@ function meetOrdersCardHtml(){
     var baseline = {
       gdp1950: fin(b50.gdp, 0), gdp1975: fin(b75.gdp, 0), gdp1995: fin(b95.gdp, 0), gdp2000: gdp2000,
       pop1950: fin(b50.pop, 0), pop1995: fin(b95.pop, 0), pop2000: fin(b99.pop, 0), avgGrowth: growth,
-      basisNote: "与 HX.histsim 1940—1999 年东澜国历史模拟同源：1950/1975/1995/1999 取自同一年度账本，2000 年基准衔接开局宏观账。"
+      basisNote: "与国史模拟 1940—1999 年东澜国历史账同源：1950/1975/1995/1999 取自同一年度账本，2000 年基准衔接开局宏观账。"
     };
     var usedEras = eras.map(function (e) {
       return { y: e.y, title: e.title, effect: e.legacy || "当代结构成因" };
@@ -162678,7 +162741,7 @@ function meetOrdersCardHtml(){
       });
       return s + '</div></div>';
     }
-    h += '<div class="gl-grid3">' + rankTable("市值榜 TOP10", caps, "cap") + rankTable("涨幅榜", gainers, "chg") + rankTable("跌幅榜", losers, "chg") + '</div>';
+    h += '<div class="gl-grid3">' + rankTable("市值榜前十", caps, "cap") + rankTable("涨幅榜", gainers, "chg") + rankTable("跌幅榜", losers, "chg") + '</div>';
     /* 财经新闻与事件 */
     var evs = (st.events || []).slice(0, 10);
     h += '<div class="gl-sec-h">财经快讯与事件<span class="gl-note">自动生成，与真实企业/国家事件绑定，点击查看成因与影响</span></div><div class="gl-news">';
@@ -162891,7 +162954,7 @@ function meetOrdersCardHtml(){
     var cids = Object.keys(st.base);
     var sel = ui.histCtry && st.base[ui.histCtry] ? ui.histCtry : "own";
     var b = st.base[sel], m = st.macro[sel] || {};
-    var h = '<div class="gl-filter"><select class="gl-sel" aria-label="选择历史基线国家" onchange="HX.globe.act(\'hctry\',this.value)">' + cids.map(function (c) { return '<option value="' + c + '"' + (c === sel ? " selected" : "") + '>' + esc(st.base[c].name) + '</option>'; }).join("") + '</select><span class="gl-note">' + (sel === "own" ? "东澜国 1940—1999 年历史与国史模拟同源，由 HX.worldArc 提供" : "1950—1999 各国历史由 HX.worldArc 生成并复用") + '；历史遗产直接进入当代宏观与估值</span></div>';
+    var h = '<div class="gl-filter"><select class="gl-sel" aria-label="选择历史基线国家" onchange="HX.globe.act(\'hctry\',this.value)">' + cids.map(function (c) { return '<option value="' + c + '"' + (c === sel ? " selected" : "") + '>' + esc(st.base[c].name) + '</option>'; }).join("") + '</select><span class="gl-note">' + (sel === "own" ? "东澜国 1940—1999 年历史与国史模拟同源，由国史账本提供" : "1950—1999 各国历史由国史模拟生成并复用") + '；历史遗产直接进入当代宏观与估值</span></div>';
     if (!b) return h + '<div class="gl-empty">没有历史基线。</div>';
     var isHs = b.histSrc === "histsim";
     var spanTxt = isHs ? "1940—2000" : "1950—2000";
@@ -162933,8 +162996,8 @@ function meetOrdersCardHtml(){
         '<div class="gl-kvwrap"><div class="gl-kv2"><span>成因</span><b>' + esc(sel.cause || "—") + '</b></div><div class="gl-kv2"><span>影响</span><b>' + esc(sel.effect || "—") + '</b></div>' + (m ? '<div class="gl-kv2"><span>当时宏观</span><b>增长 ' + pct(m.growth, 1) + ' · 通胀 ' + r1(m.infl) + '% · 利率 ' + r2(m.rate) + '% · 评级 ' + esc(m.credit) + '</b></div><div class="gl-kv2"><span>随后市场</span><b>股指 ' + (exByCountry(st, sel.country) ? num(exByCountry(st, sel.country).index, 1) : "—") + ' · 外资 ' + Math.round(fin(m.flow, 0)) + ' 亿</b></div>' : "") + '</div>' +
         (sel.firmName ? '<button class="gl-btn" onclick="HX.globe.act(\'open\',\'' + esc(sel.firm) + '\')">查看关联企业 ' + esc(sel.firmName) + '</button>' : "") + '</div>';
     } else h += '<div class="gl-empty">点击左侧事件查看详情。</div>';
-    h += '<div class="gl-sec-h">新闻中心档案（eventKey 以 glb: 开头）</div><div class="gl-news">';
-    items.forEach(function (it) { h += '<div class="gl-newsi"><span class="gl-nt">' + esc((HX.news && HX.news.CAT_NAME && HX.news.CAT_NAME[it.cat]) || it.cat || "经济") + '</span><div><b>' + esc(it.title) + '</b><p>' + esc(it.sub || "") + '</p><span class="gl-nd">' + esc(it.eventKey) + '</span></div></div>'; });
+    h += '<div class="gl-sec-h">新闻中心档案（全球经济金融新闻自动归档）</div><div class="gl-news">';
+    items.forEach(function (it) { var metaTxt = it.sub || ((HX.news && HX.news._CAT_NAME && HX.news._CAT_NAME[it.cat]) || "经济"); h += '<div class="gl-newsi"><span class="gl-nt">' + esc((HX.news && HX.news._CAT_NAME && HX.news._CAT_NAME[it.cat]) || it.cat || "经济") + '</span><div><b>' + esc(it.title) + '</b><p>' + esc(it.sub || "") + '</p><span class="gl-nd">' + esc(metaTxt) + '</span></div></div>'; });
     if (!items.length) h += '<div class="gl-empty">本局尚无全球经济新闻入档；年度事件发生时会自动写入。</div>';
     h += '</div></div></div>';
     return h;
@@ -165668,13 +165731,13 @@ function meetOrdersCardHtml(){
   function viewFactions(G, H, u) {
     var facNow = currentFactionStats(G);
     var h = '<div class="hs-box"><h3>当前派系格局（按中央职位与在册干部加权计算）</h3><div class="hs-cards">'
-      + FAC_KEYS.map(function (k) { var c = facNow[k], m = FAC_META[k]; return '<div class="hs-card" style="border-top:3px solid ' + m.color + '"><span>' + m.n + ' <code style="font-size:10px;color:var(--ink-3,#5F676E)">' + esc(m.id) + '</code></span><b>' + (c ? pct(c.powerShare) : "0%") + '</b><em>成员 ' + (c ? c.members : 0) + ' · 影响力 ' + (c ? c.influence : 0) + ' · 支持率 ' + (c ? pct(c.supportRate) : "0%") + '</em></div>'; }).join("") + '</div>';
+      + FAC_KEYS.map(function (k) { var c = facNow[k], m = FAC_META[k]; return '<div class="hs-card" style="border-top:3px solid ' + m.color + '"><span>' + m.n + '</span><b>' + (c ? pct(c.powerShare) : "0%") + '</b><em>成员 ' + (c ? c.members : 0) + ' · 影响力 ' + (c ? c.influence : 0) + ' · 支持率 ' + (c ? pct(c.supportRate) : "0%") + '</em></div>'; }).join("") + '</div>';
     h += '<div class="hs-grid2">' + FAC_KEYS.map(function (k) {
       var m = FAC_META[k], c = facNow[k], opening = H.factions[k].current, fh = (H.factions[k] && H.factions[k].history) || [];
       var pts = fh.map(function (x) { return { t: String(x.year), v: (x.powerShare != null ? x.powerShare : x.share) * 100 }; });
       var y99 = fh.length ? fh[fh.length - 1] : null;
-      return '<div class="hs-box" style="border-top:3px solid ' + m.color + '"><h3>' + m.n + ' <span class="hs-sub">编号 ' + esc(m.id) + '</span> ' + badge("C") + '</h3>'
-        + '<div class="hs-kv"><i>派系编号</i><b>' + esc(m.id) + '</b><i>成立时间</i><b>' + m.founded + ' 年</b>'
+      return '<div class="hs-box" style="border-top:3px solid ' + m.color + '"><h3>' + m.n + ' ' + badge("C") + '</h3>'
+        + '<div class="hs-kv"><i>成立时间</i><b>' + m.founded + ' 年</b>'
         + '<i>意识形态</i><b>' + esc(m.ideology || "") + '</b><i>核心利益</i><b>' + esc(m.interests || "") + '</b>'
         + '<i>核心理念</i><b>' + esc(m.core) + '</b>'
         + '<i>组织基础</i><b>' + esc(m.base) + '</b><i>地方基础</i><b>' + esc(m.local) + '</b>'
