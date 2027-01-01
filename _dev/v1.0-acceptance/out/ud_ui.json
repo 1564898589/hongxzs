@@ -1,0 +1,225 @@
+{
+  "summary": "SUMMARY probe-ud-ui 15/15",
+  "passed": 15,
+  "total": 15,
+  "prep": {
+    "evA": "EV1-fvncoe",
+    "evB": "EV3-1wg01ie",
+    "dead": "w12",
+    "doc": "EVD2"
+  },
+  "shots": [
+    "_dev/v1.0-acceptance/out/ud_ui_oldcase.png",
+    "_dev/v1.0-acceptance/out/ud_ui_dossier.png",
+    "_dev/v1.0-acceptance/out/ud_ui_person.png"
+  ],
+  "detail": [
+    {
+      "name": "U1 干部档案仍保持三签结构（概览/身边人/名录与出身），概览内新增「旧事与人性」区块：人生档案、人性画像、旧事与旧账与入口按钮",
+      "ok": true,
+      "ev": {
+        "tabsN": 3,
+        "tabs": "概览 站|身边人 人|名录与出身 人",
+        "onTabs": 1,
+        "onPanels": 1,
+        "hasBlock": true,
+        "hasArc": true,
+        "hasDims": true,
+        "hasDebt": true,
+        "hasBtn": true,
+        "secTxt": "旧事与人性\n2 桩旧事 · 0 笔选择\n人生档案\n按实际经历生成\n2000年1月\n初入仕途\n2000年，你以「一级科员」的身份开始了仕途生涯。\n翻开旧事卷宗\n人"
+      }
+    },
+    {
+      "name": "U2 点击「翻开旧事卷宗」进入旧事回溯屏（G.screen=oldcase）：目录列出旧事与统计，隐藏真相（ev.unknown/truth）绝不出现在界面",
+      "ok": true,
+      "ev": {
+        "screen": "oldcase",
+        "rows": 2,
+        "stats": 4,
+        "hasTitle": true,
+        "hasCase": true,
+        "leak": false,
+        "txtLen": 234
+      }
+    },
+    {
+      "name": "U3 卷宗详情：九项行动按钮、当年卷宗所载/你当年所知/你当年的位置/复查与结局/办理记录齐备；未闻死讯者只显示「近况不明」，权限不足的调档按钮置灰并写明缺权限，隐藏真相仍不泄露",
+      "ok": true,
+      "ev": {
+        "acts": 9,
+        "deadStatus": "unheard",
+        "deadTxt": "于亮\n近况不明（多年未通确切消息）\n人物档案\n副主任科员 · 44 岁\n对你观感平常，帮不帮看当时的情势（合作意愿 47）",
+        "hasUnknown": true,
+        "leak": false,
+        "hasKnown": true,
+        "hasYour": true,
+        "hasRole": true,
+        "hasDocText": true,
+        "readDisabled": true,
+        "readWhy": "调阅当年工作档案\n精力 -4 · 风险 4\n调出当年留存的卷宗目录、会议记录与公开结论，看看官方记录里这件事是怎么定性、怎么收尾的。\n正式授权不满足：缺少：信息访问权限。信息访问权限 15（需 25）（缺权限：info）",
+        "hasOutcomeSec": true,
+        "hasHistSec": true
+      }
+    },
+    {
+      "name": "U4 真实点击卷宗内行动「了解参与者现状」：状态由近况不明更新为已去世，查证所得出现对应条目，办理记录与结果提示出现",
+      "ok": true,
+      "ev": {
+        "wasDisabled": false,
+        "deadStatus": "dead",
+        "deadTxt": "于亮\n已去世\n人物档案\n副主任科员 · 44 岁\n对你观感平常，帮不帮看当时的情势（合作意愿 47）",
+        "banner": "你托组织部门和几位老同事把当年卷进这件事的人逐个核了一遍——慕容佳怡：仍在职（镇党委书记）；贾世安：仍在职（议会主席）；",
+        "hasFinding": true,
+        "histTxt": true
+      }
+    },
+    {
+      "name": "U5 升到高位后同一卷宗的调档/重新核验按钮真实解锁；点击调档后查证所得新增「调档」条目（权限真实驱动界面）",
+      "ok": true,
+      "ev": {
+        "enabled": true,
+        "hasArchiveFinding": true,
+        "fTxt": "2000年1月 · 调阅当年工作档案档案记载：无；当年结论：当年已有结论",
+        "recheckEnabled": true
+      }
+    },
+    {
+      "name": "U6 人生档案按实际经历生成：开局只有真实发生过的初入仕途；补入真实升职履历/沉默选择/亲近者讣告后，自动出现第一次升职、第一次艰难选择、第一次失去重要的人，干部档案区块同步显示",
+      "ok": true,
+      "ev": {
+        "n0": 1,
+        "k0": "entered",
+        "n1": 4,
+        "hasPromo": true,
+        "promoTitle": "第一次升职",
+        "hasHard": true,
+        "hasLoss": true,
+        "hasEntered": true,
+        "hasGrace": false,
+        "dimsSilence": 1,
+        "byPersonN": 1,
+        "dossierHasPromo": true,
+        "dossierHasHard": true
+      }
+    },
+    {
+      "name": "U7 人物档案卡仍为五签（身份·评价|履历|记忆|关系|接触），底部追写「旧事与旧账」：直接读取 npcViewOfPc 的真实评价与合作意愿（沉默旧账已生效）",
+      "ok": true,
+      "ev": {
+        "tabN": 5,
+        "labels": "身份·评价|履历|记忆|关系|接触",
+        "hasPb": true,
+        "pbTxt": "旧事与旧账\n对你观感平常，帮不帮看当时的情势\n合作意愿 33 / 100\n慕容佳怡和你之间没有太深的旧账，多年后再提起当年那件事时，他更多是看眼前的局势。\n你与他之间的旧账：你曾辜",
+        "hasLabel": true,
+        "coop": 33,
+        "score": -2,
+        "hasCoop": true
+      }
+    },
+    {
+      "name": "U8 旧事回溯屏触发「面对历史旧事」情绪曲：逻辑曲目 luomu-legacy（原声直接播、古风走索引翻译，缺素材回落原声）",
+      "ok": true,
+      "ev": {
+        "id": "luomu-legacy",
+        "reason": "旧事回溯·翻检往事"
+      }
+    },
+    {
+      "name": "U9 人物离世音乐：先降环境音乐留白（want 返回空），留白后进入匹配曲目；连续两次去世曲目不同；余韵结束自动回落场景曲；十二类情绪线索登记齐全",
+      "ok": true,
+      "ev": {
+        "before": "shanhe",
+        "quietId": null,
+        "quietReason": "人物去世·慕容佳怡：先静一静",
+        "t1": "luomu-regret",
+        "w1": "luomu-regret",
+        "t2": "luomu-ideal",
+        "w2": "luomu-ideal",
+        "diff": true,
+        "back": "shanhe",
+        "seq": 3,
+        "cueKeys": "entered,mentor,pressure,meeting,bossFall,silence,parting,death,recall,power,oldcase"
+      }
+    },
+    {
+      "name": "U10 真实事件挂点：npcDie 真实死亡经 prepareDeath 触发离世情绪（先留白、带匹配曲目），真实 logConscience('silence') 触发「被迫沉默」曲 luomu-lonely；清掉线索后回落场景曲",
+      "ok": true,
+      "ev": {
+        "deathCue": "death",
+        "deathTrack": "npc-family-shadow",
+        "quietId": null,
+        "quietReason": "人物去世·邱云帆：先静一静",
+        "silenceCue": "silence",
+        "silenceId": "luomu-lonely",
+        "silenceReason": "被迫沉默·有些话到了嘴边，终究咽了回去",
+        "after": "shanhe"
+      }
+    },
+    {
+      "name": "U11 情绪映射真实触发：月结发现职级上升→获得权力 luomu-peak；入仕一年内首次翻开干部档案→初入仕途 luomu-ideal；导师/压力/失势/回忆/离别/会议各有对应曲目",
+      "ok": true,
+      "ev": {
+        "powerCue": "power",
+        "powerId": "luomu-peak",
+        "enteredCue": "entered",
+        "enteredId": "luomu-ideal",
+        "maps": {
+          "mentor": "npc-mentor",
+          "pressure": "luomu-blocked",
+          "bossFall": "npc-boss-shadow",
+          "recall": "luomu-regret",
+          "parting": "luomu-ideal",
+          "meeting": "meet-council"
+        }
+      }
+    },
+    {
+      "name": "U12 音乐鉴赏室三路独立：新增「事件提示音」开关与音量（HX_NOTIFY_GATE），关掉它不影响背景配乐与操作音效；鉴赏室 72 张曲目卡与既有控件不变",
+      "ok": true,
+      "ev": {
+        "hasBox": true,
+        "hasNotifyBtn": true,
+        "hasSlider": true,
+        "hasTxt": true,
+        "hasMusicBtn": true,
+        "hasSfxBtn": true,
+        "cards": 72,
+        "cfg0": true,
+        "g0": true,
+        "off": true,
+        "musicStill": true,
+        "onAgain": true,
+        "playing": true
+      }
+    },
+    {
+      "name": "U14 390 窄屏：旧事回溯屏与卷宗详情收在屏内，不横向溢出",
+      "ok": true,
+      "ev": {
+        "has": true,
+        "sw": 390,
+        "iw": 390,
+        "ovf": false,
+        "w": 390
+      }
+    },
+    {
+      "name": "U15 新界面文案审查：无 AI 客服腔/系统提示腔字样，使用档案与旧事口吻",
+      "ok": true,
+      "ev": {
+        "len": 1685,
+        "bad": "",
+        "hasPeriod": true
+      }
+    },
+    {
+      "name": "U16 控制台与 UD 错误记录为零",
+      "ok": true,
+      "ev": {
+        "pageErrors": [],
+        "udErrors": 0
+      }
+    }
+  ]
+}
