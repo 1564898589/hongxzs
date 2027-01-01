@@ -1,0 +1,467 @@
+{
+  "pass": 16,
+  "total": 16,
+  "detail": [
+    {
+      "name": "H1 旧事目录与卷宗：了结且与玩家相关的旧事进入目录；open 返回卷宗（人物/证据/9 项可采取行动/你的当年角色），HX.history 与 HX.ud.history 同一对象",
+      "ok": true,
+      "ev": {
+        "found": true,
+        "total": 1,
+        "ok": true,
+        "title": "旧事甲",
+        "peopleN": 2,
+        "evN": 1,
+        "actN": 9,
+        "capN": 9,
+        "exposed": true,
+        "noteLen": 52,
+        "unknownCount": 0,
+        "roleNote": 22
+      }
+    },
+    {
+      "name": "H2 低职位受限：基层科员能了解参与者现状、能私人走访，但调阅内部档案/重新核验/正式申请复查/申请纠正均被权限拦截并给出缺权项",
+      "ok": true,
+      "ev": {
+        "info": 15,
+        "rank": 0,
+        "readBlocked": true,
+        "readWhy": "正式授权不满足：缺少：信息访问权限。信息访问权限 15（需 25）",
+        "readMissing": "info",
+        "recheckBlocked": true,
+        "reviewBlocked": true,
+        "rehabBlocked": true,
+        "peopleOk": true,
+        "capRead": false,
+        "capReview": false,
+        "capVisit": true,
+        "capRecheck": false,
+        "capRehab": false
+      }
+    },
+    {
+      "name": "H3 多年以后获得高位：职权提升后信息/决策/人事权限真实增长，调档、核验、申请复查与申请纠正随之开放（权限是算出来的，不是写死的）",
+      "ok": true,
+      "ev": {
+        "rank": 13,
+        "title": "国家主席",
+        "info": 69,
+        "decide": 89,
+        "personnel": 80,
+        "capRead": true,
+        "capReview": true,
+        "capRecheck": true,
+        "capDecision": true,
+        "capRehab": true,
+        "openRank": 13,
+        "openTitle": "国家主席"
+      }
+    },
+    {
+      "name": "H4 调阅档案与了解参与者现状：未获通知的死讯在卷宗里只显示近况不明（不直接泄露），执行 checkPeople 后逐一核清已去世/已退休/仍在职；档案结论与卷宗原文入卷",
+      "ok": true,
+      "ev": {
+        "lifeHeard": false,
+        "bDead": {
+          "code": "unheard",
+          "txt": "近况不明（多年未通确切消息）"
+        },
+        "bRet": {
+          "code": "retire",
+          "txt": "已退休（1998年退下来）"
+        },
+        "bAct": {
+          "code": "active",
+          "txt": "仍在职（副镇长）"
+        },
+        "readOk": true,
+        "readCode": "archiveRead",
+        "readTxt": "你调出了当年留存的卷宗。纸页泛黄，目录上写着「旧事丙」：卷宗里没有太多事实记载。官方结论是：当年已有结论。流程记录：2000年1月：当年的一桩公案；2000年1月：当年按程序作了处理。能看清的部分和看不清的部分一样多。",
+        "hasArchive": true,
+        "chkOk": true,
+        "chkCounts": {
+          "active": 2,
+          "retire": 1,
+          "dead": 1,
+          "removed": 0,
+          "transfer": 0,
+          "unknown": 0,
+          "unheard": 0
+        },
+        "chkTxt": "你托组织部门和几位老同事把当年卷进这件事的人逐个核了一遍——荣者：仍在职（副镇长）；单松涛：仍在职（组织委员）；薛春燕：已退休（1998年退下来）；佘抱朴：已去世。人走茶凉，有的名字还在名册上，有的已经只能在旧档案里找到了。",
+        "aDead": {
+          "code": "dead",
+          "txt": "已去世"
+        },
+        "aRet": {
+          "code": "retire",
+          "txt": "已退休（1998年退下来）"
+        },
+        "aAct": {
+          "code": "active",
+          "txt": "仍在职（副镇长）"
+        },
+        "archiveRead": true
+      }
+    },
+    {
+      "name": "H5 走访知情人：肯开口者说出材料真实性质并形成知情人证言；再次登门可能只得到滴水不漏的回避；当年的人都不在了则直接落为关键人物已离世线索",
+      "ok": true,
+      "ev": {
+        "v1ok": true,
+        "v1code": "insiderAccount",
+        "v1person": "郝玲婷",
+        "v1txt": "郝玲婷把门掩上，沉默了好一阵才开口。当年那份材料，是几个人关起门来拼凑出来的，时间、地点都是照着对不上的地方编的。「当时牵头张罗这件事的是任振邦，」郝玲婷压低声音，「我们这些人，不过是跟着签个字、递个话。」说完他像放下了什么重东西，又像有些后悔：「今天这话，出了这个门我是不认的。」",
+        "f1": true,
+        "f1txt": "郝玲婷：当年那份材料，是几个人关起门来拼凑出来的，时间、地点都是照着对不上的地方编的。",
+        "v2code": "insiderEvasive",
+        "v2txt": "任振邦听你提起当年的事，脸上笑意没变，话却滴水不漏：「组织上早有结论的事，我一个办事的哪好多嘴。」你坐了一刻钟，没问出一句实在话。",
+        "v3code": "keyPersonGone",
+        "v3txt": "你按着当年名册上的地址一个个找过去：有的已经搬离原单位宿舍、随子女去了外地，有的已经不在人世。当年最说得清内情的那几个人，如今一个也见不着了。"
+      }
+    },
+    {
+      "name": "H6 联系当年支持者：愿意出头的旧交交出一份按手印的手写旁证（新证据真实入卷、由你保管），并记入旧事卷宗与关系账",
+      "ok": true,
+      "ev": {
+        "ok": true,
+        "code": "supporterContacted",
+        "newDocId": "EVD8",
+        "txt": "于守拙听你说完来意，回屋翻了半天，拿出一个牛皮纸信封：「当年我怕日后说不清，悄悄写了一份东西留着。如今你既然问起，这东西交给你，比烂在我抽屉里强。」信封里是一份按了手印的手写旁证。",
+        "personId": "w22",
+        "expectId": "w22",
+        "ev6": "EV7-jkruci",
+        "docExists": true,
+        "docLabel": "当年知情人于守拙手写的旁证材料",
+        "docOrigin": "EV7-jkruci",
+        "docCustody": "你代为保管",
+        "hasNew": true,
+        "hasSup": true,
+        "evN": 1,
+        "trust0": 40,
+        "trust1": 44
+      }
+    },
+    {
+      "name": "H7 重新核查历史材料：以真实职权调用证据核验与勘验，识破材料被人涂改/拼接，核验结论落卷并在卷宗视图标注（未识破前不向玩家泄露 tampered 标记）",
+      "ok": true,
+      "ev": {
+        "found": true,
+        "tries": 1,
+        "tamperDetected": true,
+        "verified": "disproved",
+        "lastCode": "verify:disproved",
+        "lastTamper": true,
+        "lastTxt": "被改过的反映材料：经核验不能成立；经技术勘验，发现该材料存在人为涂改/拼接伪造痕迹（核验途径：由本人职权范围内组织核对（信息/调查权限达标））",
+        "hasFinding": true,
+        "viewTamper": true,
+        "viewVerified": "disproved"
+      }
+    },
+    {
+      "name": "H8 调取当年决定记录：卷宗里有你签名/角色时明确指出「原来这件事你也参与过」并列明当时身份与选择；没有你签名时如实说明你当年只是旁观者",
+      "ok": true,
+      "ev": {
+        "ok1": true,
+        "self1": true,
+        "txt1": "你翻出当年的会议纪要、签批件与经办记录，一页页看下去，忽然在一份泛黄的文件落款处看到了自己的名字。原来这件事当年你也参与过——以「知情者」的身份在相关文件上留了名。那时候你坐在什么位置、说了什么话、有没有别的选择，纸面上都记得清清楚楚。",
+        "roles1": "知情者",
+        "participated": true,
+        "ok2": true,
+        "self2": false,
+        "txt2": "你调出了当年的会议纪要、签批件与经办记录，逐页翻过：决定是别人拍的板，签名栏里没有你的名字。那一年你只是站在旁边看着的人。"
+      }
+    },
+    {
+      "name": "H9 八类非万能结局全部可达：部分澄清 / 发现新证据 / 错怪好人 / 确有真问题 / 程序被利用 / 证据不足 / 关键人物离世 / 旧案无法还原，各有独立判定与叙事，不强制平反",
+      "ok": true,
+      "ev": {
+        "out": {
+          "partialClarify": {
+            "code": "partialClarify",
+            "label": "事实部分澄清",
+            "text": "旧事「结局-部分澄清」的来龙去脉弄清楚了几个关键关节：当年的一些说法确有出入，臧蕊背的有些指责并不完全站得住脚；但还有些环节因为年头太久、当事人各执一词，只能存疑。查清楚一部分，不等于全部；旧事留下的印子，也不是一句结论就能抹平的。",
+            "evId": "EV14-h7oikt",
+            "rehab": true
+          },
+          "newEvidence": {
+            "code": "newEvidence",
+            "label": "发现新证据",
+            "text": "重新翻检之后，找到了一份当年没有进卷的新材料（知情人多年后说出的内情）。它让旧事多了一个可以对照的说法，但一份新证据还不足以推翻当年的全部结论。查清楚一部分，不等于全部；旧事留下的印子，也不是一句结论就能抹平的。",
+            "evId": "EV16-1gy2w9f",
+            "rehab": true
+          },
+          "wronglyAccused": {
+            "code": "wronglyAccused",
+            "label": "发现当年有人被错误指责",
+            "text": "核下来，当年扣在潘清和头上的那些问题，最要紧的一条查无实据——潘清和是被错怪的一方。可错怪已经发生了那么多年，当年的处理决定、旁人的眼光、耽误的前程，都不是查清之后就能自动还回去的。查清楚一部分，不等于全部；旧事留下的印子，也不是一句结论就能抹平的。",
+            "evId": "EV19-1r1w81d",
+            "rehab": true
+          },
+          "realProblem": {
+            "code": "realProblem",
+            "label": "发现当年确实存在真实问题",
+            "text": "旧事重新查下来，当年反映的问题并非空穴来风：邢长庚确实存在实打实的毛病，有些决定经不起对照。查清楚一部分，不等于全部；旧事留下的印子，也不是一句结论就能抹平的。",
+            "evId": "EV21-1290ze0",
+            "rehab": false
+          },
+          "procedureAbuse": {
+            "code": "procedureAbuse",
+            "label": "发现有人利用程序谋取利益",
+            "text": "复查发现，问题不只在事情本身，更在当年的程序被人拿去做文章：有人借着汇报、取证、定性的流程夹带私货，把程序当成了谋取位子或利益的工具。查清楚一部分，不等于全部；旧事留下的印子，也不是一句结论就能抹平的。",
+            "evId": "EV23-13ndzw4",
+            "rehab": true
+          },
+          "insufficient": {
+            "code": "insufficient",
+            "label": "证据不足，无法继续",
+            "text": "材料还是那些材料，人也问过几个，可凑不出一条能站得住的完整证据链。旧事「结局-证据不足」只能停在这里——证据不足，无法继续。查清楚一部分，不等于全部；旧事留下的印子，也不是一句结论就能抹平的。",
+            "evId": "EV25-1tczjs7",
+            "rehab": false
+          },
+          "keyPersonGone": {
+            "code": "keyPersonGone",
+            "label": "关键人物已离世，部分事实无法确认",
+            "text": "当年最要紧的几个人里，有的已经退下来搬走、断了音信，有的已经不在人世。很多只有他们才说得清的事，随着人走，永远没法再对证了。查清楚一部分，不等于全部；旧事留下的印子，也不是一句结论就能抹平的。",
+            "evId": "EV27-158zh6r",
+            "rehab": false
+          },
+          "unrecoverable": {
+            "code": "unrecoverable",
+            "label": "旧案无法完整还原",
+            "text": "当年定案依据的材料在历次撤并、移交、清库中散佚灭失，连目录卡片都残缺不全；当年经手的人也散落四方。旧案「结局-无法还原」已经无法完整还原，只剩几页残档。查清楚一部分，不等于全部；旧事留下的印子，也不是一句结论就能抹平的。",
+            "evId": "EV29-kc0j6k",
+            "rehab": false
+          }
+        },
+        "codes": [
+          "partialClarify",
+          "newEvidence",
+          "wronglyAccused",
+          "realProblem",
+          "procedureAbuse",
+          "insufficient",
+          "keyPersonGone",
+          "unrecoverable"
+        ],
+        "uniqN": 8
+      }
+    },
+    {
+      "name": "H10 申请调查历史问题：受理后登记排期（不即时给结论），到期由月结自动出结论并写入旧事档案与提示；月结处理不消耗全局事件序号（不扰动既有确定性序列）",
+      "ok": true,
+      "ev": {
+        "ok": true,
+        "code": "reviewScheduled",
+        "scheduled": true,
+        "dueYm": 15,
+        "now": 13,
+        "beforeOutcome": null,
+        "pendingN": 1,
+        "earlyN": 0,
+        "doneN": 1,
+        "outcome": "partialClarify",
+        "outcomeLabel": "事实部分澄清",
+        "noticesN": 1,
+        "againN": 0,
+        "seqSame": true,
+        "histHas": true
+      }
+    },
+    {
+      "name": "H11 非万能：查清错怪也不自动平反——申请纠正由证据强度、职权与程序共同决定，可被驳回；同一案不得反复申请；确有真问题或关键人物离世者直接不受理；结论落地前不预置平反结果",
+      "ok": true,
+      "ev": {
+        "rejOk": true,
+        "rejCode": "rejected",
+        "rejLabel": "为旧事申请纠正",
+        "rejTxt": "申请转了一圈被退了回来：当年的结论是按当时程序作出的，现有材料不足以推翻。承办的人话说得很客气，意思却很清楚——这件事，到此为止了。",
+        "recRejCode": "rejected",
+        "againBlocked": true,
+        "againWhy": "纠正申请已经提过了（维持原结论）",
+        "realBlocked": true,
+        "realWhy": "以目前的结论（发现当年确实存在真实问题），组织上不会受理纠正申请",
+        "recRealRehab": null,
+        "goneBlocked": true,
+        "autoBefore": null,
+        "nwOk": true,
+        "nwCode": "granted",
+        "nwTxt": "组织上重新下了文，纠正了当年针对曹守拙的原结论，相关表述从档案里改了回来。可纸面上的纠正改不了那些年已经过去的日子，也补不回有人被耽误的前程。有人接到通知，只是淡淡说了句「知道了」。",
+        "recNewCode": "granted",
+        "newEvOutcomeCode": "newEvidence"
+      }
+    },
+    {
+      "name": "H12 玩家自身人性变化：按行为类别（保护/担当/沉默/辜负/伤害/妥协/责任/受恩）与对象分别记账，生成叙事摘要与前后变化，不折算成单一道德值；历史记录不可删除，并纳入你当年参与过的事件",
+      "ok": true,
+      "ev": {
+        "total": 10,
+        "byKind": {
+          "seekRehab": 3,
+          "responsibility": 1,
+          "compromise": 1,
+          "letDown": 1,
+          "help": 1,
+          "silence": 1,
+          "protect": 1,
+          "reopenOldCase": 1
+        },
+        "dims": {
+          "保护": 2,
+          "担当": 3,
+          "沉默": 1,
+          "辜负": 1,
+          "伤害": 0,
+          "妥协": 1,
+          "责任": 2,
+          "受恩": 0
+        },
+        "linesN": 6,
+        "linesTxt": "你曾暗中护过、帮过一些人（2 次）。|该站出来的时候，你也有过不计代价的担当（3 次）。|也有人落难时，你选择了沉默（1 次）——这些沉默同样记在账上，抹不掉。|你辜负过别人的托付（1 次）。|你也作过妥协（1 次）。|你担过该担的责任（2 次）。",
+        "bpN": 7,
+        "bp1": {
+          "id": "w48",
+          "name": "郑景澄",
+          "kinds": {
+            "seekRehab": 1,
+            "silence": 1,
+            "protect": 1
+          },
+          "acts": [
+            {
+              "y": 2000,
+              "m": 1,
+              "kind": "seekRehab",
+              "label": "为旧事申请纠正",
+              "text": "为郑景澄的旧事申请纠正",
+              "evId": "EV1-1ilcyig"
+            },
+            {
+              "y": 2000,
+              "m": 1,
+              "kind": "silence",
+              "label": "选择沉默自保",
+              "text": "在郑景澄遭逢风波时选择沉默自保",
+              "evId": "EV1-1ilcyig"
+            },
+            {
+              "y": 2000,
+              "m": 1,
+              "kind": "protect",
+              "label": "暗中提醒/保护",
+              "text": "私下提醒郑景澄防范暗中的构陷",
+              "evId": "EV1-1ilcyig"
+            }
+          ],
+          "score": 1,
+          "label": "有过来往与抉择"
+        },
+        "immutable": true,
+        "changed": false,
+        "changedNote": "你大致还是从前那个你；过去的选择不会因为后来的事被删掉。",
+        "act0Label": "为旧事申请纠正",
+        "selfInvN": 5,
+        "selfInvHas": true
+      }
+    },
+    {
+      "name": "H13 历史影响 NPC：记着你沉默/辜负的人评价低、合作意愿低，关键时刻会迟疑，并在自主行动中真实拒绝替你说话/被拉拢；念着你情分的人合作意愿高、回忆旧事时态度明显不同",
+      "ok": true,
+      "ev": {
+        "vN": {
+          "ok": true,
+          "score": -7,
+          "coop": 0,
+          "label": "记着你当年的沉默或亏欠，对你存着戒心，不肯轻易搭手",
+          "memN": 3,
+          "mem0": "辜负了安云峰当年的托付"
+        },
+        "vP": {
+          "ok": true,
+          "score": 8,
+          "coop": 100,
+          "label": "念着你当年护过他的情分，关键时候愿意替你说话",
+          "memN": 4
+        },
+        "kmN": "安云峰没忘当年那些事（辜负了安云峰当年的托付），要不要站出来为你说句公道话时，他迟疑了很久，终究没有把话说满。",
+        "kmP": "俞瀚想起你当年「为俞瀚的事跑前跑后」，要不要在风口浪尖上替你挡一挡时，心里那杆秤往你这边偏了偏。",
+        "recallOk": true,
+        "recallMem": 4,
+        "recallTxt": "俞瀚想起你当年「为俞瀚的事跑前跑后」，多年后再提起当年那件事时，心里那杆秤往你这边偏了偏。",
+        "actN": {
+          "ok": true,
+          "success": false,
+          "refused": true,
+          "summary": "安云峰想起你过去那些事，心里那道坎过不去，终究没有站出来替你说话"
+        },
+        "actN2": {
+          "ok": true,
+          "success": false,
+          "refused": true,
+          "summary": "安云峰见了你只是客气点头，过去那些事让他始终跟你亲近不起来"
+        },
+        "wrapped": true
+      }
+    },
+    {
+      "name": "H14 存读档往返：旧事卷宗（行动/发现/结局/纠正结果）、人性画像、NPC 对玩家的历史评价与记忆在读档后完整保留且一致",
+      "ok": true,
+      "ev": {
+        "hasHist": true,
+        "recHas": true,
+        "outCode0": "wronglyAccused",
+        "outCode1": "wronglyAccused",
+        "findings0": 0,
+        "findings1": 0,
+        "actions0": 1,
+        "actions1": 1,
+        "rehab0": "rejected",
+        "rehab1": "rejected",
+        "profTotal0": 17,
+        "profTotal1": 17,
+        "dims1": {
+          "保护": 5,
+          "担当": 4,
+          "沉默": 3,
+          "辜负": 2,
+          "伤害": 0,
+          "妥协": 1,
+          "责任": 2,
+          "受恩": 0
+        },
+        "bp1": 9,
+        "vNscore1": -7,
+        "vPscore1": 8,
+        "listHas": true,
+        "openOk": true,
+        "openOutcome": "wronglyAccused",
+        "capOk": true,
+        "pendingN": 0,
+        "udErr": 0
+      }
+    },
+    {
+      "name": "H15 确定性保护：旧事月度钩子（无待办与到期出结论两种情形）均不消耗全局事件序号 S.seq，不扰动既有世界模拟的确定性序列",
+      "ok": true,
+      "ev": {
+        "sameEmpty": true,
+        "sameDue": true,
+        "doneN": 1,
+        "outcome": "partialClarify"
+      }
+    },
+    {
+      "name": "H16 全程无运行时错误（HX.ud.errors 与页面异常均为空）",
+      "ok": true,
+      "ev": {
+        "h16": {
+          "uErr": 0,
+          "list": []
+        },
+        "pageErrors": []
+      }
+    }
+  ],
+  "pageErrors": []
+}
