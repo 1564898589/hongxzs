@@ -1,0 +1,368 @@
+{
+  "A1 原 7 家媒体与 6 类来源契约不变，14 栏目齐备": {
+    "ok": true,
+    "info": {
+      "baseN": 7,
+      "srcN": 6,
+      "tabsN": 0,
+      "colN": 14,
+      "natN": 8,
+      "provN": 32,
+      "badP": [],
+      "ct": {
+        "tier": 3,
+        "name": "《临澜日报》",
+        "id": "ct_1m9q340"
+      },
+      "co": {
+        "tier": 4,
+        "name": "瑞泉融媒中心",
+        "id": "co_tst4ft"
+      },
+      "provIdsUnique": 32
+    }
+  },
+  "A2 四级媒体实体注册（国家级≥8、省级 32 家且字段/编辑记者团队/权限齐全唯一）": {
+    "ok": true,
+    "info": {
+      "baseN": 7,
+      "srcN": 6,
+      "tabsN": 0,
+      "colN": 14,
+      "natN": 8,
+      "provN": 32,
+      "badP": [],
+      "ct": {
+        "tier": 3,
+        "name": "《临澜日报》",
+        "id": "ct_1m9q340"
+      },
+      "co": {
+        "tier": 4,
+        "name": "瑞泉融媒中心",
+        "id": "co_tst4ft"
+      },
+      "provIdsUnique": 32
+    }
+  },
+  "A3 市级《日报》与县级融媒中心惰性物化正确": {
+    "ok": true,
+    "info": {
+      "ct": {
+        "tier": 3,
+        "name": "《临澜日报》",
+        "id": "ct_1m9q340"
+      },
+      "co": {
+        "tier": 4,
+        "name": "瑞泉融媒中心",
+        "id": "co_tst4ft"
+      }
+    }
+  },
+  "B1 时间线精确：12-30 10:00 预告、17:59 无预热、18:00 准时预热、18:00 时无 19:00 贺词、19:00 准时播发全文文献、19:20 前无全文稿": {
+    "ok": true,
+    "info": {
+      "preAt30": true,
+      "warmBefore18": false,
+      "warmAt18": true,
+      "leadBefore19": false,
+      "lead19": {
+        "title": "东澜之声播发：东澜国总议事长 岑桦发表2001年新年贺词",
+        "outlet": "dlgb",
+        "src": "tonggao",
+        "date": "12-31 19:00"
+      },
+      "docLen": 8,
+      "docPerm": true,
+      "fullBefore1920": false,
+      "fullAt1920": true,
+      "expAt1920": true,
+      "reposts32": 32,
+      "provN": 32,
+      "cityN": 8,
+      "ctyN": 5,
+      "uniqTexts": 32,
+      "styleKinds": 5,
+      "styles": {
+        "pragmatic": 7,
+        "stern": 5,
+        "scholarly": 2,
+        "fiery": 15,
+        "steady": 3
+      },
+      "provOutletOk": true,
+      "errs": []
+    }
+  },
+  "B2 19:20 国家媒体全文与权威解读同步出现，20:30–22:34 完成 32 省媒体转载": {
+    "ok": true,
+    "info": {
+      "fullAt1920": true,
+      "expAt1920": true,
+      "reposts32": 32
+    }
+  },
+  "B3 次年元旦 32 省负责人独立新年致辞（32 篇正文互不重复、语言风格≥3 种、均只在各自省级媒体发表且非全国头条）+ 市县独立致辞": {
+    "ok": true,
+    "info": {
+      "provN": 32,
+      "uniq": 32,
+      "styles": {
+        "pragmatic": 7,
+        "stern": 5,
+        "scholarly": 2,
+        "fiery": 15,
+        "steady": 3
+      },
+      "provOutletOk": true,
+      "cityN": 8,
+      "ctyN": 5,
+      "errs": []
+    }
+  },
+  "C1 存档读回后讲话全文无损保留、游标不回退、同年新年贺词不重复、wsim 纳入打包压缩": {
+    "ok": true,
+    "info": {
+      "sameCount": true,
+      "fullSame": true,
+      "cursorGe": true,
+      "packHasWsim": true,
+      "shapeOk": true
+    }
+  },
+  "D1 simRunYears 连续 10 年国家新年贺词每年 1 次不重复不遗漏、32 省每年 32 篇、调度零异常": {
+    "ok": true,
+    "info": {
+      "endAbs": 2013,
+      "natN": 10,
+      "natUniq": 10,
+      "provBad": [],
+      "provYearCount": 11,
+      "errs": [],
+      "ffCount": 4,
+      "ffUniq": 4,
+      "cursorText": "2013-01-13 21:59（北京时间）"
+    }
+  },
+  "D2 worldClock 快推跨年不漏发也不重发新年贺词": {
+    "ok": true,
+    "info": {
+      "ffCount": 4,
+      "ffUniq": 4,
+      "errs": []
+    }
+  },
+  "E1 讲话权限正反例正确（科员无权、正职新年/工作报告、副职经济与工作报告区分、项目开工/竣工实况门控、时间窗限制、导航入口按权限显隐）": {
+    "ok": true,
+    "info": {
+      "r0Any": false,
+      "r0List": [],
+      "nyRank0": false,
+      "r2ny": true,
+      "r2wr": true,
+      "r2eco": false,
+      "r2art": false,
+      "r3eco": true,
+      "r3wr": false,
+      "r1pdEmpty": {
+        "ok": false,
+        "why": "当前名下近一年没有已竣工项目（竣工后再来讲）",
+        "label": "重点项目竣工讲话",
+        "win": "名下项目竣工一年内"
+      },
+      "r1pdOk": true,
+      "r1psOk": true,
+      "r2nyWrongMonth": {
+        "ok": false,
+        "why": "当前是 11 月，不在「新年贺词 / 新年致辞」发表窗口（12 月—次年 1 月）内",
+        "label": "新年贺词 / 新年致辞",
+        "win": "12 月—次年 1 月"
+      },
+      "nav0": false,
+      "nav4": true
+    }
+  },
+  "F1 11 类讲话体系齐备，市政数据恶化（负增长/9.4% 失业/72% 债务比/强台风）如实写入讲话问题段、5 种语言风格互不相同": {
+    "ok": true,
+    "info": {
+      "typesAll": 11,
+      "hallTypesShown": 6,
+      "styleDiff": true,
+      "dsInfo": {
+        "yoy": -10,
+        "u": 9.4,
+        "debtRatio": 72,
+        "problems": [
+          "地区生产总值同比回落 10%，经济面临负增长压力，稳企业保就业任务艰巨",
+          "调查失业率达到 9.4%，青年群体与就业困难人员岗位供给偏紧",
+          "财政收支缺口约 535 亿元，支出刚性增长与收入增速放缓形成挤压",
+          "债务负担偏高（债务与生产总值之比约 72%），付息与化债对发展的约束上升"
+        ]
+      },
+      "hasNeg": true,
+      "hasDisaster": true,
+      "cityOk": true,
+      "cityPrimaryTier": 3,
+      "cityImps": [
+        2
+      ],
+      "cityReposts": 0,
+      "rCityPrimaryImportance": 2,
+      "okTownComp": true,
+      "townPrimaryTier": 4,
+      "townMaxImp": 2,
+      "townHasHighTier": false,
+      "natPrimaryTier": 1,
+      "natDbg": {
+        "pid": "nw90",
+        "lv": "national",
+        "out": "zsrb"
+      },
+      "npcMemHits": 22,
+      "arcN": 12,
+      "deadN": 1,
+      "deadHasPerson": true
+    }
+  },
+  "F2 分级传播严格：市级讲话在市报（tier 3）首发且报道均非全国头条；乡镇项目讲话在县融媒（tier 4）首发、不上省市头条；国家级讲话在国家级媒体（tier 1）首发": {
+    "ok": true,
+    "info": {
+      "typesAll": 11,
+      "hallTypesShown": 6,
+      "styleDiff": true,
+      "dsInfo": {
+        "yoy": -10,
+        "u": 9.4,
+        "debtRatio": 72,
+        "problems": [
+          "地区生产总值同比回落 10%，经济面临负增长压力，稳企业保就业任务艰巨",
+          "调查失业率达到 9.4%，青年群体与就业困难人员岗位供给偏紧",
+          "财政收支缺口约 535 亿元，支出刚性增长与收入增速放缓形成挤压",
+          "债务负担偏高（债务与生产总值之比约 72%），付息与化债对发展的约束上升"
+        ]
+      },
+      "hasNeg": true,
+      "hasDisaster": true,
+      "cityOk": true,
+      "cityPrimaryTier": 3,
+      "cityImps": [
+        2
+      ],
+      "cityReposts": 0,
+      "rCityPrimaryImportance": 2,
+      "okTownComp": true,
+      "townPrimaryTier": 4,
+      "townMaxImp": 2,
+      "townHasHighTier": false,
+      "natPrimaryTier": 1,
+      "natDbg": {
+        "pid": "nw90",
+        "lv": "national",
+        "out": "zsrb"
+      },
+      "npcMemHits": 22,
+      "arcN": 12,
+      "deadN": 1,
+      "deadHasPerson": true
+    }
+  },
+  "F3 讲话写入 NPC 记忆供对话引用，多维档案检索可查到讲话与已故人物永久档案": {
+    "ok": true,
+    "info": {
+      "typesAll": 11,
+      "hallTypesShown": 6,
+      "styleDiff": true,
+      "dsInfo": {
+        "yoy": -10,
+        "u": 9.4,
+        "debtRatio": 72,
+        "problems": [
+          "地区生产总值同比回落 10%，经济面临负增长压力，稳企业保就业任务艰巨",
+          "调查失业率达到 9.4%，青年群体与就业困难人员岗位供给偏紧",
+          "财政收支缺口约 535 亿元，支出刚性增长与收入增速放缓形成挤压",
+          "债务负担偏高（债务与生产总值之比约 72%），付息与化债对发展的约束上升"
+        ]
+      },
+      "hasNeg": true,
+      "hasDisaster": true,
+      "cityOk": true,
+      "cityPrimaryTier": 3,
+      "cityImps": [
+        2
+      ],
+      "cityReposts": 0,
+      "rCityPrimaryImportance": 2,
+      "okTownComp": true,
+      "townPrimaryTier": 4,
+      "townMaxImp": 2,
+      "townHasHighTier": false,
+      "natPrimaryTier": 1,
+      "natDbg": {
+        "pid": "nw90",
+        "lv": "national",
+        "out": "zsrb"
+      },
+      "npcMemHits": 22,
+      "arcN": 12,
+      "deadN": 1,
+      "deadHasPerson": true
+    }
+  },
+  "G1 新闻中心 9 主标签+14 栏目胶囊+媒体名录渲染，讲话报道页带全文按钮/记者编辑署名/精确日时分，返回逻辑正常": {
+    "ok": true,
+    "info": {
+      "mainTabs": 9,
+      "colPills": 14,
+      "tabsTxt": "今日要闻|时政|经济|地方|社会|国际|人事|讲话|历史档案",
+      "mCards": 53,
+      "hasArt": true,
+      "hasDocBtn": true,
+      "hasDayTime": true,
+      "hasByline": true,
+      "backOk": true,
+      "hallCards": 6,
+      "hasTa": true,
+      "kpiN": 8,
+      "backHall": true,
+      "canBackNo": true,
+      "sw": 1578,
+      "iw": 1578
+    }
+  },
+  "G2 讲话大厅按权限展示卡片，编辑器含真实数据 KPI 与正文编辑框，安卓二级返回顺序正确且桌面无横向溢出": {
+    "ok": true,
+    "info": {
+      "mainTabs": 9,
+      "colPills": 14,
+      "tabsTxt": "今日要闻|时政|经济|地方|社会|国际|人事|讲话|历史档案",
+      "mCards": 53,
+      "hasArt": true,
+      "hasDocBtn": true,
+      "hasDayTime": true,
+      "hasByline": true,
+      "backOk": true,
+      "hallCards": 6,
+      "hasTa": true,
+      "kpiN": 8,
+      "backHall": true,
+      "canBackNo": true,
+      "sw": 1578,
+      "iw": 1578
+    }
+  },
+  "G3 390 手机宽度下新闻首页/媒体名录/讲话大厅/贺词档案无横向溢出，触控按钮 ≥44px": {
+    "ok": true,
+    "info": {
+      "newsSw": 390,
+      "mediaSw": 390,
+      "hallSw": 390,
+      "nySw": 390,
+      "minH": 44
+    }
+  },
+  "H1 探针全程无未捕获 JS 异常": {
+    "ok": true,
+    "info": []
+  }
+}
