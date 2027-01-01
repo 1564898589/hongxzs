@@ -1,0 +1,423 @@
+{
+  "pass": 18,
+  "total": 18,
+  "detail": [
+    {
+      "name": "P1 五大性格原型映射、16 种特质全覆盖与五维权重归一主导",
+      "ok": true,
+      "ev": {
+        "archOk": true,
+        "domOk": true,
+        "sumOk": true,
+        "all16Mapped": true,
+        "archs": [
+          "cautious",
+          "ambitious",
+          "affectionate",
+          "realistic",
+          "principled"
+        ],
+        "traitsLen": 16
+      }
+    },
+    {
+      "name": "P2 目标七字段、重大经历有因重估（from/to/reason）与性格长期小幅微调",
+      "ok": true,
+      "ev": {
+        "fOk": true,
+        "sameBeforeTrigger": true,
+        "patronOk": true,
+        "shiftOk": true,
+        "noRandomFlip": true,
+        "lastHist": {
+          "y": 2000,
+          "m": 1,
+          "field": "goal",
+          "from": "promote",
+          "to": "survive",
+          "reason": "靠山突然倒台、风声骤紧，不得不先求自保"
+        },
+        "cs": {
+          "affectionate": -0.04,
+          "realistic": 0.04
+        }
+      }
+    },
+    {
+      "name": "P3 21 种 NPC 政治行为键齐全（覆盖 19 动词清单）且效用评分有效",
+      "ok": true,
+      "ev": {
+        "len": 21,
+        "miss": [],
+        "missK": [],
+        "scoresOk": true
+      }
+    },
+    {
+      "name": "P4 非 active/退休正式权限归零且正式行为被拒，recover 不恢复正式职权",
+      "ok": true,
+      "ev": {
+        "formalZero": true,
+        "infKept": true,
+        "mBlocked": true,
+        "pBlocked": true,
+        "repBlocked": true,
+        "sOk": true,
+        "recOk": true,
+        "stillNoFormal": true,
+        "protPcOk": true,
+        "protPcMsg": "窦鑫出面替你挡了几句非议、说了公道话"
+      }
+    },
+    {
+      "name": "P5 NPC 排挤/组织程序行为受 12 项正式权限门槛约束（与玩家同规则）",
+      "ok": true,
+      "ev": {
+        "lowMBlocked": true,
+        "lowPBlocked": true,
+        "hiMNotPermBlocked": true,
+        "hiPNotPermBlocked": true,
+        "lowInfo": null
+      }
+    },
+    {
+      "name": "P6 七类材料性质齐全、维持力区分合理，证据档案字段完整且受访问权限约束",
+      "ok": true,
+      "ev": {
+        "allK": true,
+        "sustainOk": true,
+        "deniedHigh": true,
+        "okLow": true,
+        "deniedInvalid": true,
+        "docFields": true
+      }
+    },
+    {
+      "name": "P7 栽赃完整因果链：未过 procedure 绝不直改 status，立案须 caseOpened+npc_report+监察渠道",
+      "ok": true,
+      "ev": {
+        "evOk": true,
+        "initPlayerIntel": 0,
+        "unkLen": 3,
+        "statusChangedPreProcedure": false,
+        "sawProcedureBeforeInvestigate": false,
+        "caseOpened": false,
+        "stage": "closed",
+        "months": 12,
+        "filledRoles": 8,
+        "roleCounts": {
+          "proposer": 1,
+          "participant": 2,
+          "evidenceProvider": 1,
+          "spreader": 1,
+          "orgBacker": 0,
+          "executor": 1,
+          "knower": 0,
+          "exploited": 1,
+          "beneficiary": 1,
+          "riskBearer": 1
+        },
+        "uniqPb": [
+          "full",
+          "lied",
+          "unaware"
+        ],
+        "beliefsOk": true,
+        "intelLeakCount": 0,
+        "hasDoc": true,
+        "docTampered": true,
+        "docVerifiedInit": true
+      }
+    },
+    {
+      "name": "P8 10 类角色多类真实填充、参与者认知分 full/partial/lied/unaware 且有档案材料",
+      "ok": true,
+      "ev": {
+        "filledRoles": 8,
+        "roleCounts": {
+          "proposer": 1,
+          "participant": 2,
+          "evidenceProvider": 1,
+          "spreader": 1,
+          "orgBacker": 0,
+          "executor": 1,
+          "knower": 0,
+          "exploited": 1,
+          "beneficiary": 1,
+          "riskBearer": 1
+        },
+        "uniqPb": [
+          "full",
+          "lied",
+          "unaware"
+        ]
+      }
+    },
+    {
+      "name": "P9 玩家对纯 NPC-NPC 阴谋不自动全知（初始 playerIntel=0，unknown 真相键不直接泄露进 playerIntel）",
+      "ok": true,
+      "ev": {
+        "initPlayerIntel": 0,
+        "unkLen": 3,
+        "intelLeakCount": 0
+      }
+    },
+    {
+      "name": "P10 多桩不同材料/节奏/底子的阴谋推进至完结，结局至少 3 种且不固定成功/强杀",
+      "ok": true,
+      "ev": {
+        "total": 12,
+        "allTerminal": true,
+        "uniqCodes": [
+          "plotFailed",
+          "plotPartial",
+          "expired",
+          "collapsed",
+          "stalemate"
+        ],
+        "codes": {
+          "plotFailed": 7,
+          "plotPartial": 2,
+          "expired": 1,
+          "collapsed": 1,
+          "stalemate": 1
+        },
+        "totalDeaths": 0,
+        "sample": [
+          {
+            "code": "plotFailed",
+            "mt": "fabricated",
+            "pat": "quickStrike",
+            "status": "resolved",
+            "caseOpened": false,
+            "m": 15
+          },
+          {
+            "code": "plotPartial",
+            "mt": "realMalicious",
+            "pat": "fullFrame",
+            "status": "resolved",
+            "caseOpened": true,
+            "m": 15
+          },
+          {
+            "code": "plotFailed",
+            "mt": "exaggerated",
+            "pat": "backroomPush",
+            "status": "resolved",
+            "caseOpened": false,
+            "m": 15
+          },
+          {
+            "code": "plotFailed",
+            "mt": "selective",
+            "pat": "whisperWar",
+            "status": "resolved",
+            "caseOpened": false,
+            "m": 15
+          },
+          {
+            "code": "plotFailed",
+            "mt": "taintedSource",
+            "pat": "fullFrame",
+            "status": "resolved",
+            "caseOpened": false,
+            "m": 9
+          },
+          {
+            "code": "plotFailed",
+            "mt": "unfairProcedure",
+            "pat": "quickStrike",
+            "status": "resolved",
+            "caseOpened": false,
+            "m": 9
+          },
+          {
+            "code": "expired",
+            "mt": "mistakePoliticized",
+            "pat": "whisperWar",
+            "status": "resolved",
+            "caseOpened": false,
+            "m": 9
+          },
+          {
+            "code": "collapsed",
+            "mt": "fabricated",
+            "pat": "fullFrame",
+            "status": "resolved",
+            "caseOpened": false,
+            "m": 9
+          },
+          {
+            "code": "plotPartial",
+            "mt": "realMalicious",
+            "pat": "quickStrike",
+            "status": "resolved",
+            "caseOpened": true,
+            "m": 12
+          },
+          {
+            "code": "stalemate",
+            "mt": "exaggerated",
+            "pat": "whisperWar",
+            "status": "resolved",
+            "caseOpened": false,
+            "m": 12
+          },
+          {
+            "code": "plotFailed",
+            "mt": "selective",
+            "pat": "fullFrame",
+            "status": "resolved",
+            "caseOpened": true,
+            "m": 12
+          },
+          {
+            "code": "plotFailed",
+            "mt": "taintedSource",
+            "pat": "backroomPush",
+            "status": "resolved",
+            "caseOpened": false,
+            "m": 12
+          }
+        ],
+        "errCount": 0,
+        "errors": []
+      }
+    },
+    {
+      "name": "P11 参与者高猜忌低凝聚自动提前瓦解（collapsed）与手动 collapse 入口",
+      "ok": true,
+      "ev": {
+        "autoCollapsed": true,
+        "manualCollapsed": true,
+        "code1": "collapsed",
+        "code2": "collapsed"
+      }
+    },
+    {
+      "name": "P12 反调查 10 种行动齐全、逐个执行留 lastActs/history 痕迹，低察觉反击/无据反映被拒",
+      "ok": true,
+      "ev": {
+        "actCount": 10,
+        "lowRefuse": true,
+        "lowReflectRejected": true,
+        "allReturned": true,
+        "covers10": true,
+        "lastLen": 12,
+        "histDelta": 12,
+        "highFightOk": true,
+        "boundsOk": true
+      }
+    },
+    {
+      "name": "P13 npc_report 裁决三分支（查实去职/诫勉留任/查无实据含反查标记）且撤职后正式权限归零",
+      "ok": true,
+      "ev": {
+        "peersUnchanged": true,
+        "c1Out": true,
+        "c2Out": true,
+        "c3Out": true,
+        "c1PwZero": true,
+        "finOk": true,
+        "codes": [
+          "plotSuccess",
+          "plotPartial",
+          "plotFailed"
+        ],
+        "sub": [
+          92,
+          57,
+          0
+        ],
+        "st1": "removed"
+      }
+    },
+    {
+      "name": "P14 调全局 investigateTick() 前置结算 npc_report 不误扣玩家 peers/audit，结案收尾正常终局",
+      "ok": true,
+      "ev": {
+        "peersUnchanged": true,
+        "c1Out": true,
+        "c2Out": true,
+        "c3Out": true,
+        "c1PwZero": true,
+        "finOk": true,
+        "codes": [
+          "plotSuccess",
+          "plotPartial",
+          "plotFailed"
+        ],
+        "sub": [
+          92,
+          57,
+          0
+        ],
+        "st1": "removed"
+      }
+    },
+    {
+      "name": "P15 BUG-14 修复：旧 frame 不再直写 investigate 而交接 UD 因果链，旧 margin 原逻辑与关系史正常",
+      "ok": true,
+      "ev": {
+        "notDirectInvestigate": true,
+        "handoff": true,
+        "rumorSoft": true,
+        "marginOrig": true,
+        "sStatus": "rest",
+        "tgStatus": "active"
+      }
+    },
+    {
+      "name": "P16 认知账按信息更新（非直读隐藏值）、低证据举报不自动立案、玩家举报正常归属与 knower 角色补齐",
+      "ok": true,
+      "ev": {
+        "learnOk": true,
+        "lowReportOk": true,
+        "pcReportOk": true,
+        "knowerOk": true,
+        "Uerr": []
+      }
+    },
+    {
+      "name": "P17 24 个月真实 advanceMonth 后 NPC 自主博弈持续发生（多类行为与成败区分）、关系网演化、数据有界可序列化且零内部异常",
+      "ok": true,
+      "ev": {
+        "monthsRun": 24,
+        "ended": false,
+        "actLogLen": 300,
+        "actTypesCount": 15,
+        "actTypes": [
+          "silence",
+          "recover",
+          "protect",
+          "marginalize",
+          "procedure",
+          "benefitDeal",
+          "developTie",
+          "courtSuperior",
+          "ally",
+          "probe",
+          "conceal",
+          "contest",
+          "court",
+          "reconcile",
+          "swapFavor"
+        ],
+        "wonTotal": 249,
+        "npcRelCount": 218,
+        "serLen": 406658,
+        "savePackHas": true,
+        "errCount": 0,
+        "errors": []
+      }
+    },
+    {
+      "name": "P18 真实浏览器页面零运行时/控制台异常",
+      "ok": true,
+      "ev": {
+        "pageErrors": []
+      }
+    }
+  ]
+}

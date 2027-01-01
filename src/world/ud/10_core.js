@@ -116,7 +116,7 @@
   U.personId = function (x) {
     if (x === undefined || x === null) return null;
     if (typeof x === "string") return U.isPcId(x) ? U.PC_ID() : x;
-    if (x.isPc) return U.PC_ID();
+    if (x === window.G || x.isPc) return U.PC_ID();
     return x.id !== undefined && x.id !== null ? x.id : null;
   };
   U.personObj = function (x) {
