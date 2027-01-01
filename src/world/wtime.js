@@ -115,7 +115,7 @@
       /* 清理 400 天以前的 done 时间戳：游标只前进不后退，旧键永远不会再触发 */
       var cut = targetMs - 400 * DAY, ks = Object.keys(S.done);
       for (var k = 0; k < ks.length; k++) { var v = S.done[ks[k]]; if (typeof v === "number" && v < cut) delete S.done[ks[k]]; }
-      if (S.log.length > 160) S.log.splice(0, S.log.length - 160);
+      if (S.log.length > 80) S.log.splice(0, S.log.length - 80);
     } finally {
       S._running = false;
     }

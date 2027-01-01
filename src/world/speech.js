@@ -224,7 +224,8 @@
       var gSum = 0, pgSum = 0, rv = 0, ex = 0, dt = 0, pb = 0, ft = 0, cl = 0, incSum = 0, wSum = 0;
       rows.forEach(function (x) {
         var y = (x.yHist && x.yHist[x.yHist.length - 1]) || x;
-        var py = x.prevGdp || y.gdp || 1;
+        var yPrev = (x.yHist && x.yHist.length > 1) ? x.yHist[x.yHist.length - 2] : null;
+        var py = (yPrev && fin(yPrev.gdp, 0) > 0) ? yPrev.gdp : (x.prevGdp || y.gdp || 1);
         gSum += fin(y.gdp, x.gdp); pgSum += fin(py, y.gdp);
         rv += fin(y.rev, x.ledger && x.ledger.revenue); dt += fin(y.debt, x.ledger && x.ledger.debt);
         ex += fin(x.ledger && x.ledger.expenditure, 0);
@@ -250,7 +251,16 @@
       if (debtRatio > 0 && debtRatio < 2) debtRatio = debtRatio * 100;
       if (debtRatio < 0.5 && debtWan > 0 && gdp > 0) debtRatio = (debtWan / 10000) / gdp * 100;
       popWan = fin(yh.pop, fin(r.pop, 0));
-      income = fin(yh.income, 0);
+      income = fin(yh.income, fin(r.income, 0));
+      if (!(income > 0)) {
+        try {
+          var prI = scope.provRow || (provList(G) || []).filter(function (x) { return x && x.name === scope.prov; })[0];
+          var phI = (prI && prI.yHist) || [];
+          for (var pi = phI.length - 1; pi >= 0; pi--) {
+            if (phI[pi] && fin(phI[pi].income, 0) > 0) { income = phI[pi].income * (scope.level === "county" ? 0.86 : 1.0); break; }
+          }
+        } catch (eInc) { }
+      }
       empN = fin(yh.employment, 0);
       entN = (r.enterprises || []).filter(function (e) { return e && e.status !== "bankrupt" && !e.bankruptcyYear; }).length;
       founded = fin(r.ledger && r.ledger.mktFounded, 0);
@@ -794,7 +804,7 @@
         if (lr.pc || lr.level === "national") permDoc[lr.docId] = 1;
       }
     }
-    var cutC = curAy - 15, cutD = curAy - 30;
+    var cutC = curAy - 10, cutD = curAy - 20;
     var keepLocal = [];
     for (var i = 0; i < S.localOrder.length; i++) {
       var id = S.localOrder[i], doc = S.docs[id];
@@ -807,7 +817,7 @@
       if (!doc.perm && doc.date.ay < cutD) { delete S.docs[id]; continue; }
       keepLocal.push(id);
     }
-    S.localOrder = keepLocal.slice(-1600);
+    S.localOrder = keepLocal.slice(-1000);
     /* S.list 同步清掉 30 年以上非玩家非国家级地方旧条目，题录在 worldArc 归档新闻中永久可查 */
     var dropDoc = {}, keptList = [];
     for (var si = 0; si < S.list.length; si++) {
@@ -834,8 +844,8 @@
       var abs = fin(it.abs, 0) || 0;
       if (it.kind === "speech" || it.kind === "report" || it.kind === "gov") {
         if (it.docId && pcDoc[it.docId]) continue;
-        if (it.docId && permDoc[it.docId]) { if (abs && abs < curAy - 10) delete pk[pks[j]]; continue; }
-        if (abs && abs < curAy - 2) delete pk[pks[j]];
+        if (it.docId && permDoc[it.docId]) { if (abs && abs < curAy - 5) delete pk[pks[j]]; continue; }
+        if (abs && abs < curAy - 1) delete pk[pks[j]];
       }
     }
   }

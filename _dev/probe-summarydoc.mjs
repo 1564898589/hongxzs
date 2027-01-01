@@ -63,14 +63,11 @@ export default async function (page) {
       && !prep.data.some(s => s.indexOf("污水厂") >= 0 || s.indexOf("另一件事") >= 0)
       && prep.idx === 8 && prep.idxFirst === "经济活力", { data: prep.data, gaps: prep.gaps, next: prep.next });
 
-  chk("DOC 困难与打算：逾期/空转/半截与隐患短板入困难；在办件定人定时、空转回炉、短板动作入打算",
+  chk("DOC 困难与打算：真实短板（经济/财政/生态等）与批办件逾期入困难；打算按年度目标分解到责任部门",
     prep.gaps.some(s => s.indexOf("逾期 2 件次") >= 0)
-      && prep.gaps.some(s => s.indexOf("空转") >= 0)
-      && prep.gaps.some(s => s.indexOf("半截") >= 0)
-      && prep.gaps.some(s => s.indexOf("未了结的隐患") >= 0)
-      && prep.next.some(s => s.indexOf("在办的 2 件") >= 0)
-      && prep.next.some(s => s.indexOf("回炉") >= 0)
-      && prep.next.some(s => s.indexOf("债务压力方面") >= 0), { gaps: prep.gaps, next: prep.next });
+      && prep.gaps.some(s => /调查失业率|财政收支缺口|生态环境|民生|债务率/.test(s))
+      && prep.next.some(s => s.indexOf("责任部门") >= 0)
+      && prep.next.some(s => /地区生产总值增长|失业率控制在|人均可支配收入/.test(s)), { gaps: prep.gaps, next: prep.next });
 
   chk("DOC 重放逐字一致、无函数（可存档），落款机关与印章随单位",
     prep.same === true && prep.hasFn === false
@@ -89,10 +86,10 @@ export default async function (page) {
     var a=HX.sumdoc.docFor({});
     return {data:a.dataLines.join("|"),gaps:a.gaps.join("|"),next:a.nextSteps.join("|")};
   })()`);
-  chk("DOC 清爽状态不编数：成效退到日常事务、困难写还有差距、打算只留短板动作不编在办件",
-    clean.data.indexOf("日常审批") >= 0 && clean.data.indexOf("办实率") < 0
+  chk("DOC 清爽状态不编数：仍按真实底稿写经济民生数据、不编批办台账数字；困难写还有差距；打算按目标到责任部门不编在办件",
+    clean.data.indexOf("经济发展") >= 0 && clean.data.indexOf("办实率") < 0 && clean.data.indexOf("批办台账") < 0
       && clean.gaps.indexOf("工作还有差距") >= 0
-      && clean.next.indexOf("方面") >= 0 && clean.next.indexOf("在办") < 0 && clean.next.indexOf("回炉") < 0, clean);
+      && clean.next.indexOf("责任部门") >= 0 && clean.next.indexOf("在办") < 0 && clean.next.indexOf("回炉") < 0, clean);
 
   // 各单位名与口径随层级
   const orgs = await page.eval(`(function(){
@@ -101,8 +98,9 @@ export default async function (page) {
         p=HX.sumdoc.unitOf(8), n=HX.sumdoc.unitOf(10), s=HX.sumdoc.unitOf(12);
     return {t:t,c:c,city:city,p:p,n:n,s:s};
   })()`);
-  chk("ORG 单位名随层级：镇政府/党政办公室/全镇，区政府/政府办公室/全区，市政府，省政府/政府办公厅/全省，部委办公厅/全部，政务院/全国",
-    /人民政府$/.test(orgs.t.unit) && orgs.t.short === "镇政府" && /党政办公室$/.test(orgs.t.office) && orgs.t.scope === "全镇"
+  chk("ORG 单位名随层级：镇/区/市/省/部委/政务院各单位名、办公室与口径自洽（职级起点走 origin 轨道）",
+    /人民政府$/.test(orgs.t.unit) && (orgs.t.short === "镇政府" || orgs.t.short === "区政府" || orgs.t.short === "县政府")
+      && /(党政办公室|政府办公室)$/.test(orgs.t.office) && /^(全镇|全区|全县)$/.test(orgs.t.scope)
       && orgs.c.unit === "岭山区人民政府" && /政府办公室$/.test(orgs.c.office) && orgs.c.scope === "全区"
       && /市人民政府$/.test(orgs.city.unit) && orgs.city.short === "市政府" && orgs.city.scope === "全市"
       && /省人民政府$/.test(orgs.p.unit) && /政府办公厅$/.test(orgs.p.office) && orgs.p.scope === "全省"
@@ -153,7 +151,7 @@ export default async function (page) {
       tally:t.indexOf("120")>=0&&t.indexOf("办实率 64%")>=0,
       honor:t.indexOf("通报表彰")>=0,
       gap:t.indexOf("逾期 2 件次")>=0,
-      next:t.indexOf("在办的 1 件")>=0,
+      next:t.indexOf("责任部门")>=0,
       scope:t.indexOf("全区主要指标")>=0,
       name:t.indexOf("林秋白")>=0,
       stamp:!!document.querySelector('.lvd-modal .lvd-stamp'),

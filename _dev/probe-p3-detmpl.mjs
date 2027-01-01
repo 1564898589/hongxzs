@@ -34,7 +34,8 @@ export default async function (page) {
     var foreignMV=MV.filter(function(e){return /王国|共和国|联盟|制裁|通讯社|外电|央行/.test(e.title||'');}).length;
     var domMV=MV.filter(function(e){return e.voices&&e.voices.length===4;}).length;
     var badMVT=MV.filter(function(e){return /督办台账|办理情况通报|工作情况通报/.test(e.title||'');}).length;
-    var plArr=all.filter(function(x){return /全体会议公报/.test(x.t);}).map(function(x){return x.b[0]||'';});
+    var gazPl=(G.gazette||[]).filter(function(g){return g&&g.type==='plenum';}).map(function(g){return String(g.text||g.title||'');});
+    var plArr=all.filter(function(x){return /全体会议公报/.test(x.t);}).map(function(x){return x.b[0]||'';}).concat(gazPl);
     var plenumU=uniq(plArr);
     var ann=(typeof annalsAll==='function'?annalsAll(G):(G.annals||[]));
     var econA=ann.filter(function(e){return e.k==='econ';});

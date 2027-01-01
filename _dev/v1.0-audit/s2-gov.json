@@ -1,0 +1,471 @@
+{
+  "A1 HX.gov 状态结构就绪（7 张表+统计）且初始自检零告警": {
+    "ok": true,
+    "info": {
+      "has": true,
+      "arr": [
+        "meet",
+        "reports",
+        "natRep",
+        "goals",
+        "insp",
+        "polLog",
+        "pending"
+      ],
+      "flags": [],
+      "rank": 0,
+      "month": 1,
+      "year": 1,
+      "prov": "东澜省",
+      "city": "临澜市",
+      "county": "岭山区",
+      "level": "town",
+      "title": "一级科员",
+      "seed": 515007
+    }
+  },
+  "B1 连续推进 12 年世界时钟无异常（wtime.errs=0），HX.gov 自检零告警": {
+    "ok": true,
+    "info": {
+      "adv": 144,
+      "errs": 0,
+      "flags": [],
+      "ms": 10086,
+      "ended": null
+    }
+  },
+  "B2 七类 NPC 政府会议全部出现（常务/经济/专题/总结/项目/应急/人事）": {
+    "ok": true,
+    "info": {
+      "personnel": 153,
+      "exec": 393,
+      "special": 224,
+      "project": 222,
+      "summary": 147,
+      "econ": 161,
+      "emergency": 20
+    }
+  },
+  "B3 会议记录上限受控且每场都有议题/参加人员/讨论结果/后续任务，任务有在办→办结/延期流转，部分会议发稿": {
+    "ok": true,
+    "info": {
+      "maxMeet": 110,
+      "meetN": 110,
+      "bad": [],
+      "withNews": 20,
+      "taskStatus": {
+        "已办结": 43,
+        "延期": 35,
+        "在办": 46
+      }
+    }
+  },
+  "C1 灾害事件触发应急工作会议（受灾省与政务院各一场，有议题/参会人员/部署任务/讨论结果）": {
+    "ok": true,
+    "info": {
+      "before": 0,
+      "after": 1,
+      "adv": 2,
+      "title": "宁朔省应急工作会议",
+      "ag": [
+        "研究宁朔省汛期与重点行业安全风险排查",
+        "部署宁朔省应急抢险与群众转移安置"
+      ],
+      "attN": 4,
+      "tasksN": 1,
+      "res": "会议决定立即启动应急值守和风险排查，落实人员转移安置、抢险物资和救援力量，严格执行信息报送时限，坚决防止迟报、漏报、瞒报。",
+      "prov": "宁朔省",
+      "natEmN": 1,
+      "natTitle": "政务院应急工作会议"
+    }
+  },
+  "D1 国家年度工作报告 8 个部分齐全，正文数据取自真实底稿（GDP/财政收入/失业率均出现）": {
+    "ok": true,
+    "info": {
+      "secN": 8,
+      "heads": [
+        "一、上年度主要工作",
+        "二、经济发展",
+        "三、财政运行",
+        "四、就业和民生",
+        "五、基础设施",
+        "六、企业发展",
+        "七、存在的问题",
+        "八、下一年度工作目标"
+      ],
+      "plainHas": {
+        "gdp": true,
+        "rev": true,
+        "un": true
+      },
+      "nat": {
+        "title": "全国2011年政府工作报告",
+        "ay": 2011,
+        "region": "全国",
+        "gdp": 979804.8,
+        "gy": 9.6,
+        "rev": 194217.7,
+        "dr": 17.6,
+        "un": 3.6,
+        "gN": 5,
+        "newsId": "nw3092"
+      }
+    }
+  },
+  "D2 国家/省/市/县四级报告均生成，本级报告可读，报告目标分解到部门且数值合法": {
+    "ok": true,
+    "info": {
+      "nation": 12,
+      "prov": 56,
+      "city": 18,
+      "county": 16
+    }
+  },
+  "D3 上年目标已对照评价（达成/基本达成/未达成状态回写报告），国家报告配发报道": {
+    "ok": true,
+    "info": {
+      "prevStat": [
+        "达成",
+        "基本达成",
+        "未达成",
+        "基本达成",
+        "未达成"
+      ],
+      "evalStat": {
+        "未达成": 77,
+        "达成": 115,
+        "基本达成": 79
+      },
+      "natNews": {
+        "title": "《全国2011年政府工作报告》发布：今年重点抓好 5 项预期目标",
+        "sub": "全国议会审议 · 数据取自年度账本与统计快报",
+        "outlet": "zsrb"
+      }
+    }
+  },
+  "E1 政策执行月报产出 6 类地方执行差异事件（执行积极/缓慢/资金不足/推诿/基层困难/效果不符）并写入日志": {
+    "ok": true,
+    "info": {
+      "n": 60,
+      "types": {
+        "active": 34,
+        "shirk": 4,
+        "slow": 10,
+        "grassroots": 12
+      },
+      "sample": [
+        {
+          "t": "active",
+          "n": "执行积极",
+          "text": "海岚省对《养老服务体系》落实积极：配套资金按时到位，牵头部门按月调度，执行进度好于预期。",
+          "prov": "海岚省",
+          "pol": "养老服务体系"
+        },
+        {
+          "t": "grassroots",
+          "n": "基层落实困难",
+          "text": "《养老服务体系》在澄江省基层落实困难：政策口径与基层实际存在落差，一线人手不足、台账负担较重。",
+          "prov": "澄江省",
+          "pol": "养老服务体系"
+        },
+        {
+          "t": "slow",
+          "n": "执行缓慢",
+          "text": "《养老服务体系》在东澜省推进缓慢：年度计划下达滞后，部分县区尚未形成实物工作量。",
+          "prov": "东澜省",
+          "pol": "养老服务体系"
+        }
+      ]
+    }
+  },
+  "E2 月度执行修正回写政策分省执行率 execBonus，严重事件写入政策大事记并产生政策执行新闻": {
+    "ok": true,
+    "info": {
+      "ebKeys": 128,
+      "polRec": 70,
+      "recSample": "【月度执行·凤川省】部门推诿：《对外开放与外贸稳规模》在凤川省出现部门推诿：牵头部门与配合部门在职责边界上相互推诿，协调事项迟迟未落地。",
+      "polNews": 13
+    }
+  },
+  "F1 督查台账覆盖项目/财政资金/民生工程/政策落实，态度四态合法、上报率与核查率口径自洽、问题清单与整改要求齐全": {
+    "ok": true,
+    "info": {
+      "n": 70,
+      "kinds": {
+        "project": 23,
+        "policy": 35,
+        "livelihood": 9,
+        "fund": 3
+      },
+      "atts": {
+        "serious": 36,
+        "shirk": 10,
+        "perfunctory": 16,
+        "conceal": 8
+      },
+      "bad": [],
+      "done": 61
+    }
+  },
+  "F2 督查与政策/批办件/会议台账联动（关联政策名、批办编号、台账编号）并产生督查通报": {
+    "ok": true,
+    "info": {
+      "withPol": 35,
+      "withRes": 36,
+      "withAdmin": 69,
+      "withLedger": 0,
+      "sample": {
+        "title": "省级督查 · 昌阳市财政资金",
+        "region": "昌阳市",
+        "kindName": "财政资金",
+        "attName": "隐瞒不报",
+        "rate": 73,
+        "actual": 47,
+        "findings": [
+          "财政收支缺口约 3.1 亿元，政府债务率约 21.7%，财政可持续压力较大。",
+          "抽查发现部分专项资金拨付滞后，个别项目存在以拨代支、重投入轻绩效现象。"
+        ],
+        "demand": "限期 2 个月内完成整改并报送销号台账，逾期将挂牌督办。",
+        "polName": "",
+        "status": "done"
+      }
+    }
+  },
+  "G1 重要报道列入督办→批转回应稿为报馆口吻（不再出现「来自新闻督办台账」后台句）": {
+    "ok": true,
+    "info": {
+      "sub": "回应关切 · 已责成有关方面核查",
+      "body0": "针对此前报道「东澜之声播发：东澜国总议事长 朱怀瑾发表2012年新年贺词」，有关方面今日作出回应，表示已责成相关地区和部门开展核查。"
+    }
+  },
+  "G2 转专项督查生成 HX.gov 督查记录并通过 watchId 互认（含实际核查率与态度）": {
+    "ok": true,
+    "info": {
+      "watchOk": true,
+      "wid": "w4",
+      "title": "东澜之声播发：东澜国总议事长 朱怀瑾发表2012年新年贺词",
+      "replyOk": true,
+      "replySub": "回应关切 · 已责成有关方面核查",
+      "replyBody0": "针对此前报道「东澜之声播发：东澜国总议事长 朱怀瑾发表2012年新年贺词」，有关方面今日作出回应，表示已责成相关地区和部门开展核查。",
+      "inspectOk": true,
+      "msg": "已转专项督查（耗 6 精力）：相关地区 · 财政质量",
+      "govInspId": "gi5292",
+      "inspFound": true,
+      "inspId": "gi5292",
+      "inspAtt": "perfunctory",
+      "inspActual": 62,
+      "inspRate": 62,
+      "inspMine": true,
+      "inspNews": true,
+      "inspDim": "财政质量"
+    }
+  },
+  "G3 到期专项督查通报改由真实计算（政策执行率/财政质量/台账回告/批办办结/对象态度）产出，含实际核查率且首段不再自相矛盾": {
+    "ok": true,
+    "info": {
+      "followDone": true,
+      "govRate": 62,
+      "govActual": 62,
+      "govAtt": "perfunctory",
+      "inspStatus": "done",
+      "artTitle": "专项督查通报：东澜省财政资金整改完成率 62%",
+      "artSub": "督查通报 · 敷衍整改 · 实际核查 62%",
+      "artBody0": "专项督查组通报：针对东澜省财政资金专项督查已完成，整改明显滞后，完成率仅 62%，多项问题未按期销号。"
+    }
+  },
+  "H1 玩家提交议题（耗 2 精力、同月限一次、进入待上会）": {
+    "ok": true,
+    "info": {
+      "ok": true,
+      "msg": "已提交议题「研究本县农村饮水安全工程后续管护」，将列入下一场县级政府会议研究（耗 2 精力）",
+      "cost": 2,
+      "pending": 1
+    }
+  },
+  "H2 玩家派出督查组（耗 5 精力、本辖区、mine=true）并可督促整改（实际核查率 +6）": {
+    "ok": true,
+    "info": {
+      "insp": {
+        "ok": true,
+        "msg": "已派出督查组进驻岭山区（民生工程，耗 5 精力）；整改要求：限期 2 个月内完成整改并报送销号台账，逾期将挂牌督办。",
+        "mine": {
+          "id": "gi5376",
+          "title": "县级督查 · 岭山区民生工程",
+          "mine": true,
+          "actual": 69,
+          "rate": 69,
+          "findings": 2,
+          "att": "serious"
+        }
+      },
+      "urge": {
+        "ok": true,
+        "msg": "已对岭山区作出督促整改批示（耗 3 精力），实际整改率提升至 75%",
+        "urged": true,
+        "actual": 75
+      }
+    }
+  },
+  "H3 玩家可列席本级会议（耗 1 精力、attended 置位）": {
+    "ok": true,
+    "info": {
+      "ok": true,
+      "msg": "已列席岭山区常务会议（耗 1 精力）",
+      "attended": true,
+      "level": "county",
+      "title": "岭山区常务会议"
+    }
+  },
+  "H4 提交的议题次月进入本级政府会议（议题/讨论结果/后续任务三处均留痕）": {
+    "ok": true,
+    "info": {
+      "status": "已上会",
+      "meetId": "gm5423",
+      "inAgenda": true,
+      "inRes": true,
+      "inTasks": true,
+      "recTitle": "岭山区专题工作会议"
+    }
+  },
+  "H5 玩家「作政府工作报告」行动生成真实报告并回填行动纪要（govRepId + 目标分解说明）": {
+    "ok": true,
+    "info": {
+      "ok": true,
+      "id": "gr5286",
+      "title": "岭山区2012年政府工作报告",
+      "src": "player",
+      "level": "county",
+      "gN": 5,
+      "newsTitle": "《岭山区2012年政府工作报告》发布：明确 5 项年度目标",
+      "govRepId": "gr5286",
+      "govRepTitle": "岭山区2012年政府工作报告",
+      "target": "本次报告《岭山区2012年政府工作报告》所列量化目标已分解到责任部门，纳入政府运转目标台账跟踪。",
+      "check": "下一年度报告与年中督查将逐项对照目标评价。"
+    }
+  },
+  "I1 sumDocFor 改由 HX.gov.unitSummary 输出真实底稿（GDP/财政/就业/企业/批办件），开篇按增速分支不再写死「保持平稳」": {
+    "ok": true,
+    "info": {
+      "u": {
+        "title": "岭山区人民政府2012年度工作总结",
+        "opening": "一年来，在上级党委、政府的领导下，岭山区人民政府坚持稳中求进工作总基调，统筹推进稳增长、促改革、惠民生、防风险各项工作，全区经济运行保持在合理区间，但增长动能仍需巩固。现将全年工作总结如下。",
+        "dataN": 7,
+        "data1": "经济发展：地区生产总值 526.4 亿元，同比增长 3.9%；年末常住人口约 33.2 万人，经济发展动能评价 20.1 分。",
+        "data2": "财政运行：财政收入 92.7 亿元、支出 89.6 亿元，收支结余 3.1 亿元，政府债务率约 18.3%。",
+        "gaps": 4,
+        "next": 5
+      },
+      "same": true,
+      "gy": 3.9,
+      "inc": 7.43,
+      "hasEco": true,
+      "hasFin": true,
+      "hasJob": true,
+      "openingHard": false,
+      "openingNeg": false,
+      "nextHasDept": true,
+      "incUnitOk": true
+    }
+  },
+  "J1 市/县两级数据取自实时城市/县域经济表（GDP 与 liveCitiesOf/liveCountiesOf 一致）": {
+    "ok": true,
+    "info": {
+      "city": {
+        "name": "清川市",
+        "liveGdp": 4012.9,
+        "dGdp": 4012.9,
+        "ok": true,
+        "src": "dossier",
+        "gN": 3.9
+      },
+      "county": {
+        "name": "北和市",
+        "liveGdp": 937.89,
+        "dGdp": 937.9,
+        "ok": true,
+        "src": "live",
+        "gN": 3.9
+      }
+    }
+  },
+  "K1 桌面 1440 政府运转屏：导航入口存在、四标签渲染（会议/报告/督查/目标）、报告全文 8 段+目标跟踪、二级返回 canBack/back 正确、无横向溢出、触控≥44px": {
+    "ok": true,
+    "info": {
+      "navHasGov": true,
+      "meetWrap": true,
+      "tabs": 4,
+      "meetCards": 24,
+      "meetSw": 1440,
+      "iw": 1440,
+      "canBack0": false,
+      "repTabs": 4,
+      "repLvls": 4,
+      "repRows": 12,
+      "repSw": 1440,
+      "docOpen": true,
+      "docH3": 9,
+      "docHasGoal": true,
+      "docHasGdp": true,
+      "docSw": 1440,
+      "canBack1": true,
+      "back1": true,
+      "canBack2": false,
+      "backWrap": true,
+      "inspRows": 20,
+      "inspSw": 1440,
+      "goalTxt": 406,
+      "goalSw": 1440,
+      "minH": 44
+    }
+  },
+  "K2 手机 390 政府运转四标签与报告全文无横向溢出，触控按钮 ≥44px": {
+    "ok": true,
+    "info": {
+      "meetSw": 390,
+      "repSw": 390,
+      "docSw": 390,
+      "inspSw": 390,
+      "goalSw": 390,
+      "minH": 44,
+      "iw": 390
+    }
+  },
+  "L1 存档写入并读回后 G.wsim.gov 全量一致（会议/四级报告/目标/督查/政策月报/待上会/序号/统计），自检零告警": {
+    "ok": true,
+    "info": {
+      "same": true,
+      "before": {
+        "meet": 110,
+        "rep": 90,
+        "nat": 13,
+        "insp": 70,
+        "goals": 538,
+        "polLog": 60,
+        "pending": 1,
+        "seq": 5452,
+        "stat": "{\"meetN\":1523,\"repN\":650,\"inspN\":677,\"rectN\":667,\"polN\":2601}",
+        "insp0": "gi4852",
+        "title0": "全国2000年政府工作报告"
+      },
+      "after": {
+        "meet": 110,
+        "rep": 90,
+        "nat": 13,
+        "insp": 70,
+        "goals": 538,
+        "polLog": 60,
+        "pending": 1,
+        "seq": 5452,
+        "stat": "{\"meetN\":1523,\"repN\":650,\"inspN\":677,\"rectN\":667,\"polN\":2601}",
+        "insp0": "gi4852",
+        "title0": "全国2000年政府工作报告",
+        "flags": [],
+        "wtErrs": 0
+      }
+    }
+  },
+  "M1 探针全程无未捕获 JS 异常": {
+    "ok": true,
+    "info": []
+  }
+}
