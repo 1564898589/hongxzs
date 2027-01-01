@@ -5770,6 +5770,70 @@ table.rank tr.me td:first-child{box-shadow:inset 3px 0 0 var(--brand);}
 .pn-kpi i{display:block;font-style:normal;font-size:10.5px;line-height:1.55;color:var(--ink-2);margin-top:3px}
 @media (max-width:760px){.pn-kpi{grid-template-columns:1fr 1fr}.pn-tb{min-width:600px;font-size:12px}.pn-tb th,.pn-tb td{padding:6px 8px}.pn-ledger{padding:10px}}
 </style>
+<style id="hx-ui-floor-v100">
+/* ============================================================
+   1.0.0 界面底线层（由 _dev/ui-floor.mjs 生成，勿手改；规范见 _dev/UI设计规范.md）
+   ============================================================ */
+[style*="font-size:10.5px"],[style*="font-size:10.8px"],[style*="font-size:10px"],[style*="font-size:9.5px"],[style*="font-size:9px"],[style*="font-size:8.8px"],[style*="font-size:8.6px"],[style*="font-size:8.5px"],[style*="font-size:8px"],[style*="font-size:7px"]{font-size:11px!important;}
+@media (min-width:1600px){
+  .topbar-in,.layout{max-width:1400px;}
+  .layout{grid-template-columns:minmax(0,1fr) 360px;}
+}
+@media (max-width:760px){
+  #app button,.annc-ov button,.hs-modal button,.person-overlay button,.queue-host button,.hx-pace-dock button,.mx-dock button{min-height:44px;min-width:44px;}
+  #app div[onclick]{min-height:44px;}
+  #app input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]):not([type=color]),#app select,#app textarea{min-height:44px;}
+  #app span[onclick]{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;}
+  #app b[onclick]{display:inline-flex;align-items:center;min-height:44px;min-width:44px;}
+  #app button.icon-btn,#app button.st-help,#app .annc-close,#app .annc-back,#app .annc-tab,.annc-ov .annc-close,.annc-ov .annc-back,.annc-ov .annc-tab{min-width:44px;padding-left:14px;padding-right:14px;}
+  #app a[onclick]:not(p a):not(li a):not(dd a){display:inline-flex;align-items:center;min-height:44px;}
+  #app .tb-chip,#app .pace-chip{min-height:44px;}
+  .hx-pace-dock .hx-dline{flex-wrap:nowrap;gap:6px;}
+  .hx-pace-dock .hx-dock-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .hx-pace-dock .hx-dock-pos,.hx-pace-dock .hx-dock-gear,.hx-pace-dock .hx-dock-auto,.hx-pace-dock .hx-dock-help,.hx-pace-dock .hx-dock-sub{display:none!important;}
+  .hx-pace-dock .hx-dock-adv{display:inline-flex!important;}
+  .layout{padding-bottom:96px;}
+}
+</style>
+<script id="hx-ui-floor-script">
+/* 字号下限：扫描全部样式表（含模块运行时注入的），<11px 的规则统一抬到 11px；SVG 图表文字除外。 */
+(function(){
+  function floor(){
+    try{
+      var out=[],seen={};
+      (function walk(rules){
+        for(var i=0;i<rules.length;i++){
+          var r=rules[i];
+          try{
+            if(r.selectorText){
+              if(!r.style||!/px$/.test(r.style.fontSize))continue;
+              var px=parseFloat(r.style.fontSize);
+              if(!(px<11))continue;
+              if(/(^|\s)(text|tspan)\b|\bsvg\b|canvas|\.mp-[^ ,]*(text|lbl)/.test(r.selectorText))continue;
+              if(seen[r.selectorText])continue;
+              try{document.querySelector(r.selectorText);}catch(eBad){continue;}   // 嵌套选择器（&）等，单独成规则也不合法
+              seen[r.selectorText]=1;out.push(r.selectorText);
+              continue;
+            }
+            if(r.cssRules)walk(r.cssRules);
+          }catch(eR){}
+        }
+      })(document.styleSheets);
+      var st=document.getElementById("hx-ui-font-floor");
+      if(!st){st=document.createElement("style");st.id="hx-ui-font-floor";(document.head||document.documentElement).appendChild(st);}
+      /* 一条规则一个选择器：拼成一条的话，任何一个坏选择器都会让整条被丢弃 */
+      var txt=out.map(function(sel){return sel+"{font-size:11px!important}";}).join(String.fromCharCode(10));
+      if(st.textContent!==txt)st.textContent=txt;
+    }catch(e){}
+  }
+  var timer=0,sched=function(){clearTimeout(timer);timer=setTimeout(floor,60);};
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",sched);else sched();
+  function hasStyle(n){if(!n||n.nodeType!==1)return false;if(n.tagName==="STYLE"||(n.tagName==="LINK"&&/stylesheet/i.test(n.rel||"")))return true;try{return !!n.querySelector("style,link");}catch(e){return false;}}
+  /* 页面把 <style> 嵌在整块 innerHTML 里注入时，addedNodes 只有顶层节点，要往子树里找 */
+  try{new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var n=ms[i].addedNodes;for(var j=0;j<n.length;j++){if(hasStyle(n[j])){sched();return;}}}}).observe(document.documentElement||document,{childList:true,subtree:true});}catch(e){}
+  try{window.addEventListener("load",sched);window.addEventListener("hashchange",sched);}catch(e){}
+})();
+</script>
 </head>
 
 <body>
@@ -36918,8 +36982,8 @@ function paceDockHtml(){
     +'<button type="button" class="hx-dock-btn hx-dock-adv" onclick="decStepOne()" title="推进一格">推进一格</button>'
     +'<button type="button" class="hx-dock-btn hx-dock-adv primary" onclick="decNextDecision()" title="推进到下一决策">下一决策</button>'
     +helpBtn
-    +(manual?'<button type="button" class="hx-dock-btn" onclick="setPace(\'month\')" title="开启自动排程">开启自动</button>'
-      :'<button type="button" class="hx-dock-btn primary" onclick="paceHoldToggle()">'+(paceHeld()?"继续自动":"暂停自动")+'</button>')
+    +(manual?'<button type="button" class="hx-dock-btn hx-dock-auto" onclick="setPace(\'month\')" title="开启自动排程">开启自动</button>'
+      :'<button type="button" class="hx-dock-btn primary hx-dock-auto" onclick="paceHoldToggle()">'+(paceHeld()?"继续自动":"暂停自动")+'</button>')
     +'</div><div class="hx-dock-sub">'+esc(lastTxt)+'</div>';
 }
 function syncPaceDock(){
@@ -55799,7 +55863,7 @@ function topPowerScreenHtml(){
    ============================================================ */
 
 var GAME_VERSION="1.0.0";
-var GAME_BUILD="2027-01-01.175";
+var GAME_BUILD="2027-01-01.176";
 /* 正式版对外版本号：玩家界面、公告、手册与关于页统一读这一格。 */
 var GAME_RELEASE="1.0.0";
 function playerVersion(){ return (typeof GAME_RELEASE!=="undefined"&&GAME_RELEASE)?GAME_RELEASE:GAME_VERSION; }
@@ -55872,13 +55936,29 @@ var HX_ANNOUNCEMENTS=[
         "note": "存档保存在当前浏览器中。清除浏览器数据、使用无痕模式或更换设备都会导致存档不可见，请及时导出备份。"
       },
       {
-        "h": "五、开发目标"
+        "h": "五、高级沙盒控制台"
+      },
+      {
+        "p": "喜欢做实验的玩家还可以打开游戏内附带的「高级沙盒控制台」：它既是修改器，也是剧情导演与实验工具。改动都落在真实数据上，并且每一步都留记录、可撤销。"
+      },
+      {
+        "list": [
+          "**人物与仕途**：查改任意干部与玩家角色的属性、职位、级别、部门与履历，调整退休与复职，权限与人事档案同步更新。",
+          "**关系、经济与时间**：调好感与派系、改资金与账本、创办或删除企业；拨动年月、按正常流程推进时间，结算不重复。",
+          "**剧情导演与世界**：搜索并触发事件、指定参与人物，修改国家与地方指标，再观察世界的连锁反应。"
+        ]
+      },
+      {
+        "note": "沙盒实验存放在独立的沙盒存档里，不会动到正式存档；操作前可先做整份备份，删除正式企业等不可逆操作需要二次确认。"
+      },
+      {
+        "h": "六、开发目标"
       },
       {
         "p": "我们想把《红线之上》做成一款能长期玩下去的模拟游戏：人物立得住，选择有后果，世界经得起百年运转。后续更新会继续围绕这三件事。"
       },
       {
-        "h": "六、后续维护"
+        "h": "七、后续维护"
       },
       {
         "p": "版本号按「修复进修订号、新功能进次版本号」递增。每次更新都会在公告中心发布说明，并注明存档是否兼容。"
@@ -56308,8 +56388,9 @@ var PATCHNOTES=[
   {v:"1.0.0",date:"2026-12-31",name:"正式版起点",
    lead:"正式版本体系自 1.0.0 重新起算：旧的版本公告与开发期更新记录已清空，玩家可见的更新记录统一放在官方公告中心。",
    groups:[
-     {kind:"new",items:["建立全新的正式版本公告。"]},
-     {kind:"tune",items:["正式版本号、内部构建号与存档数据版本号分开管理。"]}
+     {kind:"new",items:["建立全新的正式版本公告。","高级沙盒控制台：人物/仕途/关系/经济/时间/剧情导演/世界，线性撤销与独立沙盒档。","双音乐系统：原声模式保留，古风沉浸模式（素材未就位时标明并回落原声）。"]},
+     {kind:"tune",items:["正式版本号、内部构建号与存档数据版本号分开管理。","界面底线层：全站字号下限 11px、手机触控目标 ≥44px、宽屏容器 1400px、手机节奏条紧凑一行。"]},
+     {kind:"fix",items:["深层逻辑审计 A/B/C/D：一月空转、NPC 自主行动残缺、构陷收尾复活、一把手多占位、密谋起意过稀。"]}
    ]}
 ];
 

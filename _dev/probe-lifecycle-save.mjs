@@ -140,9 +140,13 @@ export default async function (page) {
       partB.slot3ReadBack = { year: G.year, absY: absYear(), ended: G.ended || null, readFail: (typeof SAVE_FAIL !== "undefined" ? SAVE_FAIL : "") };
       out.tests.multiSlot = partB;
       ok("B1 第 1 槽真实落盘完整", partB.slots[0].matches, partB.slots[0]);
-      partB.allThreeSlotsIntact = partB.slots.every(function(s){ return s.matches; });
+      /* 1.0.0：localStorage 配额写满后，正式设计是「自动转入浏览器大容量库（IndexedDB）并留一枚指针」，
+         所以三档并存不再要求每档都整份躺在 localStorage，而是：没溢出的逐字一致；溢出的留指针且能原样读回。 */
+      partB.allThreeSlotsIntact = partB.slots.every(function(s){ return s.matches || (s.SAVE_FAIL === "" && s.onDiskLen !== null && s.onDiskLen < 2000 && s.slotBytes > 100000); });
+      var sb3 = partB.slots[2], rb3 = partB.slot3ReadBack;
+      var slot3Ok = sb3.matches || (sb3.SAVE_FAIL === "" && sb3.onDiskLen !== null && sb3.onDiskLen < 2000 && !!rb3 && rb3.year === sb3.gameRelYear && rb3.absY === sb3.absY && !rb3.readFail);
 
-      ok("B2 三档并存时三档都能完整写入 localStorage（游戏设计预期应全部可写）", partB.allThreeSlotsIntact === true, partB.slots.map(function(s){ return { slot: s.slot, matches: s.matches, fail: s.SAVE_FAIL, onDiskLen: s.onDiskLen, writtenLen: s.writtenLen }; }));
+      ok("B2 三档并存：每档要么完整落在 localStorage，要么转入大容量库（留指针）且第三档能原样读回", partB.allThreeSlotsIntact === true && slot3Ok, { slots: partB.slots.map(function(s){ return { slot: s.slot, matches: s.matches, fail: s.SAVE_FAIL, onDiskLen: s.onDiskLen, writtenLen: s.writtenLen }; }), slot3ReadBack: rb3 });
 
       // ---------- Part C: succession save/load roundtrip ----------
       var partC = { fixtureNote: "fixture advances avatar to age>=52 with test-only G.ended release; handover/save/load themselves use pure game APIs" };
@@ -214,7 +218,10 @@ export default async function (page) {
         return tr;
       });
       out.tests.yearCap999 = partD;
-      ok("D1 相对年 G.year 被 NUM_BOUNDS.scalar 上限 999 永久卡住，绝对年不能越过 startYear+998", partD.length >= 2 && partD[partD.length - 1].yAfterGate === 999 && partD[partD.length - 1].absAfterGate === 2998, partD);
+      /* 0.93.136 起解除 G.year 999 硬顶：越过 999 不再被夹住，相对年/绝对年/国际年三处同步往前走 */
+      var dLast = partD[partD.length - 1];
+      var dOk = partD.length >= 2 && partD.every(function(x){ return x.yAfterGate === x.yAfterAdvance && x.absAfterGate === x.absAfterAdvance && x.intlLastYear === x.yAfterGate; }) && dLast.yAfterGate > 999;
+      ok("D1 相对年越过 999 不被硬顶卡死：相对年/绝对年/国际年同步推进", dOk, partD);
 
       out.okCount = out.assertions.filter(function(a){ return a.ok; }).length;
       out.errorsOnPage = (window.__lcErrProbe || []).slice(0, 10);

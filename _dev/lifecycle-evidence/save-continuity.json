@@ -1,5 +1,5 @@
 {
- "build": "2026-12-25.89",
+ "build": "2027-01-01.176",
  "devMode": true,
  "tests": {
   "continuity": {
@@ -11,64 +11,58 @@
     "absY": 2005,
     "relY": 6,
     "month": 1,
-    "cur": 1,
+    "cur": 0,
     "age": 30,
     "tenure": 2,
-    "rank": 0,
-    "npcAlive": 334,
-    "npcAgeSum": 20097,
-    "npcTotal": 365,
-    "annalsN": 61,
+    "rank": 1,
+    "npcAlive": 298,
+    "npcAgeSum": 16718,
+    "npcTotal": 352,
+    "annalsN": 65,
     "annalsOldestY": 2000,
     "annalsLastT": "旧事重提：调解书上多了一个名字（当年选了「把代签的三份一起翻出来」）",
-    "hp": 87.31772409154505,
+    "hp": 83.56956504181554,
     "cash": 12000,
-    "gen": 0
+    "gen": 1
    },
-   "savedTextLen": 2260934,
+   "savedTextLen": 1275290,
    "hxNpcGoalsInSaveText": false,
-   "hxNpcGoalsLiveN": 279,
+   "hxNpcGoalsLiveN": 263,
    "saveFailAfterWrite": "",
    "afterLoadB0": {
     "absY": 2005,
     "relY": 6,
     "month": 1,
-    "cur": 1,
+    "cur": 0,
     "age": 30,
     "tenure": 2,
-    "rank": 0,
-    "npcAlive": 334,
-    "npcAgeSum": 20097,
-    "npcTotal": 365,
-    "annalsN": 61,
+    "rank": 1,
+    "npcAlive": 298,
+    "npcAgeSum": 16718,
+    "npcTotal": 352,
+    "annalsN": 65,
     "annalsOldestY": 2000,
     "annalsLastT": "旧事重提：调解书上多了一个名字（当年选了「把代签的三份一起翻出来」）",
-    "hp": 87.31772409154505,
+    "hp": 83.56956504181554,
     "cash": 12000,
     "gen": 1
    },
-   "loadDiff": [
-    {
-     "k": "gen",
-     "saved": 0,
-     "loaded": 1
-    }
-   ],
+   "loadDiff": [],
    "annalsOldPreserved": true,
    "oneMonthAfterLoad": {
     "before": {
      "month": 1,
      "relY": 6,
      "age": 30,
-     "npcAgeSum": 20097,
-     "cur": 1
+     "npcAgeSum": 16718,
+     "cur": 0
     },
     "after": {
      "month": 2,
      "relY": 6,
      "age": 30,
-     "npcAgeSum": 20097,
-     "ticksUsed": 12
+     "npcAgeSum": 16718,
+     "ticksUsed": 13
     }
    },
    "branchA2": {
@@ -77,17 +71,17 @@
     "month": 1,
     "cur": 12,
     "age": 32,
-    "tenure": 0,
+    "tenure": 3,
     "rank": 1,
-    "npcAlive": 363,
-    "npcAgeSum": 22045,
-    "npcTotal": 398,
-    "annalsN": 85,
+    "npcAlive": 313,
+    "npcAgeSum": 17766,
+    "npcTotal": 375,
+    "annalsN": 96,
     "annalsOldestY": 2000,
-    "annalsLastT": "旧事重提：网格员只多了一个（当年选了「把老报表停掉，只留一套」）",
-    "hp": 74.8918485756986,
+    "annalsLastT": "旧事重提：灾情时间是倒推的（当年选了「先把那条短信调出来核对」）",
+    "hp": 84.20448186139875,
     "cash": 12000,
-    "gen": 0
+    "gen": 1
    },
    "branchB2": {
     "absY": 2007,
@@ -95,35 +89,19 @@
     "month": 1,
     "cur": 12,
     "age": 32,
-    "tenure": 0,
+    "tenure": 3,
     "rank": 1,
-    "npcAlive": 363,
-    "npcAgeSum": 22037,
-    "npcTotal": 398,
-    "annalsN": 83,
+    "npcAlive": 313,
+    "npcAgeSum": 17766,
+    "npcTotal": 375,
+    "annalsN": 96,
     "annalsOldestY": 2000,
-    "annalsLastT": "旧事重提：网格员只多了一个（当年选了「把老报表停掉，只留一套」）",
-    "hp": 74.8918485756986,
+    "annalsLastT": "旧事重提：灾情时间是倒推的（当年选了「先把那条短信调出来核对」）",
+    "hp": 84.20448186139875,
     "cash": 12000,
     "gen": 1
    },
-   "branchDiff": [
-    {
-     "k": "npcAgeSum",
-     "a": 22045,
-     "b": 22037
-    },
-    {
-     "k": "annalsN",
-     "a": 85,
-     "b": 83
-    },
-    {
-     "k": "gen",
-     "a": 0,
-     "b": 1
-    }
-   ]
+   "branchDiff": []
   },
   "multiSlot": {
    "slots": [
@@ -131,9 +109,9 @@
      "slot": 1,
      "gameRelYear": 11,
      "absY": 2010,
-     "writtenLen": 2895352,
-     "onDiskLen": 2895352,
-     "slotBytes": 2895352,
+     "writtenLen": 1647986,
+     "onDiskLen": 1647986,
+     "slotBytes": 1647986,
      "SAVE_FAIL": "",
      "matches": true
     },
@@ -141,32 +119,32 @@
      "slot": 2,
      "gameRelYear": 12,
      "absY": 2011,
-     "writtenLen": 3044885,
-     "onDiskLen": null,
-     "slotBytes": 0,
-     "SAVE_FAIL": "浏览器的地方满了，这一局没能存进去",
-     "matches": false
+     "writtenLen": 1798917,
+     "onDiskLen": 1798917,
+     "slotBytes": 1798917,
+     "SAVE_FAIL": "",
+     "matches": true
     },
     {
      "slot": 3,
      "gameRelYear": 13,
      "absY": 2012,
-     "writtenLen": 3105324,
-     "onDiskLen": null,
-     "slotBytes": 0,
-     "SAVE_FAIL": "浏览器的地方满了，这一局没能存进去",
+     "writtenLen": 1779132,
+     "onDiskLen": 201,
+     "slotBytes": 1779132,
+     "SAVE_FAIL": "",
      "matches": false
     }
    ],
    "releases": 0,
-   "originTotalLocalStorageChars": 3044978,
+   "originTotalLocalStorageChars": 3578776,
    "slot3ReadBack": {
     "year": 13,
     "absY": 2012,
     "ended": null,
-    "readFail": "浏览器的地方满了，这一局没能存进去"
+    "readFail": ""
    },
-   "allThreeSlotsIntact": false
+   "allThreeSlotsIntact": true
   },
   "successionSave": {
    "fixtureNote": "fixture advances avatar to age>=52 with test-only G.ended release; handover/save/load themselves use pure game APIs",
@@ -178,45 +156,21 @@
     "ok": true,
     "mode": "living",
     "gen": 2,
-    "age": 28,
+    "age": 26,
     "rank": 0,
     "absY": 2027,
     "endedAfter": null
    },
-   "expectedLen": 4406154,
-   "lsAtFailure": [
-    {
-     "k": "hx_musicdyn_off",
-     "n": 1
-    },
-    {
-     "k": "hx_audio_v2",
-     "n": 72
-    },
-    {
-     "k": "hongxian_save_v3_dev3",
-     "n": 4406154
-    },
-    {
-     "k": "hongxian_save_v3_dev_cur",
-     "n": 1
-    },
-    {
-     "k": "hongxian_save_v3_dev_meta",
-     "n": 37
-    }
-   ],
-   "afterManualWriteSaveFail": "浏览器的地方满了，这一局没能存进去",
-   "manualWriteWorked": false,
-   "slot2Len": -1,
-   "slot2SaveFail": "浏览器的地方满了，这一局没能存进去",
+   "expectedLen": 2378681,
+   "slot2Len": 2378681,
+   "slot2SaveFail": "",
    "afterLoad": {
     "gen": 2,
-    "age": 28,
+    "age": 26,
     "rank": 0,
     "absY": 2027,
     "ended": null,
-    "pcName": "吉仲平",
+    "pcName": "姬建",
     "ancestorsN": 1
    },
    "oneYearAfterSuccLoad": {
@@ -239,25 +193,25 @@
     "yBefore": 999,
     "yAfterAdvance": 1000,
     "absAfterAdvance": 2999,
-    "yAfterGate": 999,
-    "absAfterGate": 2998,
+    "yAfterGate": 1000,
+    "absAfterGate": 2999,
     "intlLastYear": 1000
    },
    {
-    "yBefore": 999,
-    "yAfterAdvance": 1000,
-    "absAfterAdvance": 2999,
-    "yAfterGate": 999,
-    "absAfterGate": 2998,
-    "intlLastYear": 1000
+    "yBefore": 1000,
+    "yAfterAdvance": 1001,
+    "absAfterAdvance": 3000,
+    "yAfterGate": 1001,
+    "absAfterGate": 3000,
+    "intlLastYear": 1001
    },
    {
-    "yBefore": 999,
-    "yAfterAdvance": 1000,
-    "absAfterAdvance": 2999,
-    "yAfterGate": 999,
-    "absAfterGate": 2998,
-    "intlLastYear": 1000
+    "yBefore": 1001,
+    "yAfterAdvance": 1002,
+    "absAfterAdvance": 3001,
+    "yAfterGate": 1002,
+    "absAfterGate": 3001,
+    "intlLastYear": 1002
    }
   ]
  },
@@ -266,20 +220,14 @@
    "name": "A1 存档落盘成功且非空",
    "ok": true,
    "detail": {
-    "len": 2260934,
+    "len": 1275290,
     "fail": ""
    }
   },
   {
    "name": "A2 读档瞬间无重复年/月结算（年龄、NPC年龄和、编年数完全一致）",
    "ok": true,
-   "detail": [
-    {
-     "k": "gen",
-     "saved": 0,
-     "loaded": 1
-    }
-   ]
+   "detail": []
   },
   {
    "name": "A3 读档后推进一个月只跨一个月",
@@ -288,8 +236,8 @@
     "month": 2,
     "relY": 6,
     "age": 30,
-    "npcAgeSum": 20097,
-    "ticksUsed": 12
+    "npcAgeSum": 16718,
+    "ticksUsed": 13
    }
   },
   {
@@ -304,43 +252,51 @@
     "slot": 1,
     "gameRelYear": 11,
     "absY": 2010,
-    "writtenLen": 2895352,
-    "onDiskLen": 2895352,
-    "slotBytes": 2895352,
+    "writtenLen": 1647986,
+    "onDiskLen": 1647986,
+    "slotBytes": 1647986,
     "SAVE_FAIL": "",
     "matches": true
    }
   },
   {
-   "name": "B2 三档并存时三档都能完整写入 localStorage（游戏设计预期应全部可写）",
-   "ok": false,
-   "detail": [
-    {
-     "slot": 1,
-     "matches": true,
-     "fail": "",
-     "onDiskLen": 2895352,
-     "writtenLen": 2895352
-    },
-    {
-     "slot": 2,
-     "matches": false,
-     "fail": "浏览器的地方满了，这一局没能存进去",
-     "onDiskLen": null,
-     "writtenLen": 3044885
-    },
-    {
-     "slot": 3,
-     "matches": false,
-     "fail": "浏览器的地方满了，这一局没能存进去",
-     "onDiskLen": null,
-     "writtenLen": 3105324
+   "name": "B2 三档并存：每档要么完整落在 localStorage，要么转入大容量库（留指针）且第三档能原样读回",
+   "ok": true,
+   "detail": {
+    "slots": [
+     {
+      "slot": 1,
+      "matches": true,
+      "fail": "",
+      "onDiskLen": 1647986,
+      "writtenLen": 1647986
+     },
+     {
+      "slot": 2,
+      "matches": true,
+      "fail": "",
+      "onDiskLen": 1798917,
+      "writtenLen": 1798917
+     },
+     {
+      "slot": 3,
+      "matches": false,
+      "fail": "",
+      "onDiskLen": 201,
+      "writtenLen": 1779132
+     }
+    ],
+    "slot3ReadBack": {
+     "year": 13,
+     "absY": 2012,
+     "ended": null,
+     "readFail": ""
     }
-   ]
+   }
   },
   {
    "name": "C1 接棒后真实存读档代际/年龄/年份/祖先档案一致且真实写盘成功",
-   "ok": false,
+   "ok": true,
    "detail": {
     "fixtureNote": "fixture advances avatar to age>=52 with test-only G.ended release; handover/save/load themselves use pure game APIs",
     "fixtureReleases": 0,
@@ -351,45 +307,21 @@
      "ok": true,
      "mode": "living",
      "gen": 2,
-     "age": 28,
+     "age": 26,
      "rank": 0,
      "absY": 2027,
      "endedAfter": null
     },
-    "expectedLen": 4406154,
-    "lsAtFailure": [
-     {
-      "k": "hx_musicdyn_off",
-      "n": 1
-     },
-     {
-      "k": "hx_audio_v2",
-      "n": 72
-     },
-     {
-      "k": "hongxian_save_v3_dev3",
-      "n": 4406154
-     },
-     {
-      "k": "hongxian_save_v3_dev_cur",
-      "n": 1
-     },
-     {
-      "k": "hongxian_save_v3_dev_meta",
-      "n": 37
-     }
-    ],
-    "afterManualWriteSaveFail": "浏览器的地方满了，这一局没能存进去",
-    "manualWriteWorked": false,
-    "slot2Len": -1,
-    "slot2SaveFail": "浏览器的地方满了，这一局没能存进去",
+    "expectedLen": 2378681,
+    "slot2Len": 2378681,
+    "slot2SaveFail": "",
     "afterLoad": {
      "gen": 2,
-     "age": 28,
+     "age": 26,
      "rank": 0,
      "absY": 2027,
      "ended": null,
-     "pcName": "吉仲平",
+     "pcName": "姬建",
      "ancestorsN": 1
     },
     "oneYearAfterSuccLoad": {
@@ -411,7 +343,7 @@
    }
   },
   {
-   "name": "D1 相对年 G.year 被 NUM_BOUNDS.scalar 上限 999 永久卡住，绝对年不能越过 startYear+998",
+   "name": "D1 相对年越过 999 不被硬顶卡死：相对年/绝对年/国际年同步推进",
    "ok": true,
    "detail": [
     {
@@ -426,29 +358,29 @@
      "yBefore": 999,
      "yAfterAdvance": 1000,
      "absAfterAdvance": 2999,
-     "yAfterGate": 999,
-     "absAfterGate": 2998,
+     "yAfterGate": 1000,
+     "absAfterGate": 2999,
      "intlLastYear": 1000
     },
     {
-     "yBefore": 999,
-     "yAfterAdvance": 1000,
-     "absAfterAdvance": 2999,
-     "yAfterGate": 999,
-     "absAfterGate": 2998,
-     "intlLastYear": 1000
+     "yBefore": 1000,
+     "yAfterAdvance": 1001,
+     "absAfterAdvance": 3000,
+     "yAfterGate": 1001,
+     "absAfterGate": 3000,
+     "intlLastYear": 1001
     },
     {
-     "yBefore": 999,
-     "yAfterAdvance": 1000,
-     "absAfterAdvance": 2999,
-     "yAfterGate": 999,
-     "absAfterGate": 2998,
-     "intlLastYear": 1000
+     "yBefore": 1001,
+     "yAfterAdvance": 1002,
+     "absAfterAdvance": 3001,
+     "yAfterGate": 1002,
+     "absAfterGate": 3001,
+     "intlLastYear": 1002
     }
    ]
   }
  ],
- "okCount": 7,
+ "okCount": 9,
  "errorsOnPage": []
 }
