@@ -1,0 +1,97 @@
+{
+ "direct": {
+  "persona": {
+   "hi": {
+    "frame": 3,
+    "dig": 13,
+    "sow": 18,
+    "margin": 2
+   },
+   "lo": {
+    "margin": 25,
+    "sow": 10,
+    "dig": 1
+   },
+   "id": "w12"
+  },
+  "targets": {
+   "tot": 700,
+   "badSelf": 0,
+   "badPc": 0,
+   "badInactive": 0,
+   "badRank": 0
+  },
+  "cap": {
+   "fullBlocked": true
+  },
+  "act": {
+   "ok": true,
+   "keys": [
+    "keep",
+    "promote",
+    "line",
+    "protect",
+    "strike",
+    "survive",
+    "cover"
+   ]
+  },
+  "custody": {
+   "baseOk": 17,
+   "custOk": 0,
+   "custBlocked": 107,
+   "finOk": 17
+  },
+  "rankGate": {
+   "lowBlocked": 46,
+   "highBlocked": 35,
+   "deptBlocked": 3,
+   "officeBlocked": 28,
+   "topBlocked": 12
+  },
+  "influence": {
+   "hi": 78.2,
+   "mid": 52.4,
+   "lo": 20.1,
+   "lowTrust": 60.2
+  },
+  "death": {
+   "outText": "刘宇立走了，单位发了讣告，不少人去送了最后一程。",
+   "replaced": true,
+   "newActive": true,
+   "oldDead": true,
+   "oldInRoster": true,
+   "deadYear": 2000,
+   "relKept": true,
+   "bondsBefore": 3,
+   "bondsAfter": 5
+  },
+  "retire": {
+   "replaced": true,
+   "newActive": true,
+   "oldRetired": true,
+   "oldInRoster": true,
+   "outText": "孙建安到龄办了退休，听说打算回原籍养老。"
+  },
+  "scheme": {
+   "status": "done",
+   "heatUp": true,
+   "rumor": true,
+   "mem": true,
+   "byName": "任竹青"
+  }
+ },
+ "long": {
+  "oldName": "刘宇立",
+  "bossReplaced": true,
+  "bossActive": true,
+  "deadStillDead": true,
+  "deadInRoster": true,
+  "deadYear": 2000,
+  "schemeStatus": "done",
+  "memKept": true,
+  "rumorCap": true,
+  "plotsAdvanced": true,
+  "absY": 2001
+ }
+}
