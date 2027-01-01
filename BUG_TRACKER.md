@@ -76,3 +76,12 @@
 | 编号 | 级别 | 模块 | 问题摘要 | 根因 / 基线运行时铁证 | 状态 | 回归证据 |
 |---|---|---|---|---|---|---|
 | BUG-034 | P1 | `buildLeadership` / `rotateBoardChiefs` / `advanceMonth` | 年内 NPC 升任、退休、停职审查或调任后，`G.leadership` 与各级 `G.juris[*].list[].chiefId` 不重挂：中央班子出现同一人占两席（议长席位指向已任副总理者）或非 active 者占席（transfer 仍任部长）；省榜主官指向已退休 NPC；升任他职但仍在岗者仍被当作辖区主官 | 长局不变量扫描（`_dev/probe-logic-scan.mjs`）两局 50 年：`leadTitleMismatch` 13、`leadInactive` 2、`chiefInactive` 6、`bossInactive` 1（观察项） | 已修复 | 新增 `reconcileCivicSeats()` 在 `advanceMonth` 每月/跨年结算后静默核对并重挂班子与辖区主官；`rotateBoardChiefs` 增补 `c.title===title` 校验。修复后两局扫描 3/3、全部不变量违规 0 |
+
+
+## 七、批次 5（1.1.6）
+
+| 编号 | 级别 | 模块 | 问题摘要 | 根因 / 基线运行时铁证 | 状态 | 回归证据 |
+|---|---|---|---|---|---|---|
+| BUG-035 | P0 | 古风曲库内嵌音频（`BUILTIN` / `srcOf` / `assets/audio/ancient`） | 1.1.3 起 9 首内嵌曲目中除《叹云兮》外 8 首完全没有声音；且 1.1.3 把完整曲目剪成约 20 秒循环段 | 1.1.3 内嵌的 8 首为 20.00s、64kbps、mean_volume -91.0dB / max_volume -91.0dB 的全静音文件；只有 `03_tanyunxi`（mean -9.6dB）有声。用户要求「不能放完整的？」 | 已修复 | 从 git 历史 `7cef60a` 取 9 首完整原曲（22 秒至 4 分 02 秒），转单声道 Opus（32kbps，《叹云兮》64kbps）共 6.50MB；逐首 volumedetect mean>-40dB、时长差<1s；`ancient-embed --check` 9 首一致+响度通过；`probe-ancient-embed` E1b 解码 PCM RMS>0.003、时长与索引一致、合计>1500s |
+| BUG-036 | P1 | `reconcileCivicSeats` / `jurisChiefFor` / `npcHoldingPost` | 同一人同时挂两个辖区主官（松川省与雁北省 `chiefId` 同为 n616）：干部交流/改任改了 `jur`/`place` 后，原辖区榜单仍指向他，新辖区又按辖区选到他 | `probe-logic-scan` climber 局 `chiefDup` 10 次（n616 任松川省、雁北省主官）；根因 `jurisChiefFor` 自愈分支误取 `b.wid`（undefined）导致每次重建新主官，以及 `reconcileCivicSeats` 只校验在岗+职务、不校验辖区且不排除已占席者 | 已修复 | `jurisChiefFor` 返回 `b.id` 并增 `excludeIds`；`reconcileCivicSeats` 校验主官辖区归属并对同榜去重、跳过 `pc` 玩家席；复跑两局 50 年 `cats={}` |
+| BUG-037 | P1 | 身边人重挂（`reconcileCivicSeats` 身边人块 / ud `U.tickMonth`） | 直属领导/纪委书记/竞争者/班子成员/下属被停职审查或离任后仍挂名到下一次换届 | `probe-logic-scan` climber 局 `circleInactive`：y34 年 1 月 peers 的 n518 状态 investigate；追踪调用栈发现 ud 月度扩展 `U.tickMonth`（`advanceMonth.after`）在 `reconcileCivicSeats` 之后开出正式案件（`openFormalCase→startInvestigation`） | 已修复 | `reconcileCivicSeats` 增加身边人块（`makeClosePeople`+`relinkAllToWorld`）；`src/world/ud/99_boot.js` 的 `U.tickMonth` 末尾补跑 `reconcileCivicSeats`；复跑 `probe-logic-scan` 两局 50 年 3/3 全绿 |

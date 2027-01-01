@@ -30,6 +30,9 @@
     if (U.power && U.power.trackPowerChanges) {
       try { U.power.trackPowerChanges(); } catch (e) { U.noteErr("trackPowerChanges", e); }
     }
+    /* 月度扩展里也可能开出正式案件、把身边人或辖区主官停职审查（startInvestigation / buildLeadership）：
+       这里补一遍席位自愈，免得刚换的状态要拖到下个月才挂正。 */
+    try { if (typeof window.reconcileCivicSeats === "function") window.reconcileCivicSeats(); } catch (e) { U.noteErr("reconcileCivicSeats.afterTick", e); }
   };
 
   U.wrap("advanceMonth", null, function (ret) {

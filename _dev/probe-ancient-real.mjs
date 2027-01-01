@@ -12,7 +12,7 @@ export default async function (page) {
   const dec = (s) => { try { return decodeURIComponent(String(s || "")); } catch (e) { return String(s || ""); } };
 
   await open();
-  await E("(function(){window.confirm=function(){return true;};localStorage.removeItem('hx_ancient_idx_v2');localStorage.removeItem('hx_ancient_player_v1');localStorage.removeItem('hx_audio_v2');return true;})()");
+  await E("(function(){window.confirm=function(){return true;};localStorage.removeItem('hx_ancient_idx_v3');localStorage.removeItem('hx_ancient_player_v1');localStorage.removeItem('hx_audio_v2');return true;})()");
   await open();
   // R1 真实索引加载
   await page.waitFor("HX.ancient.state().load==='ready'&&HX.ancient.state().n===9", 15000);

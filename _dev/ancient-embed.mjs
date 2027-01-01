@@ -6,6 +6,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
+import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -47,6 +48,15 @@ if (args.includes("--check")) {
     const disk = fs.readFileSync(path.join(DIR, t.file));
     if (sha(raw) !== sha(disk)) errs.push(t.id + " 内嵌音频与磁盘文件不一致");
     if (raw.length !== disk.length) errs.push(t.id + " 内嵌音频长度不一致");
+    // 响度校验：防止再次把静音片段嵌进游戏（1.1.3 曾出现 8 首 -91dB 静音）
+    try {
+      const p = spawnSync("ffmpeg", ["-hide_banner", "-i", path.join(DIR, t.file), "-af", "volumedetect", "-f", "null", "-"], { encoding: "utf8", maxBuffer: 16 * 1024 * 1024 });
+      const mm = (p.stderr || "").match(/mean_volume: ([-\d.]+) dB/);
+      if (p.status === 0 && mm) {
+        const mean = parseFloat(mm[1]);
+        if (!(mean > -40)) errs.push(`${t.id} 音频近乎静音（mean_volume ${mean} dB）`);
+      }
+    } catch (e) { /* 没装 ffmpeg 时跳过响度项 */ }
   });
   if (errs.length) { console.error("FAIL 内嵌校验 " + errs.length + " 项"); errs.slice(0, 20).forEach((e) => console.error(" - " + e)); process.exit(1); }
   const kb = b.tracks.reduce((a, t) => a + Math.floor((t.d || "").length * 3 / 4), 0) / 1024;

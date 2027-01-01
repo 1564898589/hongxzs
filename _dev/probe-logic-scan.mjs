@@ -70,13 +70,12 @@ export default async function (page) {
           var cid=r.chiefId;
           if(cid && cid!=="pc"){
             var cn=byId[cid];
-            if(!cn || cn.alive===false || cn.status!=="active") bump("chiefInactive",{prov:r.name,chiefId:cid,status:cn?cn.status:"missing"});
+            if(!cn || cn.alive===false || cn.status!=="active") bump("chiefInactive",{prov:r.name,chiefId:cid,status:cn?cn.status:"missing",self:!!r.self,tier:r.tier,year:G.year});
             if(chiefSeen[cid]) bump("chiefDup",{chiefId:cid,a:chiefSeen[cid],b:r.name}); chiefSeen[cid]=r.name;
           }
         });
         var boss=G.npc&&G.npc.boss, staff=(G.npc&&G.npc.staff)||[];
-        /* 直属领导被停职审查期间仍挂名属于剧情态（案子了结前名义未撤），只记观察不计违规 */
-        if(boss&&boss.wid){ var bn=byId[boss.wid]; if(!bn||bn.alive===false||bn.status!=="active"){ L.obs=(L.obs||0)+1; } }
+        if(boss&&boss.wid){ var bn=byId[boss.wid]; if(!bn||bn.alive===false||bn.status!=="active") bump("bossInactive",{wid:boss.wid,status:bn?bn.status:"missing"}); }
         staff.forEach(function(w){ if(!w||!w.wid) return; var sn=byId[w.wid]; if(!sn||sn.alive===false||sn.status!=="active") bump("staffInactive",{wid:w.wid,status:sn?sn.status:"missing"}); });
         /* 身边人：同一个人不能同时占两个角色位（领导/竞争者/班子成员/下属） */
         var circle={};

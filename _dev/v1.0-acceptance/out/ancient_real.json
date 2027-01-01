@@ -4,34 +4,34 @@
    "load": "ready",
    "n": 9,
    "dir": "assets/audio/ancient/",
-   "indexedAt": 1798803611552,
+   "indexedAt": 1798813003507,
    "missing": 0
   },
   "list": [
    {
     "id": "IcyTzy,水泥eq - 江湖一笑 (和声伴奏）",
-    "file": "assets/audio/ancient/01_jianghu_yixiao.mp3",
+    "file": "assets/audio/ancient/01_jianghu_yixiao.opus",
     "mood": [
      "travel",
      "scheme",
      "rise",
      "tense"
     ],
-    "dur": 20
+    "dur": 155
    },
    {
     "id": "刘珂矣 - 半壶纱",
-    "file": "assets/audio/ancient/02_banhusha.mp3",
+    "file": "assets/audio/ancient/02_banhusha.opus",
     "mood": [
      "menu",
      "daily",
      "official"
     ],
-    "dur": 20
+    "dur": 222
    },
    {
     "id": "叹云兮",
-    "file": "assets/audio/ancient/03_tanyunxi.mp3",
+    "file": "assets/audio/ancient/03_tanyunxi.opus",
     "mood": [
      "grief"
     ],
@@ -39,66 +39,66 @@
    },
    {
     "id": "尘ah. - 青衣 (DJ我为你唱一曲如游丝的气息)",
-    "file": "assets/audio/ancient/04_qingyi.mp3",
+    "file": "assets/audio/ancient/04_qingyi.opus",
     "mood": [
      "court",
      "scheme",
      "tense",
      "escalate"
     ],
-    "dur": 20
+    "dur": 188
    },
    {
     "id": "沈东阳 - 南山雪 (DJ高羽版)",
-    "file": "assets/audio/ancient/05_nanshanxue.mp3",
+    "file": "assets/audio/ancient/05_nanshanxue.opus",
     "mood": [
      "daily",
      "talk",
      "travel"
     ],
-    "dur": 20
+    "dur": 166
    },
    {
     "id": "缘为冰 - 弱水三千DJ版（梨花飘落在你窗前）",
-    "file": "assets/audio/ancient/06_ruoshui_sanqian.mp3",
+    "file": "assets/audio/ancient/06_ruoshui_sanqian.opus",
     "mood": [
      "talk",
      "parting",
      "daily"
     ],
-    "dur": 20
+    "dur": 239
    },
    {
     "id": "蒋雪儿Snow.J - 落了白 (降调减速版)",
-    "file": "assets/audio/ancient/07_luolebai.mp3",
+    "file": "assets/audio/ancient/07_luolebai.opus",
     "mood": [
      "fall",
      "heavy",
      "death",
      "memory"
     ],
-    "dur": 20
+    "dur": 224
    },
    {
     "id": "解忧草,冰幽 - 辞九门回忆",
-    "file": "assets/audio/ancient/08_cijiumen_huiyi.mp3",
+    "file": "assets/audio/ancient/08_cijiumen_huiyi.opus",
     "mood": [
      "memory",
      "history",
      "talk"
     ],
-    "dur": 20
+    "dur": 242
    },
    {
     "id": "赧然 - 春庭雪 (DJ版)",
-    "file": "assets/audio/ancient/09_chuntingxue.mp3",
+    "file": "assets/audio/ancient/09_chuntingxue.opus",
     "mood": [
      "menu",
      "official",
      "rise",
      "court"
     ],
-    "dur": 20
+    "dur": 173
    }
   ]
  },
@@ -113,7 +113,7 @@
   "mode": "ancient",
   "w": {
    "id": "anc:刘珂矣 - 半壶纱",
-   "file": "assets/audio/ancient/02_banhusha.mp3",
+   "file": "assets/audio/ancient/02_banhusha.opus",
    "loop": true,
    "kind": "anc",
    "reason": "古风手选",
@@ -138,7 +138,7 @@
   "notifyOn": true,
   "notifyVol": 0.7,
   "id": "anc:刘珂矣 - 半壶纱",
-  "file": "assets/audio/ancient/02_banhusha.mp3",
+  "file": "assets/audio/ancient/02_banhusha.opus",
   "title": "半壶纱",
   "playing": true,
   "paused": false,
@@ -152,81 +152,81 @@
    "daily",
    "official"
   ],
-  "currentTime": 2.552171,
-  "duration": 20,
+  "currentTime": 2.521963,
+  "duration": 222.022271,
   "liveAudios": 1
  },
  "r4": [
   {
    "id": "IcyTzy,水泥eq - 江湖一笑 (和声伴奏）",
    "code": 200,
-   "len": 160539,
-   "md": 20,
-   "idx": 20,
+   "len": 625692,
+   "md": "Infinity",
+   "idx": 155,
    "err": ""
   },
   {
    "id": "刘珂矣 - 半壶纱",
    "code": 200,
-   "len": 160539,
-   "md": 20,
-   "idx": 20,
+   "len": 968753,
+   "md": "Infinity",
+   "idx": 222,
    "err": ""
   },
   {
    "id": "叹云兮",
    "code": 200,
-   "len": 174123,
-   "md": 21.7,
+   "len": 171894,
+   "md": "Infinity",
    "idx": 22,
    "err": ""
   },
   {
    "id": "尘ah. - 青衣 (DJ我为你唱一曲如游丝的气息)",
    "code": 200,
-   "len": 160539,
-   "md": 20,
-   "idx": 20,
+   "len": 759401,
+   "md": "Infinity",
+   "idx": 188,
    "err": ""
   },
   {
    "id": "沈东阳 - 南山雪 (DJ高羽版)",
    "code": 200,
-   "len": 160539,
-   "md": 20,
-   "idx": 20,
+   "len": 664703,
+   "md": "Infinity",
+   "idx": 166,
    "err": ""
   },
   {
    "id": "缘为冰 - 弱水三千DJ版（梨花飘落在你窗前）",
    "code": 200,
-   "len": 160539,
-   "md": 20,
-   "idx": 20,
+   "len": 978920,
+   "md": "Infinity",
+   "idx": 239,
    "err": ""
   },
   {
    "id": "蒋雪儿Snow.J - 落了白 (降调减速版)",
    "code": 200,
-   "len": 160539,
-   "md": 20,
-   "idx": 20,
+   "len": 893377,
+   "md": "Infinity",
+   "idx": 224,
    "err": ""
   },
   {
    "id": "解忧草,冰幽 - 辞九门回忆",
    "code": 200,
-   "len": 160539,
-   "md": 20,
-   "idx": 20,
+   "len": 1069569,
+   "md": "Infinity",
+   "idx": 242,
    "err": ""
   },
   {
    "id": "赧然 - 春庭雪 (DJ版)",
    "code": 200,
-   "len": 160539,
-   "md": 20,
-   "idx": 20,
+   "len": 688665,
+   "md": "Infinity",
+   "idx": 173,
    "err": ""
   }
  ],
@@ -234,7 +234,7 @@
   "out": {
    "shanhe": {
     "aid": "解忧草,冰幽 - 辞九门回忆",
-    "file": "assets/audio/ancient/08_cijiumen_huiyi.mp3",
+    "file": "assets/audio/ancient/08_cijiumen_huiyi.opus",
     "sub": "古风",
     "mood": [
      "memory",
@@ -244,7 +244,7 @@
    },
    "shitu": {
     "aid": "赧然 - 春庭雪 (DJ版)",
-    "file": "assets/audio/ancient/09_chuntingxue.mp3",
+    "file": "assets/audio/ancient/09_chuntingxue.opus",
     "sub": "古风",
     "mood": [
      "menu",
@@ -255,7 +255,7 @@
    },
    "anliu": {
     "aid": "沈东阳 - 南山雪 (DJ高羽版)",
-    "file": "assets/audio/ancient/05_nanshanxue.mp3",
+    "file": "assets/audio/ancient/05_nanshanxue.opus",
     "sub": "古风",
     "mood": [
      "daily",
@@ -265,7 +265,7 @@
    },
    "meet-council": {
     "aid": "尘ah. - 青衣 (DJ我为你唱一曲如游丝的气息)",
-    "file": "assets/audio/ancient/04_qingyi.mp3",
+    "file": "assets/audio/ancient/04_qingyi.opus",
     "sub": "古风",
     "mood": [
      "court",
@@ -276,7 +276,7 @@
    },
    "crisis-front": {
     "aid": "IcyTzy,水泥eq - 江湖一笑 (和声伴奏）",
-    "file": "assets/audio/ancient/01_jianghu_yixiao.mp3",
+    "file": "assets/audio/ancient/01_jianghu_yixiao.opus",
     "sub": "古风",
     "mood": [
      "travel",
@@ -287,7 +287,7 @@
    },
    "npc-rival": {
     "aid": "尘ah. - 青衣 (DJ我为你唱一曲如游丝的气息)",
-    "file": "assets/audio/ancient/04_qingyi.mp3",
+    "file": "assets/audio/ancient/04_qingyi.opus",
     "sub": "古风",
     "mood": [
      "court",
@@ -298,7 +298,7 @@
    },
    "npc-boss": {
     "aid": "解忧草,冰幽 - 辞九门回忆",
-    "file": "assets/audio/ancient/08_cijiumen_huiyi.mp3",
+    "file": "assets/audio/ancient/08_cijiumen_huiyi.opus",
     "sub": "古风",
     "mood": [
      "memory",
@@ -308,7 +308,7 @@
    },
    "luomu-peak": {
     "aid": "赧然 - 春庭雪 (DJ版)",
-    "file": "assets/audio/ancient/09_chuntingxue.mp3",
+    "file": "assets/audio/ancient/09_chuntingxue.opus",
     "sub": "古风",
     "mood": [
      "menu",
@@ -319,7 +319,7 @@
    },
    "luomu-blocked": {
     "aid": "蒋雪儿Snow.J - 落了白 (降调减速版)",
-    "file": "assets/audio/ancient/07_luolebai.mp3",
+    "file": "assets/audio/ancient/07_luolebai.opus",
     "sub": "古风",
     "mood": [
      "fall",
@@ -330,7 +330,7 @@
    },
    "luomu-ideal": {
     "aid": "蒋雪儿Snow.J - 落了白 (降调减速版)",
-    "file": "assets/audio/ancient/07_luolebai.mp3",
+    "file": "assets/audio/ancient/07_luolebai.opus",
     "sub": "古风",
     "mood": [
      "fall",
@@ -341,7 +341,7 @@
    },
    "npc-family-shadow": {
     "aid": "叹云兮",
-    "file": "assets/audio/ancient/03_tanyunxi.mp3",
+    "file": "assets/audio/ancient/03_tanyunxi.opus",
     "sub": "古风",
     "mood": [
      "grief"
@@ -349,7 +349,7 @@
    },
    "cold-water": {
     "aid": "蒋雪儿Snow.J - 落了白 (降调减速版)",
-    "file": "assets/audio/ancient/07_luolebai.mp3",
+    "file": "assets/audio/ancient/07_luolebai.opus",
     "sub": "古风",
     "mood": [
      "fall",
@@ -360,7 +360,7 @@
    },
    "luomu-legacy": {
     "aid": "解忧草,冰幽 - 辞九门回忆",
-    "file": "assets/audio/ancient/08_cijiumen_huiyi.mp3",
+    "file": "assets/audio/ancient/08_cijiumen_huiyi.opus",
     "sub": "古风",
     "mood": [
      "memory",
@@ -370,7 +370,7 @@
    },
    "c-test": {
     "aid": "IcyTzy,水泥eq - 江湖一笑 (和声伴奏）",
-    "file": "assets/audio/ancient/01_jianghu_yixiao.mp3",
+    "file": "assets/audio/ancient/01_jianghu_yixiao.opus",
     "sub": "古风",
     "mood": [
      "travel",
@@ -391,8 +391,8 @@
   ]
  },
  "r6a": {
-  "f": "assets/audio/ancient/02_banhusha.mp3",
-  "wf": "assets/audio/ancient/02_banhusha.mp3"
+  "f": "assets/audio/ancient/02_banhusha.opus",
+  "wf": "assets/audio/ancient/02_banhusha.opus"
  },
  "r6b": {
   "w": "music/cold-water-event.mp3"
@@ -406,7 +406,7 @@
   "notifyOn": true,
   "notifyVol": 0.7,
   "id": "anc:刘珂矣 - 半壶纱",
-  "file": "assets/audio/ancient/02_banhusha.mp3",
+  "file": "assets/audio/ancient/02_banhusha.opus",
   "title": "半壶纱",
   "playing": true,
   "paused": false,
@@ -420,8 +420,8 @@
    "daily",
    "official"
   ],
-  "currentTime": 0.860502,
-  "duration": 20,
+  "currentTime": 0.845132,
+  "duration": 222.022271,
   "liveAudios": 1
  },
  "r7": {
@@ -430,7 +430,7 @@
    "load": "ready",
    "n": 9,
    "dir": "assets/audio/ancient/",
-   "indexedAt": 1798803618784,
+   "indexedAt": 1798813011305,
    "missing": 0
   },
   "w": {

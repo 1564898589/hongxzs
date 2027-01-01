@@ -4,63 +4,63 @@
    "load": "ready",
    "n": 9,
    "dir": "assets/audio/ancient/",
-   "indexedAt": 1798803827367,
+   "indexedAt": 1798812974418,
    "missing": 0
   },
   "list": [
    {
     "id": "IcyTzy,水泥eq - 江湖一笑 (和声伴奏）",
-    "file": "assets/audio/ancient/01_jianghu_yixiao.mp3",
+    "file": "assets/audio/ancient/01_jianghu_yixiao.opus",
     "title": "江湖一笑（和声伴奏）",
-    "dur": 20
+    "dur": 155
    },
    {
     "id": "刘珂矣 - 半壶纱",
-    "file": "assets/audio/ancient/02_banhusha.mp3",
+    "file": "assets/audio/ancient/02_banhusha.opus",
     "title": "半壶纱",
-    "dur": 20
+    "dur": 222
    },
    {
     "id": "叹云兮",
-    "file": "assets/audio/ancient/03_tanyunxi.mp3",
+    "file": "assets/audio/ancient/03_tanyunxi.opus",
     "title": "叹云兮",
     "dur": 22
    },
    {
     "id": "尘ah. - 青衣 (DJ我为你唱一曲如游丝的气息)",
-    "file": "assets/audio/ancient/04_qingyi.mp3",
+    "file": "assets/audio/ancient/04_qingyi.opus",
     "title": "青衣",
-    "dur": 20
+    "dur": 188
    },
    {
     "id": "沈东阳 - 南山雪 (DJ高羽版)",
-    "file": "assets/audio/ancient/05_nanshanxue.mp3",
+    "file": "assets/audio/ancient/05_nanshanxue.opus",
     "title": "南山雪（DJ高羽版）",
-    "dur": 20
+    "dur": 166
    },
    {
     "id": "缘为冰 - 弱水三千DJ版（梨花飘落在你窗前）",
-    "file": "assets/audio/ancient/06_ruoshui_sanqian.mp3",
+    "file": "assets/audio/ancient/06_ruoshui_sanqian.opus",
     "title": "弱水三千（DJ版）",
-    "dur": 20
+    "dur": 239
    },
    {
     "id": "蒋雪儿Snow.J - 落了白 (降调减速版)",
-    "file": "assets/audio/ancient/07_luolebai.mp3",
+    "file": "assets/audio/ancient/07_luolebai.opus",
     "title": "落了白（降调减速版）",
-    "dur": 20
+    "dur": 224
    },
    {
     "id": "解忧草,冰幽 - 辞九门回忆",
-    "file": "assets/audio/ancient/08_cijiumen_huiyi.mp3",
+    "file": "assets/audio/ancient/08_cijiumen_huiyi.opus",
     "title": "辞九门回忆",
-    "dur": 20
+    "dur": 242
    },
    {
     "id": "赧然 - 春庭雪 (DJ版)",
-    "file": "assets/audio/ancient/09_chuntingxue.mp3",
+    "file": "assets/audio/ancient/09_chuntingxue.opus",
     "title": "春庭雪（DJ版）",
-    "dur": 20
+    "dur": 173
    }
   ],
   "oldKey": true
@@ -69,18 +69,18 @@
   {
    "i": 0,
    "ok": true,
-   "ct": 0.36,
+   "ct": 0.33,
    "rs": 4,
    "err": 0,
-   "file": "assets/audio/ancient/01_jianghu_yixiao.mp3"
+   "file": "assets/audio/ancient/01_jianghu_yixiao.opus"
   },
   {
    "i": 1,
    "ok": true,
-   "ct": 0.36,
+   "ct": 0.31,
    "rs": 4,
    "err": 0,
-   "file": "assets/audio/ancient/02_banhusha.mp3"
+   "file": "assets/audio/ancient/02_banhusha.opus"
   },
   {
    "i": 2,
@@ -88,92 +88,92 @@
    "ct": 0.37,
    "rs": 4,
    "err": 0,
-   "file": "assets/audio/ancient/03_tanyunxi.mp3"
+   "file": "assets/audio/ancient/03_tanyunxi.opus"
   },
   {
    "i": 3,
    "ok": true,
-   "ct": 0.36,
+   "ct": 0.37,
    "rs": 4,
    "err": 0,
-   "file": "assets/audio/ancient/04_qingyi.mp3"
+   "file": "assets/audio/ancient/04_qingyi.opus"
   },
   {
    "i": 4,
    "ok": true,
-   "ct": 0.37,
+   "ct": 0.34,
    "rs": 4,
    "err": 0,
-   "file": "assets/audio/ancient/05_nanshanxue.mp3"
+   "file": "assets/audio/ancient/05_nanshanxue.opus"
   },
   {
    "i": 5,
    "ok": true,
-   "ct": 0.38,
+   "ct": 0.35,
    "rs": 4,
    "err": 0,
-   "file": "assets/audio/ancient/06_ruoshui_sanqian.mp3"
+   "file": "assets/audio/ancient/06_ruoshui_sanqian.opus"
   },
   {
    "i": 6,
    "ok": true,
-   "ct": 0.38,
+   "ct": 0.34,
    "rs": 4,
    "err": 0,
-   "file": "assets/audio/ancient/07_luolebai.mp3"
+   "file": "assets/audio/ancient/07_luolebai.opus"
   },
   {
    "i": 7,
    "ok": true,
-   "ct": 0.36,
+   "ct": 0.35,
    "rs": 4,
    "err": 0,
-   "file": "assets/audio/ancient/08_cijiumen_huiyi.mp3"
+   "file": "assets/audio/ancient/08_cijiumen_huiyi.opus"
   },
   {
    "i": 8,
    "ok": true,
-   "ct": 0.37,
+   "ct": 0.34,
    "rs": 4,
    "err": 0,
-   "file": "assets/audio/ancient/09_chuntingxue.mp3"
+   "file": "assets/audio/ancient/09_chuntingxue.opus"
   }
  ],
  "e4": {
   "ok": true,
-  "ct": 0.36
+  "ct": 0.35
  },
  "e5s": {
   "load": "ready",
   "n": 9,
   "dir": "assets/audio/ancient/",
-  "indexedAt": 1798803837025,
+  "indexedAt": 1798812988382,
   "missing": 0
  },
  "e6": [
   {
    "i": 0,
    "ok": true,
-   "ct": 0.39,
+   "ct": 0.33,
    "rs": 4,
    "err": 0,
-   "file": "assets/audio/ancient/01_jianghu_yixiao.mp3"
+   "file": "assets/audio/ancient/01_jianghu_yixiao.opus"
   },
   {
    "i": 1,
    "ok": true,
-   "ct": 0.36,
+   "ct": 0.35,
    "rs": 4,
    "err": 0,
-   "file": "assets/audio/ancient/02_banhusha.mp3"
+   "file": "assets/audio/ancient/02_banhusha.opus"
   },
   {
    "i": 2,
    "ok": true,
-   "ct": 0.37,
+   "ct": 0.36,
    "rs": 4,
    "err": 0,
-   "file": "assets/audio/ancient/03_tanyunxi.mp3"
+   "file": "assets/audio/ancient/03_tanyunxi.opus"
   },
   {
    "i": 3,
@@ -181,39 +181,39 @@
    "ct": 0.35,
    "rs": 4,
    "err": 0,
-   "file": "assets/audio/ancient/04_qingyi.mp3"
+   "file": "assets/audio/ancient/04_qingyi.opus"
   },
   {
    "i": 4,
    "ok": true,
-   "ct": 0.39,
+   "ct": 0.34,
    "rs": 4,
    "err": 0,
-   "file": "assets/audio/ancient/05_nanshanxue.mp3"
+   "file": "assets/audio/ancient/05_nanshanxue.opus"
   },
   {
    "i": 5,
    "ok": true,
-   "ct": 0.38,
+   "ct": 0.35,
    "rs": 4,
    "err": 0,
-   "file": "assets/audio/ancient/06_ruoshui_sanqian.mp3"
+   "file": "assets/audio/ancient/06_ruoshui_sanqian.opus"
   },
   {
    "i": 6,
    "ok": true,
-   "ct": 0.36,
+   "ct": 0.35,
    "rs": 4,
    "err": 0,
-   "file": "assets/audio/ancient/07_luolebai.mp3"
+   "file": "assets/audio/ancient/07_luolebai.opus"
   },
   {
    "i": 7,
    "ok": true,
-   "ct": 0.38,
+   "ct": 0.35,
    "rs": 4,
    "err": 0,
-   "file": "assets/audio/ancient/08_cijiumen_huiyi.mp3"
+   "file": "assets/audio/ancient/08_cijiumen_huiyi.opus"
   },
   {
    "i": 8,
@@ -221,7 +221,7 @@
    "ct": 0.36,
    "rs": 4,
    "err": 0,
-   "file": "assets/audio/ancient/09_chuntingxue.mp3"
+   "file": "assets/audio/ancient/09_chuntingxue.opus"
   }
  ],
  "audioReqs": 0

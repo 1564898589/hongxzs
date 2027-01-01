@@ -6,9 +6,9 @@
   "tracks": [
     {
       "id": "IcyTzy,水泥eq - 江湖一笑 (和声伴奏）",
-      "file": "01_jianghu_yixiao.mp3",
+      "file": "01_jianghu_yixiao.opus",
       "title": "江湖一笑（和声伴奏）",
-      "dur": 20,
+      "dur": 155,
       "mood": [
         "travel",
         "scheme",
@@ -23,13 +23,13 @@
       "fadeIn": 0,
       "fadeOut": 0,
       "phase": null,
-      "note": "精华循环段（约 20 秒，内嵌于 index.html，离线可播）"
+      "note": "完整曲目（内嵌于 index.html，离线可播）"
     },
     {
       "id": "刘珂矣 - 半壶纱",
-      "file": "02_banhusha.mp3",
+      "file": "02_banhusha.opus",
       "title": "半壶纱",
-      "dur": 20,
+      "dur": 222,
       "mood": [
         "menu",
         "daily",
@@ -43,11 +43,11 @@
       "fadeIn": 0,
       "fadeOut": 0,
       "phase": null,
-      "note": "精华循环段（约 20 秒，内嵌于 index.html，离线可播）"
+      "note": "完整曲目（内嵌于 index.html，离线可播）"
     },
     {
       "id": "叹云兮",
-      "file": "03_tanyunxi.mp3",
+      "file": "03_tanyunxi.opus",
       "title": "叹云兮",
       "dur": 22,
       "mood": [
@@ -61,13 +61,13 @@
       "fadeIn": 0,
       "fadeOut": 0,
       "phase": "grief",
-      "note": "精华循环段（约 20 秒，内嵌于 index.html，离线可播）"
+      "note": "完整曲目（内嵌于 index.html，离线可播）"
     },
     {
       "id": "尘ah. - 青衣 (DJ我为你唱一曲如游丝的气息)",
-      "file": "04_qingyi.mp3",
+      "file": "04_qingyi.opus",
       "title": "青衣",
-      "dur": 20,
+      "dur": 188,
       "mood": [
         "court",
         "scheme",
@@ -82,13 +82,13 @@
       "fadeIn": 0,
       "fadeOut": 0,
       "phase": null,
-      "note": "精华循环段（约 20 秒，内嵌于 index.html，离线可播）"
+      "note": "完整曲目（内嵌于 index.html，离线可播）"
     },
     {
       "id": "沈东阳 - 南山雪 (DJ高羽版)",
-      "file": "05_nanshanxue.mp3",
+      "file": "05_nanshanxue.opus",
       "title": "南山雪（DJ高羽版）",
-      "dur": 20,
+      "dur": 166,
       "mood": [
         "daily",
         "talk",
@@ -102,13 +102,13 @@
       "fadeIn": 0,
       "fadeOut": 0,
       "phase": null,
-      "note": "精华循环段（约 20 秒，内嵌于 index.html，离线可播）"
+      "note": "完整曲目（内嵌于 index.html，离线可播）"
     },
     {
       "id": "缘为冰 - 弱水三千DJ版（梨花飘落在你窗前）",
-      "file": "06_ruoshui_sanqian.mp3",
+      "file": "06_ruoshui_sanqian.opus",
       "title": "弱水三千（DJ版）",
-      "dur": 20,
+      "dur": 239,
       "mood": [
         "talk",
         "parting",
@@ -122,13 +122,13 @@
       "fadeIn": 0,
       "fadeOut": 0,
       "phase": null,
-      "note": "精华循环段（约 20 秒，内嵌于 index.html，离线可播）"
+      "note": "完整曲目（内嵌于 index.html，离线可播）"
     },
     {
       "id": "蒋雪儿Snow.J - 落了白 (降调减速版)",
-      "file": "07_luolebai.mp3",
+      "file": "07_luolebai.opus",
       "title": "落了白（降调减速版）",
-      "dur": 20,
+      "dur": 224,
       "mood": [
         "fall",
         "heavy",
@@ -143,13 +143,13 @@
       "fadeIn": 0,
       "fadeOut": 0,
       "phase": null,
-      "note": "精华循环段（约 20 秒，内嵌于 index.html，离线可播）"
+      "note": "完整曲目（内嵌于 index.html，离线可播）"
     },
     {
       "id": "解忧草,冰幽 - 辞九门回忆",
-      "file": "08_cijiumen_huiyi.mp3",
+      "file": "08_cijiumen_huiyi.opus",
       "title": "辞九门回忆",
-      "dur": 20,
+      "dur": 242,
       "mood": [
         "memory",
         "history",
@@ -163,13 +163,13 @@
       "fadeIn": 0,
       "fadeOut": 0,
       "phase": null,
-      "note": "精华循环段（约 20 秒，内嵌于 index.html，离线可播）"
+      "note": "完整曲目（内嵌于 index.html，离线可播）"
     },
     {
       "id": "赧然 - 春庭雪 (DJ版)",
-      "file": "09_chuntingxue.mp3",
+      "file": "09_chuntingxue.opus",
       "title": "春庭雪（DJ版）",
-      "dur": 20,
+      "dur": 173,
       "mood": [
         "menu",
         "official",
@@ -184,7 +184,7 @@
       "fadeIn": 0,
       "fadeOut": 0,
       "phase": null,
-      "note": "精华循环段（约 20 秒，内嵌于 index.html，离线可播）"
+      "note": "完整曲目（内嵌于 index.html，离线可播）"
     }
   ]
 }

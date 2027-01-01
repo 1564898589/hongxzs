@@ -2,6 +2,23 @@
 
 本文件记录《红线之上》正式版本的更新，自 1.0.0 起重新起算；完整公告正文在游戏内「官方公告」中心查看。版本号规则见 `_dev/版本管理规范.md`。重起算之前的旧更新记录已归档到 `_dev/archive/CHANGELOG_legacy_to_1.6.0_2026-12-31.md`。
 
+## [1.1.6] - 2027-01-01
+
+古风曲库 9 首改为完整曲目播放，修复 1.1.3 起除《叹云兮》外 8 首没有声音的问题；同时补上两处长局席位一致性修复。
+
+### 修复
+- **古风 8 首无声**：1.1.3 内嵌的 8 首 20 秒剪辑片段被剪成近乎静音的文件（mean_volume -91dB，只有《叹云兮》有声），现用完整原曲重新编码为单声道 Opus（32kbps，《叹云兮》64kbps），9 首逐首校验响度与时长；`ancient-embed.mjs --check` 增响度校验（mean≤-40dB 报错），`probe-ancient-embed` 增 E1b（解码内嵌音频算 PCM 均方根 + 核对完整时长）。
+- **同一人同时挂两个辖区主官**：干部交流或改任到新辖区后（`jur`/`place` 改到新辖区），原辖区榜单仍指向他、新辖区又按辖区选到他；`reconcileCivicSeats` 现校验主官辖区归属并对同榜去重，`jurisChiefFor` 增 `excludeIds`。
+- **身边人离任后仍挂名**：直属领导、纪委书记、竞争者、班子成员或下属退休、停职审查、调离或死亡后当月重挂（`makeClosePeople` + `relinkAllToWorld`）；`reconcileCivicSeats` 另在 ud 月度扩展 `U.tickMonth` 之后补跑一次，覆盖扩展里新开案件导致的状态变化。
+
+### 调整
+- **古风曲目改为完整曲目**：9 首完整曲目（22 秒至 4 分 02 秒，合计约 27 分钟），文件由 `.mp3` 改为 `.opus`（`01_jianghu_yixiao.opus` … `09_chuntingxue.opus`），整包 6.5MB（base64 约 8.7MB），`index.html` 约 14.0MB → 21.2MB；`srcOf()` 按扩展名给 Blob MIME（`.opus/.ogg` → `audio/ogg`）；索引缓存键升 `hx_ancient_idx_v3`。
+- `index.json` 的 `dur` 改为实测完整时长（155/222/22/188/166/239/224/242/173 秒），`note` 改为「完整曲目（内嵌于 index.html，离线可播）」。
+- 探针 `probe-ancient-embed`、`probe-ancient-real`、`probe-ancient` 适配 `.opus` 文件名与新缓存键。
+
+### 存档
+- 只涉及古风音频文件与运行时席位校对，不改存档结构，与 1.0.0–1.1.5 各正式版存档兼容。
+
 ## [1.1.5] - 2027-01-01
 
 修复人事变动后中央班子与辖区主官席位对不上的问题（长局不变量扫描发现）。
