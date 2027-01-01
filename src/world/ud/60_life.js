@@ -104,6 +104,13 @@
     return h01("accYear:" + p.id) < 0.0032;
   };
 
+  /* 本模块内部的关系史记账不消耗全局事件序号 S.seq，避免扰动既有事件 id 与确定性 */
+  function logRelNoSeq(id, entry) {
+    entry = entry || {};
+    entry._noSeq = true;
+    return U.logRel(id, entry);
+  }
+
   /* ================= 1. 家庭事实快照与死因准备 ================= */
   function snapshotFamily(p) {
     var G = g();
@@ -138,7 +145,10 @@
 
   function synthCause(p, kind, ci) {
     ci = ci || {};
-    if (ci.cause) return { kind: kind || inferKind(p), cause: String(ci.cause) };
+    if (ci.cause) {
+      if (kind === "poison") return { kind: "suddenIllness", trueKind: "poison", cause: String(ci.cause) };
+      return { kind: kind || inferKind(p), cause: String(ci.cause) };
+    }
     if (p.deathCause && !kind) return { kind: p.deathKind || inferKind(p), cause: String(p.deathCause) };
     var k = kind || inferKind(p);
     var s = h01("causeTxt:" + p.id + ":" + k);
@@ -351,7 +361,7 @@
       r.status = "retire";
     }
     if (rel && U.fin(rel.known, 0) > 0) {
-      U.logRel(p.id, { type: "lifeChange", title: "退休离任", detail: (prevTitle ? ("卸下" + prevTitle + "职务，") : "") + "到龄退休回了" + (p.home || p.place || "原籍") + "，正式职权不再，往日私交还在。" });
+      logRelNoSeq(p.id, { type: "lifeChange", title: "退休离任", detail: (prevTitle ? ("卸下" + prevTitle + "职务，") : "") + "到龄退休回了" + (p.home || p.place || "原籍") + "，正式职权不再，往日私交还在。" });
     }
   };
 
@@ -361,7 +371,8 @@
     var d = L.deaths[p.id];
     if (!d) return;
     var id = p.id;
-    if (!d.heard && !d.delivered) {
+    var immediate = (d.group === "close" || d.group === "public");
+    if (!immediate) {
       // circle / edge：死讯不立即全量播报，等月度投递或玩家主动查档
       d.deferText = d.name + "于" + d.deadY + "年离世（尚未传到玩家耳中）";
     } else {
@@ -370,7 +381,7 @@
         ("你收到" + d.name + "家里/故旧捎来的话：" + d.name + "在这个月走了，" + d.cause + "，享年 " + Math.max(0, d.deadY - (p.bio && p.bio.born ? p.bio.born : U.fin(p.age, 0))) + " 岁。你们往日的情分，到此只能留在记忆里了。") :
         (d.name + "同志逝世，组织已发布正式讣告（" + d.cause + "）。"), people: [id] });
       if (d.group === "close") {
-        U.logRel(id, { type: "bereavement", title: "亲近故人离世", detail: d.name + "走了，" + d.cause + "。这是家属或故旧亲口/捎信告诉你的，不是外面风闻。" });
+        logRelNoSeq(id, { type: "bereavement", title: "亲近故人离世", detail: d.name + "走了，" + d.cause + "。这是家属或故旧亲口/捎信告诉你的，不是外面风闻。" });
         if (out && out.length) {
           for (var oi = 0; oi < out.length; oi++) {
             var oiIt = out[oi];
@@ -378,6 +389,15 @@
               oiIt.text = d.name + "走了，" + d.cause + "。家里人托人捎话过来，后事按家里的意思办。";
               break;
             }
+          }
+        }
+      } else if (out && out.length) {
+        logRelNoSeq(id, { type: "bereavement", title: "公开讣告", detail: d.name + "同志逝世，组织发布正式讣告：" + d.cause + "。" });
+        for (var oj = 0; oj < out.length; oj++) {
+          var ojIt = out[oj];
+          if (ojIt && ojIt.kind === "death" && Array.isArray(ojIt.related) && ojIt.related.indexOf(id) >= 0) {
+            ojIt.text = d.name + "走了，" + d.cause + "。组织已发布正式讣告，单位按规格料理后事。";
+            break;
           }
         }
       }
@@ -485,7 +505,7 @@
     d.tenSteps && (d.tenSteps[1].text += "（实际于距离世 " + lag + " 个月时获知）");
     L_inc("delayedDelivered");
     U.pushNotice({ kind: viaArchive ? "deathArchive" : "deathDelayed", text: text, people: [d.id] });
-    U.logRel(d.id, { type: "bereavement", title: "得知故人离世", detail: text });
+    logRelNoSeq(d.id, { type: "bereavement", title: "得知故人离世", detail: text });
     return true;
   }
   function L_inc(key) { var L = LS(); if (L && L.stats) L.stats[key] = U.fin(L.stats[key], 0) + 1; }
@@ -878,6 +898,29 @@
     return t1 + t2 + t3;
   };
 
+  /* 重逢场景的选项：姓名、记忆文本、留约对象全部用 bind 出来的真实值（不写死「熬夜写材料」） */
+  Life.reunionSceneChoices = function (tok) {
+    tok = tok || {};
+    var name = tok.NAME || "老同事";
+    var hasMat = !!tok.HAS_MAT;
+    var memT = tok.MEM_T || ("与" + name + "重逢，聊了聊这些年各自的近况。");
+    var bookYm = tok.BOOK_YM || String(U.ym());
+    var npcId = tok.NPC_ID || "";
+    return [
+      { t: "退掉晚上的饭局，跟他找家馆子坐坐", d: "这种饭，吃一次少一次。", fx: { family: 2, trust: 2, energy: -2 },
+        v9: { chron: { cat: "故人", title: "重逢", text: "与老同事" + name + "重逢并一起吃了顿饭。", tags: ["重逢", "故人"], ch: 9 },
+          mem: { k: "重逢", t: memT, w: 3 }, rel: { like: 4, trust: 3 },
+          schedule: { pid: "v9-reunion-later", after: 24, meta: { npcId: npcId, bookedYm: bookYm } } } },
+      { t: "存下新号码，约好改天登门", d: "先把联系续上。", fx: { peers: 1 },
+        v9: { chron: { cat: "故人", title: "续上联系", text: "与老同事" + name + "重逢，互留了联系方式。", tags: ["重逢"], ch: 9 },
+          mem: { k: "重逢", t: "重逢时你留了新的号码。", w: 2 }, rel: { like: 2 },
+          schedule: { pid: "v9-reunion-later", after: 30, meta: { npcId: npcId, bookedYm: bookYm } } } },
+      { t: "站着聊几句，赶下一场会", d: "时间不归自己。", fx: { achievement: 1 },
+        v9: { chron: { cat: "故人", title: "匆匆一叙", text: "与老同事" + name + "在会场匆匆一叙。", tags: ["重逢", "匆忙"], ch: 9 },
+          mem: { k: "匆忙", t: hasMat ? ("那次重逢只说了几句话，他提起的那桩旧事你还记得：" + memT) : "那次重逢只说了几句话，从前的许多细节一时想不起来。", w: 1 } } }
+    ];
+  };
+
   Life.reunionLaterBind = function (c, it) {
     var id = it && it.npcId;
     var n = id ? npcById(id) : null;
@@ -885,7 +928,8 @@
     var dead = n.alive === false || n.status === "dead";
     var bookedYm = parseInt(it && it.bookedYm, 10);
     var nowYm = U.ym();
-    var months = isFinite(bookedYm) && bookedYm > 0 ? Math.max(0, nowYm - bookedYm) : 24;
+    var months = isFinite(bookedYm) && bookedYm > 0 ? (nowYm - bookedYm) : 24;
+    if (!(months > 0)) months = 24;
     var mat = Life.recallFacts(n);
     var b = {
       NPC_ID: n.id, NAME: n.name || "老同事", TITLE: n.title || "老同事", DEAD: dead ? 1 : 0,
@@ -989,8 +1033,8 @@
     }
     p.amb.i = i;
     if (i >= rungs.length) return false;
-    if (!opts.force && U.fin(p.amb.lastEvalY, -1) === U.fin(g().year, 1)) return false;
-    p.amb.lastEvalY = U.fin(g().year, 1);
+    if (!opts.force && U.fin(p.amb.lastEvalY, -1) === U.fin(((window.G || {}).year), 1)) return false;
+    p.amb.lastEvalY = U.fin(((window.G || {}).year), 1);
 
     var gGoal = U.goalsOf ? U.goalsOf(p) : null;
     var pm = null;
@@ -999,7 +1043,7 @@
     var kind = gGoal ? gGoal.kind : (p.age >= 56 ? "keep" : "promote");
     if (gGoal) p.goal = gGoal.careerGoal;
 
-    var g = rungs[i], curY = U.fin(g().year, 1);
+    var g = rungs[i], curY = U.fin(((window.G || {}).year), 1);
     var diffY = curY - U.fin(g.y, curY); // >0 已过年份窗口；<0 距预定年份还有几年
     // 预定年份超过 2 年以上的远期阶梯，不因偶然冲动提前兑现
     if (diffY < -2) return false;
@@ -1023,7 +1067,7 @@
     var isChief = typeof window.isChiefTitle === "function" ? U.call("isChiefTitle", [g.title], false) : false;
     if (isChief && !g.displace && g.tier) {
       var tj = window.W_PLACE ? window.W_PLACE[g.tier] : "";
-      var holder = ((g().world && g().world.npcs) || []).filter(function (x) {
+      var holder = (((window.G && window.G.world && window.G.world.npcs) || [])).filter(function (x) {
         return x && x.id !== p.id && x.tier === g.tier && x.title === g.title && x.alive !== false && x.status === "active" && (g.tier === "state" || (x.jur || x.place || "") === tj);
       })[0];
       if (holder) { resist += 0.3; reasons.push(holder.name + "仍坐着那个一把手位子"); }
@@ -1148,7 +1192,7 @@
       r.log.push({ y: U.absY(), m: (g().month || 1), kind: "colleagueContact", text: txt });
       if (r.log.length > 12) r.log.shift();
       L_inc("retireContacts");
-      if (pb || like !== 0) U.logRel(p.id, { type: "lifeChange", title: "退休后的老同事往来", detail: txt });
+      if (pb || like !== 0) logRelNoSeq(p.id, { type: "lifeChange", title: "退休后的老同事往来", detail: txt });
     }
 
     // 指导后辈：门生/年轻后辈仍在职时，退休领导以非正式经验提点（不恢复任何正式权力）
@@ -1180,7 +1224,7 @@
     if ((like >= 18 || (pb && (pb.type === "patron" || pb.type === "sworn"))) && nowYm - U.fin(r.guidePlayerYm, -99) >= 12 && h01("rGP:" + p.id + ":" + nowYm) < 0.3) {
       r.guidePlayerYm = nowYm;
       U.pushNotice({ kind: "retireGuide", text: p.name + "退下来后还惦记着你，托人捎来一句过来人的话：位子越往上走，越要分清哪些是人情、哪些是规矩，别把老本搭进去。", people: [p.id] });
-      U.logRel(p.id, { type: "mentorGrace", title: "退休后的指点", detail: p.name + "虽已不在岗，仍念旧情，提醒你把分寸放在前头。" });
+      logRelNoSeq(p.id, { type: "mentorGrace", title: "退休后的指点", detail: p.name + "虽已不在岗，仍念旧情，提醒你把分寸放在前头。" });
     }
 
     // 晚年与原组织疏离 vs 维持深私交（不清 G.rel、不抹 npcRel 私交，只记录真实生活状态）
@@ -1211,7 +1255,7 @@
   Life.recordRelationEvent = function (npcId, kind, title, detail, opts) {
     opts = opts || {};
     if (!npcId || U.isPcId(npcId)) return null;
-    return U.logRel(npcId, {
+    return logRelNoSeq(npcId, {
       type: REL_KINDS[kind] ? kind : "relationChange",
       title: title || REL_KINDS[kind] || "往来",
       detail: detail || "",
@@ -1258,6 +1302,7 @@
   function canonicalKindOf(e) {
     var t = e.type || "", txt = String(e.title || "") + String(e.detail || "");
     if (t === "mentorGrace") return "importantHelp";
+    if (t === "importantHelp") return "importantHelp";
     if (t === "askOk") return "importantHelp";
     if (t === "askRefused") return "misunderstanding";
     if (t === "firstMeet") return "firstMeet";
@@ -1282,7 +1327,7 @@
     var gy = Math.floor((metAt - 1) / 12), gm = ((metAt - 1) % 12) + 1;
     var absY = U.fin(G.startYear, 2000) + gy - 1;
     var n = npcById(id);
-    U.logRel(id, {
+    logRelNoSeq(id, {
       type: "firstMeet", title: "初次认识",
       detail: "在 " + absY + " 年 " + gm + " 月第一次正式照面（当时他/你所在条线记为「" + ((n && (n.title || n.place)) || G.place || "机关") + "」），关系账从那天起算。",
       firstKey: "firstMeet"
@@ -1448,13 +1493,13 @@
               var n = npcById(id), rn = (G.rel && G.rel[id]) || {};
               var kind = classifyInteract(key, !!pr.ok);
               var d = (pr.msg ? String(pr.msg) : (pr.act || "一次往来")) + "（结果：" + (pr.ok ? "成了/对方接了招" : "没成/被挡回") + "）";
-              U.logRel(id, {
+              logRelNoSeq(id, {
                 type: kind, title: REL_KINDS[kind] || "往来", detail: short(d, 130),
                 delta: { like: U.fin(rn.like, 0) - bL, trust: U.fin(rn.trust, 0) - bT, favor: U.fin(rn.favor, 0) - bF, fear: U.fin(rn.fear, 0) - bFe }
               });
               var firsts = U.relFirstsOf(id);
               if (pr.ok && (kind === "privateHelp" || kind === "publicSupport" || kind === "importantHelp" || kind === "sharedInterest") && !firsts.firstCoop) {
-                U.logRel(id, { type: "firstCoop", title: "第一次合作/办成正事", detail: "你们头一回把一件具体的事办成：" + short(d, 110), firstKey: "firstCoop" });
+                logRelNoSeq(id, { type: "firstCoop", title: "第一次合作/办成正事", detail: "你们头一回把一件具体的事办成：" + short(d, 110), firstKey: "firstCoop" });
               }
             }
           }
@@ -1484,7 +1529,7 @@
                 else if (type === "patron") k2 = dw >= 0 ? "importantHelp" : "lifeChange";
                 else if (type === "ally" || type === "sworn") k2 = dw >= 0 ? "sharedInterest" : "interestConflict";
                 else if (type === "colleague" || type === "school" || type === "fellow") k2 = dw >= 0 ? "sharedExperience" : "relationChange";
-                U.logRel(npcId, {
+                logRelNoSeq(npcId, {
                   type: k2, title: REL_KINDS[k2] || "关系变化",
                   detail: "关系边「" + (type || "往来") + "」强度变动（" + dw + "）" + (why ? "，原因是：" + why : "，因日常处境自然消长。")
                 });

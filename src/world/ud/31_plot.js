@@ -926,21 +926,24 @@
       }
       text = p.name + "经组织核查，所反映的部分问题属实（属实程度受材料与证据核验约束），被作出「" + label + "」处理。";
       U.call("closeCircleRefill", [p, "因案去职"], null);
-      U.call("lifeEvAdd", [p, "casePunish", "因案去职", text, "bad"], null);
+      U.call("safeBuildLeadership", [], null);
+      U.call("lifeEvAdd", [p, "misstep", "因案去职", text, "bad"], null);
       U.reassessGoal && U.reassessGoal(p, "受到组织处理后，原来的进取打算已不现实", "defeat");
     } else if (substantiation >= 44) {
       outcome = "admonish";
       p.status = "active"; p.note = U.absY() + "年核查后受诫勉谈话，分工有所调整";
+      U.call("safeBuildLeadership", [], null);
       label = "诫勉调分工";
       text = p.name + "经核查，部分说法被夸大，但工作中确有不够严谨之处，受了诫勉谈话、调整了几项分工后回到岗位。";
-      U.call("lifeEvAdd", [p, "caseWarn", "诫勉谈话", text, ""], null);
+      U.call("lifeEvAdd", [p, "misstep", "诫勉谈话", text, ""], null);
       p.risk = U.clamp(U.fin(p.risk, 20) - 4, 0, 100);
     } else {
       outcome = "clean";
       p.status = "active"; p.note = U.absY() + "年核查未发现所反映问题，恢复履职";
+      U.call("safeBuildLeadership", [], null);
       label = "查无实据";
       text = p.name + "经过几个月的核查，监察机关认定材料所反映的问题不能成立，恢复了正常工作。";
-      U.call("lifeEvAdd", [p, "caseClear", "澄清正名", text, "good"], null);
+      U.call("lifeEvAdd", [p, "fork", "澄清正名", text, "good"], null);
       // 反查诬告来源
       if (f) {
         var exposeBase = (mt === "fabricated" ? 0.5 : mt === "taintedSource" ? 0.38 : mt === "exaggerated" ? 0.22 : 0.1) +

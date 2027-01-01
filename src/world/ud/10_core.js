@@ -165,7 +165,7 @@
     if (!id) return null;
     S.relLog[id] = S.relLog[id] || [];
     var rec = {
-      id: "RL" + (++S.seq),
+      id: "RL" + (entry._noSeq ? (S.relSeq = U.fin(S.relSeq, 0) + 1) : (++S.seq)),
       y: U.absY(), m: (window.G || {}).month || 1, ym: U.ym(),
       type: String(entry.type || "change"),
       title: String(entry.title || entry.type || "往来"),

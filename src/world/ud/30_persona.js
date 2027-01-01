@@ -580,7 +580,7 @@
       }
       case "recover": {
         // 退休/离岗者恢复影响力的合法方式：参加座谈、提建议、联络旧部、带后辈（正式职权不恢复！）
-        U.call("lifeEvAdd", [n, "adviceAfter", "退后建言", "退下来之后也没闲着，给老单位提了几条意见，年轻人常来家里坐坐。", ""], null);
+        U.call("lifeEvAdd", [n, "recall", "退后建言", "退下来之后也没闲着，给老单位提了几条意见，年轻人常来家里坐坐。", ""], null);
         n.udPrestigeBoost = U.clamp(U.fin(n.udPrestigeBoost, 0) + 4, 0, 25);
         summary = n.name + "虽已不在现职，仍通过建言与联络旧部维持着影响力";
         break;

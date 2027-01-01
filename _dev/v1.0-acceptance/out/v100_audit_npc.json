@@ -37,18 +37,19 @@
   "leadBad": 0,
   "dupSeats": 0,
   "dupList": [],
-  "dupAll": 20,
+  "dupAll": 22,
   "plots": {
    "rest": 10,
-   "active": 11
+   "dead": 1,
+   "active": 10
   },
   "plotSeq": 21,
   "courtBonds": 26,
-  "courtMems": 192,
-  "npcN": 349,
-  "deadN": 40,
-  "retN": 62,
-  "plotsDone": 10,
+  "courtMems": 190,
+  "npcN": 352,
+  "deadN": 43,
+  "retN": 63,
+  "plotsDone": 11,
   "bossNow": "白松岩"
  }
 }

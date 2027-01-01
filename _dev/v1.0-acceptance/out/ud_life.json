@@ -1,0 +1,430 @@
+{
+  "pass": 16,
+  "total": 16,
+  "detail": [
+    {
+      "name": "L1 死因显式分类：五类死因 + 暗害公开表述/内部真值分离（poison→公开 suddenIllness、真值 poison），十步流程与分类统计齐全",
+      "ok": true,
+      "ev": {
+        "res": {
+          "oldAge": {
+            "dk": "oldAge",
+            "dc": "年老体衰，寿终正寝",
+            "kind": "oldAge",
+            "tk": "oldAge",
+            "steps": 10,
+            "dead": true,
+            "outTxt": "商澄之走了，单位发了讣告，不少人去送了最后一程。"
+          },
+          "longIllness": {
+            "dk": "longIllness",
+            "dc": "旧疾复发，经多方医治无效",
+            "kind": "longIllness",
+            "tk": "longIllness",
+            "steps": 10,
+            "dead": true,
+            "outTxt": "车澄之走了，单位发了讣告，不少人去送了最后一程。"
+          },
+          "suddenIllness": {
+            "dk": "suddenIllness",
+            "dc": "突发疾病，经抢救无效",
+            "kind": "suddenIllness",
+            "tk": "suddenIllness",
+            "steps": 10,
+            "dead": true,
+            "outTxt": "袁百川走了，单位发了讣告，不少人去送了最后一程。"
+          },
+          "accident": {
+            "dk": "accident",
+            "dc": "外出途中遭遇意外事故，不幸身亡",
+            "kind": "accident",
+            "tk": "accident",
+            "steps": 10,
+            "dead": true,
+            "outTxt": "戚克明走了，单位发了讣告，不少人去送了最后一程。"
+          },
+          "overwork": {
+            "dk": "overwork",
+            "dc": "积劳成疾，经医治无效",
+            "kind": "overwork",
+            "tk": "overwork",
+            "steps": 10,
+            "dead": true,
+            "outTxt": "宁尽美走了，积劳成疾，经医治无效。组织已发布正式讣告，单位按规格料理后事。"
+          },
+          "poison": {
+            "dk": "suddenIllness",
+            "dc": "突发急症，经抢救无效",
+            "kind": "suddenIllness",
+            "tk": "poison",
+            "steps": 10
+          }
+        },
+        "stepKeys": "trigger,knowTiming,pastLife,lastStage,cause,kinImpact,orgImpact,mourn,archive,cease",
+        "phrase": {
+          "oldAge": "年老体衰，寿终正寝",
+          "longIllness": "久病缠身，医治无效",
+          "suddenIllness": "突发疾病，经抢救无效",
+          "accident": "因意外事故不幸身亡",
+          "funeral": "年老体衰，寿终正寝"
+        },
+        "byKind": {
+          "oldAge": 1,
+          "longIllness": 1,
+          "suddenIllness": 2,
+          "accident": 1,
+          "overwork": 1
+        },
+        "deathsN": 6
+      }
+    },
+    {
+      "name": "L2 死后流程：alive=false/status=dead、正式权限归零、名册与档案永久保留、十步流程 10 步且讣告结算后补全（不重复记死）",
+      "ok": true,
+      "ev": {
+        "id": "w15",
+        "dead": true,
+        "inWorld": true,
+        "rec": true,
+        "cause": "久病医治无效",
+        "steps": 10,
+        "enriched": true,
+        "step7": "生前职务组织委员已随其离世出缺，按空缺补位机制处理；正式权限已全部归零，班子与身边人名册中已无其 active 引用",
+        "step8": "到场致哀的人不多，后事办得从简，空缺位置已有人开始活动；未在全局报纸公开发讣告",
+        "formalSum": 0,
+        "outN": 1,
+        "deathsN": 7
+      }
+    },
+    {
+      "name": "L3 分级获知：亲近/公开层级当月即知真实死因；同系统熟人滞后 2–5 月且只知大概（causeKnown=false）、边缘关系滞后 8–36 月仅见卒年，未投递前 filterYearOut 拦截风闻",
+      "ok": true,
+      "ev": {
+        "close": {
+          "id": "n1",
+          "group": "close",
+          "heard": true,
+          "causeKnown": true,
+          "level": "full",
+          "outTxt": "刘宇立走了，突发心梗，经抢救无效。家里人托人捎话过来，后事按家里的意思办。",
+          "outN": 1
+        },
+        "public": {
+          "id": "w49",
+          "group": "public",
+          "heard": true,
+          "causeKnown": true,
+          "level": "public",
+          "outTxt": "潘柄走了，年老体衰，寿终正寝。组织已发布正式讣告，单位按规格料理后事。",
+          "outN": 1
+        },
+        "circle": {
+          "id": "w16",
+          "group": "circle",
+          "heard": false,
+          "causeKnown": false,
+          "delay": 4,
+          "inQueue": true,
+          "dueYm": 17,
+          "nowYm": 13,
+          "outN": 1,
+          "filtN": 1,
+          "filtKinds": "fall",
+          "realCause": "旧疾复发，经多方医治无效"
+        },
+        "circleAfter": {
+          "del": 1,
+          "heard": true,
+          "causeKnown": false,
+          "level": "vague",
+          "missed": true,
+          "vCause": null,
+          "vVague": "说是身体垮了，具体是什么病、拖了多久，没人跟你细讲",
+          "vLevel": "vague",
+          "vSummary": "你后来才听说项怀民在 2000 年已经离世，但只听了个大概（说是身体垮了，具体是什么病、拖了多久，没人跟你细讲），具体死因你并不知道。"
+        },
+        "edge": {
+          "id": "w17",
+          "group": "edge",
+          "heard": false,
+          "delay": 32,
+          "inQueue": true,
+          "dueYm": 45,
+          "outN": 1
+        },
+        "edgeAfter": {
+          "del": 5,
+          "heard": true,
+          "causeKnown": false,
+          "level": "archive",
+          "missed": true,
+          "vCause": null,
+          "vSummary": "你查到苟如月早在 2000 年就已不在人世，档案没有向你提供可确认的具体死因。"
+        }
+      }
+    },
+    {
+      "name": "L4 档案惰性发现：未主动查档前 heard=false 不显示卒年；查档一次才记卒年（detailLevel=archive、causeKnown=false、错过送别），再次查档不重复计数",
+      "ok": true,
+      "ev": {
+        "id": "w19",
+        "name": "岑书宁",
+        "av0Heard": false,
+        "av0Row": "",
+        "av0Status": "在册（近况未核）",
+        "av0Banner": false,
+        "v0Heard": false,
+        "v1Heard": true,
+        "v1Cause": null,
+        "v1CauseKnown": false,
+        "v1Level": "archive",
+        "v1Missed": true,
+        "v1Sum": "你查到岑书宁早在 2000 年就已不在人世，档案没有向你提供可确认的具体死因。",
+        "n0": 0,
+        "n1": 1,
+        "n2": 1,
+        "delivered": true,
+        "level": "archive",
+        "av1Heard": true,
+        "av1CauseKnown": false,
+        "av1Row": " · 2000年逝世",
+        "av1Kv": "2000 年逝世 · 具体逝世原因你尚未得知（享年 41 岁）",
+        "av1Note": "档案显示他于 2000 年离世，但你获知消息较晚，确切病因与弥留细节你尚未掌握。档案永久保留。",
+        "av1Banner": true,
+        "realCause": "测试罕见死因X9"
+      }
+    },
+    {
+      "name": "L5 世界档案界面分层：未获知者列表不写卒年；打开其档案只显示「已故」与含糊说明，绝不泄露真实死因；亲近/公开逝者则显示真实死因与身后反响",
+      "ok": true,
+      "ev": {
+        "l5a": {
+          "id": "w20",
+          "hasRow": true,
+          "rowTxt": "袁恬静已故干部科员 · 远乡东澜共和国 · 远乡 · 1954年生0 条相关报道查看档案 人物卡",
+          "leak": false,
+          "hasDeath": false
+        },
+        "l5b": {
+          "len": 711,
+          "leak": false,
+          "hasDead": true,
+          "hasMasked": true,
+          "hasAfter": true,
+          "hasNews": true
+        },
+        "l5c": {
+          "len": 770,
+          "hasCause": true,
+          "hasAfter": true,
+          "hasFam": true
+        }
+      }
+    },
+    {
+      "name": "L6 身后反响分化：按真实家庭账写家属悼念；政敌不吊唁只按官样文章/沉默；已故者不出现在吊唁名单；在职逝者引发同层争位；派系表态按真实派系",
+      "ok": true,
+      "ev": {
+        "n": 8,
+        "txt": "family:王氏:配偶王氏悲痛难抑，坚持守在灵前不肯先走，操持后事时几次红了眼眶，反复向赶来帮忙的亲友道谢。|family:小强:子女小强接到电话连夜赶回奔丧，在灵前守了整夜，忍着悲痛一一向吊唁宾客还礼。|rival:佟超然:一向跟庄则明不对付的佟超然没有去吊唁，只按公务惯例让办公室走了一遍慰问程序，私下跟亲信说「以后那条线上要重新看人了」。|rival:华育柄:一向跟庄则明不对付的华育柄没有去吊唁，只按公务惯例让办公室走了一遍慰问程序，私下跟亲信说「以后那条线上要重新看人了」。|friend:鲁娴雅:多年老友鲁娴雅第一时间打电话联系家属，帮着核对治丧安排、守夜陪灵；闲下来跟家属念叨起从前，眼眶一直红着。|succession:关稼轩:庄则明走后，副职腾出了空缺。同层级的关稼轩是最有想法补上来的那一类——表面上照常办公，私下里已经开始跑动上级和老同事，为自己争取支持。|succession:甄诚计:庄则明走后，副职腾出了空缺。同层级的甄诚计是最有想法补上来的那一类——表面上照常办公，私下里已经开始跑动上级和老同事，为自己争取支持。|faction:eco:所属派系（eco）内部就庄则明的后事作了简要通报，强调各自岗位照常运转。",
+        "hasFam": true,
+        "hasRival": true,
+        "rivalPositive": false,
+        "deadLeak": false,
+        "sucN": 2,
+        "hasFac": true
+      }
+    },
+    {
+      "name": "L7 回忆引擎不编造：无素材时明写「想不起」且不出现「熬夜写材料」；有真实 mem 时引用原文；重逢场景姓名/旧事/留约对象全部真实且无占位符泄漏",
+      "ok": true,
+      "ev": {
+        "nId": "n2",
+        "rf0Has": false,
+        "rf0Line": "你们谈不上有多少共同经历，聊起从前，彼此一时都想不起什么具体的旧事来。",
+        "rf0NoFake": true,
+        "rf1Has": true,
+        "rf1Line": "他倒还记得一桩旧事，跟你提起来：「那年汛期他和你一起守了三天三夜的大堤」。说到细节处，有些年头久远的部分他也记不太清了。",
+        "rf1Real": true,
+        "t1Name": true,
+        "t1Has": 1,
+        "t1Mem": "与孙建安重逢，他提起了一桩真实的旧事：那年汛期他和你一起守了三天三夜的大堤",
+        "txt1Name": true,
+        "txt1Leak": false,
+        "txt1Real": true,
+        "ch1N": 3,
+        "ch1Meta": "n2",
+        "ch1Book": "13",
+        "ch1NoFake": true,
+        "t0Has": 0,
+        "t0Mem": "与何海霞重逢，聊了半天近况，一时想不起具体的旧事。",
+        "txt0NoFake": true,
+        "txt0Leak": false
+      }
+    },
+    {
+      "name": "L8 说好再聚的那顿饭：人在→「拖了两年才成行」+ 三项；人已不在→「没能吃成」+ 讣告说明 + 两项（送还照片/迟到的花圈）",
+      "ok": true,
+      "ev": {
+        "aliveDead": 0,
+        "aliveOut": "这顿饭拖了两年才成行，从上次分别算起，中间隔了实打实的 24 个月。",
+        "aliveWhy": "地方是他挑的一家清净小馆子，离会场不远，图个说话方便。茶倒上以后，他从一桩你们真实经历过的旧事聊了起来。",
+        "aliveN": 3,
+        "aliveName": true,
+        "deadDead": 1,
+        "deadOut": "这顿当年约下的饭，终究没能吃成。",
+        "deadWhy": "后来辗转看到一张旧讣告/简讯，写着他的名字和卒年（2000 年），关于死因只见到零星说法（没人跟你细讲过具体病情）。",
+        "deadLine": "你把他留在通讯录里的名字翻出来看了很久——当年约饭时说的话还在，答应来吃饭的人却已经不在了。你想起最后那次见面，心里堵得慌。",
+        "deadN": 2,
+        "deadChron0": "送还照片",
+        "deadNpc": "w21"
+      }
+    },
+    {
+      "name": "L9 退休：retireYear/homeRetire 幂等且 home 有兜底、退休生活追踪入账、正式权限恒 0、私交保留；身边人/学生池不再引用退休者，领导名单重挂后无其席位",
+      "ok": true,
+      "ev": {
+        "id": "w22",
+        "status": "retire",
+        "retY": 2000,
+        "outN1": 1,
+        "outN2": 1,
+        "hrN": 1,
+        "hrN2": 1,
+        "hrTxt": "到龄办了退休，回了岭山区，侍弄几分菜地，偶尔回城里开个会。",
+        "hrHome": "岭山区",
+        "retireTrack": true,
+        "relLike": 30,
+        "formalSum": 0,
+        "bossChanged": true,
+        "cpAllActive": true,
+        "cpHasP": false,
+        "stu0": true,
+        "stu1": false,
+        "lbOk": true,
+        "lbHas": false
+      }
+    },
+    {
+      "name": "L10 退休生活月度模拟：推进 3 年后退休者生活轨迹持续记录（往来/指导后辈/与原单位疏离或保持私交），正式权限仍为 0，无运行时错误",
+      "ok": true,
+      "ev": {
+        "months": 36,
+        "logN": 12,
+        "contacts": 9,
+        "guides": 3,
+        "kinds": "colleagueContact,guide,colleagueContact,colleagueContact,colleagueContact,guide,colleagueContact,guide,colleagueContact,colleagueContact,colleagueContact,colleagueContact",
+        "sample": "刚退下来那阵，他还跟仍在岗的老同事皇甫守拙保持着来往（住建局长），偶尔打电话问一句单位近况，或约着吃顿便饭。",
+        "formalSum": 0,
+        "status": "retire",
+        "errs": 0
+      }
+    },
+    {
+      "name": "L11 接受谈话/查实撤职/查后调离：状态真实落地，身边人当场补位且名单里不再出现已撤职/调离者",
+      "ok": true,
+      "ev": {
+        "st1": "investigate",
+        "p1Status": "removed",
+        "boss1Changed": true,
+        "cp1Active": true,
+        "p2Status": "transfer",
+        "boss2Changed": true,
+        "cp2Active": true
+      }
+    },
+    {
+      "name": "L12 野心晋升动态窗口：条件不足时到点也延期并记原因、同年重复调用不累加、连续两年未成触发有因重估（failedBid）；条件成熟时真实晋升级职并落邸报",
+      "ok": true,
+      "ev": {
+        "deferAct": "defer",
+        "deferScore": 4,
+        "deferWhy": "当前目标以稳为主；身体状况欠佳，扛不起更大担子；年纪快到线，求稳落地的心思重了",
+        "y1": 1,
+        "y2": 1,
+        "y3": 2,
+        "iAfter2": 0,
+        "hist": "按其出身性格与当前处境定下的阶段性方向|冲着副市长争了两次都没成（当前目标以稳为主；身体状况欠佳，扛不起更大担子；年纪快到…），他不得不重新估量自己的仕途节奏",
+        "failStreak": 3,
+        "promoted": {
+          "id": "w26",
+          "i": 1,
+          "title": "副市长",
+          "tier": "city",
+          "gaz": true,
+          "act": "apply"
+        }
+      }
+    },
+    {
+      "name": "L13 关系史 7.1：重要帮助/首次合作/争执等经历带真实原因入账并归并到标准语义桶，恩情账与「影响意愿但不覆盖原则」说明齐备",
+      "ok": true,
+      "ev": {
+        "id": "n2",
+        "logN": 4,
+        "byHelp": 1,
+        "byCoop": 1,
+        "byClash": 1,
+        "canon": "canon_clash,canon_firstCoop,canon_importantHelp,canon_sharedInterest",
+        "firsts": true,
+        "grace": 0,
+        "note": "恩情与人情会影响他答应请托的意愿（人情债、信任、好感都会加分），但不能覆盖他的性格与原则：这个人操守与原则性较强，越是越线违规的请托，他越可能婉拒。",
+        "detail0": "为一个项目怎么上争得面红耳赤"
+      }
+    },
+    {
+      "name": "L14 存读档往返：死亡十步/分级获知状态（延迟、含糊、档案发现）/退休生活轨迹/关系史记录读档后完整保留",
+      "ok": true,
+      "ev": {
+        "hasLife": true,
+        "d1Steps": 10,
+        "d1Heard": true,
+        "v1Heard": true,
+        "v1Cause": null,
+        "v1Level": "archive",
+        "retMonths": 36,
+        "retLog": 12,
+        "relLog": 4,
+        "relByHelp": 1,
+        "cHeard": true,
+        "cCauseKnown": false,
+        "cLevel": "vague",
+        "udErr": 0
+      }
+    },
+    {
+      "name": "L15 讣告场景：死因短语按真实 deathCause 生成（衰老/久病/突发/意外各不相同），close/weak/far 三档无占位符泄漏且保留第二行/后排等锁定文案",
+      "ok": true,
+      "ev": {
+        "cause": "突发心梗，经抢救无效",
+        "cp": "突发心梗，经抢救无效",
+        "yr": "2000",
+        "t": "1",
+        "closeCause": true,
+        "closeLeak": false,
+        "closeKeep": true,
+        "weakCause": true,
+        "weakLeak": false,
+        "weakBack": true,
+        "farLeak": false,
+        "farLen": 161,
+        "farNo": false,
+        "farCause": true,
+        "choicesClose": 3,
+        "choicesFar": 3
+      }
+    },
+    {
+      "name": "L16 全程无运行时错误（HX.ud.errors 与页面异常均为空）",
+      "ok": true,
+      "ev": {
+        "l16": {
+          "uErr": 0,
+          "list": []
+        },
+        "pageErrors": []
+      }
+    }
+  ],
+  "pageErrors": []
+}

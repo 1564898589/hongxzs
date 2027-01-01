@@ -103,7 +103,7 @@
         "sawProcedureBeforeInvestigate": false,
         "caseOpened": false,
         "stage": "closed",
-        "months": 12,
+        "months": 11,
         "filledRoles": 8,
         "roleCounts": {
           "proposer": 1,
@@ -118,7 +118,6 @@
           "riskBearer": 1
         },
         "uniqPb": [
-          "full",
           "lied",
           "unaware"
         ],
@@ -147,7 +146,6 @@
           "riskBearer": 1
         },
         "uniqPb": [
-          "full",
           "lied",
           "unaware"
         ]
@@ -170,17 +168,17 @@
         "allTerminal": true,
         "uniqCodes": [
           "plotFailed",
-          "plotPartial",
-          "expired",
+          "plotSuccess",
+          "plotBackfire",
           "collapsed",
-          "stalemate"
+          "plotPartial"
         ],
         "codes": {
-          "plotFailed": 7,
-          "plotPartial": 2,
-          "expired": 1,
-          "collapsed": 1,
-          "stalemate": 1
+          "plotFailed": 6,
+          "plotSuccess": 1,
+          "plotBackfire": 1,
+          "collapsed": 2,
+          "plotPartial": 2
         },
         "totalDeaths": 0,
         "sample": [
@@ -190,55 +188,55 @@
             "pat": "quickStrike",
             "status": "resolved",
             "caseOpened": false,
-            "m": 15
+            "m": 13
           },
           {
-            "code": "plotPartial",
+            "code": "plotSuccess",
             "mt": "realMalicious",
             "pat": "fullFrame",
             "status": "resolved",
             "caseOpened": true,
-            "m": 15
+            "m": 13
           },
           {
-            "code": "plotFailed",
+            "code": "plotBackfire",
             "mt": "exaggerated",
             "pat": "backroomPush",
             "status": "resolved",
-            "caseOpened": false,
-            "m": 15
+            "caseOpened": true,
+            "m": 13
           },
           {
             "code": "plotFailed",
             "mt": "selective",
             "pat": "whisperWar",
             "status": "resolved",
-            "caseOpened": false,
-            "m": 15
+            "caseOpened": true,
+            "m": 13
           },
           {
-            "code": "plotFailed",
+            "code": "collapsed",
             "mt": "taintedSource",
             "pat": "fullFrame",
             "status": "resolved",
             "caseOpened": false,
-            "m": 9
+            "m": 14
           },
           {
-            "code": "plotFailed",
+            "code": "plotPartial",
             "mt": "unfairProcedure",
             "pat": "quickStrike",
             "status": "resolved",
-            "caseOpened": false,
-            "m": 9
+            "caseOpened": true,
+            "m": 14
           },
           {
-            "code": "expired",
+            "code": "plotFailed",
             "mt": "mistakePoliticized",
             "pat": "whisperWar",
             "status": "resolved",
-            "caseOpened": false,
-            "m": 9
+            "caseOpened": true,
+            "m": 14
           },
           {
             "code": "collapsed",
@@ -246,7 +244,7 @@
             "pat": "fullFrame",
             "status": "resolved",
             "caseOpened": false,
-            "m": 9
+            "m": 14
           },
           {
             "code": "plotPartial",
@@ -254,15 +252,15 @@
             "pat": "quickStrike",
             "status": "resolved",
             "caseOpened": true,
-            "m": 12
+            "m": 14
           },
           {
-            "code": "stalemate",
+            "code": "plotFailed",
             "mt": "exaggerated",
             "pat": "whisperWar",
             "status": "resolved",
-            "caseOpened": false,
-            "m": 12
+            "caseOpened": true,
+            "m": 14
           },
           {
             "code": "plotFailed",
@@ -270,15 +268,15 @@
             "pat": "fullFrame",
             "status": "resolved",
             "caseOpened": true,
-            "m": 12
+            "m": 14
           },
           {
             "code": "plotFailed",
             "mt": "taintedSource",
             "pat": "backroomPush",
             "status": "resolved",
-            "caseOpened": false,
-            "m": 12
+            "caseOpened": true,
+            "m": 14
           }
         ],
         "errCount": 0,
@@ -323,14 +321,14 @@
         "codes": [
           "plotSuccess",
           "plotPartial",
-          "plotFailed"
+          "plotBackfire"
         ],
         "sub": [
-          92,
-          57,
+          98,
+          46,
           0
         ],
-        "st1": "removed"
+        "st1": "transfer"
       }
     },
     {
@@ -346,14 +344,14 @@
         "codes": [
           "plotSuccess",
           "plotPartial",
-          "plotFailed"
+          "plotBackfire"
         ],
         "sub": [
-          92,
-          57,
+          98,
+          46,
           0
         ],
-        "st1": "removed"
+        "st1": "transfer"
       }
     },
     {
@@ -386,27 +384,29 @@
         "monthsRun": 24,
         "ended": false,
         "actLogLen": 300,
-        "actTypesCount": 15,
+        "actTypesCount": 17,
         "actTypes": [
           "silence",
           "recover",
           "protect",
           "marginalize",
           "procedure",
-          "benefitDeal",
-          "developTie",
-          "courtSuperior",
+          "reconcile",
+          "court",
+          "contest",
           "ally",
           "probe",
+          "courtSuperior",
+          "developTie",
+          "compromise",
           "conceal",
-          "contest",
-          "court",
-          "reconcile",
-          "swapFavor"
+          "benefitDeal",
+          "swapFavor",
+          "spread"
         ],
-        "wonTotal": 249,
-        "npcRelCount": 218,
-        "serLen": 406658,
+        "wonTotal": 274,
+        "npcRelCount": 269,
+        "serLen": 529002,
         "savePackHas": true,
         "errCount": 0,
         "errors": []

@@ -13168,12 +13168,14 @@ function npcDisasterFate(G, ev, key, r){
     var yAbs=(typeof absYear==="function")?absYear():G.year;
     var kindTxt=(ev.disaster&&ev.disaster.kind)||"灾害";
     var duty=pool[0], kd="disaster:"+ev.id;
-    if(duty&&!lifeEvHas(duty,kd)){
-      lifeEvAdd(duty,kd,"抢险",yAbs+"年"+reg.n+"遭了"+kindTxt+"，他"+(key==="full"?"带队在堤上守了三天三夜，回来瘦了一圈。":(key==="none"?"被派去现场维持秩序，眼看着水漫过堤脚。":"在安置点跑前跑后，嗓子哑了好几天。")),"");
+    if(duty&&!(duty.lifeEv||[]).some(function(e){return e&&e.evId===kd;})){
+      lifeEvAdd(duty,"firstlead","抢险",yAbs+"年"+reg.n+"遭了"+kindTxt+"，他"+(key==="full"?"带队在堤上守了三天三夜，回来瘦了一圈。":(key==="none"?"被派去现场维持秩序，眼看着水漫过堤脚。":"在安置点跑前跑后，嗓子哑了好几天。")),"");
+      if(duty.lifeEv&&duty.lifeEv.length){var _dle=duty.lifeEv[duty.lifeEv.length-1];if(_dle)_dle.evId=kd;}
     }
     var who=pool[1], kh="disasterhome:"+ev.id;
-    if(who&&!lifeEvHas(who,kh)){
-      lifeEvAdd(who,kh,"老家受灾",yAbs+"年"+reg.n+"遭了"+kindTxt+"，老家的房子进了水，电话打了一整夜才接通。","");
+    if(who&&!(who.lifeEv||[]).some(function(e){return e&&e.evId===kh;})){
+      lifeEvAdd(who,"family","老家受灾",yAbs+"年"+reg.n+"遭了"+kindTxt+"，老家的房子进了水，电话打了一整夜才接通。","");
+      if(who.lifeEv&&who.lifeEv.length){var _wle=who.lifeEv[who.lifeEv.length-1];if(_wle)_wle.evId=kh;}
       who.stress=Math.min(100,(+who.stress||0)+6);
     }
   }catch(e){}
@@ -27826,7 +27828,7 @@ function endingVerdict(){
   var owed=rels.filter(function(r){return fin(r.favor,0)!==0;}).length;
   var held=(G.secrets||[]).filter(function(s){return !s.dead;}).length;
   var witness=(G.world&&G.world.npcs?G.world.npcs:[]).filter(function(n){
-    return n.mem&&n.mem.some(function(m){return m.cls==="scheme"||m.cls==="bad";});
+    return n&&n.alive!==false&&n.mem&&n.mem.some(function(m){return m.cls==="scheme"||m.cls==="bad";});
   }).length;
   var np=""
     +(rels.length?"你叫得出名字、他也记得你的，有 "+rels.length+" 人。":"")
@@ -38749,7 +38751,7 @@ function studentsInPost(){
       if(e.a!==PC_ID)return;
       var o=findNpc(otherOf(e,PC_ID));
       if(!o||o.alive===false)return;
-      if(o.status==="removed"||o.status==="investigate")return;
+      if(o.status!=="active")return;
       out.push(o);
     });
   }catch(e){}
@@ -41245,7 +41247,8 @@ function meetPromoElectFinish(ms){
       var curJR=(typeof jurisNow==="function"&&jurisNow()[tierR])||W_PLACE[tierR]||rn.jur||"";
       G.world.npcs.forEach(function(x){
         if(x!==rn&&x.tier===tierR&&x.title===seatR&&x.alive!==false&&x.status==="active"&&(!x.jur||!curJR||x.jur===curJR)){
-          x.status="retire";x.note=absYear()+"年离任";x.close=false;
+          if(typeof npcRetire==="function"){npcRetire(x,null,null);x.note=absYear()+"年离任";}
+          else{x.status="retire";x.note=absYear()+"年离任";x.close=false;}
         }
       });
       rn.tier=tierR;rn.title=seatR;rn.level=TIER_LEVEL[tierR];
@@ -48235,7 +48238,10 @@ function applyAmbRung(p,g,out){
   /* 顶替：走到那个位子时把现任请下去（只给副国级这种一个萝卜一个坑的位子用） */
   if(g.displace){
     var cur=G.world.npcs.filter(function(x){return x.tier===g.tier&&x.title===g.displace&&x.alive&&x.status==="active"&&x!==p;})[0];
-    if(cur){cur.status="retire";cur.note=absYear()+"年离任";cur.close=false;}
+    if(cur){
+      if(typeof npcRetire==="function"){npcRetire(cur,null,null);cur.note=absYear()+"年离任";}
+      else{cur.status="retire";cur.note=absYear()+"年离任";cur.close=false;}
+    }
   }else if(isChiefTitle(g.title)){
     /* 一把手位子只有一个：走到书记、市长、省长、部长这类位子上，在位的那位得让位（调离）。
        原来只有标了 displace 的位子才请人下去，其余直接叠上去 —— 四年后同一个市有三个市长。 */
@@ -48245,6 +48251,7 @@ function applyAmbRung(p,g,out){
       if(g.tier!=="state"&&((x.jur||x.place||"")!==tj))return;
       x.status="transfer";x.note=absYear()+"年调离";x.close=false;
       closeCircleRefill(x,"调离");
+      try{if(typeof safeBuildLeadership==="function")safeBuildLeadership();}catch(eSL5){}
       out.push({kind:"gazette",depth:0,related:[x.id],text:"邸报："+x.name+"调离，"+g.title+"一职由"+p.name+"接任。"});
     });
   }
@@ -48272,6 +48279,10 @@ function applyAmbRung(p,g,out){
 }
 function ambitionTick(p,out){
   if(!p||!p.alive||!p.amb||!p.amb.rungs)return;
+  /* 第六阶段 BUG-13：非机械晋升窗口（意愿/机会/阻力/风险/家庭/健康/挫折/靠山）与有因重估 */
+  if(typeof HX!=="undefined"&&HX.life&&HX.life.ambitionTickUd){
+    try{HX.life.ambitionTickUd(p,out);return;}catch(eAmb){try{if(typeof HX.ud!=="undefined"&&HX.ud.noteErr)HX.ud.noteErr("ambitionTick",eAmb);}catch(e2){}}
+  }
   if(p.status!=="active")return;
   var rungs=p.amb.rungs;
   /* 读档/隔了很多年没跑：按阶梯一级一级补，绝不一步跨两级 */
@@ -48422,6 +48433,16 @@ function buildLeadership(){
   if(typeof eraCabClear==="function")eraCabClear();
   if(typeof cabinetStamp==="function")cabinetStamp();
 }
+/* 第六阶段：人物离世/退休/撤职/调离后重挂领导名单，异常不外抛（避免打断年度/月度循环） */
+var _safeLbBusy=false;
+function safeBuildLeadership(){
+  if(_safeLbBusy)return false;
+  if(typeof G==="undefined"||!G||!G.world)return false;
+  _safeLbBusy=true;
+  try{buildLeadership();return true;}
+  catch(e){try{if(typeof console!=="undefined"&&console.warn)console.warn("buildLeadership",e);}catch(e2){}return false;}
+  finally{_safeLbBusy=false;}
+}
 function leadershipNpc(post){return G.leadership?((G.leadership.filter(function(l){return l.post===post;})[0]||{}).npc||null):null;}
 /* ---------- 中央换届：人从名册里来，不从骰子里来 ----------
    一把椅子空出来，按顺序只有六个出口：
@@ -48538,8 +48559,11 @@ function stateBallot(cand,term,skipPost){
 function stateSeatHandover(L,cand,ballot,mode,why){
   var post=L.post,old=L.npc,ay=absYear();
   if(old){
-    old.status="retire";old.note=ay+"年"+(mode==="hold"?"卸任":"离任");
-    old.close=false;
+    var _oldDead=(old.alive===false||old.status==="dead");
+    try{if(!_oldDead&&window.HX&&window.HX.life&&window.HX.life.viewForPlayer){var _ov=window.HX.life.viewForPlayer(old.id);if(_ov&&_ov.dead)_oldDead=true;}}catch(eOD){}
+    if(!_oldDead&&typeof npcRetire==="function"){npcRetire(old,null,null);}
+    else if(!_oldDead){old.status="retire";}
+    old.close=false;old.closeTag=null;old.note=ay+"年"+(mode==="hold"?"卸任":"离任");
     remember(old,ay+"年把"+post+"那把椅子交给"+cand.name+"","");
   }
   cand.tier="state";cand.level=TIER_LEVEL.state;cand.title=post;
@@ -48640,7 +48664,9 @@ function stateTermChange(out){
       if(p&&p.alive){held.push(L.post+" "+p.name+"（无人可接）");return;}
     }
     /* ⑥ 空缺：到线又接不上人，这把椅子就空着 */
-    if(p){p.status="retire";p.note=absYear()+"年离任";p.close=false;
+    if(p){
+      if(p.alive!==false&&typeof npcRetire==="function"){npcRetire(p,null,null);}
+      p.status="retire";p.close=false;p.closeTag=null;p.note=absYear()+"年离任";
       remember(p,absYear()+"年"+(p.alive?"离任":"因病离任")+"，"+L.post+"一时无人选","");}
     L.npc=null;L.acting=false;
     vacant.push(L.post);
@@ -48762,6 +48788,16 @@ function bondLog(a,b,type,w0,w1,why){
 function otherOf(bond,id){return bond.a===id?bond.b:bond.a;}
 function bondsOf(id){var bs=(G.world&&Array.isArray(G.world.bonds))?G.world.bonds:[];return bs.filter(function(x){return x.a===id||x.b===id;});}
 function bondsOfType(id,type){return bondsOf(id).filter(function(x){return x.type===type;});}
+/* 第六阶段：关系边另一端必须真实存在且未离世；needActive 时须在职（退休/撤职/调离/已故不再按旧权重施压或护航） */
+function bondOtherUsable(x,pid,needActive){
+  if(!x)return false;
+  var oid=(x.a===pid)?x.b:x.a;
+  if(!oid||oid==="pc"||oid===pid)return true;
+  var n=(typeof findNpc==="function")?findNpc(oid):null;
+  if(!n||n.alive===false)return false;
+  if(needActive&&n.status!=="active")return false;
+  return true;
+}
 /* 玩家名下挂着的边（渲染与结算都只认这一份） */
 function pcEdges(type){
   if(!G||!G.world||!G.world.bonds)return [];
@@ -49149,7 +49185,7 @@ function closePeople(){
   var bn=G.npc||{},out=[];
   [bn.boss,bn.disc,bn.rival].concat(bn.peers||[]).forEach(function(p){
     var n=p&&p.wid?findNpc(p.wid):null;
-    if(n&&n.alive!==false)out.push(n);
+    if(n&&n.alive!==false&&n.status==="active")out.push(n);
   });
   return out;
 }
@@ -49936,11 +49972,19 @@ function livingTickYear(){
     if(p.amb)ambitionTick(p,out);
     if(p.close&&p.status==="active"){
       /* 0.93.136 近臣/旧班子到龄退场：不再永久活到 150+ 岁触发年龄越界修复 */
+      /* 第六阶段 BUG-05：身边人/旧班子同样会老、会病、会走 —— 不再对健康与死亡免疫；
+         先按年龄掉健康，再判离世（走完整 npcDie 流程，死后不再进入下面的到龄退休分支）。 */
+      var rc0=new RNG(strHash(p.id)+G.year*101+7);
+      if(p.age>=50)p.health=clamp((p.health==null?70:p.health)-rc0.range(0,2),0,100);
+      if(p.health==null)p.health=70;
+      var _closeDeath=false;
+      if(p.age>=86&&rc0.chance(.10+(p.age-86)*.04))_closeDeath=true;
+      else if(p.health<=10)_closeDeath=true;
+      else if(p.health<=24&&rc0.chance(.12))_closeDeath=true;
+      if(_closeDeath){npcDie(p,rc0,out,{causeKind:(p.health<=15?"longIllness":(p.age>=86?"oldAge":"suddenIllness"))});return;}
       var inCurCircle=false;
       if(G.npc){if(G.npc.boss&&G.npc.boss.wid===p.id)inCurCircle=true;else if(Array.isArray(G.npc.staff)&&G.npc.staff.some(function(w){return w&&w.wid===p.id;}))inCurCircle=true;}
       if((!inCurCircle&&p.age>=68)||(p.age>=84)){
-        var rc0=new RNG(strHash(p.id)+G.year*101+7);
-        p.close=false;p.closeTag=null;
         npcRetire(p,rc0,out);
       }
       return;
@@ -49957,21 +50001,22 @@ function livingTickYear(){
       /* 闲职调任者（transfer）照常到龄退休，不永远挂在"已调任"名册上。 */
       if(p.status==="transfer"&&p.age>=({town:60,county:60,city:60,prov:63,nation:65,state:68}[p.tier]||60)){npcRetire(p,r,out);return;}
       /* 0.93.136 退休/退场/出狱 NPC 自然衰老与离世：不再永久滞留百岁占名册 */
-      if(p.age>=62)p.health=clamp(p.health-r.range(1,4),0,100);
+      if(p.age>=62)p.health=clamp((p.health==null?70:p.health)-r.range(1,4),0,100);
       var npD=0;
       if(p.age>=92)npD=0.55+(p.age-92)*0.15;
       else if(p.age>=88)npD=0.24+(p.age-88)*0.03;
       else if(p.age>=78)npD=0.08+(p.age-78)*0.015+(p.health<=35?0.08:0);
       else if(p.age>=68&&p.health<=22)npD=0.18;
       if(npD>0&&r.chance(npD)){
-        p.close=false;
-        npcDie(p,r,out);
+        npcDie(p,r,out,{causeKind:(p.age>=86&&p.health>25)?"oldAge":"longIllness"});
       }
       return;
     }
     /* 反派盘根错节、势力庞大，常规推演撼动不了他；只会随年龄稳步高升 */
     if(p.villain){
       try{villainStockTick(G,p);}catch(eVs){}
+      if(p.age>=50)p.health=clamp((p.health==null?70:p.health)-r.range(0,2),0,100);
+      if(p.health<=10||(p.health<=25&&r.chance(.12))){npcDie(p,r,out,{causeKind:p.health<=15?"longIllness":"suddenIllness"});return;}
       if(p.age>=70){npcRetire(p,r,out);return;}
       return;
     }
@@ -49979,16 +50024,18 @@ function livingTickYear(){
     /* 退休年龄按层级分级：位置越高退得越晚，贴近现实 */
     var _retireAge={town:60,county:60,city:60,prov:63,nation:65,state:68}[p.tier]||60;
     if(p.age>=_retireAge){npcRetire(p,r,out);return;}
-    if(p.health<=10){npcDie(p,r,out);return;}
-    if(p.health<=28&&r.chance(.16)){npcDie(p,r,out);return;}
-    if(p.age>=58&&p.health<=42&&r.chance(.07)){npcDie(p,r,out);return;}
+    if(p.health<=10){npcDie(p,r,out,{causeKind:"longIllness"});return;}
+    if(p.health<=28&&r.chance(.16)){npcDie(p,r,out,{causeKind:"suddenIllness"});return;}
+    if(p.age>=58&&p.health<=42&&r.chance(.07)){npcDie(p,r,out,{causeKind:"overwork"});return;}
+    if(typeof HX!=="undefined"&&HX.life&&HX.life.rollAccident&&HX.life.rollAccident(p)){npcDie(p,r,out,{causeKind:"accident"});return;}
     /* 政敌越多、越硬，越容易被盯上；盟友越硬，越有人替你兜着。
        —— 这里就是"关系网有用"的第一处：同样干净的两个人，
           背后站着一群政敌的那个，就是更容易被查。 */
     /* 口径对齐改造前（"有一个政敌"约 +0.08），只是改成按关系强度加权：
        树敌越多越危险，盟友越硬越有人兜着。 */
-    var rivalPush=bondsOfType(p.id,"rival").reduce(function(s,x){return s+(x.w||0.5);},0);
+    var rivalPush=bondsOfType(p.id,"rival").filter(function(x){return bondOtherUsable(x,p.id,false);}).reduce(function(s,x){return s+(x.w||0.5);},0);
     var allyGuard=bondsOfType(p.id,"ally").concat(bondsOfType(p.id,"sworn"))
+      .filter(function(x){return bondOtherUsable(x,p.id,true);})
       .reduce(function(s,x){return s+(x.w||0.5);},0);
     var _rk=(p.risk||0)+(p.plotRisk||0);
     var fallP=clamp((_rk-45)/90+rivalPush*0.12-allyGuard*0.02-0.1,0,0.5);
@@ -50020,12 +50067,16 @@ function livingTickYear(){
      补位的那一个新名字不在开年那份人头里，所以不会被误记成抢先。 */
   peerTakeYear();
   if(out.length){
-    out.forEach(function(x){pushRumor(x.kind,x.text,x.depth,x.related);});
+    /* 第六阶段：未向玩家投递的死讯（按亲疏延迟的 circle/edge）不进入全量风闻与 toast */
+    try{if(typeof HX!=="undefined"&&HX.life&&HX.life.filterYearOut)out=HX.life.filterYearOut(out);}catch(eFO){}
+  }
+  if(out.length){
+    out.forEach(function(x){pushRumor(x.kind,x.text,x.depth,x.related,(x.rumorMeta&&x.rumorMeta.from)||null,x.rumorMeta||null);});
     /* 其中该见报的那几档，同一年再落一条邸报正式条目（见 _p18 任免栏）。
        风闻是"听说的"，邸报是"写进纪要的" —— 同一件事两种口径，缺一种就少一层。 */
     if(typeof gazettePersonnel==="function")gazettePersonnel(out);
-    var hot=out.filter(function(x){return x.kind==="fall"||x.kind==="death";})[0]||out[0];
-    setTimeout(function(){toast("风闻："+hot.text);},450);
+    var hot=out.filter(function(x){return x.kind==="fall";})[0]||out.filter(function(x){return x.kind!=="death"&&x.kind!=="widow"&&x.kind!=="retire";})[0]||null;
+    if(hot)setTimeout(function(){toast("风闻："+hot.text);},450);
   }
   /* 关系网的年度落点：盟友替你出头、政敌在背后出手、几家一起牵制你（见 _p10b） */
   if(typeof allyBackingTick==="function")allyBackingTick();
@@ -50142,6 +50193,7 @@ function purgeReachPlayer(p,r,out){
   remember(p,"倒台后被问起你，答得含糊。","bad");
 }
 function startInvestigation(p,r,out){  p.status="investigate";p.note=absYear()+"年接受谈话";
+  try{if(typeof safeBuildLeadership==="function")safeBuildLeadership();}catch(eSL1){}
   out.push({kind:"investigate",depth:0,related:[p.id],
     text:"风闻"+p.name+"被请去了解情况，这些天没怎么在单位露面。"});
 }
@@ -50150,6 +50202,7 @@ function resolveInvestigation(p,r,out){
   if(r.chance(clamp(severe*.7,.2,.85))){
     p.status="removed";p.note=absYear()+"年被撤职";
     closeCircleRefill(p,"被撤职");
+    try{if(typeof safeBuildLeadership==="function")safeBuildLeadership();}catch(eSL2){}
     out.push({kind:"fall",depth:0,related:[p.id],
       text:"风闻"+p.name+"的问题查实了，已被撤职，办公室早几天就搬空了。"});
     /* 靠山倒了，门生要被问话 —— 提携得越深，牵连越重（按关系强度加权） */
@@ -50180,6 +50233,8 @@ function resolveInvestigation(p,r,out){
     /* 文案写的是"换了个清闲位子"：状态落 transfer（与去闲职同一口径），不再回 active 占原正职；
        原职位留给 fillWorldVacancies 补 active 继任者，原 title 在档案显示为"原任"。 */
     p.status="transfer";p.note=absYear()+"年调整岗位";p.caseUntil=null;
+    closeCircleRefill(p,"调离实职");
+    try{if(typeof safeBuildLeadership==="function")safeBuildLeadership();}catch(eSL3){}
     out.push({kind:"transfer",depth:1,related:[p.id],
       text:p.name+"的事算是过去了，听说换了个清闲位子。"});
   }
@@ -50209,25 +50264,45 @@ function closeCircleFlush(){
 }
 function npcRetire(p,r,out){
   if(!p||p.status==="retire"||p.alive===false)return;
-  p.status="retire";p.close=false;p.retireYear=absYear();p.note=absYear()+"年退休";
+  var _wasCloseR=!!p.close,_prevTitleR=p.title||"";
+  p.status="retire";p.close=false;p.closeTag=null;p.retireYear=p.retireYear||absYear();p.note=absYear()+"年退休";
   closeCircleRefill(p,"退休");
-  if(typeof lifeEvAdd==="function")
-    lifeEvAdd(p,"homeRetire","归乡","到龄办了退休，回了"+p.home+"，侍弄几分菜地，偶尔回城里开个会。","");
+  if(typeof lifeEvAdd==="function"&&!(typeof lifeEvHas==="function"&&lifeEvHas(p,"homeRetire"))){
+    var _hrHome=p.home||p.place||p.jur||"原籍";
+    lifeEvAdd(p,"homeRetire","归乡","到龄办了退休，回了"+_hrHome+"，侍弄几分菜地，偶尔回城里开个会。","");
+  }
   if(out&&out.push)out.push({kind:"retire",depth:0,related:[p.id],text:p.name+"到龄办了退休，听说打算回原籍养老。"});
+  try{if(typeof safeBuildLeadership==="function")safeBuildLeadership();}catch(eSLR){}
+  try{if(typeof HX!=="undefined"&&HX.life&&HX.life.onRetiredBase)HX.life.onRetiredBase(p,_wasCloseR,_prevTitleR);}catch(eLR){}
 }
-function npcDie(p,r,out){
+function npcDie(p,r,out,opts){
   if(!p||(!p.alive&&p.status==="dead"))return;
-  p.alive=false;p.status="dead";p.close=false;p.deadYear=absYear();p.note=absYear()+"年去世";
+  var _wasCloseD=!!p.close,_preStatusD=p.status||"active";
+  try{if(typeof HX!=="undefined"&&HX.life&&HX.life.prepareDeath)HX.life.prepareDeath(p,opts||{},_preStatusD,_wasCloseD);}catch(ePD){}
+  p.alive=false;p.status="dead";p.close=false;p.closeTag=null;p.deadYear=absYear();p.deadMonth=(G&&G.month)||1;p.note=absYear()+"年去世";
+  if(!p.deathCause){try{p.deathCause=(typeof HX!=="undefined"&&HX.life&&HX.life.prepareDeathPublicKind)?HX.life.prepareDeathPublicKind(p,opts||{}):"因病医治无效";}catch(eDC){p.deathCause="因病医治无效";}}
+  if(!p.deathKind){try{p.deathKind=(opts&&opts.causeKind)||"longIllness";}catch(eDK){}}
+  try{
+    if(typeof lifeEvAdd==="function"&&!p._deathLifeEv){
+      lifeEvAdd(p,"family","离世",p.name+"于"+absYear()+"年"+((G&&G.month)||1)+"月离世，享年"+Math.max(0,(+p.age)||0)+"岁。","bad");
+      p._deathLifeEv=true;
+    }
+  }catch(eLEV){}
   closeCircleRefill(p,"去世");
+  /* 若此人还坐在中枢班子里，先别把椅子清空：让 worldArc 的继任程序按原座位完成交接后再重挂 */
+  var _inSeatD=false;
+  try{_inSeatD=!!(G&&G.leadership&&G.leadership.some(function(l){return l&&l.npc&&l.npc.id===p.id;}));}catch(eISD){}
+  if(!_inSeatD){try{if(typeof safeBuildLeadership==="function")safeBuildLeadership();}catch(eSLD){}}
   if(out&&out.push)out.push({kind:"death",depth:0,related:[p.id],text:p.name+"走了，单位发了讣告，不少人去送了最后一程。"});
   try{
     if(typeof HX!=="undefined"&&HX.dossier&&HX.dossier.kinDeath
-      &&(fin(p.level,0)>=2||p.close||(p.terms||[]).length>=4))HX.dossier.kinDeath(p);
+      &&(fin(p.level,0)>=2||_wasCloseD||(p.terms||[]).length>=4))HX.dossier.kinDeath(p);
   }catch(eK){}
   /* 家里那位成了寡妇/鳏夫：真配偶、名册配偶都对上账 */
   try{
     if(typeof HX!=="undefined"&&HX.npcMarriage&&HX.npcMarriage.onDeath)HX.npcMarriage.onDeath(p,out);
   }catch(eM3D){}
+  try{if(typeof HX!=="undefined"&&HX.life&&HX.life.finishDeathBase)HX.life.finishDeathBase(p,out);}catch(eFD){}
 }
 /* 一套班子里空不得的位子：卡片上会点名的那几个头 —— 一把手、政府主官、
    议会、协商会议、纪检，加上中枢里管着部委的那两位。
@@ -50425,7 +50500,12 @@ function doTermChange(reports){
   var old=oldWid?findNpc(oldWid):null;
   if(old){old.close=false;old.closeTag=null;
     var rr=new RNG(strHash(old.id)+G.year*31+5);
-    if(rr.chance(.45)){old.status="retire";pushRumor("retire",old.name+"在换届后退了二线。",0,[old.id]);}
+    if(rr.chance(.45)){
+      if(typeof npcRetire==="function"){npcRetire(old,null,null);}
+      else{old.status="retire";old.close=false;}
+      old.note=absYear()+"年退居二线";
+      pushRumor("retire",old.name+"在换届后退了二线。",0,[old.id]);
+    }
     else{old.note="换届平调（"+absYear()+"年）";}
   }
   /* 新班子：换主要领导，留纪委书记与竞争者，换掉一位班子成员。
@@ -51008,6 +51088,8 @@ var INTERACT=[
     var fpw=formalPowerWhy(n,"suppress");if(fpw)return fpw;return null;},
   done:function(n,rel,r,ok){
     if(ok){n.status="transfer";n.note=absYear()+"年被调往闲职";
+      closeCircleRefill(n,"调离");
+      try{if(typeof safeBuildLeadership==="function")safeBuildLeadership();}catch(eSL4){}
       rel.fear=clamp(rel.fear+18,0,100);rel.like=clamp(rel.like-25,-100,100);
       G.stats.peers=clamp(G.stats.peers-6,0,100);
       pushRumor("transfer","听说"+n.name+"被平调去了一个清闲岗位，办公室先搬到了走廊那头。",1,[n.id]);
@@ -51421,7 +51503,7 @@ function schemeResolve(s){
     addClue("poison",n.id,n.name);
     n.health=clamp(n.health-58,0,100);
     if(n.health<=10){
-      npcDie(n,new RNG(strHash(s.id)+G.year*7+1),[]);
+      npcDie(n,new RNG(strHash(s.id)+G.year*7+1),[],{causeKind:"poison",cause:"突发急症，经抢救无效"});
       pushRumor("death",n.name+"因病去世，终年 "+n.age+" 岁。讣告上写着“抢救无效”，来吊唁的人不少。",0,[n.id]);
       finishScheme(s,n.name+"没撑过去。追悼会那天你去了，鞠躬的时候手很稳——稳得连你自己都有点意外。");
     }else{
@@ -51433,7 +51515,7 @@ function schemeResolve(s){
   else if(s.key==="ambush"){
     addClue("ambush",n.id,n.name);
     if(r.chance(0.58)){
-      npcDie(n,new RNG(strHash(s.id)+G.year*9+2),[]);
+      npcDie(n,new RNG(strHash(s.id)+G.year*9+2),[],{causeKind:"accident",cause:"因交通事故不幸身亡"});
       pushRumor("death","消息传来："+n.name+"在一起交通事故中不幸身亡。事故认定已经出来了。",0,[n.id]);
       finishScheme(s,"事情办成了，看上去就是一场意外。夜里你醒过好几次，后来也就睡得着了。");
     }else{
@@ -56125,7 +56207,7 @@ function topPowerScreenHtml(){
    ============================================================ */
 
 var GAME_VERSION="1.0.0";
-var GAME_BUILD="2027-01-01.183";
+var GAME_BUILD="2027-01-01.184";
 /* 正式版对外版本号：玩家界面、公告、手册与关于页统一读这一格。 */
 var GAME_RELEASE="1.0.0";
 function playerVersion(){ return (typeof GAME_RELEASE!=="undefined"&&GAME_RELEASE)?GAME_RELEASE:GAME_VERSION; }
@@ -62617,7 +62699,7 @@ function hxFacComplete(f){
       }
     }catch(eP){}
     try{
-      var zn=(G.world&&G.world.npcs||[]).filter(function(n){return n&&n.id&&knownOf(n.id)>0;});
+      var zn=(G.world&&G.world.npcs||[]).filter(function(n){return n&&n.id&&n.alive!==false&&knownOf(n.id)>0;});
       if(zn.length){
         var zh=G.seed+strHash(f.id),z0=zh%zn.length,z1=z0;
         if(zn.length>1){z1=(z0+1+((zh^(strHash(f.id+"b"))>>>0))%(zn.length-1))%zn.length;if(z1===z0)z1=(z0+1)%zn.length;}
@@ -74358,8 +74440,8 @@ function continueGame(_idbRetry){
   if(!Array.isArray(G.world.bondLog))G.world.bondLog=[];
   if(!G.world.npcs.length){buildWorld(new RNG(G.seed+777));}
   if(!G.villainId||!findNpc(G.villainId)){
-    var v=G.world.npcs.filter(function(x){return x.villain;})[0]
-       || G.world.npcs.filter(function(x){return x.tier==="state";})[0];
+    var v=G.world.npcs.filter(function(x){return x.villain&&x.alive!==false&&x.status==="active";})[0]
+       || G.world.npcs.filter(function(x){return x.tier==="state"&&x.alive!==false&&x.status==="active";})[0];
     if(v){v.villain=true;G.villainId=v.id;}
   }
   rebuildUsedNames();
@@ -79759,7 +79841,7 @@ function debugCheckPersonVoice(){
     startGame("county",991101,"P06",null,"alumni");
     var faces=G.world.npcs.filter(function(n){return personVoiceKey(n)&&n.alive!==false;});
     out.faceInWorld=faces.length;
-    var rnd=G.world.npcs.filter(function(n){return !n.fixed&&!n.villain;})[0];
+    var rnd=G.world.npcs.filter(function(n){return !n.fixed&&!n.villain&&n.alive!==false&&n.status==="active";})[0];
     if(rnd&&personVoiceKey(rnd))flags.push("随机名字的人拿到了具名那一位的话");
     if(!faces.length)flags.push("这一局世界里一张具名的脸都找不到");
     var quiet=[];
@@ -79783,7 +79865,7 @@ function debugCheckPersonVoice(){
     });
     if(quiet.length)flags.push("这几位开口太少："+quiet.join("、"));
     /* 己、六栏旧事：档案里真写得出来的句子，得勾得起话 */
-    var fn=G.world.npcs.filter(function(n){return !n.fixed&&!n.villain;})[0],hit=0;
+    var fn=G.world.npcs.filter(function(n){return !n.fixed&&!n.villain&&n.alive!==false&&n.status==="active";})[0],hit=0;
     if(fn){
       var fr=getRel(fn.id),st2=traitStance(G.trait||"",fn,fr);
       ME_PROBE.forEach(function(txt,bi){
@@ -81211,7 +81293,7 @@ function finaleWitness(){
   if(!G||!G.world||!G.world.npcs)return null;
   var pc=PC_ID,best=null;
   function take(n,kind,score){
-    if(!n||!n.name)return;
+    if(!n||!n.name||n.alive===false)return;
     if(!best||score>best.score)best={n:n,kind:kind,score:score};
   }
   bondsOfType(pc,"patron").forEach(function(e){
@@ -84052,7 +84134,8 @@ function h4FallNow(reg){
       out.push({kind:"death",depth:0,related:[p.id],
         text:"风闻"+p.name+"在那一天之后就没有再出来——"+c.fateLine});
     }else if(c.fate==="dormant"){
-      p.status="retire";p.note=absYear()+"年退回二线";
+      p.status="retire";p.close=false;p.closeTag=null;p.retireYear=p.retireYear||absYear();p.note=absYear()+"年退回二线";
+      try{if(typeof lifeEvAdd==="function")lifeEvAdd(p,"homeRetire","退回二线",p.name+"查无实据，退回二线，此后没有安排工作。","");}catch(eDR){}
       sealed.push(p.id);
       out.push({kind:"retire",depth:0,related:[p.id],
         text:p.name+"查无实据，退回二线，此后没有安排工作。"});
@@ -118381,19 +118464,31 @@ var HX_GD = (function () {
   function bizTick(G, p, r, out) {
     if (!G || !p || !p.biz) return null;
     if (p.age >= 50) p.health = clamp(fin(p.health, 80) - r.range(0, 2), 0, 100);
-    if (p.health <= 10 || (p.health <= 28 && r.chance(.16))) {
-      p.alive = false; p.status = "dead"; p.note = (typeof absYear === "function" ? absYear() : G.year) + "年去世";
+    if (p.health <= 10 || (p.health <= 28 && r.chance(.16)) || p.age >= 90) {
       var en = p.enId ? findEnterprise(G, p.enId) : null;
-      if (out) out.push({ kind: "death", depth: 0, related: [p.id],
-        text: "商界人物" + p.name + (en ? "（" + en.name + "）" : "") + "走了，名下的生意交给了家里人。" });
+      var _bizDk = p.age >= 90 ? "oldAge" : (p.health <= 10 ? "longIllness" : "suddenIllness");
+      var _bizTxt = "商界人物" + p.name + (en ? "（" + en.name + "）" : "") + "走了，名下的生意交给了家里人。";
+      if (typeof root.npcDie === "function") {
+        try { root.npcDie(p, r, out || [], { causeKind: _bizDk }); }
+        catch (eBD) { p.alive = false; p.status = "dead"; p.note = (typeof absYear === "function" ? absYear() : G.year) + "年去世"; }
+      } else { p.alive = false; p.status = "dead"; p.note = (typeof absYear === "function" ? absYear() : G.year) + "年去世"; }
+      var _bizSet = false;
+      if (out) {
+        for (var _bi = out.length - 1; _bi >= 0; _bi--) {
+          if (out[_bi] && out[_bi].kind === "death" && Array.isArray(out[_bi].related) && out[_bi].related.indexOf(p.id) >= 0) { out[_bi].text = _bizTxt; _bizSet = true; break; }
+        }
+        if (!_bizSet) out.push({ kind: "death", depth: 0, related: [p.id], text: _bizTxt });
+      }
       if (en) succeed(G, en, p, "die");
       return "die";
     }
     /* 六十八往后一年比一年可能退下来：人还在名册上，头衔换成名誉董事长 */
     if (p.age >= 68 && p.status === "active" && r.chance(.08 + (p.age - 68) * 0.04)) {
       p.status = "retire";
+      p.close = false; p.closeTag = null; p.retireYear = p.retireYear || (typeof absYear === "function" ? absYear() : G.year);
       p.title = String(p.title || "").replace(/董事长$/, "名誉董事长");
       p.note = (typeof absYear === "function" ? absYear() : G.year) + "年退居二线";
+      try { if (typeof lifeEvAdd === "function") lifeEvAdd(p, "homeRetire", "荣休", p.name + "年事已高，退居二线任名誉董事长，把生意交给了家里人。", ""); } catch (eBR) { }
       if (root.remember) root.remember(p, "退下来了，把摊子交给了小辈", "");
       var en2 = p.enId ? findEnterprise(G, p.enId) : null;
       if (en2) succeed(G, en2, p, "retire");
@@ -122050,8 +122145,11 @@ var HX_GD = (function () {
       if (n.status === "active" && n.age >= 63) retCands.push(n);
       if (n.alive !== false && n.age >= 70 && (n.health == null ? 62 : n.health) < 55 && rnd(n.id + ":" + cur)() < 0.16) {
         if (!s.pendingLife.some(function (x) { return x.kind === "death" && x.npcId === n.id; })) {
-          n.alive = false; n.status = "dead"; n.note = cur + "年去世";
-          onLife("death", n, { close: true });
+          if (typeof root.npcDie === "function") {
+            try { root.npcDie(n, null, null, { causeKind: (n.health == null ? 62 : n.health) <= 20 ? "longIllness" : "suddenIllness" }); }
+            catch (eD) { n.alive = false; n.status = "dead"; n.note = cur + "年去世"; }
+          } else { n.alive = false; n.status = "dead"; n.note = cur + "年去世"; }
+          if (!s.pendingLife.some(function (x) { return x.kind === "death" && x.npcId === n.id; })) onLife("death", n, { close: true });
         }
       }
     });
@@ -122064,9 +122162,12 @@ var HX_GD = (function () {
         if (cur - lastY >= 2 && (n.age >= 66 || n.age >= 64 || rnd(n.id + ":ret:" + cur)() < 0.5)) { picked = n; break; }
       }
       if (picked && !s.pendingLife.some(function (x) { return x.kind === "retire" && x.npcId === picked.id; })) {
-        picked.status = "retire"; picked.close = false; picked.note = cur + "年退休";
+        if (typeof root.npcRetire === "function") {
+          try { root.npcRetire(picked, null, null); } catch (eR) { picked.status = "retire"; picked.close = false; }
+        } else { picked.status = "retire"; picked.close = false; }
+        picked.close = false; picked.note = cur + "年退休";
         s.lastCloseRetireY = cur;
-        onLife("retire", picked, { close: true });
+        if (!s.pendingLife.some(function (x) { return x.kind === "retire" && x.npcId === picked.id; })) onLife("retire", picked, { close: true });
       }
     }
   }
@@ -122126,7 +122227,7 @@ var HX_GD = (function () {
   function years(c) { return c.absY() - ((c.G && c.G.startYear) ? (c.G.startYear + 0) : 2000); }
 
   /* ============ 一、生死追悼与退休 ============ */
-  var FUNERAL_TEXT = "讣告贴在机关大院东墙上，一张薄纸，几行铅字：{NAME}同志，因病医治无效，于{YEAR}年{T}月去世，享年{NPC_AGE}岁。\n花圈是单位统一订的。治丧名单上，你的名字排在第二行。\n档案里他最后一条任职记录停在{TERM}，之后是空白。有人说他晚年在{PLACE}养病，常问起单位门前那排树。\n你站在灵堂外，想起他最后一次跟你说话时的样子——那时你们都以为还有很长时间。";
+  var FUNERAL_TEXT = "讣告贴在机关大院东墙上，一张薄纸，几行铅字：{NAME}同志，{CAUSE_PHRASE}，于{YEAR}年{T}月去世，享年{NPC_AGE}岁。\n花圈是单位统一订的。治丧名单上，你的名字排在第二行。\n档案里他最后一条任职记录停在{TERM}，之后是空白。有人说他晚年在{PLACE}养病，常问起单位门前那排树。\n你站在灵堂外，想起他最后一次跟你说话时的样子——那时你们都以为还有很长时间。";
   var FUNERAL_CHOICES = [
     { t: "去灵前鞠三个躬，把该说的话说完", d: "不写悼词，不发通知，只是去送一程。", fx: { family: 2, integrity: 1 },
       v9: { chron: { cat: "生死", title: "送别{NAME}", text: "在灵前送别{NAME}同志，享年{NPC_AGE}岁。", tags: ["送别", "同事"], ch: 9 }, rel: { like: 4, trust: 3 }, mem: { k: "送别", t: "你在他灵前鞠了三个躬。", w: 3 }, bond: 2 } },
@@ -122153,14 +122254,30 @@ var HX_GD = (function () {
       var term = (n.terms && n.terms.length) ? n.terms[n.terms.length - 1] : null;
       var years = term ? Math.max(1, (it.y || S.absY()) - (term.y || it.y)) : 0;
       var near = (it && it.extra && it.extra.tie) ? it.extra.tie : ((typeof S.lifeTie === "function") ? S.lifeTie(n) : "far");
+      var _cp = "因病医治无效";
+      try { if (root.HX && root.HX.life && root.HX.life.funeralCausePhrase) _cp = root.HX.life.funeralCausePhrase(n); } catch (eCP) { }
       return { NPC_ID: n.id, NAME: n.name, TITLE: n.title || "干部", ROLE: "逝者", NPC_AGE: n.age || it.age || 0,
         TERM: (term && term.title) || n.title || "干部", YEARS: String(years),
         PLACE: n.place || n.home || "原籍", HOME: n.place || n.home || "原籍",
+        YEAR: String(n.deadYear || it.y || S.absY()), T: String(n.deadMonth || it.m || ((c && c.G && c.G.month) || 1)),
+        CAUSE_PHRASE: _cp,
         WILL: (n.goal && String(n.goal).slice(0, 24)) || "把手头的事办完", NEAR: near };
     },
     text: FUNERAL_TEXT,
     textFn: function (c, tok) {
-      if (tok && tok.NEAR === "close") return FUNERAL_TEXT;
+      if (tok && tok.NEAR === "close") {
+        var cnm = (tok && tok.NAME) || "他";
+        var ccp = (tok && tok.CAUSE_PHRASE) || "因病医治无效";
+        var cyr = (tok && tok.YEAR) || "";
+        var cmo = (tok && tok.T) || "";
+        var cage = (tok && tok.NPC_AGE) || "";
+        var cterm = (tok && tok.TERM) || "原职";
+        var cplace = (tok && tok.PLACE) || "原籍";
+        return "讣告贴在机关大院东墙上，一张薄纸，几行铅字：" + cnm + "同志，" + ccp + "，于" + cyr + "年" + cmo + "月去世，享年" + cage + "岁。\n"
+          + "花圈是单位统一订的。治丧名单上，你的名字排在第二行。\n"
+          + "档案里他最后一条任职记录停在" + cterm + "，之后是空白。有人说他晚年在" + cplace + "养病，常问起单位门前那排树。\n"
+          + "你站在灵堂外，想起他最后一次跟你说话时的样子——那时你们都以为还有很长时间。";
+      }
       var nm = (tok && tok.NAME) || "他";
       var yr = (tok && tok.YEAR) || "";
       var mo = (tok && tok.T) || "";
@@ -122168,12 +122285,12 @@ var HX_GD = (function () {
       var term = (tok && tok.TERM) || "原职";
       var place = (tok && tok.PLACE) || "原籍";
       if (tok && tok.NEAR === "weak") {
-        return "讣告贴在机关大院东墙上，一张薄纸，几行铅字：" + nm + "同志，因病医治无效，于" + yr + "年" + mo + "月去世，享年" + age + "岁。\n"
+        return "讣告贴在机关大院东墙上，一张薄纸，几行铅字：" + nm + "同志，" + ((tok && tok.CAUSE_PHRASE) || "因病医治无效") + "，于" + yr + "年" + mo + "月去世，享年" + age + "岁。\n"
           + "花圈是单位统一订的。治丧那天你去了，站在人群后排，跟着鞠了三个躬。\n"
           + "档案里他最后一条任职记录停在" + term + "，之后是空白。有人说他晚年在" + place + "养病。\n"
           + "你跟他打过几次交道，谈不上多深；听到消息时，还是愣了一下。";
       }
-      return "讣告贴在机关大院东墙的公告栏上，一张薄纸，几行铅字：" + nm + "同志，因病医治无效，于" + yr + "年" + mo + "月去世，享年" + age + "岁。\n"
+      return "讣告贴在机关大院东墙的公告栏上，一张薄纸，几行铅字：" + nm + "同志，" + ((tok && tok.CAUSE_PHRASE) || "因病医治无效") + "，于" + yr + "年" + mo + "月去世，享年" + age + "岁。\n"
         + "花圈是单位统一订的。治丧名单上排在前面的，都是常在报上见到的名字；你不在其中。\n"
         + "档案里他最后一条任职记录停在" + term + "，之后是空白。\n"
         + "你跟他算不上熟，只在会上远远见过。讣告前站了几个人，看完，也就散了。";
@@ -122495,8 +122612,10 @@ var HX_GD = (function () {
     id: "v9-scene-reunion", cat: "人物关系", theme: "reunion", title: "老同事重逢",
     kicker: "重逢 · 旧人", cooldown: 36, weight: 1.4,
     when: function (c) { return (c.G.history || []).length >= 2 && c.close.length > 0; },
-    bind: function (c) { var x = c.close[0]; return { NPC_ID: x.n.id, NAME: x.n.name, ROLE: x.role }; },
+    bind: function (c) { try { if (root.HX && root.HX.life && root.HX.life.reunionSceneBind) { var b = root.HX.life.reunionSceneBind(c); if (b) return b; } } catch (eRB) { } var x = c.close[0]; return { NPC_ID: x.n.id, NAME: x.n.name, ROLE: x.role }; },
     text: "到省城开会，散场时有人在大厅叫你的名字。一回头才认出是{NAME}，头发白了大半，背也有点驼。\n他说退休后在家带孙子，前阵子翻出当年一起熬夜写材料的旧照片，还念起过你。\n“你那会儿脾气硬，我们都赌你要吃亏。”他笑着拍了拍你的胳膊，“看样子也没改。”",
+    textFn: function (c, tok) { try { if (root.HX && root.HX.life && root.HX.life.reunionSceneText) return root.HX.life.reunionSceneText(tok); } catch (eRT) { } return "到省城开会，散场时有人在大厅叫你的名字。一回头才认出是" + ((tok && tok.NAME) || "他") + "，头发白了大半，背也有点驼。\n他说退休后在家带孙子，前阵子翻出当年一起熬夜写材料的旧照片，还念起过你。\n“你那会儿脾气硬，我们都赌你要吃亏。”他笑着拍了拍你的胳膊，“看样子也没改。”"; },
+    choicesFn: function (c, tok) { try { if (root.HX && root.HX.life && root.HX.life.reunionSceneChoices) return root.HX.life.reunionSceneChoices(tok); } catch (eRC) { } return [ { t: "退掉晚上的饭局，跟他找家馆子坐坐", d: "这种饭，吃一次少一次。", fx: { family: 2, trust: 2, energy: -2 }, v9: { chron: { cat: "故人", title: "重逢", text: "与老同事{NAME}重逢并一起吃了顿饭。", tags: ["重逢", "故人"], ch: 9 }, mem: { k: "重逢", t: "多年后重逢，你们聊起当年熬夜写材料的日子。", w: 3 }, rel: { like: 4, trust: 3 }, schedule: { pid: "v9-reunion-later", after: 24, meta: { npcId: "{NPC_ID}", bookedYm: "{BOOK_YM}" } } } }, { t: "存下新号码，约好改天登门", d: "先把联系续上。", fx: { peers: 1 }, v9: { chron: { cat: "故人", title: "续上联系", text: "与老同事{NAME}重逢，互留了联系方式。", tags: ["重逢"], ch: 9 }, mem: { k: "重逢", t: "重逢时你留了新的号码。", w: 2 }, rel: { like: 2 }, schedule: { pid: "v9-reunion-later", after: 30, meta: { npcId: "{NPC_ID}", bookedYm: "{BOOK_YM}" } } } }, { t: "站着聊几句，赶下一场会", d: "时间不归自己。", fx: { achievement: 1 }, v9: { chron: { cat: "故人", title: "匆匆一叙", text: "与老同事{NAME}在会场匆匆一叙。", tags: ["重逢", "匆忙"], ch: 9 }, mem: { k: "匆忙", t: "那次重逢只说了几句话。", w: 1 } } } ]; },
     choices: [
       { t: "退掉晚上的饭局，跟他找家馆子坐坐", d: "这种饭，吃一次少一次。", fx: { family: 2, trust: 2, energy: -2 },
         v9: { chron: { cat: "故人", title: "重逢", text: "与老同事{NAME}重逢并一起吃了顿饭。", tags: ["重逢", "故人"], ch: 9 }, mem: { k: "重逢", t: "多年后重逢，你们聊起当年熬夜写材料的日子。", w: 3 }, rel: { like: 4, trust: 3 }, schedule: { pid: "v9-reunion-later", after: 24, meta: { npcId: "{NPC_ID}" } } } },
@@ -122511,20 +122630,20 @@ var HX_GD = (function () {
     kicker: "旧人 · 后来", once: true, cooldown: 0, priority: 3, scheduledOnly: true,
     when: function () { return true; },
     bind: function (c, it) {
+      try { if (root.HX && root.HX.life && root.HX.life.reunionLaterBind) return root.HX.life.reunionLaterBind(c, it); } catch (eRB2) { }
       var id = it && it.npcId;
       var n = id && typeof findNpc === "function" ? findNpc(id) : null;
       if (!n) return null;
-      var dead = n.alive === false;
-      var b = { NAME: n.name || "老同事", TITLE: n.title || "老同事", DEAD: dead ? 1 : 0 };
+      var dead = n.alive === false || n.status === "dead";
+      var b = { NPC_ID: n.id, NAME: n.name || "老同事", TITLE: n.title || "老同事", DEAD: dead ? 1 : 0 };
       if (dead) {
-        b.OUT = "约好再聚的那顿饭，到底没吃成。";
-        b.WHY = "消息是别人转来的，说他走得突然，追悼会定在后天。";
-        b.LINE = "你把手机里的通话记录往上翻了很久，才找到他那次打来的号码。";
+        b.OUT = "这顿当年约下的饭，终究没能吃成。";
+        b.WHY = "后来才从别人口中辗转得知，他已经在 " + (n.deadYear || S.absY()) + " 年走了。一张薄薄的讣告上只有短短几行，至于最后那段日子具体是什么情形，你没有能够当面问他。";
+        b.LINE = "你把他留在通讯录里的名字翻出来看了很久——当年约饭时说的话还在，答应来吃饭的人却已经不在了。";
       } else {
-        b.NPC_ID = n.id;
-        b.OUT = "那顿饭拖了两年多，总算约上了。";
-        b.WHY = "他挑的是老街上一家小馆子，菜还是当年加班后常吃的那几样。吃到一半，从包里掏出一沓旧照片。";
-        b.LINE = "“那时候觉得日子长得没边。”他把照片推给你，“现在看，也就那么几年。”\n你们边吃边翻，店里的客人走了大半。";
+        b.OUT = "这顿饭拖了两年才成行，从上次分别算起，中间隔了实打实的 24 个月。";
+        b.WHY = "地方是他挑的一家清净小馆子，离会场不远，图个说话方便。菜上齐后，两个人先说了些各自如今的工作、身体和家里的事。";
+        b.LINE = "你们边吃边聊，店里的客人走了大半。";
       }
       return b;
     },
@@ -122540,7 +122659,8 @@ var HX_GD = (function () {
         v9: { chron: { cat: "故人", title: "迟到的花圈", text: "得知{NAME}去世后，托人送去花圈。", tags: ["故人", "送别"], ch: 9 }, regret: { text: "说好再聚的那顿饭没吃成，你只送到一个花圈。", w: 3, tag: "friend" } } },
       { t: "吃完饭各自回家，日子照旧", d: "都在往前赶，顾不上回头。", show: function (c, tok) { return !tok.DEAD; }, fx: { reputation: 1 },
         v9: { chron: { cat: "故人", title: "各自安好", text: "与{NAME}的这顿饭吃完，各自回到自己的日子。", tags: ["重逢", "散场"], ch: 9 }, mem: { k: "散场", t: "那顿饭吃完，你们在街口分了手。", w: 1 } } }
-    ]
+    ],
+    choicesFn: function (c, tok) { try { if (root.HX && root.HX.life && root.HX.life.reunionLaterChoices) return root.HX.life.reunionLaterChoices(tok); } catch (eRC2) { } return (tok && tok.DEAD) ? [ { t: "去他家里看看，把照片交给家属", d: "总得有人把话带到。", fx: { family: 2, integrity: 2 }, v9: { chron: { cat: "故人", title: "送还照片", text: "把旧照片送还家属。", tags: ["故人", "送别"], ch: 9 } } }, { t: "托人送个花圈，落款写上自己的名字", d: "能做的只有这些了。", fx: { reputation: 1 }, v9: { chron: { cat: "故人", title: "迟到的花圈", text: "托人送去花圈。", tags: ["故人", "送别"], ch: 9 } } } ] : [ { t: "把照片一张张看完，坐到店里打烊", d: "照片里有几个人，已经不在了。", fx: { family: 2, trust: 2 }, v9: { chron: { cat: "故人", title: "老照片", text: "补上那顿约了两年的饭。", tags: ["重逢", "故人"], ch: 9 } } }, { t: "承认这些年是自己没联系，说以后常走动", d: "人走散了，还能再找回来。", fx: { integrity: 2, trust: 1 }, v9: { chron: { cat: "故人", title: "把话说开", text: "约定往后常来往。", tags: ["重逢", "坦白"], ch: 9 } } }, { t: "吃完饭各自回家，日子照旧", d: "都在往前赶，顾不上回头。", fx: { reputation: 1 }, v9: { chron: { cat: "故人", title: "各自安好", text: "各自回到自己的日子。", tags: ["重逢", "散场"], ch: 9 } } } ]; }
   });
   def({
     id: "v9-scene-letter", cat: "家庭私人", theme: "home", title: "家里来的信",
@@ -158745,18 +158865,22 @@ function meetOrdersCardHtml(){
     return arr[h32(rec.id + "|cause") % arr.length];
   }
   function buildReactions(p, rec, G) {
+    try { if (root.HX && root.HX.life && root.HX.life.buildReactions) return root.HX.life.buildReactions(p, rec, G); } catch (eBR) { }
     var out = [];
     try {
       var bs = typeof root.bondsOf === "function" ? (root.bondsOf(p.id) || []) : [];
       bs.slice(0, 5).forEach(function (b) {
         var oid = b.a === p.id ? b.b : b.a; if (oid === "pc") return;
         var o = typeof root.findNpc === "function" ? root.findNpc(oid) : null;
-        if (o) out.push({ id: oid, name: o.name, type: b.type || "colleague", text: o.name + "前往吊唁，送了最后一程，并慰问家属。" });
+        if (o && o.alive !== false) out.push({ id: oid, name: o.name, type: b.type || "colleague", text: o.name + "前往吊唁，送了最后一程，并慰问家属。" });
       });
     } catch (e) { }
     if (rec.faction) out.push({ type: "faction", name: rec.faction, text: "所属派系（" + rec.faction + "）内部表达哀悼，强调团结与大局稳定。" });
-    var kin = []; try { if (HX.dossier && HX.dossier.kinOf) kin = HX.dossier.kinOf(p, G) || []; } catch (e) { }
-    if (kin && kin.length) out.push({ type: "family", name: "家属", text: "配偶与子女等亲属按丧仪安排后事，感谢组织与各方关心。" });
+    var kin = null; try { if (HX.dossier && HX.dossier.kinOf) kin = HX.dossier.kinOf(p, G) || null; } catch (e) { }
+    var hasKin = false;
+    if (Array.isArray(kin)) hasKin = kin.length > 0;
+    else if (kin && typeof kin === "object") hasKin = !!(kin.spouse || (kin.children && kin.children.length) || (kin.parents && kin.parents.alive) || (Array.isArray(kin.list) && kin.list.length));
+    if (hasKin) out.push({ type: "family", name: "家属", text: "配偶与子女等亲属按丧仪安排后事，感谢组织与各方关心。" });
     return out;
   }
   function obitImportance(p, rec, L) {
@@ -158939,11 +159063,12 @@ function meetOrdersCardHtml(){
     try { checkSuccession(p, rec, G, A); } catch (e) { }
     var L = null; try { L = (G.leadership || []).filter(function (x) { return x.npc && x.npc.id === rec.id; })[0] || null; } catch (e) { }
     var imp = rec.imp || obitImportance(p, rec, L); rec.imp = imp;
-    if ((!rec.obitNews || !rec.obitNews.length) && !rec.hist && (imp >= 2 || (p && p.close))) {
+    if ((!rec.obitNews || !rec.obitNews.length) && !rec.hist && (imp >= 2 || (p && p.close)) && !(root.HX && root.HX.life && root.HX.life.deferObituary && root.HX.life.deferObituary(p, rec, imp))) {
       try { var ids = makeObituary(G, rec, p, imp); if (ids && ids.length) rec.obitNews = ids; } catch (e) { }
     }
     /* 若 p 已是已故，补齐前后字段 */
     if (p) { p.alive = false; p.status = "dead"; }
+    try { if (root.HX && root.HX.life && root.HX.life.afterObitSettled) root.HX.life.afterObitSettled(rec.id); } catch (eOS) { }
     return rec;
   }
   function onDeath(p) {
@@ -159467,7 +159592,7 @@ function meetOrdersCardHtml(){
       + '</div>'
       + '<div class="wa-meta">' + esc(metaTitleOf(r, lastTitle)) + '</div>'
       + '<div class="wa-meta2">' + esc(r.countryName || "") + (r.region ? ' · ' + esc(r.region) : '') + (r.born ? ' · ' + r.born + '年生' : '')
-      + (r.death ? ' · ' + r.death.y + '年逝世' : '') + '</div>'
+      + ((function () { try { if (root.HX && root.HX.life && root.HX.life.archiveViewOf) { var _v = root.HX.life.archiveViewOf(r.id, r); if (_v) return _v.rowText || ""; } } catch (eRV) { } return (r.death ? ' · ' + r.death.y + '年逝世' : ''); })()) + '</div>'
       + '<div class="wa-rowfoot"><span>' + (nw || 0) + ' 条相关报道</span><span>'
       + '<button class="wa-btn" onclick="HX.worldArc.view(\'' + esc(r.id) + '\')">查看档案</button> '
       + (np ? '<button class="wa-btn ghost" onclick="HX.worldArc.openNpc(\'' + esc(r.id) + '\')">人物卡</button>' : '')
@@ -159475,6 +159600,7 @@ function meetOrdersCardHtml(){
   }
   function detailHtml(G, A, rec) {
     var news = personNews(G, rec);
+    var _dv = null; try { _dv = (rec.death && root.HX && root.HX.life && root.HX.life.archiveViewOf) ? root.HX.life.archiveViewOf(rec.id, rec) : null; } catch (eDV) { _dv = null; }
     var backLbl = ui.returnNews ? "返回新闻中心" : (ui.viewTab === "countries" ? "返回国家历史" : (ui.viewTab === "roster" ? "返回全国干部名录" : "返回检索结果"));
     var backFn = ui.returnNews ? "HX.worldArc.returnNews()" : "HX.worldArc.closeView()";
     var np = null; try { np = typeof root.findNpc === "function" ? root.findNpc(rec.id) : null; } catch (e) { }
@@ -159485,6 +159611,7 @@ function meetOrdersCardHtml(){
       + '</div>';
     var _stImg = rec.status === "jailed" ? "v9-ev-jail" : rec.status === "released" ? "v9-ev-release" : rec.status === "convicted" ? "v9-ev-verdict" : (rec.status === "investigate" || rec.status === "removed") ? "v9-ev-investigation" : rec.status === "dead" ? "v9-ev-obituary" : "";
     var _stCap = rec.status === "jailed" ? "服刑中" : rec.status === "released" ? "刑满释放" : rec.status === "convicted" ? "判决在档" : (rec.status === "investigate" || rec.status === "removed") ? "审查与处分" : rec.status === "dead" ? "讣告与身后" : "";
+    if (rec.status === "dead" && _dv && !_dv.heard) { _stImg = ""; _stCap = ""; }
     if (_stImg && root.HX && root.HX.assets && root.HX.assets.img) {
       var _stHtml = root.HX.assets.img(_stImg);
       if (_stHtml) h += '<figure class="wa-banner">' + _stHtml.replace('class="hxa-img', 'class="wa-banner-img hxa-img') + '<figcaption>' + _stCap + '</figcaption></figure>';
@@ -159492,7 +159619,7 @@ function meetOrdersCardHtml(){
     h += '<div class="wa-card">'
       + '<div class="wa-rowhead"><b class="wa-name" style="font-size:20px">' + esc(rec.name) + '</b>'
       + ((rec.aka && rec.aka.length) ? '<span class="wa-aka">曾用名：' + esc(rec.aka.join("、")) + '</span>' : '')
-      + '<span class="wa-badge s-' + esc(rec.status) + '">' + esc(stLabel(rec.status) || "—") + '</span>'
+      + '<span class="wa-badge s-' + esc((_dv && !_dv.heard && rec.status === "dead") ? _dv.statusCls : rec.status) + '">' + esc((_dv && !_dv.heard && rec.status === "dead") ? _dv.statusText : (stLabel(rec.status) || "—")) + '</span>'
       + '<span class="wa-badge cat">' + (rec.cat === "foreign" ? "外国政要" : (rec.cat === "historical" ? "历史人物" : (rec.cat === "ordinary" ? "普通人物" : "干部"))) + '</span>'
       + '</div>'
       + '<div class="wa-kv" style="margin-top:10px">'
@@ -159500,7 +159627,7 @@ function meetOrdersCardHtml(){
       + '<div><b>国家 / 地区</b>' + esc(rec.countryName || "") + (rec.region ? ' · ' + esc(rec.region) : '') + '</div>'
       + '<div><b>现任 / 最后职务</b>' + esc(rec.title || "—") + '</div>'
       + '<div><b>单位</b>' + esc(rec.org || "—") + '</div>'
-      + (rec.death ? '<div><b>逝世</b>' + rec.death.y + ' 年' + (rec.death.m ? " " + rec.death.m + " 月" : "") + ' · ' + esc(rec.death.cause) + '（享年 ' + esc(rec.death.age) + ' 岁）</div>' : '')
+      + ((rec.death && _dv && _dv.heard) ? '<div><b>逝世</b>' + esc(_dv.deathKv) + '</div>' : '')
       + (rec.retire ? '<div><b>退休</b>' + rec.retire.y + ' 年' + (rec.retire.title ? ' · 原任 ' + esc(rec.retire.title) : '') + '</div>' : '')
       + (rec.release ? '<div><b>出狱</b>' + rec.release.y + ' 年 ' + (rec.release.m || 1) + ' 月 · ' + esc(rec.release.note) + '</div>' : '')
       + (rec.jail ? '<div><b>服刑</b>刑期 ' + esc(rec.jail.years) + ' 年 · 至 ' + Math.max(rec.jail.from || 0, rec.jail.until || 0) + ' 月</div>' : '')
@@ -159532,18 +159659,21 @@ function meetOrdersCardHtml(){
       }
     } catch (e) { }
     var evs = (rec.events || []).slice().sort(function (a, b) { return (a.y - b.y) || ((a.m || 0) - (b.m || 0)); });
+    if (_dv && !_dv.heard) evs = evs.filter(function (e) { return e && e.type !== "death"; });
     h += '<div class="wa-sec"><h3>生平大事记（' + evs.length + ' 条）</h3>';
     if (evs.length) {
       var TYPE_N = { born: "出生", school: "求学", work: "工作", post: "任职", retire: "退休", death: "逝世", gone: "免职", probe: "审查", life: "经历", judicial: "司法", retireLife: "退休", release: "出狱", afterRelease: "社会", appoint: "任职", left: "离任", sick: "健康", acquitted: "澄清" };
       h += '<ul class="wa-tl">' + evs.map(function (e) {
         var cls = (e.type === "judicial" || e.type === "acquitted" || e.type === "gone" || e.type === "probe") ? ' class="jud"' : '';
-        return '<li' + cls + '><em>' + e.y + (e.m ? '·' + e.m + '月' : '') + '</em><span class="wa-tag">' + esc(TYPE_N[e.type] || "记事") + '</span><div class="wa-d">' + esc(e.title) + (e.detail && e.detail !== e.title ? '：' + esc(e.detail) : '') + '<small>来源：' + esc(e.src || "档案") + '</small></div></li>';
+        var _det = e.detail;
+        if (e.type === "death" && _dv && _dv.heard && !_dv.causeKnown) _det = "档案上记了这一笔，具体情形你尚未打听清楚。";
+        return '<li' + cls + '><em>' + e.y + (e.m ? '·' + e.m + '月' : '') + '</em><span class="wa-tag">' + esc(TYPE_N[e.type] || "记事") + '</span><div class="wa-d">' + esc(e.title) + (_det && _det !== e.title ? '：' + esc(_det) : '') + '<small>来源：' + esc(e.src || "档案") + '</small></div></li>';
       }).join("") + '</ul>';
     } else h += '<div class="wa-empty">暂无生平记录。</div>';
     h += '</div>';
-    if (rec.death || rec.reactions && rec.reactions.length || rec.succession) {
+    if ((rec.death ? (!_dv || _dv.heard) : true) && (rec.death || rec.reactions && rec.reactions.length || rec.succession)) {
       h += '<div class="wa-sec"><h3>身后与反响</h3>';
-      if (rec.death) h += '<div class="wa-note">' + rec.death.y + ' 年 ' + (rec.death.m || 1) + ' 月，' + esc(rec.death.cause) + '，享年 ' + esc(rec.death.age) + ' 岁。档案永久保留。</div>';
+      if (rec.death && (!_dv || _dv.heard)) h += '<div class="wa-note">' + esc(_dv ? _dv.deathNote : (rec.death.y + ' 年 ' + (rec.death.m || 1) + ' 月，' + rec.death.cause + '，享年 ' + rec.death.age + ' 岁。档案永久保留。')) + '</div>';
       if (rec.succession) h += '<div class="wa-note">' + (rec.succession.top ? '最高层突发继任：' : '岗位接替：') + '按制度由' + (rec.succession.successor ? esc(rec.succession.successor.name) + (rec.succession.acting ? '代理' : '接任') : '班子集体临时主持') + esc(rec.succession.post) + '（' + rec.succession.y + '年' + (rec.succession.m || 1) + '月）。</div>';
       if (rec.reactions && rec.reactions.length) h += '<ul class="wa-tl">' + rec.reactions.slice(0, 8).map(function (x) { return '<li><em>反响</em><span class="wa-tag">' + esc(x.type === "faction" ? "派系" : (x.type === "family" ? "家属" : "同事")) + '</span><div class="wa-d">' + esc(x.text) + '</div></li>'; }).join("") + '</ul>';
       h += '</div>';
@@ -159914,6 +160044,9 @@ function meetOrdersCardHtml(){
         var A = ensure(G); var rec = A.people[p.id] || syncNpc(p, G); if (!rec) return;
         if (p.status === "removed") {
           beginAftermath(G, p, rec, false);
+        } else if (p.status === "transfer") {
+          rec.status = "transfer";
+          addEvent(rec, { y: ay(), m: fin(G.month, 1), type: "life", title: "调整岗位", detail: "接受审查后，有关问题已作结论，调整到非领导岗位工作。", src: "组织通报" });
         } else if (rec.judicial && rec.judicial.length) {
           judicial(p.id, "acquitted", { src: "纪检监察机关通报" });
         } else {
@@ -163142,7 +163275,7 @@ function meetOrdersCardHtml(){
         bio: { b: ld.born, grad: ld.born + 22, first: { y: ld.born + 22 } },
         edu: ["大学", "军校", "师范", "大学"][ix % 4], perf: { grade: ["甲", "甲", "乙", "甲", "乙", "甲", "甲", "乙"][ix], score: 78 + (hashStr(seed + "|lpf|" + ix) % 18) },
         relations: { mentor: ix > 0 ? "前任提携" : "首任", allies: 2 + (hashStr(seed + "|lal|" + ix) % 4), rivals: 1 + (hashStr(seed + "|lrv|" + ix) % 3) },
-        lifeEv: posts.map(function (p) { return { y: p.from, k: "post", t: "任" + p.title }; }),
+        lifeEv: posts.map(function (p, pi) { return { y: p.from - (((typeof G !== "undefined" && G && G.startYear) || 2000)) + 1, k: pi === 0 ? "firstjob" : "promotion", lab: "任职", t: "任" + p.title }; }),
         note: "1940—1999 国家领导人（虚构模拟人物）" };
       leaders.push(rec);
     });
@@ -163207,7 +163340,7 @@ function meetOrdersCardHtml(){
         perf: { grade: ["甲", "乙", "甲", "丙", "乙", "甲"][Math.floor(rr() * 6)], score: 62 + Math.floor(rr() * 34) },
         relations: { mentor: "", allies: 1 + Math.floor(rr() * 5), rivals: Math.floor(rr() * 3), note: "同派系提携与竞争关系" },
         bio: { b: born, grad: entry, first: { y: postList[0].from } },
-        lifeEv: postList.map(function (p) { return { y: p.from, k: "post", t: "任" + p.title + "（" + p.place + "）" }; }),
+        lifeEv: postList.map(function (p, pi) { return { y: p.from - (((typeof G !== "undefined" && G && G.startYear) || 2000)) + 1, k: pi === 0 ? "firstjob" : "promotion", lab: "任职", t: "任" + p.title + "（" + p.place + "）" }; }),
         death: fate === "dead" ? { y: dY, age: dY - born } : null,
         retire: fate === "retire" ? { y: rY, age: rY - born } : null,
         note: "1940—1999 历史干部（虚构模拟人物）"
@@ -166989,7 +167122,7 @@ button.icon-btn.mv-card-btn:hover{background:#EFE8D9 !important;border-color:#B8
     if (!id) return null;
     S.relLog[id] = S.relLog[id] || [];
     var rec = {
-      id: "RL" + (++S.seq),
+      id: "RL" + (entry._noSeq ? (S.relSeq = U.fin(S.relSeq, 0) + 1) : (++S.seq)),
       y: U.absY(), m: (window.G || {}).month || 1, ym: U.ym(),
       type: String(entry.type || "change"),
       title: String(entry.title || entry.type || "往来"),
@@ -168661,7 +168794,7 @@ button.icon-btn.mv-card-btn:hover{background:#EFE8D9 !important;border-color:#B8
       }
       case "recover": {
         // 退休/离岗者恢复影响力的合法方式：参加座谈、提建议、联络旧部、带后辈（正式职权不恢复！）
-        U.call("lifeEvAdd", [n, "adviceAfter", "退后建言", "退下来之后也没闲着，给老单位提了几条意见，年轻人常来家里坐坐。", ""], null);
+        U.call("lifeEvAdd", [n, "recall", "退后建言", "退下来之后也没闲着，给老单位提了几条意见，年轻人常来家里坐坐。", ""], null);
         n.udPrestigeBoost = U.clamp(U.fin(n.udPrestigeBoost, 0) + 4, 0, 25);
         summary = n.name + "虽已不在现职，仍通过建言与联络旧部维持着影响力";
         break;
@@ -169737,21 +169870,24 @@ button.icon-btn.mv-card-btn:hover{background:#EFE8D9 !important;border-color:#B8
       }
       text = p.name + "经组织核查，所反映的部分问题属实（属实程度受材料与证据核验约束），被作出「" + label + "」处理。";
       U.call("closeCircleRefill", [p, "因案去职"], null);
-      U.call("lifeEvAdd", [p, "casePunish", "因案去职", text, "bad"], null);
+      U.call("safeBuildLeadership", [], null);
+      U.call("lifeEvAdd", [p, "misstep", "因案去职", text, "bad"], null);
       U.reassessGoal && U.reassessGoal(p, "受到组织处理后，原来的进取打算已不现实", "defeat");
     } else if (substantiation >= 44) {
       outcome = "admonish";
       p.status = "active"; p.note = U.absY() + "年核查后受诫勉谈话，分工有所调整";
+      U.call("safeBuildLeadership", [], null);
       label = "诫勉调分工";
       text = p.name + "经核查，部分说法被夸大，但工作中确有不够严谨之处，受了诫勉谈话、调整了几项分工后回到岗位。";
-      U.call("lifeEvAdd", [p, "caseWarn", "诫勉谈话", text, ""], null);
+      U.call("lifeEvAdd", [p, "misstep", "诫勉谈话", text, ""], null);
       p.risk = U.clamp(U.fin(p.risk, 20) - 4, 0, 100);
     } else {
       outcome = "clean";
       p.status = "active"; p.note = U.absY() + "年核查未发现所反映问题，恢复履职";
+      U.call("safeBuildLeadership", [], null);
       label = "查无实据";
       text = p.name + "经过几个月的核查，监察机关认定材料所反映的问题不能成立，恢复了正常工作。";
-      U.call("lifeEvAdd", [p, "caseClear", "澄清正名", text, "good"], null);
+      U.call("lifeEvAdd", [p, "fork", "澄清正名", text, "good"], null);
       // 反查诬告来源
       if (f) {
         var exposeBase = (mt === "fabricated" ? 0.5 : mt === "taintedSource" ? 0.38 : mt === "exaggerated" ? 0.22 : 0.1) +
@@ -173189,6 +173325,13 @@ button.icon-btn.mv-card-btn:hover{background:#EFE8D9 !important;border-color:#B8
     return h01("accYear:" + p.id) < 0.0032;
   };
 
+  /* 本模块内部的关系史记账不消耗全局事件序号 S.seq，避免扰动既有事件 id 与确定性 */
+  function logRelNoSeq(id, entry) {
+    entry = entry || {};
+    entry._noSeq = true;
+    return U.logRel(id, entry);
+  }
+
   /* ================= 1. 家庭事实快照与死因准备 ================= */
   function snapshotFamily(p) {
     var G = g();
@@ -173223,7 +173366,10 @@ button.icon-btn.mv-card-btn:hover{background:#EFE8D9 !important;border-color:#B8
 
   function synthCause(p, kind, ci) {
     ci = ci || {};
-    if (ci.cause) return { kind: kind || inferKind(p), cause: String(ci.cause) };
+    if (ci.cause) {
+      if (kind === "poison") return { kind: "suddenIllness", trueKind: "poison", cause: String(ci.cause) };
+      return { kind: kind || inferKind(p), cause: String(ci.cause) };
+    }
     if (p.deathCause && !kind) return { kind: p.deathKind || inferKind(p), cause: String(p.deathCause) };
     var k = kind || inferKind(p);
     var s = h01("causeTxt:" + p.id + ":" + k);
@@ -173436,7 +173582,7 @@ button.icon-btn.mv-card-btn:hover{background:#EFE8D9 !important;border-color:#B8
       r.status = "retire";
     }
     if (rel && U.fin(rel.known, 0) > 0) {
-      U.logRel(p.id, { type: "lifeChange", title: "退休离任", detail: (prevTitle ? ("卸下" + prevTitle + "职务，") : "") + "到龄退休回了" + (p.home || p.place || "原籍") + "，正式职权不再，往日私交还在。" });
+      logRelNoSeq(p.id, { type: "lifeChange", title: "退休离任", detail: (prevTitle ? ("卸下" + prevTitle + "职务，") : "") + "到龄退休回了" + (p.home || p.place || "原籍") + "，正式职权不再，往日私交还在。" });
     }
   };
 
@@ -173446,7 +173592,8 @@ button.icon-btn.mv-card-btn:hover{background:#EFE8D9 !important;border-color:#B8
     var d = L.deaths[p.id];
     if (!d) return;
     var id = p.id;
-    if (!d.heard && !d.delivered) {
+    var immediate = (d.group === "close" || d.group === "public");
+    if (!immediate) {
       // circle / edge：死讯不立即全量播报，等月度投递或玩家主动查档
       d.deferText = d.name + "于" + d.deadY + "年离世（尚未传到玩家耳中）";
     } else {
@@ -173455,7 +173602,7 @@ button.icon-btn.mv-card-btn:hover{background:#EFE8D9 !important;border-color:#B8
         ("你收到" + d.name + "家里/故旧捎来的话：" + d.name + "在这个月走了，" + d.cause + "，享年 " + Math.max(0, d.deadY - (p.bio && p.bio.born ? p.bio.born : U.fin(p.age, 0))) + " 岁。你们往日的情分，到此只能留在记忆里了。") :
         (d.name + "同志逝世，组织已发布正式讣告（" + d.cause + "）。"), people: [id] });
       if (d.group === "close") {
-        U.logRel(id, { type: "bereavement", title: "亲近故人离世", detail: d.name + "走了，" + d.cause + "。这是家属或故旧亲口/捎信告诉你的，不是外面风闻。" });
+        logRelNoSeq(id, { type: "bereavement", title: "亲近故人离世", detail: d.name + "走了，" + d.cause + "。这是家属或故旧亲口/捎信告诉你的，不是外面风闻。" });
         if (out && out.length) {
           for (var oi = 0; oi < out.length; oi++) {
             var oiIt = out[oi];
@@ -173463,6 +173610,15 @@ button.icon-btn.mv-card-btn:hover{background:#EFE8D9 !important;border-color:#B8
               oiIt.text = d.name + "走了，" + d.cause + "。家里人托人捎话过来，后事按家里的意思办。";
               break;
             }
+          }
+        }
+      } else if (out && out.length) {
+        logRelNoSeq(id, { type: "bereavement", title: "公开讣告", detail: d.name + "同志逝世，组织发布正式讣告：" + d.cause + "。" });
+        for (var oj = 0; oj < out.length; oj++) {
+          var ojIt = out[oj];
+          if (ojIt && ojIt.kind === "death" && Array.isArray(ojIt.related) && ojIt.related.indexOf(id) >= 0) {
+            ojIt.text = d.name + "走了，" + d.cause + "。组织已发布正式讣告，单位按规格料理后事。";
+            break;
           }
         }
       }
@@ -173570,7 +173726,7 @@ button.icon-btn.mv-card-btn:hover{background:#EFE8D9 !important;border-color:#B8
     d.tenSteps && (d.tenSteps[1].text += "（实际于距离世 " + lag + " 个月时获知）");
     L_inc("delayedDelivered");
     U.pushNotice({ kind: viaArchive ? "deathArchive" : "deathDelayed", text: text, people: [d.id] });
-    U.logRel(d.id, { type: "bereavement", title: "得知故人离世", detail: text });
+    logRelNoSeq(d.id, { type: "bereavement", title: "得知故人离世", detail: text });
     return true;
   }
   function L_inc(key) { var L = LS(); if (L && L.stats) L.stats[key] = U.fin(L.stats[key], 0) + 1; }
@@ -173963,6 +174119,29 @@ button.icon-btn.mv-card-btn:hover{background:#EFE8D9 !important;border-color:#B8
     return t1 + t2 + t3;
   };
 
+  /* 重逢场景的选项：姓名、记忆文本、留约对象全部用 bind 出来的真实值（不写死「熬夜写材料」） */
+  Life.reunionSceneChoices = function (tok) {
+    tok = tok || {};
+    var name = tok.NAME || "老同事";
+    var hasMat = !!tok.HAS_MAT;
+    var memT = tok.MEM_T || ("与" + name + "重逢，聊了聊这些年各自的近况。");
+    var bookYm = tok.BOOK_YM || String(U.ym());
+    var npcId = tok.NPC_ID || "";
+    return [
+      { t: "退掉晚上的饭局，跟他找家馆子坐坐", d: "这种饭，吃一次少一次。", fx: { family: 2, trust: 2, energy: -2 },
+        v9: { chron: { cat: "故人", title: "重逢", text: "与老同事" + name + "重逢并一起吃了顿饭。", tags: ["重逢", "故人"], ch: 9 },
+          mem: { k: "重逢", t: memT, w: 3 }, rel: { like: 4, trust: 3 },
+          schedule: { pid: "v9-reunion-later", after: 24, meta: { npcId: npcId, bookedYm: bookYm } } } },
+      { t: "存下新号码，约好改天登门", d: "先把联系续上。", fx: { peers: 1 },
+        v9: { chron: { cat: "故人", title: "续上联系", text: "与老同事" + name + "重逢，互留了联系方式。", tags: ["重逢"], ch: 9 },
+          mem: { k: "重逢", t: "重逢时你留了新的号码。", w: 2 }, rel: { like: 2 },
+          schedule: { pid: "v9-reunion-later", after: 30, meta: { npcId: npcId, bookedYm: bookYm } } } },
+      { t: "站着聊几句，赶下一场会", d: "时间不归自己。", fx: { achievement: 1 },
+        v9: { chron: { cat: "故人", title: "匆匆一叙", text: "与老同事" + name + "在会场匆匆一叙。", tags: ["重逢", "匆忙"], ch: 9 },
+          mem: { k: "匆忙", t: hasMat ? ("那次重逢只说了几句话，他提起的那桩旧事你还记得：" + memT) : "那次重逢只说了几句话，从前的许多细节一时想不起来。", w: 1 } } }
+    ];
+  };
+
   Life.reunionLaterBind = function (c, it) {
     var id = it && it.npcId;
     var n = id ? npcById(id) : null;
@@ -173970,7 +174149,8 @@ button.icon-btn.mv-card-btn:hover{background:#EFE8D9 !important;border-color:#B8
     var dead = n.alive === false || n.status === "dead";
     var bookedYm = parseInt(it && it.bookedYm, 10);
     var nowYm = U.ym();
-    var months = isFinite(bookedYm) && bookedYm > 0 ? Math.max(0, nowYm - bookedYm) : 24;
+    var months = isFinite(bookedYm) && bookedYm > 0 ? (nowYm - bookedYm) : 24;
+    if (!(months > 0)) months = 24;
     var mat = Life.recallFacts(n);
     var b = {
       NPC_ID: n.id, NAME: n.name || "老同事", TITLE: n.title || "老同事", DEAD: dead ? 1 : 0,
@@ -174074,8 +174254,8 @@ button.icon-btn.mv-card-btn:hover{background:#EFE8D9 !important;border-color:#B8
     }
     p.amb.i = i;
     if (i >= rungs.length) return false;
-    if (!opts.force && U.fin(p.amb.lastEvalY, -1) === U.fin(g().year, 1)) return false;
-    p.amb.lastEvalY = U.fin(g().year, 1);
+    if (!opts.force && U.fin(p.amb.lastEvalY, -1) === U.fin(((window.G || {}).year), 1)) return false;
+    p.amb.lastEvalY = U.fin(((window.G || {}).year), 1);
 
     var gGoal = U.goalsOf ? U.goalsOf(p) : null;
     var pm = null;
@@ -174084,7 +174264,7 @@ button.icon-btn.mv-card-btn:hover{background:#EFE8D9 !important;border-color:#B8
     var kind = gGoal ? gGoal.kind : (p.age >= 56 ? "keep" : "promote");
     if (gGoal) p.goal = gGoal.careerGoal;
 
-    var g = rungs[i], curY = U.fin(g().year, 1);
+    var g = rungs[i], curY = U.fin(((window.G || {}).year), 1);
     var diffY = curY - U.fin(g.y, curY); // >0 已过年份窗口；<0 距预定年份还有几年
     // 预定年份超过 2 年以上的远期阶梯，不因偶然冲动提前兑现
     if (diffY < -2) return false;
@@ -174108,7 +174288,7 @@ button.icon-btn.mv-card-btn:hover{background:#EFE8D9 !important;border-color:#B8
     var isChief = typeof window.isChiefTitle === "function" ? U.call("isChiefTitle", [g.title], false) : false;
     if (isChief && !g.displace && g.tier) {
       var tj = window.W_PLACE ? window.W_PLACE[g.tier] : "";
-      var holder = ((g().world && g().world.npcs) || []).filter(function (x) {
+      var holder = (((window.G && window.G.world && window.G.world.npcs) || [])).filter(function (x) {
         return x && x.id !== p.id && x.tier === g.tier && x.title === g.title && x.alive !== false && x.status === "active" && (g.tier === "state" || (x.jur || x.place || "") === tj);
       })[0];
       if (holder) { resist += 0.3; reasons.push(holder.name + "仍坐着那个一把手位子"); }
@@ -174233,7 +174413,7 @@ button.icon-btn.mv-card-btn:hover{background:#EFE8D9 !important;border-color:#B8
       r.log.push({ y: U.absY(), m: (g().month || 1), kind: "colleagueContact", text: txt });
       if (r.log.length > 12) r.log.shift();
       L_inc("retireContacts");
-      if (pb || like !== 0) U.logRel(p.id, { type: "lifeChange", title: "退休后的老同事往来", detail: txt });
+      if (pb || like !== 0) logRelNoSeq(p.id, { type: "lifeChange", title: "退休后的老同事往来", detail: txt });
     }
 
     // 指导后辈：门生/年轻后辈仍在职时，退休领导以非正式经验提点（不恢复任何正式权力）
@@ -174265,7 +174445,7 @@ button.icon-btn.mv-card-btn:hover{background:#EFE8D9 !important;border-color:#B8
     if ((like >= 18 || (pb && (pb.type === "patron" || pb.type === "sworn"))) && nowYm - U.fin(r.guidePlayerYm, -99) >= 12 && h01("rGP:" + p.id + ":" + nowYm) < 0.3) {
       r.guidePlayerYm = nowYm;
       U.pushNotice({ kind: "retireGuide", text: p.name + "退下来后还惦记着你，托人捎来一句过来人的话：位子越往上走，越要分清哪些是人情、哪些是规矩，别把老本搭进去。", people: [p.id] });
-      U.logRel(p.id, { type: "mentorGrace", title: "退休后的指点", detail: p.name + "虽已不在岗，仍念旧情，提醒你把分寸放在前头。" });
+      logRelNoSeq(p.id, { type: "mentorGrace", title: "退休后的指点", detail: p.name + "虽已不在岗，仍念旧情，提醒你把分寸放在前头。" });
     }
 
     // 晚年与原组织疏离 vs 维持深私交（不清 G.rel、不抹 npcRel 私交，只记录真实生活状态）
@@ -174296,7 +174476,7 @@ button.icon-btn.mv-card-btn:hover{background:#EFE8D9 !important;border-color:#B8
   Life.recordRelationEvent = function (npcId, kind, title, detail, opts) {
     opts = opts || {};
     if (!npcId || U.isPcId(npcId)) return null;
-    return U.logRel(npcId, {
+    return logRelNoSeq(npcId, {
       type: REL_KINDS[kind] ? kind : "relationChange",
       title: title || REL_KINDS[kind] || "往来",
       detail: detail || "",
@@ -174343,6 +174523,7 @@ button.icon-btn.mv-card-btn:hover{background:#EFE8D9 !important;border-color:#B8
   function canonicalKindOf(e) {
     var t = e.type || "", txt = String(e.title || "") + String(e.detail || "");
     if (t === "mentorGrace") return "importantHelp";
+    if (t === "importantHelp") return "importantHelp";
     if (t === "askOk") return "importantHelp";
     if (t === "askRefused") return "misunderstanding";
     if (t === "firstMeet") return "firstMeet";
@@ -174367,7 +174548,7 @@ button.icon-btn.mv-card-btn:hover{background:#EFE8D9 !important;border-color:#B8
     var gy = Math.floor((metAt - 1) / 12), gm = ((metAt - 1) % 12) + 1;
     var absY = U.fin(G.startYear, 2000) + gy - 1;
     var n = npcById(id);
-    U.logRel(id, {
+    logRelNoSeq(id, {
       type: "firstMeet", title: "初次认识",
       detail: "在 " + absY + " 年 " + gm + " 月第一次正式照面（当时他/你所在条线记为「" + ((n && (n.title || n.place)) || G.place || "机关") + "」），关系账从那天起算。",
       firstKey: "firstMeet"
@@ -174533,13 +174714,13 @@ button.icon-btn.mv-card-btn:hover{background:#EFE8D9 !important;border-color:#B8
               var n = npcById(id), rn = (G.rel && G.rel[id]) || {};
               var kind = classifyInteract(key, !!pr.ok);
               var d = (pr.msg ? String(pr.msg) : (pr.act || "一次往来")) + "（结果：" + (pr.ok ? "成了/对方接了招" : "没成/被挡回") + "）";
-              U.logRel(id, {
+              logRelNoSeq(id, {
                 type: kind, title: REL_KINDS[kind] || "往来", detail: short(d, 130),
                 delta: { like: U.fin(rn.like, 0) - bL, trust: U.fin(rn.trust, 0) - bT, favor: U.fin(rn.favor, 0) - bF, fear: U.fin(rn.fear, 0) - bFe }
               });
               var firsts = U.relFirstsOf(id);
               if (pr.ok && (kind === "privateHelp" || kind === "publicSupport" || kind === "importantHelp" || kind === "sharedInterest") && !firsts.firstCoop) {
-                U.logRel(id, { type: "firstCoop", title: "第一次合作/办成正事", detail: "你们头一回把一件具体的事办成：" + short(d, 110), firstKey: "firstCoop" });
+                logRelNoSeq(id, { type: "firstCoop", title: "第一次合作/办成正事", detail: "你们头一回把一件具体的事办成：" + short(d, 110), firstKey: "firstCoop" });
               }
             }
           }
@@ -174569,7 +174750,7 @@ button.icon-btn.mv-card-btn:hover{background:#EFE8D9 !important;border-color:#B8
                 else if (type === "patron") k2 = dw >= 0 ? "importantHelp" : "lifeChange";
                 else if (type === "ally" || type === "sworn") k2 = dw >= 0 ? "sharedInterest" : "interestConflict";
                 else if (type === "colleague" || type === "school" || type === "fellow") k2 = dw >= 0 ? "sharedExperience" : "relationChange";
-                U.logRel(npcId, {
+                logRelNoSeq(npcId, {
                   type: k2, title: REL_KINDS[k2] || "关系变化",
                   detail: "关系边「" + (type || "往来") + "」强度变动（" + dw + "）" + (why ? "，原因是：" + why : "，因日常处境自然消长。")
                 });

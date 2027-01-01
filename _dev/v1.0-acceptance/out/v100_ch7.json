@@ -56,7 +56,7 @@
    "lowTrust": 60.2
   },
   "death": {
-   "outText": "刘宇立走了，单位发了讣告，不少人去送了最后一程。",
+   "outText": "刘宇立走了，突发疾病，经抢救无效。家里人托人捎话过来，后事按家里的意思办。",
    "replaced": true,
    "newActive": true,
    "oldDead": true,
@@ -64,7 +64,7 @@
    "deadYear": 2000,
    "relKept": true,
    "bondsBefore": 3,
-   "bondsAfter": 5
+   "bondsAfter": 3
   },
   "retire": {
    "replaced": true,
