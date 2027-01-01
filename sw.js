@@ -1,4 +1,4 @@
-/* 《红线之上》离线缓存 Service Worker（build 2027-01-01.189）
+/* 《红线之上》离线缓存 Service Worker（build 2027-01-01.190）
    · 页面（index.html）：联网优先（绕过 HTTP 缓存），断网才回退本地缓存
    · 同源静态素材（图片/字体/样式/脚本）：缓存优先，首次用到时自动入缓存
    · 音频（music/ audio/）与 Range 请求不拦截，交给浏览器直连，兼容 iOS Safari 的分段播放

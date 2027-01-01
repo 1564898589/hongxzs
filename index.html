@@ -56232,13 +56232,67 @@ function topPowerScreenHtml(){
    _dev/announcements/published.json）。PATCHNOTES 是内部发布台账，不渲染。
    ============================================================ */
 
-var GAME_VERSION="1.1.1";
-var GAME_BUILD="2027-01-01.189";
+var GAME_VERSION="1.1.2";
+var GAME_BUILD="2027-01-01.190";
 /* 正式版对外版本号：玩家界面、公告、手册与关于页统一读这一格。 */
-var GAME_RELEASE="1.1.1";
+var GAME_RELEASE="1.1.2";
 function playerVersion(){ return (typeof GAME_RELEASE!=="undefined"&&GAME_RELEASE)?GAME_RELEASE:GAME_VERSION; }
 /* <ANNOUNCEMENT_DATA_BEGIN> */
 var HX_ANNOUNCEMENTS=[
+  {
+    "id": "RL-1.1.2-20270101",
+    "version": "1.1.2",
+    "title": "《红线之上》1.1.2 版本更新说明",
+    "category": "release",
+    "date": "2027-01-01",
+    "summary": "修复线上古风只有《叹云兮》能放、其余 8 首大文件加载超时失败的问题：8 首长曲精简为约 46 秒精华循环段（单首约 0.64MB），线上几秒内即可开播；网络中断先原地重试一次再切歌。",
+    "pinned": false,
+    "published": true,
+    "isNew": true,
+    "important": true,
+    "saveCompat": {
+      "status": "compatible",
+      "label": "存档兼容性说明",
+      "text": "本次更新与 1.0.0、1.1.0、1.1.1 正式版存档兼容，可继续读取原有存档，无需重开新档。"
+    },
+    "body": [
+      {
+        "quote": "各位玩家：\n感谢大家体验《红线之上》。本次更新主要针对实际发现的问题进行调整，具体内容如下。"
+      },
+      {
+        "h": "一、问题修复"
+      },
+      {
+        "list": [
+          "**线上大文件加载修复**：修复古风曲库「只有《叹云兮》能放，其它曲目都提示加载失败」的问题。实测在部分网络环境下，从线上静态站播放单首 3.7～6.1MB 的大音频时迟迟读不到音频数据、最终超时（游戏自带的 3MB 以上原声也会遇到同样情况），只有约 341KB 的《叹云兮》能正常下完开播。现在把另外 8 首长曲剪辑为约 46 秒的旋律精华循环段，单首体积降到约 0.64MB，线上也能几秒内开播。",
+          "**网络波动先重试**：遇到网络中断类错误时，先原地自动重新连接重试一次，仍失败再切下一首，减少因一时网络抖动误切歌的情况。"
+        ]
+      },
+      {
+        "h": "二、体验优化"
+      },
+      {
+        "list": [
+          "**下拉选曲标时长**：古风选曲下拉框直接标注每首曲目的时长秒数（如「半壶纱（46秒）」），方便挑选。"
+        ]
+      },
+      {
+        "h": "三、播放规则与素材说明"
+      },
+      {
+        "list": [
+          "**播放规则不变**：手动点播放、上一首/下一首、循环方式与「只插播特殊彩蛋、结束后回手选曲」的规则保持 1.1.1 的体验不变。",
+          "**原曲可追溯**：8 首曲目保留旋律高潮段落并加淡入淡出以便循环，去掉了内嵌封面图；剪辑前的完整版音频保留在项目版本历史记录中。"
+        ]
+      },
+      {
+        "h": "四、存档兼容性说明"
+      },
+      {
+        "p": "本次更新与 1.0.0、1.1.0、1.1.1 正式版存档兼容，可继续读取原有存档，无需重开新档。"
+      }
+    ]
+  },
   {
     "id": "RL-1.1.1-20270101",
     "version": "1.1.1",
@@ -56935,6 +56989,12 @@ function playerNotes(){ return (window.HX&&HX.announce)?HX.announce.legacyNotes(
    2026-12-31 之前的开发期记录（0.10 ～ 1.6.0）已整体移出游戏文件，
    存档见 _dev/archive/PATCHNOTES_legacy_2026-12-31.json。 */
 var PATCHNOTES=[
+  {v:"1.1.2",date:"2027-01-01",name:"古风轻量秒开",
+   lead:"修复线上古风只有《叹云兮》能放、其余 8 首大文件全部加载超时的问题：8 首长曲精简为约 46 秒精华循环段并去封面压码率，单首降到约 0.64MB，线上国内网络也能几秒内开播。",
+   groups:[
+     {kind:"tune",items:["8 首古风长曲剪辑为约 46 秒旋律高潮循环段（带淡入淡出、去内嵌封面、112kbps），单首由 3.7～6.1MB 降至约 0.64MB；选曲下拉框标注每首时长秒数。"]},
+     {kind:"fix",items:["修复线上 GitHub Pages 国内链路拉不动 3MB 以上音频流导致除《叹云兮》外全部加载失败的问题；网络类中断错误（code 2）先原地重连重试一次再判失败切歌。"]}
+   ]},
   {v:"1.1.1",date:"2027-01-01",name:"古风手选与任免同步",
    lead:"古风沉浸改为完全由玩家手选点播（不自动放歌、仅特殊彩蛋插播后回原曲），修齐本地双击与低音量/加载失败等无声漏洞；修改器改职位一次点击生效并全局同步让位、榜单、地图、档案与待办事件。",
    groups:[
@@ -143758,7 +143818,7 @@ var HX_GD = (function () {
   var HEAVY = ["death", "heavy", "fall", "parting", "tense", "escalate"];
   var URGENT_KINDS = { event: 1, ending: 1, menu: 1, npc: 1, manual: 1, special: 1 };
 
-  var BUILTIN = {"version": 1, "tracks": [{"id": "IcyTzy,水泥eq - 江湖一笑 (和声伴奏）", "file": "IcyTzy,水泥eq - 江湖一笑 (和声伴奏）.mp3", "title": "江湖一笑（和声伴奏）", "dur": 155, "mood": ["travel", "scheme", "rise", "tense"], "tempo": "mid", "loop": "auto", "gain": 1, "phase": null}, {"id": "刘珂矣 - 半壶纱", "file": "刘珂矣 - 半壶纱.mp3", "title": "半壶纱", "dur": 222, "mood": ["menu", "daily", "official"], "tempo": "slow", "loop": "auto", "gain": 1, "phase": null}, {"id": "叹云兮", "file": "叹云兮.mp3", "title": "叹云兮", "dur": 22, "mood": ["grief"], "tempo": "slow", "loop": "no", "gain": 1, "phase": "grief"}, {"id": "尘ah. - 青衣 (DJ我为你唱一曲如游丝的气息)", "file": "尘ah. - 青衣 (DJ我为你唱一曲如游丝的气息).mp3", "title": "青衣", "dur": 188, "mood": ["court", "scheme", "tense", "escalate"], "tempo": "mid", "loop": "auto", "gain": 0.85, "phase": null}, {"id": "沈东阳 - 南山雪 (DJ高羽版)", "file": "沈东阳 - 南山雪 (DJ高羽版).mp3", "title": "南山雪（DJ高羽版）", "dur": 166, "mood": ["daily", "talk", "travel"], "tempo": "mid", "loop": "auto", "gain": 0.85, "phase": null}, {"id": "缘为冰 - 弱水三千DJ版（梨花飘落在你窗前）", "file": "缘为冰 - 弱水三千DJ版（梨花飘落在你窗前）.mp3", "title": "弱水三千（DJ版）", "dur": 239, "mood": ["talk", "parting", "daily"], "tempo": "mid", "loop": "auto", "gain": 0.85, "phase": null}, {"id": "蒋雪儿Snow.J - 落了白 (降调减速版)", "file": "蒋雪儿Snow.J - 落了白 (降调减速版).mp3", "title": "落了白（降调减速版）", "dur": 224, "mood": ["fall", "heavy", "death", "memory"], "tempo": "slow", "loop": "auto", "gain": 1, "phase": null}, {"id": "解忧草,冰幽 - 辞九门回忆", "file": "解忧草,冰幽 - 辞九门回忆.mp3", "title": "辞九门回忆", "dur": 242, "mood": ["memory", "history", "talk"], "tempo": "slow", "loop": "auto", "gain": 1, "phase": null}, {"id": "赧然 - 春庭雪 (DJ版)", "file": "赧然 - 春庭雪 (DJ版).mp3", "title": "春庭雪（DJ版）", "dur": 173, "mood": ["menu", "official", "rise", "court"], "tempo": "mid", "loop": "auto", "gain": 0.85, "phase": null}]};
+  var BUILTIN = {"version": 1, "tracks": [{"id": "IcyTzy,水泥eq - 江湖一笑 (和声伴奏）", "file": "IcyTzy,水泥eq - 江湖一笑 (和声伴奏）.mp3", "title": "江湖一笑（和声伴奏）", "dur": 46, "mood": ["travel", "scheme", "rise", "tense"], "tempo": "mid", "loop": "yes", "gain": 1, "phase": null}, {"id": "刘珂矣 - 半壶纱", "file": "刘珂矣 - 半壶纱.mp3", "title": "半壶纱", "dur": 46, "mood": ["menu", "daily", "official"], "tempo": "slow", "loop": "yes", "gain": 1, "phase": null}, {"id": "叹云兮", "file": "叹云兮.mp3", "title": "叹云兮", "dur": 22, "mood": ["grief"], "tempo": "slow", "loop": "no", "gain": 1, "phase": "grief"}, {"id": "尘ah. - 青衣 (DJ我为你唱一曲如游丝的气息)", "file": "尘ah. - 青衣 (DJ我为你唱一曲如游丝的气息).mp3", "title": "青衣", "dur": 46, "mood": ["court", "scheme", "tense", "escalate"], "tempo": "mid", "loop": "yes", "gain": 0.85, "phase": null}, {"id": "沈东阳 - 南山雪 (DJ高羽版)", "file": "沈东阳 - 南山雪 (DJ高羽版).mp3", "title": "南山雪（DJ高羽版）", "dur": 46, "mood": ["daily", "talk", "travel"], "tempo": "mid", "loop": "yes", "gain": 0.85, "phase": null}, {"id": "缘为冰 - 弱水三千DJ版（梨花飘落在你窗前）", "file": "缘为冰 - 弱水三千DJ版（梨花飘落在你窗前）.mp3", "title": "弱水三千（DJ版）", "dur": 46, "mood": ["talk", "parting", "daily"], "tempo": "mid", "loop": "yes", "gain": 0.85, "phase": null}, {"id": "蒋雪儿Snow.J - 落了白 (降调减速版)", "file": "蒋雪儿Snow.J - 落了白 (降调减速版).mp3", "title": "落了白（降调减速版）", "dur": 46, "mood": ["fall", "heavy", "death", "memory"], "tempo": "slow", "loop": "yes", "gain": 1, "phase": null}, {"id": "解忧草,冰幽 - 辞九门回忆", "file": "解忧草,冰幽 - 辞九门回忆.mp3", "title": "辞九门回忆", "dur": 46, "mood": ["memory", "history", "talk"], "tempo": "slow", "loop": "yes", "gain": 1, "phase": null}, {"id": "赧然 - 春庭雪 (DJ版)", "file": "赧然 - 春庭雪 (DJ版).mp3", "title": "春庭雪（DJ版）", "dur": 46, "mood": ["menu", "official", "rise", "court"], "tempo": "mid", "loop": "yes", "gain": 0.85, "phase": null}]};
   var idx = null, missing = {}, plays = { _n: 0 }, lastAid = null, curMap = {}, hold = null;
   var loadState = "idle", loadedAt = 0;
 
@@ -144830,6 +144890,20 @@ var HX_GD = (function () {
   }
   function ancTrackFailed(el, file, title) {
     if (!ancientOn() || !(root.HX && root.HX.ancient)) return;
+    /* 网络类中断（MEDIA_ERR_NETWORK=2）先原地重连重试一次，不因一时网络抖动就切走玩家选的曲 */
+    if (el && el.error && el.error.code === 2 && cur && cur.el === el && !cur._netRetried && root.HX.ancient.playerState().playing) {
+      cur._netRetried = true;
+      toastSafe("网络波动，《" + (title || "当前曲目") + "》重新连接缓冲中…");
+      setTimeout(function () {
+        try {
+          if (!cur || cur.el !== el || !root.HX.ancient.playerState().playing) return;
+          el.load();
+          var pr = el.play();
+          if (pr && pr.catch) pr.catch(function () { armGesture(); });
+        } catch (eNR) { }
+      }, 1200);
+      return;
+    }
     if (file === ancLastFailFile && Date.now() - ancLastFailAt < 3000) return;
     ancLastFailFile = file; ancLastFailAt = Date.now();
     if (!root.HX.ancient.playerState().playing) return;
@@ -144986,7 +145060,7 @@ var HX_GD = (function () {
     var A = root.HX && root.HX.ancient, ok = !!(A && A.ready()), st = ok ? A.playerState() : { n: 0, cur: -1, playing: false, loopMode: "one" };
     var ts = ok ? A.list() : [];
     var opts = ts.map(function (t, i) {
-      return '<option value="' + i + '"' + (i === st.cur ? " selected" : "") + '>' + (i + 1) + '. ' + escHtml(t.title) + '</option>';
+      return '<option value="' + i + '"' + (i === st.cur ? " selected" : "") + '>' + (i + 1) + '. ' + escHtml(t.title) + '（' + (t.dur || 0) + '秒）' + '</option>';
     }).join("");
     var h = '<div class="mx-anc" data-mx-anc="1">'
       + '<div class="mx-anc-info" data-mus-anc-info></div>'
