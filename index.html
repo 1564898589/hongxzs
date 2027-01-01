@@ -4377,6 +4377,13 @@ button.pace-chip.hx-pace-btn{font-family:inherit;border:1px solid rgba(232,200,1
   .hx-pace-toggle{margin-left:0;}
 }
 
+/* 1.0.0 build .179：左下节奏坞与音乐胶囊不再压住左侧导航——停靠在主工作区左下角（左边界取侧栏右缘），并给页底留白保证末行内容可滚出 */
+@media(min-width:961px){
+  .hx-pace-dock{left:var(--hx-dock-left,12px)!important;max-width:min(680px,var(--hx-dock-maxw,90vw))!important;}
+  .layout{padding-bottom:128px!important;}
+}
+.mx-dock:not(.in-bar){left:var(--hx-dock-left,12px);}
+
 /* ---------- 主布局：左导航 / 中工作区 / 右栏 ---------- */
 @media (min-width:1040px){
   .layout{max-width:1440px; padding:20px 22px 40px; gap:20px; grid-template-columns:minmax(0,1fr) 344px;}
@@ -37168,14 +37175,30 @@ function syncPaceDock(){
   if(typeof document==="undefined")return;
   try{
     var d=document.getElementById("hxPaceDock"),html=paceDockHtml();
-    if(!html){if(d&&d.parentNode)d.parentNode.removeChild(d);return;}
+    if(!html){if(d&&d.parentNode)d.parentNode.removeChild(d);document.documentElement.style.removeProperty("--hx-dock-left");document.documentElement.style.removeProperty("--hx-dock-maxw");return;}
     if(!d){d=document.createElement("div");d.id="hxPaceDock";document.body.appendChild(d);}
     if(d.getAttribute("data-cls")!==(paceKey()==="fine"?"m":"a")){
       d.className="hx-pace-dock "+(paceKey()==="fine"?"is-manual":"is-auto");d.setAttribute("data-cls",paceKey()==="fine"?"m":"a");
     }
     if(d.innerHTML!==html)d.innerHTML=html;
+    layoutPaceDock();
   }catch(e){}
 }
+/* 节奏坞贴主工作区左缘而不是浏览器左边缘：侧栏在左侧时左移右，避免盖住左栏底部菜单 */
+function layoutPaceDock(){
+  try{
+    var root=document.documentElement,w=window.innerWidth||0;
+    if(w<961){root.style.removeProperty("--hx-dock-left");root.style.removeProperty("--hx-dock-maxw");return;}
+    var nb=document.getElementById("navbar"),left=0;
+    if(nb){var r=nb.getBoundingClientRect();if(r.width>0&&r.left<w*0.6)left=Math.ceil(r.right)+12;}
+    if(left<=0){var mn=document.querySelector(".main");if(mn){var m=mn.getBoundingClientRect();left=Math.ceil(m.left);}}
+    if(left<=0)left=12;
+    var maxw=Math.max(260,Math.min(680,w-left-16));
+    root.style.setProperty("--hx-dock-left",left+"px");
+    root.style.setProperty("--hx-dock-maxw",maxw+"px");
+  }catch(e){}
+}
+try{if(typeof window!=="undefined"&&!window.__hxDockLayoutBound){window.__hxDockLayoutBound=1;window.addEventListener("resize",function(){try{layoutPaceDock();}catch(e){}},false);}}catch(eB){}
 
 /* 事件卡上桌的唯一入口：节奏闸门与出现记账都设在这里。
    早先闸门只写在 openEvent 里，而节日、时代文件、举报材料、NPC 上门、
@@ -56048,7 +56071,7 @@ function topPowerScreenHtml(){
    ============================================================ */
 
 var GAME_VERSION="1.0.0";
-var GAME_BUILD="2027-01-01.178";
+var GAME_BUILD="2027-01-01.179";
 /* 正式版对外版本号：玩家界面、公告、手册与关于页统一读这一格。 */
 var GAME_RELEASE="1.0.0";
 function playerVersion(){ return (typeof GAME_RELEASE!=="undefined"&&GAME_RELEASE)?GAME_RELEASE:GAME_VERSION; }
@@ -56124,7 +56147,7 @@ var HX_ANNOUNCEMENTS=[
         "h": "五、高级沙盒控制台"
       },
       {
-        "p": "喜欢做实验的玩家还可以打开游戏内附带的「高级沙盒控制台」：它既是修改器，也是剧情导演与实验工具。改动都落在真实数据上，并且每一步都留记录、可撤销。"
+        "p": "喜欢做实验的玩家还可以打开游戏内附带的「高级沙盒控制台」：它既是修改器，也是剧情导演与实验工具。入口在左侧导航「会务与日常」一组的「高级沙盒」（副标题标明内置修改器）。改动都落在真实数据上，并且每一步都留记录、可撤销。"
       },
       {
         "list": [
@@ -56575,7 +56598,7 @@ var PATCHNOTES=[
    groups:[
      {kind:"new",items:["建立全新的正式版本公告。","高级沙盒控制台：人物/仕途/关系/经济/时间/剧情导演/世界，线性撤销与独立沙盒档。","双音乐系统：原声模式保留，古风沉浸模式（素材未就位时标明并回落原声）。"]},
      {kind:"tune",items:["正式版本号、内部构建号与存档数据版本号分开管理。","界面底线层：全站字号下限 11px、手机触控目标 ≥44px、宽屏容器 1400px、手机节奏条紧凑一行。"]},
-     {kind:"fix",items:["深层逻辑审计 A/B/C/D：一月空转、NPC 自主行动残缺、构陷收尾复活、一把手多占位、密谋起意过稀。","补修：2010／2025 开局旧存档中日期晚于当前年份的旧新闻与编年条目，读档时自动追溯修正。"]}
+     {kind:"fix",items:["深层逻辑审计 A/B/C/D：一月空转、NPC 自主行动残缺、构陷收尾复活、一把手多占位、密谋起意过稀。","补修：2010／2025 开局旧存档中日期晚于当前年份的旧新闻与编年条目，读档时自动追溯修正。","左下角节奏提示条不再挡住左侧导航菜单（移至主工作区下方）；内置修改器「高级沙盒」移到左侧常用导航直接可见。"]}
    ]}
 ];
 
@@ -58582,7 +58605,8 @@ function navbarHtml(){
     nbBtn({go:"openMeetingPicker()",icon:"convene",label:"上会议事",desc:meetingAvailable().length+" 类会议可选 · 定下来的事记进台账",badge:meetBadge,hot:!!meetBadge}),
     nbBtn({go:"openScreen('admin')",icon:"inspect",label:"政务运行",desc:"在办 "+admLive+" 件 · 已办结 "+(_adm?_adm.tally.closed:0)+" 件 · 本职要务",badge:admBadge,hot:!!admLive}),
     nbBtn({go:"openScreen('live')",icon:"inspect",label:"现场直播",desc:"重大事件时间线 · "+liveN+" 场直播中 · 累计 "+liveAll+" 场"}),
-    nbBtn({go:"openScreen('news')",icon:"people",label:"新闻中心",desc:"中枢通讯 · "+newsN+" 条稿件 · 动态报道"})
+    nbBtn({go:"openScreen('news')",icon:"people",label:"新闻中心",desc:"中枢通讯 · "+newsN+" 条稿件 · 动态报道"}),
+    nbBtn({go:"openScreen('console')",icon:"inspect",label:"高级沙盒",desc:"内置修改器 · 人物/关系/经济/时间/剧情导演，可撤销"+((window.HX&&HX.console&&HX.console.sbxOn())?" · 当前沙盒档":"")})
   ];
   var gov=[
     nbBtn({go:"openBudget()",icon:"budget",label:"财政预算",desc:budgetTotal()+" 档可分配 · "+BUDGET_ITEMS.length+" 个科目"}),
@@ -58634,8 +58658,7 @@ function navbarHtml(){
   var desk=[
     nbBtn({go:"HX.announce.open('latest')",icon:"desk",label:"官方公告",desc:esc((function(){var A=(window.HX&&HX.announce)?HX.announce:null;if(!A)return "版本更新与官方公告";var l=A.latest();return (l?l.title+" · ":"")+"共 "+A.published().length+" 篇";})())}),
     nbBtn({go:"openScreen('handbook')",icon:"study",label:"应知应会",desc:"全册 "+HB_TOC.length+" 格 · v"+esc(playerVersion())+" 正式版说明"}),
-    nbBtn({go:"openScreen('music')",icon:"study",label:"音乐鉴赏室",desc:esc((window.HX&&HX.music&&HX.music.navHint)?HX.music.navHint():"原创配乐与曲目档案")}),
-    nbBtn({go:"openScreen('console')",icon:"inspect",label:"高级沙盒",desc:esc((window.HX&&HX.console&&HX.console.sbxOn())?"沙盒档 · 人物/关系/企业/时间的实验台":"人物、关系、企业与时间的实验台，可撤销")})
+    nbBtn({go:"openScreen('music')",icon:"study",label:"音乐鉴赏室",desc:esc((window.HX&&HX.music&&HX.music.navHint)?HX.music.navHint():"原创配乐与曲目档案")})
   ];
   if(charterUnlocked()||(G.charter&&G.charter.amended)){
     desk.push(nbBtn({go:"charterOpen()",icon:"seal",label:"修宪 · 集权路线",hot:true,

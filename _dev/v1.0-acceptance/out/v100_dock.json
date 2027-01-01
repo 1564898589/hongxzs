@@ -1,0 +1,425 @@
+{
+ "at": "2027-01-01T03:24:43.063Z",
+ "build": "2027-01-01.179",
+ "pass": 12,
+ "total": 12,
+ "detail": [
+  {
+   "vp": "1920×1080",
+   "raw": {
+    "dr": {
+     "x": 517,
+     "y": 1007.21875,
+     "width": 370.703125,
+     "height": 60.78125,
+     "top": 1007.21875,
+     "right": 887.703125,
+     "bottom": 1068,
+     "left": 517
+    },
+    "nr": {
+     "x": 277,
+     "y": 83,
+     "width": 228,
+     "height": 975.78125,
+     "top": 83,
+     "right": 505,
+     "bottom": 1058.78125,
+     "left": 277
+    },
+    "overlapNav": 0,
+    "overlapBtns": 0,
+    "btnTotal": 22,
+    "left": 517,
+    "top": 1007.21875,
+    "lastBottom": -2167.71875,
+    "dockTop": 1007.21875,
+    "scrollH": 6031,
+    "innerH": 1080,
+    "sbInfo": {
+     "vis": true,
+     "hasMod": true,
+     "inLow": false,
+     "rect": {
+      "x": 285,
+      "y": 295.59375,
+      "width": 212,
+      "height": 35,
+      "top": 295.59375,
+      "right": 497,
+      "bottom": 330.59375,
+      "left": 285
+     },
+     "overlapWithDock": 0
+    },
+    "sbBtns": 1
+   }
+  },
+  {
+   "name": "DOCK-不压侧栏 1920×1080：节奏坞与左侧导航矩形零重叠、侧栏全部可见按钮 0 遮挡",
+   "ok": true,
+   "ev": {
+    "dr": {
+     "x": 517,
+     "y": 1007.21875,
+     "width": 370.703125,
+     "height": 60.78125,
+     "top": 1007.21875,
+     "right": 887.703125,
+     "bottom": 1068,
+     "left": 517
+    },
+    "nr": {
+     "x": 277,
+     "y": 83,
+     "width": 228,
+     "height": 975.78125,
+     "top": 83,
+     "right": 505,
+     "bottom": 1058.78125,
+     "left": 277
+    },
+    "overlapNav": 0,
+    "overlapBtns": 0,
+    "btnTotal": 22,
+    "left": 517,
+    "top": 1007.21875,
+    "lastBottom": -2167.71875,
+    "dockTop": 1007.21875,
+    "scrollH": 6031,
+    "innerH": 1080,
+    "sbInfo": {
+     "vis": true,
+     "hasMod": true,
+     "inLow": false,
+     "rect": {
+      "x": 285,
+      "y": 295.59375,
+      "width": 212,
+      "height": 35,
+      "top": 295.59375,
+      "right": 497,
+      "bottom": 330.59375,
+      "left": 285
+     },
+     "overlapWithDock": 0
+    },
+    "sbBtns": 1
+   }
+  },
+  {
+   "name": "DOCK-页底留白 1920×1080：滚到底后主工作区末行完整露出在提示条上方",
+   "ok": true,
+   "ev": {
+    "lastBottom": -2167.71875,
+    "dockTop": 1007.21875
+   }
+  },
+  {
+   "name": "ENTRY-高级沙盒直接可见 1920×1080：折叠状态下在常用组可见、标注内置修改器、不被遮挡",
+   "ok": true,
+   "ev": {
+    "vis": true,
+    "hasMod": true,
+    "inLow": false,
+    "rect": {
+     "x": 285,
+     "y": 295.59375,
+     "width": 212,
+     "height": 35,
+     "top": 295.59375,
+     "right": 497,
+     "bottom": 330.59375,
+     "left": 285
+    },
+    "overlapWithDock": 0
+   }
+  },
+  {
+   "vp": "1366×768",
+   "raw": {
+    "dr": {
+     "x": 262,
+     "y": 695.21875,
+     "width": 370.703125,
+     "height": 60.78125,
+     "top": 695.21875,
+     "right": 632.703125,
+     "bottom": 756,
+     "left": 262
+    },
+    "nr": {
+     "x": 22,
+     "y": 83,
+     "width": 228,
+     "height": 674,
+     "top": 83,
+     "right": 250,
+     "bottom": 757,
+     "left": 22
+    },
+    "overlapNav": 0,
+    "overlapBtns": 0,
+    "btnTotal": 22,
+    "left": 262,
+    "top": 695.21875,
+    "lastBottom": -2479.53125,
+    "dockTop": 695.21875,
+    "scrollH": 6041,
+    "innerH": 768,
+    "sbInfo": {
+     "vis": true,
+     "hasMod": true,
+     "inLow": false,
+     "rect": {
+      "x": 30,
+      "y": 277.59375,
+      "width": 202,
+      "height": 35,
+      "top": 277.59375,
+      "right": 232,
+      "bottom": 312.59375,
+      "left": 30
+     },
+     "overlapWithDock": 0
+    },
+    "sbBtns": 1
+   }
+  },
+  {
+   "name": "DOCK-不压侧栏 1366×768：节奏坞与左侧导航矩形零重叠、侧栏全部可见按钮 0 遮挡",
+   "ok": true,
+   "ev": {
+    "dr": {
+     "x": 262,
+     "y": 695.21875,
+     "width": 370.703125,
+     "height": 60.78125,
+     "top": 695.21875,
+     "right": 632.703125,
+     "bottom": 756,
+     "left": 262
+    },
+    "nr": {
+     "x": 22,
+     "y": 83,
+     "width": 228,
+     "height": 674,
+     "top": 83,
+     "right": 250,
+     "bottom": 757,
+     "left": 22
+    },
+    "overlapNav": 0,
+    "overlapBtns": 0,
+    "btnTotal": 22,
+    "left": 262,
+    "top": 695.21875,
+    "lastBottom": -2479.53125,
+    "dockTop": 695.21875,
+    "scrollH": 6041,
+    "innerH": 768,
+    "sbInfo": {
+     "vis": true,
+     "hasMod": true,
+     "inLow": false,
+     "rect": {
+      "x": 30,
+      "y": 277.59375,
+      "width": 202,
+      "height": 35,
+      "top": 277.59375,
+      "right": 232,
+      "bottom": 312.59375,
+      "left": 30
+     },
+     "overlapWithDock": 0
+    },
+    "sbBtns": 1
+   }
+  },
+  {
+   "name": "DOCK-页底留白 1366×768：滚到底后主工作区末行完整露出在提示条上方",
+   "ok": true,
+   "ev": {
+    "lastBottom": -2479.53125,
+    "dockTop": 695.21875
+   }
+  },
+  {
+   "name": "ENTRY-高级沙盒直接可见 1366×768：折叠状态下在常用组可见、标注内置修改器、不被遮挡",
+   "ok": true,
+   "ev": {
+    "vis": true,
+    "hasMod": true,
+    "inLow": false,
+    "rect": {
+     "x": 30,
+     "y": 277.59375,
+     "width": 202,
+     "height": 35,
+     "top": 277.59375,
+     "right": 232,
+     "bottom": 312.59375,
+     "left": 30
+    },
+    "overlapWithDock": 0
+   }
+  },
+  {
+   "vp": "2258×1200(模拟85%缩放)",
+   "raw": {
+    "dr": {
+     "x": 686,
+     "y": 1127.21875,
+     "width": 370.703125,
+     "height": 60.78125,
+     "top": 1127.21875,
+     "right": 1056.703125,
+     "bottom": 1188,
+     "left": 686
+    },
+    "nr": {
+     "x": 446,
+     "y": 83,
+     "width": 228,
+     "height": 975.78125,
+     "top": 83,
+     "right": 674,
+     "bottom": 1058.78125,
+     "left": 446
+    },
+    "overlapNav": 0,
+    "overlapBtns": 0,
+    "btnTotal": 22,
+    "left": 686,
+    "top": 1127.21875,
+    "lastBottom": -2047.71875,
+    "dockTop": 1127.21875,
+    "scrollH": 6031,
+    "innerH": 1200,
+    "sbInfo": {
+     "vis": true,
+     "hasMod": true,
+     "inLow": false,
+     "rect": {
+      "x": 454,
+      "y": 295.59375,
+      "width": 212,
+      "height": 35,
+      "top": 295.59375,
+      "right": 666,
+      "bottom": 330.59375,
+      "left": 454
+     },
+     "overlapWithDock": 0
+    },
+    "sbBtns": 1
+   }
+  },
+  {
+   "name": "DOCK-不压侧栏 2258×1200(模拟85%缩放)：节奏坞与左侧导航矩形零重叠、侧栏全部可见按钮 0 遮挡",
+   "ok": true,
+   "ev": {
+    "dr": {
+     "x": 686,
+     "y": 1127.21875,
+     "width": 370.703125,
+     "height": 60.78125,
+     "top": 1127.21875,
+     "right": 1056.703125,
+     "bottom": 1188,
+     "left": 686
+    },
+    "nr": {
+     "x": 446,
+     "y": 83,
+     "width": 228,
+     "height": 975.78125,
+     "top": 83,
+     "right": 674,
+     "bottom": 1058.78125,
+     "left": 446
+    },
+    "overlapNav": 0,
+    "overlapBtns": 0,
+    "btnTotal": 22,
+    "left": 686,
+    "top": 1127.21875,
+    "lastBottom": -2047.71875,
+    "dockTop": 1127.21875,
+    "scrollH": 6031,
+    "innerH": 1200,
+    "sbInfo": {
+     "vis": true,
+     "hasMod": true,
+     "inLow": false,
+     "rect": {
+      "x": 454,
+      "y": 295.59375,
+      "width": 212,
+      "height": 35,
+      "top": 295.59375,
+      "right": 666,
+      "bottom": 330.59375,
+      "left": 454
+     },
+     "overlapWithDock": 0
+    },
+    "sbBtns": 1
+   }
+  },
+  {
+   "name": "DOCK-页底留白 2258×1200(模拟85%缩放)：滚到底后主工作区末行完整露出在提示条上方",
+   "ok": true,
+   "ev": {
+    "lastBottom": -2047.71875,
+    "dockTop": 1127.21875
+   }
+  },
+  {
+   "name": "ENTRY-高级沙盒直接可见 2258×1200(模拟85%缩放)：折叠状态下在常用组可见、标注内置修改器、不被遮挡",
+   "ok": true,
+   "ev": {
+    "vis": true,
+    "hasMod": true,
+    "inLow": false,
+    "rect": {
+     "x": 454,
+     "y": 295.59375,
+     "width": 212,
+     "height": 35,
+     "top": 295.59375,
+     "right": 666,
+     "bottom": 330.59375,
+     "left": 454
+    },
+    "overlapWithDock": 0
+   }
+  },
+  {
+   "name": "ENTRY-点击「高级沙盒」打开内置修改器界面",
+   "ok": true,
+   "ev": {
+    "screen": "console",
+    "hasScreen": true,
+    "hasTitle": true,
+    "sample": "高级沙盒控制台2000年1月 · 正式档返回正式档：这里的修改会直接改动当前这一局（可逐步撤销、改前有备份）。想放心实验，到「存档保护」进入沙盒档。人物仕途与人事关系经济与企业时间剧情导演世界沙盒操作历史存档保护人物60 人卜德彰玩家 · "
+   }
+  },
+  {
+   "name": "MOBILE-390 节奏坞正常显示且无横向溢出",
+   "ok": true,
+   "ev": {
+    "dock": true,
+    "dockLeft": 8,
+    "over": 0
+   }
+  },
+  {
+   "name": "ERR 全程无脚本错误",
+   "ok": true,
+   "ev": []
+  }
+ ]
+}
