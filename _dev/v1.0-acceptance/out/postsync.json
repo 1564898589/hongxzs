@@ -1,0 +1,248 @@
+{
+  "pass": 7,
+  "total": 7,
+  "detail": [
+    {
+      "name": "P1 中枢任职：一次调用立即生效，简称「总议长」也能让原总议事长调离；中央班子席标本人、名录不再出现原任、中枢指标不再显示省榜第几名",
+      "ok": true,
+      "ev": {
+        "ok": true,
+        "silent": false,
+        "msg": "已升任「东澜国总议长 · 中枢层 · 执政党中央」；原任岑桦已调离让位；身边人、榜单排名、地图位置、分管路线、履历与任免档案已同步",
+        "rank": 14,
+        "title": "东澜国总议长",
+        "tStatus": "transfer",
+        "tClose": false,
+        "seatPc": true,
+        "seatNpcNull": true,
+        "lhHasMe": true,
+        "lhHasTopNameOnRow": false,
+        "dhDuty": true,
+        "dhBirth": true,
+        "dhCenter": true,
+        "rosterHasOldTop": false,
+        "mjName": "全国",
+        "mjNation": true,
+        "screenSub": true
+      }
+    },
+    {
+      "name": "P2 市长调任清川市：原市长让位、任职单位/面包屑/地图省份/榜单 self/G.local 同步，旧镇与中枢普通事件撤下而链条/年报/本市事件保留，档案任职地与籍贯分列",
+      "ok": true,
+      "ev": {
+        "ok": true,
+        "msg": "已改任「市长 · 地市级层 · 清川市人民政府」，辖区主官行已切到清川市；原任吴珍已调离让位；已撤下2件旧岗位待办事件；身边人、榜单排名、地图位置、分管路线、履历与任免档案已同步",
+        "rank": 6,
+        "title": "市长",
+        "place": "清川市人民政府",
+        "incStatus": "transfer",
+        "incNote": "2000年调离（由你接任市长）",
+        "gc0": "清川市",
+        "gcHasCity": true,
+        "mjName": "清川市",
+        "selfCity": [
+          "清川市"
+        ],
+        "regKeyOk": true,
+        "mapSelK": "P06",
+        "regKey": "P06",
+        "rankView": null,
+        "qIds": [
+          "q_chain_test",
+          "YEARREPORT",
+          "q_city_test"
+        ],
+        "localMatch": true,
+        "dhHasQingchuanDuty": true,
+        "homeProv": "东澜省",
+        "stillHasBirth": true
+      }
+    },
+    {
+      "name": "P3 跨省主政：地图玩家位置与地图选中省切到天岚市（不再钉在出生省），省榜 self/面包屑/档案任职标签同步",
+      "ok": true,
+      "ev": {
+        "ok": true,
+        "rank": 8,
+        "prov2": "天岚市",
+        "regKey": "P02",
+        "wantK": "P02",
+        "homeKey": "P06",
+        "mapK": "P02",
+        "mjName": "天岚市",
+        "gcHasNew": true,
+        "dhDuty": true
+      }
+    },
+    {
+      "name": "P4 修改器 DOM 一次点击生效：选职级 10（部长）后只点一下立即到中枢部委，无二次确认拦截",
+      "ok": true,
+      "ev": {
+        "rank": 10,
+        "conf": null,
+        "deptOk": true,
+        "place": "政务院·发展改革部",
+        "title": "部长",
+        "uMsg": "已升任「部长 · 中央部委层 · 政务院·发展改革部」；原任诸葛珍已调离让位；身边人、榜单排名、地图位置、分管路线、履历与任免档案已同步"
+      }
+    },
+    {
+      "name": "P5 撤销/重做：让位 NPC 的职务状态与笔记、榜单 self、队列卡全部精确还原，重做再次生效",
+      "ok": true,
+      "ev": {
+        "rMidOk": true,
+        "before": {
+          "r": 4,
+          "p2": "{\"town\":\"仁口乡\",\"county\":\"岭山区\",\"city\":\"天岚市\",\"prov\":\"东澜省\"}",
+          "qLen": 1,
+          "cSelf": "岭山区",
+          "incStatus": "active",
+          "incNote": "原任市长笔记"
+        },
+        "mid": {
+          "r": 6,
+          "incStatus": "transfer",
+          "qLen": 0,
+          "hasUndoEv": false
+        },
+        "uOk": true,
+        "afterU": {
+          "r": 4,
+          "p2": "{\"town\":\"仁口乡\",\"county\":\"岭山区\",\"city\":\"天岚市\",\"prov\":\"东澜省\"}",
+          "qLen": 1,
+          "hasUndoEv": true,
+          "cSelf": "岭山区",
+          "incStatus": "active",
+          "incNote": "原任市长笔记"
+        },
+        "rdOk": true,
+        "afterR": {
+          "r": 6,
+          "incStatus": "transfer",
+          "citySelf": "清川市"
+        }
+      }
+    },
+    {
+      "name": "P6 六个层级（镇/县/市/省/部委/中枢）各抽 40 次事件：全部满足新层级与职级条件、每层级候选池充足（≥5 种）",
+      "ok": true,
+      "ev": [
+        {
+          "t": "town",
+          "label": "副镇长",
+          "rank": 1,
+          "tierNow": "town",
+          "draws": 40,
+          "uniq": 12,
+          "badTier": 0,
+          "badRank": 0,
+          "samples": [
+            "散场后的“一点心意”",
+            "办公室的人说要给你介绍一个",
+            "暗访的人排在队尾",
+            "一周里三个会",
+            "新修的路该叫什么名"
+          ]
+        },
+        {
+          "t": "county",
+          "label": "县区长",
+          "rank": 4,
+          "tierNow": "county",
+          "draws": 40,
+          "uniq": 23,
+          "badTier": 0,
+          "badRank": 0,
+          "samples": [
+            "半个月里，三个人都说你要动",
+            "这件事等下一任",
+            "领导让你“看着办”",
+            "竞争者被人写了材料",
+            "老楼加装电梯"
+          ]
+        },
+        {
+          "t": "city",
+          "label": "市长",
+          "rank": 6,
+          "tierNow": "city",
+          "draws": 40,
+          "uniq": 19,
+          "badTier": 0,
+          "badRank": 0,
+          "samples": [
+            "水价听证会开到第九个发言",
+            "五个人都签过字",
+            "上面还是想看你写的",
+            "开工典礼定在下周三",
+            "年节清单按职级排下来"
+          ]
+        },
+        {
+          "t": "prov",
+          "label": "省级",
+          "rank": 8,
+          "tierNow": "prov",
+          "draws": 40,
+          "uniq": 15,
+          "badTier": 0,
+          "badRank": 0,
+          "samples": [
+            "家里来了电话",
+            "上面还是想看你写的",
+            "一份没有签字的会议纪要",
+            "订单要转到别处去",
+            "年节清单按职级排下来"
+          ]
+        },
+        {
+          "t": "nation",
+          "label": "部委部长",
+          "rank": 10,
+          "tierNow": "nation",
+          "draws": 40,
+          "uniq": 11,
+          "badTier": 0,
+          "badRank": 0,
+          "samples": [
+            "家里来了电话",
+            "要不要接改革试点",
+            "一句被反复引用的话",
+            "外部市场突然收紧",
+            "特别重大事故"
+          ]
+        },
+        {
+          "t": "state",
+          "label": "中枢议事长",
+          "rank": 14,
+          "tierNow": "state",
+          "draws": 40,
+          "uniq": 14,
+          "badTier": 0,
+          "badRank": 0,
+          "samples": [
+            "组织上的谈话",
+            "外部市场突然收紧",
+            "家里来了电话",
+            "“讨论了”还是“交换了意见”",
+            "一句被反复引用的话"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "P7 存读档往返：读回后仍是中枢职位、领导席仍归本人不另挂 NPC、中枢榜单口径正确、无运行时错误",
+      "ok": true,
+      "ev": {
+        "rank": 14,
+        "title": "东澜国总议事长",
+        "tier": "state",
+        "seatPc": true,
+        "seatNpcNull": true,
+        "mjNation": true,
+        "uErr": 0
+      }
+    }
+  ]
+}

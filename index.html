@@ -30073,6 +30073,21 @@ function balBadLeaf(v,k){
 function isChiefTitle(t){
   return /^(?!.*副).*(书记|市长|县长|镇长|省长|区长|部长|主席|议长|总理|议事长)$/.test(String(t||""));
 }
+/* 同一把椅子的称谓归一：玩家写的「东澜国总议长」与名册「东澜国总议事长」认作同一席 */
+function seatTitleNorm(t){
+  var s=String(t||"").replace(/[\s·・]/g,"");
+  var M={"东澜国总议长":"东澜国总议事长","总议长":"东澜国总议事长","总议事长":"东澜国总议事长",
+    "总理":"政务院总理","议长":"全国议会议长"};
+  return M[s]||s;
+}
+function seatTitleMatch(a,b){
+  if(!a||!b)return false;
+  var B=seatTitleNorm(b);
+  if(seatTitleNorm(a)===B)return true;
+  var parts=String(a).split(/[、,，\/]/);
+  for(var i=0;i<parts.length;i++)if(seatTitleNorm(parts[i])===B)return true;
+  return false;
+}
 function seatSince(x){
   var t=(x.terms||[]).filter(function(q){return q.title===x.title;});
   return t.length?fin(t[0].y,0):9999;
@@ -46838,6 +46853,10 @@ function leadsLocalBoard(){
 }
 function myJurisdiction(){
   if(!G.juris)return null;
+  if(typeof isNational==="function"&&isNational()){
+    var pl=G.juris.prov&&G.juris.prov.list?G.juris.prov.list:[];
+    return pl.filter(function(e){return e&&(e.isNation||e.name==="全国");})[0]||null;
+  }
   var b=G.juris[boardKey()];
   if(!b||!b.list)return null;
   return b.list.filter(function(e){return e.self;})[0]||null;
@@ -48414,7 +48433,13 @@ var LEADERSHIP_POSTS=[
 ].concat(STATE_MIN_POSTS.map(function(t){return {post:t,dept:"政务院"};}));
 function buildLeadership(){
   if(!G.world)return;
+  var pTitle="";
+  try{pTitle=titleOf(G.rank);}catch(ePT){}
   G.leadership=LEADERSHIP_POSTS.map(function(L){
+    /* 玩家本人已坐这一席：名册记 pc=true（npc 留空，不走 NPC 席位补位与派系权重），界面标「本人担任」 */
+    if(pTitle&&(typeof seatTitleMatch==="function"?seatTitleMatch(pTitle,L.post):(pTitle===L.post))){
+      return {post:L.post,dept:L.dept,npc:null,pc:true};
+    }
     /* 只认 status==="active"：停职审查、服刑、判刑、闲职调任者与退休/落马者一样不坐椅子。
        旧兜底用黑名单（只排 retire/removed），会把 jailed/convicted/investigate/transfer 的人
        请回班子并覆写 place；空位交给补位机制找 active 人选，不拿非在职者凑数。 */
@@ -48599,6 +48624,7 @@ function stateTermChange(out){
   var going=[];
   G.leadership.forEach(function(L){
     var p=L.npc;
+    if(L.pc){kept.push(L.post+"（本人）");return;}
     if(!p){vacant.push(L.post);return;}
     if(!p.alive){going.push({L:L,p:p,why:"逝世"});return;}
     if(p.villain){kept.push(L.post+" "+p.name);return;}
@@ -56206,13 +56232,82 @@ function topPowerScreenHtml(){
    _dev/announcements/published.json）。PATCHNOTES 是内部发布台账，不渲染。
    ============================================================ */
 
-var GAME_VERSION="1.1.0";
-var GAME_BUILD="2027-01-01.188";
+var GAME_VERSION="1.1.1";
+var GAME_BUILD="2027-01-01.189";
 /* 正式版对外版本号：玩家界面、公告、手册与关于页统一读这一格。 */
-var GAME_RELEASE="1.1.0";
+var GAME_RELEASE="1.1.1";
 function playerVersion(){ return (typeof GAME_RELEASE!=="undefined"&&GAME_RELEASE)?GAME_RELEASE:GAME_VERSION; }
 /* <ANNOUNCEMENT_DATA_BEGIN> */
 var HX_ANNOUNCEMENTS=[
+  {
+    "id": "RL-1.1.1-20270101",
+    "version": "1.1.1",
+    "title": "《红线之上》1.1.1 版本更新说明",
+    "category": "release",
+    "date": "2027-01-01",
+    "summary": "古风沉浸改为玩家手选播放器（播放/切歌/选曲/循环，仅特殊彩蛋插播后回原曲）并修齐本地双击、低音量与加载失败等无声问题；修改器改职位一次生效并全局同步让位、榜单、地图、档案与待办事件。",
+    "pinned": false,
+    "published": true,
+    "isNew": true,
+    "important": true,
+    "saveCompat": {
+      "status": "compatible",
+      "label": "存档兼容性说明",
+      "text": "本次更新与 1.0.0、1.1.0 正式版存档兼容，可继续读取原有存档，无需重开新档。"
+    },
+    "body": [
+      {
+        "quote": "各位玩家：\n感谢大家体验《红线之上》。本次更新主要针对实际发现的问题进行调整，具体内容如下。"
+      },
+      {
+        "h": "一、新增内容"
+      },
+      {
+        "list": [
+          "古风沉浸改为手动播放器：自带播放/暂停、上一首、下一首、循环方式切换与 9 首曲目点播列表，默认选中《半壶纱》；你可以随时决定放哪一首、什么时候放。"
+        ]
+      },
+      {
+        "h": "二、系统优化"
+      },
+      {
+        "list": [
+          "切到古风曲库不再自动放歌，重新打开游戏也只保留你的曲库与选中曲目、不自动出声；在古风模式下打开「音乐配乐」总开关会立即开播当前选中曲。",
+          "只有事件明确自带的专属配乐（特殊彩蛋）会临时插播，结束后自动回到你手选的那首；普通危机、开会、切换界面不再强制换歌，鉴赏室试听结束也回到手选曲。",
+          "修改器改职位取消二次确认，一次点击立即生效，仍可随时点「撤销」回退。"
+        ]
+      },
+      {
+        "h": "三、问题修复"
+      },
+      {
+        "list": [
+          "修复直接双击本地游戏文件打开时古风曲库显示「素材未就绪」的问题：现在本地双击也能正常列出 9 首古风曲并点播。",
+          "修复古风「点了半天没声音」的几处隐患：配乐音量过低时手动点播放会自动调到可听音量；某首加载失败会自动切下一首，连续失败过多会停下并提示检查网络，不再卡在同一首反复重试；首次加载缓冲时显示提示文案；浏览器要求先点一下页面才允许出声时会明确提示；设置面板刷新不再误改古风播放按钮状态。",
+          "修复修改器改职位后界面与逻辑不同步的问题：",
+          "原任同职位干部会调离让位（「总议长」等简称与全称视为同一职务），中央领导班子对应席位显示「本人担任」，换届与补位不会再把别人放回你的位子；",
+          "各级地区榜单的本人位置、地图选中位置、当前所在位置栏、辖区态势指标同步更新到新任职地；担任中枢部委或全国性职务时，辖区排名不再错挂成家乡省的名次；",
+          "干部档案把「任职地」与「出生（籍贯）」分开显示，领导班子和内阁名单立即重算；",
+          "自动撤下与新岗位层级、职级不符的旧待办事件（剧情链与年报保留），之后遇到的事件匹配新岗位层级与职级；",
+          "修复改职位后点「撤销／重做」时地区榜单本人位置还原不准确的问题。"
+        ]
+      },
+      {
+        "h": "四、其他调整"
+      },
+      {
+        "list": [
+          "音乐设置面板会明确提示当前是「未播放 · 点播放出声」还是「缓冲/加载中」，不再让人误以为已经在放。"
+        ]
+      },
+      {
+        "h": "五、存档兼容性说明"
+      },
+      {
+        "p": "本次更新与 1.0.0、1.1.0 正式版存档兼容，可继续读取原有存档，无需重开新档。"
+      }
+    ]
+  },
   {
     "id": "RL-1.1.0-20270101",
     "version": "1.1.0",
@@ -56840,6 +56935,12 @@ function playerNotes(){ return (window.HX&&HX.announce)?HX.announce.legacyNotes(
    2026-12-31 之前的开发期记录（0.10 ～ 1.6.0）已整体移出游戏文件，
    存档见 _dev/archive/PATCHNOTES_legacy_2026-12-31.json。 */
 var PATCHNOTES=[
+  {v:"1.1.1",date:"2027-01-01",name:"古风手选与任免同步",
+   lead:"古风沉浸改为完全由玩家手选点播（不自动放歌、仅特殊彩蛋插播后回原曲），修齐本地双击与低音量/加载失败等无声漏洞；修改器改职位一次点击生效并全局同步让位、榜单、地图、档案与待办事件。",
+   groups:[
+     {kind:"tune",items:["古风沉浸改为手选模式：提供播放/暂停、上一首、下一首、循环切换与 9 首曲目点播列表，默认选中《半壶纱》；切到古风不自动出声，刷新重开也不自动放。","除事件明确自带的专属配乐（特殊彩蛋）临时插播、结束后回到手选曲外，危机、会议、切屏等都不再强制换歌；鉴赏室试听完也回到手选曲。","修改器改职位取消二次确认，一次点击立即生效；设置音乐总开关在古风未播时打开即开播。"]},
+     {kind:"fix",items:["本地双击（file://）打开也能列出并点播 9 首古风曲（内置曲目清单兜底，不再因 fetch 被拦显示素材未就绪）。","古风音量过低时手选播放自动提到可听音量；单曲加载失败自动切下一首（连续失败过多自动停止并提示，不再无限重试）；缓冲中显示文案；浏览器拦截自动播放时明确提示；修 syncSettingsControls 误改播放按钮高亮。","改职位后全局同步：原任同职位干部让位（兼容简称/全称）、中央领导席标本人且不被换届补位占回、四级榜 self 与 G.local、地图选中与 geoChain、干部档案任职地与出生分列、中枢排名口径、旧层级普通队列事件清理（保留链条/年报）、leader/cabinet 重建；修复撤销重做后榜单 self 未还原/重做。"]}
+   ]},
   {v:"1.1.0",date:"2027-01-01",name:"人性与旧事",
    lead:"正式版之后第一次较大的内容更新：干部自主政治、构陷与调查因果、信息差与证据档案、靠山失势与无力感、人生后半程、旧事回溯与人性画像；补齐音乐情绪线索与古风曲库。",
    groups:[
@@ -70567,7 +70668,11 @@ function dossierScreenHtml(){
   /* 档案按封面、正文、旁证三块排：封面先答"这个人是谁、干到什么程度"，
      正文按时间与手头的事往下走，出生地禀赋与同层名录收在右栏随时能对照。 */
   var appraisal=computeAppraisal();
-  var rankTxt=me?("第"+me.rank+" / "+G.juris[boardKey()].list.length):"—";
+  var natPc=(typeof isNational==="function")&&isNational();
+  var rankTxt=natPc?"中枢统筹":(me?("第"+me.rank+" / "+G.juris[boardKey()].list.length):"—");
+  var jp=(typeof jurisNow==="function")?jurisNow():{town:WORLD.town,county:WORLD.county,city:WORLD.city,prov:WORLD.province};
+  var ptNow=(typeof postTier==="function")?postTier():tier;
+  var dutyTag=ptNow==="town"?(jp.city+" · "+jp.town):ptNow==="county"?(jp.city+" · "+jp.county):ptNow==="city"?(jp.prov+" · "+jp.city):ptNow==="prov"?jp.prov:placeOf(G.rank);
   function met(k,v){return '<div class="dosx-m"><span>'+k+'</span><b>'+v+'</b></div>';}
   /* V21-4：与人物档案卡（.dz）同一套版式：档案条 → 身份区 → 分页 → 面板；不再另起一套封面。 */
   var hero='<div class="dz-head"><span class="dz-code">档案 № HX-PC-'+String(G.seed||0).slice(-5).padStart(5,"0")+' · 更新于 '+esc(absYear()+'年'+G.month+'月')+'</span><span class="dz-stamp">在册</span></div>'
@@ -70578,12 +70683,13 @@ function dossierScreenHtml(){
       +'<div class="dz-name">'+esc(G.pcName||"—")+'</div>'
       +'<div class="dz-office">'+esc(titleOf(G.rank))+' <span style="font-size:12px;color:var(--ink-3)">'+esc(placeOf(G.rank))+'</span></div>'
       +'<div class="dosx-tags"><span class="dosx-tag">'+esc(trackName(curTrackKey()))+(curDeptKey()?(" · "+esc(deptName(curDeptKey()))):"")+'</span>'
+        +'<span class="dosx-tag sub">任职 '+esc(dutyTag)+'</span>'
         +'<span class="dosx-tag sub">出生 '+esc(homeProv)+(hr?' · '+esc(hr.tag):"")+'</span></div>'
       +'<div class="dz-meta">在册 '+absYear()+' 年 · 考核预估 '+esc(appraisal+"（"+ratingOf(appraisal)+"）")+'</div>'
     +'</div>'
     +'</div>'
     +'<div class="dosx-mets">'+met("考核预估",esc(appraisal+"（"+ratingOf(appraisal)+"）"))
-      +met("辖区排名",rankTxt)+met("年龄",G.age+" 岁")
+      +met(natPc?"任职舞台":"辖区排名",rankTxt)+met("年龄",G.age+" 岁")
       +met("任现职",(G.tenure+1)+" 年")+met("在册年份",absYear()+" 年")+'</div>';
   var main=''
     +'<section class="dosx-sec"><div class="sec-t">任职履历 <span class="pill">'+G.history.length+' 站</span></div>'
@@ -70614,7 +70720,7 @@ function dossierScreenHtml(){
     +dosPanel("rel",'<div class="dosx-main">'+relSec+'</div>')
     +dosPanel("roster",side);
   return '<div class="screen dosx-screen"><div class="screen-in">'
-    +screenTop("干部档案",absYear()+'年'+G.month+'月 · '+esc(titleOf(G.rank)),'<button class="icon-btn" onclick="closeScreen()">返回</button>')
+    +screenTop("干部档案",absYear()+'年'+G.month+'月 · '+esc(titleOf(G.rank))+' · '+esc(placeOf(G.rank)),'<button class="icon-btn" onclick="closeScreen()">返回</button>')
     +'<div class="screen-body">'+((window.HX&&HX.assets)?HX.assets.archiveBanner():"")+body+'</div></div></div>';
 }
 /* 干部档案分页切换：只切面板显示，不整屏重绘 */
@@ -70657,9 +70763,15 @@ function leadershipScreenHtml(){
   var cab=eraCabinetOf(eraTermOf(absYear()));
   var rows=G.leadership.map(function(L,i){
     var p=L.npc;
-    if(!p)return '<div class="ldx-row net-row"><div class="net-info"><div class="ldx-post">'
-      +esc(L.post)+'</div><div class="ldx-name">这一格此刻没有人</div></div>'
-      +'<span class="net-chip">'+esc(L.dept)+'</span></div>';
+    if(!p){
+      if(L.pc)return '<div class="ldx-row net-row ldx-self"><div class="net-info"><div class="ldx-post">'
+        +esc(L.post)+' <span class="pill">本人担任</span></div><div class="ldx-name">'+esc(G.pcName||"你")
+        +'<span>'+G.age+'岁 · 在任（这一席由你出任，不再另挂他人）</span></div></div>'
+        +'<span class="net-chip">'+esc(L.dept)+'</span></div>';
+      return '<div class="ldx-row net-row"><div class="net-info"><div class="ldx-post">'
+        +esc(L.post)+'</div><div class="ldx-name">这一格此刻没有人</div></div>'
+        +'<span class="net-chip">'+esc(L.dept)+'</span></div>';
+    }
     var v=L.vote;
     return '<div class="ldx-row net-row with-face">'+npcFaceHtml(p)
       +'<div class="net-info"><div class="ldx-post">'+esc(L.post)
@@ -70680,11 +70792,13 @@ function leadershipScreenHtml(){
     :(nSeat<3?"椅子没坐齐，先不分两头":"这一届桌上没分出两头");
   var debts=(typeof eraDebts==="function")?eraDebts():[];
   var slot=eraSlotOf(eraTermOf(absYear()));
+  var pcSeatN=G.leadership.filter(function(L){return L&&L.pc;}).length;
+  var missNpc=cab.missing.filter(function(m){return !G.leadership.some(function(L){return L&&L.pc&&L.post===m;});});
   var body='<div class="ldx-head">'
     +'<div class="ldx-stat"><span>本届</span><b>'+esc(slot.span)+'</b><em>'+esc(eraSetBy(slot))+' 定调</em></div>'
     +'<div class="ldx-stat"><span>下次换届</span><b>'+nextTerm+' 年</b><em>换届重排名单，中间变动看邸报</em></div>'
-    +'<div class="ldx-stat"><span>班子席位</span><b>'+cab.n+' / '+cab.want+'</b><em>'
-      +(cab.missing.length?('空着：'+esc(cab.missing.join("、"))):"席位都坐了人")+'</em></div>'
+    +'<div class="ldx-stat"><span>班子席位</span><b>'+(cab.n+pcSeatN)+' / '+cab.want+'</b><em>'
+      +(missNpc.length?('空着：'+esc(missNpc.join("、"))):"席位都坐了人")+'</em></div>'
     +'<div class="ldx-stat"><span>桌上派系</span><b>'+facs.length+' 派</b><em>'+esc(facTxt)+'</em></div>'
     +'</div>'
     +'<div class="ldx-cols">'
@@ -106573,11 +106687,11 @@ function isProvincialCapital(cityName){
 /* 玩家的属地链条（用于面包屑展示），随职务层级变化 */
 function geoChain(){
   if(!G)return [WORLD.town,WORLD.county,WORLD.city,WORLD.province,GEO_COUNTRY];
-  var t=postTier();
-  if(t==="town")  return [WORLD.town,WORLD.county,WORLD.city,WORLD.province,GEO_COUNTRY];
-  if(t==="county")return [WORLD.county,WORLD.city,WORLD.province,GEO_COUNTRY];
-  if(t==="city")  return [WORLD.city,WORLD.province,GEO_COUNTRY];
-  if(t==="prov")  return [WORLD.province,GEO_COUNTRY];
+  var t=postTier(),j=(typeof jurisNow==="function")?jurisNow():{town:WORLD.town,county:WORLD.county,city:WORLD.city,prov:WORLD.province};
+  if(t==="town")  return [j.town,j.county,j.city,j.prov,GEO_COUNTRY];
+  if(t==="county")return [j.county,j.city,j.prov,GEO_COUNTRY];
+  if(t==="city")  return [j.city,j.prov,GEO_COUNTRY];
+  if(t==="prov")  return [j.prov,GEO_COUNTRY];
   return [rolePlace(G.rank),"中京市",GEO_COUNTRY];
 }
 /* 该省在全国人口中的名次（按当前值） */
@@ -106672,7 +106786,15 @@ function regionByKey(k){return MAP_REGIONS.filter(function(x){return x.k===k;})[
 /* 玩家当前所处的区域 key：从乡镇到主政一省都还在本省那一格，
    进了中枢才挪到中京。以前省一级也算落首都，图上把"你在这里"
    钉在你并不管的那块地上。口径与图上那条履历线共用 regionKeyOfRank。 */
-function playerRegionKey(){return regionKeyOfRank(G.rank);}
+function playerRegionKey(){
+  try{
+    var t=(typeof postTier==="function")?postTier():"";
+    if(t==="nation"||t==="state")return capK();
+    var j=(typeof jurisNow==="function")?jurisNow():null;
+    if(j&&j.prov){var rk=regionKeyByName(j.prov);if(rk)return rk;}
+  }catch(e){}
+  return regionKeyOfRank(G.rank);
+}
 
 /* ============================================================
    十一·C、逐级下钻用的当年属地账
@@ -143636,6 +143758,7 @@ var HX_GD = (function () {
   var HEAVY = ["death", "heavy", "fall", "parting", "tense", "escalate"];
   var URGENT_KINDS = { event: 1, ending: 1, menu: 1, npc: 1, manual: 1, special: 1 };
 
+  var BUILTIN = {"version": 1, "tracks": [{"id": "IcyTzy,水泥eq - 江湖一笑 (和声伴奏）", "file": "IcyTzy,水泥eq - 江湖一笑 (和声伴奏）.mp3", "title": "江湖一笑（和声伴奏）", "dur": 155, "mood": ["travel", "scheme", "rise", "tense"], "tempo": "mid", "loop": "auto", "gain": 1, "phase": null}, {"id": "刘珂矣 - 半壶纱", "file": "刘珂矣 - 半壶纱.mp3", "title": "半壶纱", "dur": 222, "mood": ["menu", "daily", "official"], "tempo": "slow", "loop": "auto", "gain": 1, "phase": null}, {"id": "叹云兮", "file": "叹云兮.mp3", "title": "叹云兮", "dur": 22, "mood": ["grief"], "tempo": "slow", "loop": "no", "gain": 1, "phase": "grief"}, {"id": "尘ah. - 青衣 (DJ我为你唱一曲如游丝的气息)", "file": "尘ah. - 青衣 (DJ我为你唱一曲如游丝的气息).mp3", "title": "青衣", "dur": 188, "mood": ["court", "scheme", "tense", "escalate"], "tempo": "mid", "loop": "auto", "gain": 0.85, "phase": null}, {"id": "沈东阳 - 南山雪 (DJ高羽版)", "file": "沈东阳 - 南山雪 (DJ高羽版).mp3", "title": "南山雪（DJ高羽版）", "dur": 166, "mood": ["daily", "talk", "travel"], "tempo": "mid", "loop": "auto", "gain": 0.85, "phase": null}, {"id": "缘为冰 - 弱水三千DJ版（梨花飘落在你窗前）", "file": "缘为冰 - 弱水三千DJ版（梨花飘落在你窗前）.mp3", "title": "弱水三千（DJ版）", "dur": 239, "mood": ["talk", "parting", "daily"], "tempo": "mid", "loop": "auto", "gain": 0.85, "phase": null}, {"id": "蒋雪儿Snow.J - 落了白 (降调减速版)", "file": "蒋雪儿Snow.J - 落了白 (降调减速版).mp3", "title": "落了白（降调减速版）", "dur": 224, "mood": ["fall", "heavy", "death", "memory"], "tempo": "slow", "loop": "auto", "gain": 1, "phase": null}, {"id": "解忧草,冰幽 - 辞九门回忆", "file": "解忧草,冰幽 - 辞九门回忆.mp3", "title": "辞九门回忆", "dur": 242, "mood": ["memory", "history", "talk"], "tempo": "slow", "loop": "auto", "gain": 1, "phase": null}, {"id": "赧然 - 春庭雪 (DJ版)", "file": "赧然 - 春庭雪 (DJ版).mp3", "title": "春庭雪（DJ版）", "dur": 173, "mood": ["menu", "official", "rise", "court"], "tempo": "mid", "loop": "auto", "gain": 0.85, "phase": null}]};
   var idx = null, missing = {}, plays = { _n: 0 }, lastAid = null, curMap = {}, hold = null;
   var loadState = "idle", loadedAt = 0;
 
@@ -143679,9 +143802,16 @@ var HX_GD = (function () {
         var c = JSON.parse(root.localStorage.getItem(LS) || "null");
         if (c && c.j) { setIndex(c.j); return true; }
       } catch (e) { }
+      /* 内置清单兜底：file:// 或首次离线 fetch 被拦时，9 首曲目仍列出，<audio> 直接读相对路径 mp3 */
+      if (!root.__HX_ANC_NO_BUILTIN && BUILTIN && BUILTIN.tracks && BUILTIN.tracks.length) {
+        var bj = JSON.parse(JSON.stringify(BUILTIN));
+        setIndex(bj); return true;
+      }
       loadState = "missing"; return false;
     };
-    if (typeof root.fetch !== "function") { fromCache(); done(); return; }
+    var isFile = false;
+    try { isFile = !!(root.location && root.location.protocol === "file:"); } catch (eF) { }
+    if (isFile || typeof root.fetch !== "function") { fromCache(); done(); return; }
     try {
       root.fetch(IDX, { cache: "no-cache" }).then(function (r) { return r && r.ok ? r.json() : null; })
         .then(function (j) {
@@ -143778,12 +143908,61 @@ var HX_GD = (function () {
     return { pass: true };
   }
   function list() { return ready() ? idx.tracks.map(function (t) { return { id: t.id, title: t.title, file: t.file, mood: t.mood.slice(), dur: t.dur }; }) : []; }
+  /* 手动播放器状态（1.1.1：古风不再随场景强制切歌，由玩家决定何时播、放哪首）
+     curId/loopMode 持久化；playing 不持久化——刷新后不会自己响，等玩家点播放。 */
+  var PL_LS = "hx_ancient_player_v1";
+  var player = { curId: "刘珂矣 - 半壶纱", loopMode: "one", playing: false };
+  (function loadPlayer() {
+    try {
+      var c = JSON.parse((root.localStorage && root.localStorage.getItem(PL_LS)) || "null");
+      if (c && typeof c === "object") {
+        if (typeof c.curId === "string") player.curId = c.curId;
+        if (c.loopMode === "all" || c.loopMode === "one") player.loopMode = c.loopMode;
+      }
+    } catch (e) { }
+  })();
+  function savePlayer() { try { if (root.localStorage) root.localStorage.setItem(PL_LS, JSON.stringify({ curId: player.curId, loopMode: player.loopMode })); } catch (e) { } }
+  function rawTracks() { return (idx && idx.tracks) ? idx.tracks : []; }
+  function curIdx() {
+    var ts = rawTracks();
+    if (!ts.length) return -1;
+    for (var i = 0; i < ts.length; i++) if (ts[i].id === player.curId) return i;
+    return 0;
+  }
+  function curTrackRaw() { var ts = rawTracks(), i = curIdx(); return i >= 0 ? ts[i] : null; }
+  function toPlayerTrack(t) {
+    if (!t) return null;
+    return { id: "anc:" + t.id, aid: t.id, file: t.file, title: t.title, sub: "古风", loop: player.loopMode === "one",
+      gain: t.gain, fadeMs: 500, fadeOutMs: 500, mood: t.mood.slice(), ancManual: true };
+  }
+  function playerState() {
+    var ts = rawTracks(), i = curIdx(), t = i >= 0 ? ts[i] : null;
+    return { n: ts.length, cur: i, curId: t ? t.id : null, title: t ? t.title : "", playing: !!player.playing, loopMode: player.loopMode };
+  }
+  function playerSetIdx(i) {
+    var ts = rawTracks();
+    if (!ts.length) return -1;
+    var k = Math.max(0, Math.min(ts.length - 1, Math.floor(+i || 0)));
+    player.curId = ts[k].id; savePlayer();
+    return k;
+  }
+  function playerStep(d) {
+    var ts = rawTracks();
+    if (!ts.length) return -1;
+    var i = curIdx(); if (i < 0) i = 0;
+    var k = ((i + d) % ts.length + ts.length) % ts.length;
+    return playerSetIdx(k);
+  }
+  function playerSetPlaying(on) { player.playing = !!on; }
+  function playerSetLoop(m) { player.loopMode = (m === "all") ? "all" : "one"; savePlayer(); }
   function _setIndex(j) { return setIndex(j); }
   function _reset() { idx = null; loadState = "idle"; missing = {}; plays = { _n: 0 }; lastAid = null; curMap = {}; hold = null; }
 
   HX.ancient = {
     DIR: DIR, IDX: IDX, MOODS: LOGICAL, HEAVY: HEAVY,
     load: load, state: state, ready: ready, map: map, afterglow: afterglow, list: list,
+    playerState: playerState, playerCurrentTrack: function () { return toPlayerTrack(curTrackRaw()); },
+    playerSetIdx: playerSetIdx, playerStep: playerStep, playerSetPlaying: playerSetPlaying, playerSetLoop: playerSetLoop,
     markPlay: markPlay, markFail: markFail, clearFails: clearFails, isHeavy: isHeavy,
     _setIndex: _setIndex, _reset: _reset
   };
@@ -143875,6 +144054,7 @@ var HX_GD = (function () {
         lastFail[cur.id || cur.file] = Date.now();
         cur.error = true;
         if (cur.aid && root.HX && root.HX.ancient) root.HX.ancient.markFail(cur.aid);
+        if (cur.ancManual) ancTrackFailed(a, cur.file, cur.title);
       }
     });
     return a;
@@ -143914,10 +144094,6 @@ var HX_GD = (function () {
         : (id === "easter") ? "music/easter-egg.mp3" : ("music/" + id + ".mp3");
       var loop = !(/^(hist-moment|intl-win|intl-lose|luomu-|cold-water|easter)/.test(id));
       b = { id: id, file: file, loop: loop, title: id, sub: "" };
-    }
-    if (!noAncient && ancientOn()) {
-      var a = root.HX.ancient.map(b, ancientEvAge());
-      if (a && a.file) return Object.assign({}, b, a);
     }
     return b;
   }
@@ -144057,6 +144233,22 @@ var HX_GD = (function () {
     cur.ended = true;
     if (root.MUSIC) root.MUSIC.playing = false;
     if (cur.id) oneShotDone[cur.id] = Date.now();
+    /* 古风手选：列表循环切下一首；单曲循环兜底重播（loop 默认已开） */
+    if (cur.ancManual && ancientOn() && root.HX && root.HX.ancient) {
+      var pst = root.HX.ancient.playerState(), self = cur;
+      if (pst.loopMode === "all") {
+        setTimeout(function () { try { if (ancientOn()) ancStep(1, true); } catch (eN) { } }, 120);
+      } else {
+        var t0 = root.HX.ancient.playerCurrentTrack();
+        if (t0) setTimeout(function () {
+          try {
+            if (!ancientOn() || !self || (cur && cur !== self && cur.file !== self.file)) return;
+            playTrack(t0, { kind: "anc", manual: true, forceUnmute: true, reason: "古风单曲循环" });
+          } catch (eL) { }
+        }, 120);
+      }
+      return;
+    }
     if (!cur.loop && cur.kind !== "ending" && cur.kind !== "special") {
       /* 单次场景插曲（如《大潮》《代价》《失守》）自然落幕后留 5 秒余韵，再回场景循环曲 */
       var id = cur.id;
@@ -144127,7 +144319,7 @@ var HX_GD = (function () {
       id: t.id, file: t.file, title: t.title || t.id, loop: t.loop !== false,
       el: slot, kind: opts.kind || (t.loop ? "scene" : "once"), manual: !!opts.manual,
       reason: opts.reason || "", startedAt: Date.now(), error: false,
-      aid: t.aid || null, mood: t.mood || null, gain: t.gain || 1, light: !!t.light
+      aid: t.aid || null, mood: t.mood || null, gain: t.gain || 1, light: !!t.light, ancManual: !!t.ancManual
     };
     if (t.aid && root.HX && root.HX.ancient) root.HX.ancient.markPlay(t.aid);
     lastSwitch = lastAnySwitch = Date.now();
@@ -144139,8 +144331,24 @@ var HX_GD = (function () {
         disarmGesture();
         crossfadeTo(slot, opts.fadeMs || 850);
         syncMUSIC();
-      }).catch(function () {
+        syncSettingsControls();
+      }).catch(function (err) {
         if (!cur || cur.el !== slot) return;
+        if (t.ancManual) {
+          var nm = String((err && err.name) || ""), em = String((err && err.message) || "");
+          if (nm === "NotAllowedError" || /user gesture|user didn.?t interact|interact with the document/i.test(em)) {
+            /* 浏览器自动播放策略拦截：不是没放，是需要一次页面手势解锁 */
+            slot.volume = effVol();
+            armGesture();
+            toastSafe("浏览器要求先点一下页面才能出声：请再点一次「播放」按钮");
+            syncMUSIC(); syncSettingsControls();
+          } else {
+            cur.error = true;
+            ancTrackFailed(slot, t.file, t.title);
+            syncMUSIC();
+          }
+          return;
+        }
         slot.volume = effVol();
         armGesture();
         syncMUSIC();
@@ -144165,6 +144373,7 @@ var HX_GD = (function () {
   }
 
   function stopUser(reason) {
+    try { if (root.HX && root.HX.ancient) root.HX.ancient.playerSetPlaying(false); } catch (eS) { }
     override = null;
     manualPaused = true;
     startSeq++;
@@ -144322,8 +144531,8 @@ var HX_GD = (function () {
     var G = root.G;
     var hash = (root.location && root.location.hash) || "";
     if (!cfg.musicOn) return { id: null, reason: "音乐开关关闭" };
-    /* 主菜单（入局页）：庄重宏大的山河序曲 */
-    if (hash && hash !== "#/game") {
+    /* 主菜单（入局页）：庄重宏大的山河序曲（古风模式不自动放） */
+    if (hash && hash !== "#/game" && !ancientOn()) {
       if (G && G.ended && (hash === "#/ending" || hash === "#/scene" || hash === "#/finale")) return endingWant(G);
       if (hash === "#/start" || !G) {
         if (override && override.source === "room") override = null;
@@ -144339,6 +144548,27 @@ var HX_GD = (function () {
       else return { id: override.id, file: override.file, loop: override.loop, title: override.title, kind: override.kind || "manual", manual: true, reason: override.reason || "手动指定播放" };
     }
     if (manualPaused && G.screen === "music") return { id: null, reason: "玩家在音乐页手动停止" };
+
+    if (ancientOn()) {
+      /* 特殊事件彩蛋：事件自带专属配乐（如《冷水》）与特殊结局《画像之前》仍自动响，过后回到玩家手选 */
+      var headA = G.queue && G.queue[0];
+      if (headA && headA.event && headA.event.bgm) {
+        var evA = headA.event;
+        var fileA = (typeof root.bgmSrc === "function") ? root.bgmSrc(evA.bgm) : null;
+        if (!fileA) fileA = evA.bgm === "ending_cold" ? "music/cold-water-event.mp3" : (String(evA.bgm).indexOf("/") >= 0 ? evA.bgm : null);
+        if (fileA) return { id: "evbgm:" + fileA, file: fileA, loop: false, title: "事件专属配乐", kind: "event", fadeMs: 900, reason: "特殊事件彩蛋配乐" };
+      }
+      if (G.ended === "people" || /cold_water/.test(String(G.ended || ""))) return endingWant(G);
+      if (G.ended) return { id: null, reason: "古风沉浸：结局不自动配乐" };
+      if (root.HX && root.HX.ancient) {
+        var pst0 = root.HX.ancient.playerState();
+        if (pst0.playing && pst0.cur >= 0) {
+          var pt0 = root.HX.ancient.playerCurrentTrack();
+          if (pt0 && pt0.file) return Object.assign({}, pt0, { kind: "anc", manual: true, reason: "古风手选" });
+        }
+      }
+      return { id: null, reason: "古风沉浸：未点播放，保持安静" };
+    }
 
     if (G.ended) return endingWant(G);
 
@@ -144443,17 +144673,6 @@ var HX_GD = (function () {
     }
     /* 音乐页手动停止后保持安静，直到再次点播 */
     if (w.id === null) return;
-    /* 古风模式·重大剧情余韵：重曲（变故、死亡、失势、危机）放完不立刻切回日常，
-       先留一段（重曲放完就换一首留白曲，或干脆安静），再慢慢淡回场景曲。 */
-    if (ancientOn() && cur && !cur.manual) {
-      var ag = root.HX.ancient.afterglow(cur, w, Date.now());
-      if (ag && ag.play && ag.play.file) {
-        playTrack(Object.assign({ id: "grief:" + ag.play.aid, loop: false }, ag.play), { kind: "afterglow", reason: "余韵", fadeMs: 1800 });
-        return;
-      }
-      if (ag && ag.hold) return;
-      if (ag && ag.fadeMs) w = Object.assign({}, w, { fadeMs: ag.fadeMs });
-    }
     if (cur && cur.file === w.file && cur.el && !cur.el.paused && !cur.el.ended && !cur.error) {
       if (cur.loop !== w.loop) { try { cur.el.loop = w.loop; } catch (e) { } cur.loop = w.loop; }
       return;
@@ -144481,6 +144700,11 @@ var HX_GD = (function () {
     manualPaused = false;
     persistCfg(); applyMirrors();
     if (cfg.musicOn) {
+      /* 古风手动模式下，玩家亲手把「音乐配乐」从关拨到开，就是要听当前这首：直接开播，不让他开了开关还干等 */
+      if (ancientOn() && root.HX && root.HX.ancient) {
+        var _apst = root.HX.ancient.playerState();
+        if (_apst && !_apst.playing) { ancPlay(); return true; }
+      }
       clearFade(); lastAnySwitch = 0; frame(true);
       /* 开启时确保旧淡出定时器已取消，并把当前槽从残余音量平滑拉回目标音量 */
       if (cur && cur.el && !cur.el.paused && !cur.error && (!fadeTimer || (cur.el.volume || 0) < effVol() * 0.95)) crossfadeTo(cur.el, 420);
@@ -144528,20 +144752,171 @@ var HX_GD = (function () {
     if (!cfg.ambOn && root.HX_AUDIO) { try { root.HX_AUDIO.ambienceStop(); } catch (e) { } }
     persistCfg(); syncSettingsControls();
   }
-  /* 切曲库：古风索引没就位就不让切（按钮上直接写明），切了立刻生效并记住 */
+  function ancNotReadyMsg() {
+    var fileMode = false;
+    try { fileMode = root.location && root.location.protocol === "file:"; } catch (e) { }
+    return fileMode
+      ? "古风曲库读不到：当前是双击本地 index.html（file://）打开的，浏览器拦截本地曲库 JSON。请用 http://127.0.0.1:8780 或线上链接打开。"
+      : "古风曲库还没读出来：请确认 assets/audio/ancient/index.json 与 9 首 mp3 能正常访问，然后重试。";
+  }
+  function ancEnsure(cb) {
+    var A = root.HX && root.HX.ancient;
+    if (!A) { toastSafe("古风曲库模块未加载"); return false; }
+    if (A.ready()) { if (typeof cb === "function") cb(); return true; }
+    toastSafe("正在读取古风曲库索引……");
+    A.load(function () {
+      refreshSettingsAll();
+      if (A.ready()) {
+        cfg.libMode = "ancient"; persistCfg(); override = null;
+        if (typeof cb === "function") cb();
+        syncSettingsControls(); refreshRoomSoon();
+      } else {
+        toastSafe(ancNotReadyMsg());
+        syncSettingsControls();
+      }
+    });
+    return false;
+  }
+  /* 切曲库：古风为手动模式（点播放才响）；未就绪时按钮仍可点，点了会重试读取并说明原因 */
   function setLibMode(m, opts) {
     m = m === "ancient" ? "ancient" : "ost";
     if (m === "ancient" && !(root.HX && root.HX.ancient && root.HX.ancient.ready())) {
+      if (root.HX && root.HX.ancient && root.HX.ancient.load) {
+        root.HX.ancient.load(function () {
+          refreshSettingsAll(); syncSettingsControls();
+          if (!root.HX.ancient.ready()) toastSafe(ancNotReadyMsg());
+        });
+      }
       syncSettingsControls();
-      if (!opts || !opts.silent) toastSafe("古风曲库还没有就位：把音乐放进 assets/audio/ancient/ 并建好索引后再切");
+      if (!opts || !opts.silent) toastSafe(ancNotReadyMsg());
       return false;
     }
     var changed = cfg.libMode !== m;
     cfg.libMode = m; persistCfg();
-    if (changed) { posByFile = {}; lastAnySwitch = 0; override = null; manualPaused = false; }
-    frame(true); syncSettingsControls(); refreshRoomSoon();
-    if (changed && (!opts || !opts.silent)) toastSafe(m === "ancient" ? "已切到古风沉浸：随场景与剧情自动配乐" : "已切回游戏原声");
+    if (changed) {
+      posByFile = {}; lastAnySwitch = 0; override = null; manualPaused = false;
+      try { if (root.HX && root.HX.ancient) root.HX.ancient.playerSetPlaying(false); } catch (eLM) { }
+    }
+    if (m === "ancient") {
+      /* 不自动开唱：玩家自己点播放 */
+      refreshSettingsAll();
+      crossfadeOutOnly(350, true);
+      if (cur) { try { if (cur.el) cur.el.pause(); } catch (eP) { } cur.ended = true; }
+      if (root.MUSIC) root.MUSIC.playing = false;
+    } else {
+      frame(true);
+    }
+    syncSettingsControls(); refreshRoomSoon();
+    if (changed && (!opts || !opts.silent)) toastSafe(m === "ancient" ? "已切到古风沉浸：不自动切歌，点「播放」或选一首开始听" : "已切回游戏原声：随场景自动配乐");
     return true;
+  }
+  function refreshSettingsAll() {
+    try {
+      var sets = document.querySelectorAll(".mx-set[data-mx-scope]");
+      for (var si = 0; si < sets.length; si++) {
+        var tmp = document.createElement("div"); tmp.innerHTML = settingsHtml();
+        if (tmp.firstChild && sets[si].parentNode) sets[si].parentNode.replaceChild(tmp.firstChild, sets[si]);
+      }
+    } catch (e) { }
+  }
+  var ancFailState = { t: 0, n: 0 }, ancLastFailFile = "", ancLastFailAt = 0, ancBufTimer = null;
+  function ancVolEnsure() {
+    if (cfg.musicVol < 0.15) {
+      cfg.musicVol = 0.6; lastVolFromUs = 0.6;
+      persistCfg(); applyMirrors();
+      try { if (root.MUSIC) root.MUSIC.volume = 0.6; } catch (eV) { }
+      toastSafe("配乐音量原先接近静音，已自动调到 60%");
+    }
+  }
+  function ancTrackFailed(el, file, title) {
+    if (!ancientOn() || !(root.HX && root.HX.ancient)) return;
+    if (file === ancLastFailFile && Date.now() - ancLastFailAt < 3000) return;
+    ancLastFailFile = file; ancLastFailAt = Date.now();
+    if (!root.HX.ancient.playerState().playing) return;
+    var now = Date.now();
+    if (now - ancFailState.t > 60000) { ancFailState.t = now; ancFailState.n = 0; }
+    ancFailState.n++;
+    if (ancFailState.n > 4) {
+      root.HX.ancient.playerSetPlaying(false);
+      toastSafe("连续几首古风音频都没加载出来，已停止连跳。请检查网络，或用线上链接打开。");
+      syncSettingsControls();
+      return;
+    }
+    toastSafe("《" + (title || "当前曲目") + "》加载失败，自动切到下一首");
+    setTimeout(function () { try { ancStep(1, true); } catch (eF) { } }, 350);
+  }
+  function ancBufWatch() {
+    if (ancBufTimer) { clearTimeout(ancBufTimer); ancBufTimer = null; }
+    ancBufTimer = setTimeout(function () {
+      ancBufTimer = null;
+      try {
+        syncSettingsControls();
+        if (ancientOn() && root.HX.ancient.playerState().playing && cur && cur.ancManual && cur.el && cur.el.paused && !cur.error && cur.el.readyState === 0) {
+          toastSafe("音频正在缓冲下载（首次加载一首需几秒），稍候即响……");
+        }
+      } catch (eB) { }
+    }, 2600);
+  }
+  function ancPlay(idx) {
+    ancEnsure(function () {
+      var A = root.HX.ancient;
+      if (typeof idx === "number" && isFinite(idx)) A.playerSetIdx(idx);
+      var pt = A.playerCurrentTrack(); if (!pt) return;
+      A.playerSetPlaying(true);
+      override = null; manualPaused = false;
+      if (!cfg.musicOn) { cfg.musicOn = true; persistCfg(); applyMirrors(); }
+      ancVolEnsure();
+      ancFailState.t = 0; ancFailState.n = 0; ancLastFailFile = "";
+      lastAnySwitch = 0; clearFade();
+      if (cur && cur.el && cur.file !== pt.file) { try { cur.el.pause(); } catch (eOP) { } }
+      playTrack(pt, { manual: true, kind: "anc", fadeMs: 400, reason: "古风手选", forceUnmute: true });
+      /* 同曲已在播但处于暂停时，强制续播 */
+      if (pt.file === (cur && cur.file) && cur && cur.el && cur.el.paused) {
+        try { var pr2 = cur.el.play(); if (pr2 && pr2.then) pr2.catch(function () { armGesture(); }); } catch (e2) { }
+      }
+      crossfadeTo(cur.el, 400);
+      var pstNow = A.playerState();
+      toastSafe("古风播放：《" + pt.title + "》（第 " + (pstNow.cur + 1) + "/" + pstNow.n + " 首）");
+      syncMUSIC(); syncSettingsControls(); refreshRoomSoon();
+      ancBufWatch();
+    });
+  }
+  function ancPause() {
+    try { if (root.HX && root.HX.ancient) root.HX.ancient.playerSetPlaying(false); } catch (e) { }
+    crossfadeOutOnly(300, true);
+    if (root.MUSIC) root.MUSIC.playing = false;
+    syncSettingsControls(); refreshRoomSoon();
+  }
+  function ancTogglePlay() {
+    var A = root.HX && root.HX.ancient, st = A && A.playerState();
+    if (st && st.playing && cur && cur.ancManual && cur.el && !cur.el.paused && !cur.ended && !cur.error) ancPause();
+    else ancPlay();
+  }
+  function ancStep(d, fromEnd) {
+    ancEnsure(function () {
+      var A = root.HX.ancient;
+      A.playerStep(d);
+      var pt = A.playerCurrentTrack(); if (!pt) return;
+      A.playerSetPlaying(true);
+      override = null; manualPaused = false;
+      if (!cfg.musicOn) { cfg.musicOn = true; persistCfg(); applyMirrors(); }
+      ancVolEnsure();
+      if (!fromEnd) { ancFailState.t = 0; ancFailState.n = 0; }
+      lastAnySwitch = 0; clearFade();
+      playTrack(pt, { manual: true, kind: "anc", fadeMs: 350, reason: "古风切歌", forceUnmute: true });
+      crossfadeTo(cur.el, 350);
+      syncMUSIC(); syncSettingsControls(); refreshRoomSoon();
+      ancBufWatch();
+      if (!fromEnd) toastSafe("古风沉浸：已切到《" + pt.title + "》");
+    });
+  }
+  function ancLoopToggle() {
+    var A = root.HX && root.HX.ancient; if (!A || !A.ready()) { toastSafe("古风曲库还没就位"); return; }
+    var m = A.playerState().loopMode === "one" ? "all" : "one";
+    A.playerSetLoop(m);
+    if (cur && cur.ancManual && cur.el) { try { cur.el.loop = (m === "one"); } catch (e) { } cur.loop = (m === "one"); }
+    syncSettingsControls();
+    toastSafe(m === "one" ? "古风播放方式：单曲循环（这首循环放）" : "古风播放方式：顺序循环（放完自动接下一首）");
   }
   function toastSafe(s) { try { if (typeof root.toast === "function") root.toast(s); } catch (e) { } }
   function refreshRoomSoon() {
@@ -144579,6 +144954,16 @@ var HX_GD = (function () {
     return ok;
   }
   function backToAuto() {
+    /* 古风模式下若只是结束了鉴赏室试听，回到玩家手选曲即可，不擅自把曲库切回原声 */
+    if (ancientOn() && override && (override.source === "room" || override.source === "api")) {
+      override = null; manualPaused = false; lastAnySwitch = 0;
+      var _pst = (root.HX && root.HX.ancient) ? root.HX.ancient.playerState() : null;
+      if (_pst && _pst.playing) frame(true);
+      else crossfadeOutOnly(350, true);
+      syncSettingsControls();
+      return;
+    }
+    if (ancientOn()) { try { if (root.HX && root.HX.ancient) root.HX.ancient.playerSetPlaying(false); } catch (eB) { } setLibMode("ost", { silent: true }); }
     override = null;
     manualPaused = false;
     lastAnySwitch = 0;
@@ -144597,6 +144982,24 @@ var HX_GD = (function () {
   }
 
   /* ---------------- 统一设置 UI（鉴赏室 + 设置面板 + 悬浮小坞共用） ---------------- */
+  function ancPlayerHtml() {
+    var A = root.HX && root.HX.ancient, ok = !!(A && A.ready()), st = ok ? A.playerState() : { n: 0, cur: -1, playing: false, loopMode: "one" };
+    var ts = ok ? A.list() : [];
+    var opts = ts.map(function (t, i) {
+      return '<option value="' + i + '"' + (i === st.cur ? " selected" : "") + '>' + (i + 1) + '. ' + escHtml(t.title) + '</option>';
+    }).join("");
+    var h = '<div class="mx-anc" data-mx-anc="1">'
+      + '<div class="mx-anc-info" data-mus-anc-info></div>'
+      + '<div class="mx-anc-btns">'
+      + '<button type="button" class="mx-mini" data-mus-act="ancPrev" title="上一首">上一首</button>'
+      + '<button type="button" class="mx-mini on" data-mus-act="ancPlay" data-mus-anc-toggle="1">播放</button>'
+      + '<button type="button" class="mx-mini" data-mus-act="ancNext" title="下一首">下一首</button>'
+      + '<button type="button" class="mx-mini" data-mus-act="ancLoop" data-mus-anc-loop="1">单曲循环</button>'
+      + '</div>'
+      + '<div class="mx-anc-pickrow"><span>选曲</span><select class="mx-anc-sel" data-mus-ancpick="1" aria-label="古风选曲">' + opts + '</select></div>'
+      + '</div>';
+    return h;
+  }
   function settingsHtml() {
     var mOn = cfg.musicOn, sOn = cfg.sfxOn;
     var A = root.HX && root.HX.ancient, ancOk = !!(A && A.ready()), ancN = ancOk ? A.state().n : 0;
@@ -144605,9 +145008,15 @@ var HX_GD = (function () {
       + '<div class="mx-set-row mx-lib"><span class="mx-lab">曲库</span>'
       + '<span class="mx-seg" role="group" aria-label="曲库模式">'
       + '<button type="button" class="mx-seg-btn' + (!isAnc ? " on" : "") + '" data-mus-act="libMode" data-lib="ost" aria-pressed="' + (!isAnc ? "true" : "false") + '">游戏原声</button>'
-      + '<button type="button" class="mx-seg-btn' + (isAnc ? " on" : "") + '" data-mus-act="libMode" data-lib="ancient" aria-pressed="' + (isAnc ? "true" : "false") + '"' + (ancOk ? "" : ' data-unready="1"') + '>古风沉浸' + (ancOk ? "" : '<small>素材未就位</small>') + '</button>'
+      + '<button type="button" class="mx-seg-btn' + (isAnc ? " on" : "") + '" data-mus-act="libMode" data-lib="ancient" aria-pressed="' + (isAnc ? "true" : "false") + '">古风沉浸</button>'
       + '</span></div>'
-      + (ancOk ? '<div class="mx-set-sub"><span class="mx-hint">古风曲库 ' + ancN + ' 首，按场景与剧情自动选曲；重大变故之后音乐会留一段余韵。</span></div>' : '')
+      + (isAnc
+        ? (ancOk
+          ? '<div class="mx-set-sub"><span class="mx-hint">' + (mOn
+            ? '古风沉浸 · 手动模式：不随场景切歌，点「播放」或选曲才出声。仅特殊事件彩蛋会临时插播，之后回到你的歌。'
+            : '注意：「音乐配乐」总开关现在是关的。直接点下面「播放」会自动开总开关并开播。') + '</span></div>' + ancPlayerHtml()
+          : '<div class="mx-set-sub"><span class="mx-hint">古风曲库未就位（点上方「古风沉浸」可重试读取并查看原因）。</span></div>')
+        : '')
       + '<div class="mx-set-row"><span class="mx-lab">音乐配乐</span>'
       + '<button type="button" class="mx-tg' + (mOn ? " on" : "") + '" data-mus-act="musicOn" aria-pressed="' + (mOn ? "true" : "false") + '">' + (mOn ? "已开启" : "已关闭") + '</button>'
       + '<input type="range" min="0" max="100" step="1" value="' + Math.round(cfg.musicVol * 100) + '" data-mus-cfg="musicVol" aria-label="音乐音量">'
@@ -144638,8 +145047,28 @@ var HX_GD = (function () {
       }
     } catch (e) { }
   }
+  function syncAncPlayerControls() {
+    try {
+      var A = root.HX && root.HX.ancient, ok = !!(A && A.ready()), st = ok ? A.playerState() : null;
+      var playingNow = !!(st && st.playing && cur && cur.ancManual && cur.el && !cur.el.paused && !cur.ended && !cur.error && cfg.musicOn);
+      var infos = document.querySelectorAll("[data-mus-anc-info]");
+      var txt = ok ? ("第 " + (st.cur + 1) + "/" + st.n + " 首 · " + (st.title || "") + (playingNow ? "（播放中）" : (st.playing ? "（缓冲/加载中…）" : "（未播放 · 点「播放」出声）"))) : "曲库未就位";
+      for (var i = 0; i < infos.length; i++) infos[i].textContent = txt;
+      var ps = document.querySelectorAll("[data-mus-anc-toggle]");
+      for (var j = 0; j < ps.length; j++) { ps[j].textContent = playingNow ? "暂停" : "播放"; ps[j].classList.toggle("on", true); }
+      var ls = document.querySelectorAll("[data-mus-anc-loop]");
+      for (var k = 0; k < ls.length; k++) ls[k].textContent = (st && st.loopMode === "all") ? "顺序循环" : "单曲循环";
+      var sels = document.querySelectorAll("[data-mus-ancpick]");
+      for (var m = 0; m < sels.length; m++) if (st && st.cur >= 0 && String(st.cur) !== sels[m].value) sels[m].value = String(st.cur);
+    } catch (e) { }
+  }
   function syncSettingsControls() {
     refreshLabelsOnly();
+    try {
+      var A0 = root.HX && root.HX.ancient;
+      if (cfg.libMode === "ancient" && A0 && A0.ready() && !document.querySelector("[data-mx-anc]") && document.querySelector(".mx-set[data-mx-scope]")) refreshSettingsAll();
+    } catch (e0) { }
+    syncAncPlayerControls();
     try {
       var b = document.querySelectorAll("[data-mus-act]");
       for (var i = 0; i < b.length; i++) {
@@ -144648,6 +145077,7 @@ var HX_GD = (function () {
           var onL = cfg.libMode === b[i].getAttribute("data-lib");
           b[i].setAttribute("aria-pressed", onL ? "true" : "false"); b[i].classList.toggle("on", !!onL); continue;
         }
+        if (a === "ancPrev" || a === "ancPlay" || a === "ancNext" || a === "ancLoop") continue;
         b[i].setAttribute("aria-pressed", on ? "true" : "false");
         b[i].classList.toggle("on", !!on);
         if (a === "musicOn") b[i].textContent = on ? "已开启" : "已关闭";
@@ -144675,6 +145105,12 @@ var HX_GD = (function () {
       ".mx-mini{all:unset;cursor:pointer;border:1px solid #D3CBB9;border-radius:6px;padding:2px 8px;background:#F6F2E8;color:#4E565E;font-size:11.5px}",
       ".mx-mini.on{border-color:#1F3A52;color:#1F3A52;background:#E6EDF4}",
       ".mx-hint{flex:1;min-width:180px;line-height:1.5}",
+      ".mx-anc{margin-top:8px;padding:8px;border:1px solid #D8CFBB;border-radius:8px;background:rgba(255,255,255,.65)}",
+      ".mx-anc-info{font-size:12.5px;font-weight:600;color:#27384B;margin-bottom:7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+      ".mx-anc-btns{display:flex;gap:6px;flex-wrap:wrap}",
+      ".mx-anc-btns .mx-mini{flex:1;min-width:60px;text-align:center;padding:6px 6px;min-height:32px;font-size:12px}",
+      ".mx-anc-pickrow{display:flex;align-items:center;gap:8px;margin-top:7px;font-size:12px;color:#5D646C}",
+      ".mx-anc-sel{flex:1;min-width:0;padding:4px 6px;border:1px solid #D3CBB9;border-radius:6px;background:#F6F2E8;font-size:12px;color:#27384B}",
       ".mx-dock{position:fixed;left:14px;bottom:16px;z-index:40;font-family:inherit}",
       ".mx-dock-btn{all:unset;cursor:pointer;display:flex;align-items:center;gap:7px;padding:6px 11px;border-radius:999px;border:1px solid rgba(60,54,42,.28);background:rgba(248,245,237,.95);box-shadow:0 2px 10px rgba(20,26,34,.12);font-size:12px;color:#27384B;max-width:270px}",
       ".mx-dock-dot{width:7px;height:7px;border-radius:50%;background:#A39B8B;flex:none}",
@@ -144726,6 +145162,15 @@ var HX_GD = (function () {
       if (dot) dot.className = "mx-dock-dot" + (playing ? " playing" : "");
       if (nm) nm.textContent = cfg.musicOn ? (playing && cur.title ? cur.title : "场景配乐") : "配乐关";
       if (cc) cc.innerHTML = '<b>' + dockCurText() + '</b>' + (cur && cur.reason ? ' <span style="opacity:.7;font-size:11px">' + escHtml(cur.reason) + '</span>' : '');
+      var backBtn = document.querySelector('[data-mus-act="backAuto"]');
+      if (backBtn) backBtn.textContent = cfg.libMode === "ancient" ? "切回游戏原声（自动配乐）" : "回到场景自动配乐";
+      if (cfg.libMode === "ancient") {
+        var A2 = root.HX && root.HX.ancient, st2 = (A2 && A2.ready()) ? A2.playerState() : null;
+        if (st2) {
+          if (nm) nm.textContent = playing ? ("古风·" + cur.title) : "古风待机";
+          if (cc) cc.innerHTML = '<b>' + (playing ? '正在播放：' : '古风未播放：') + '《' + escHtml(cur && cur.ancManual ? cur.title : st2.title) + '》</b> <span style="opacity:.7;font-size:11px">' + (st2.n ? ('第 ' + (st2.cur + 1) + '/' + st2.n + ' 首') : '') + '</span>';
+        }
+      }
       /* 音乐鉴赏室进度条原地更新，不触发整屏 innerHTML 重绘 */
       if (root.G && root.G.screen === "music" && cur && cur.el && cur.el.duration) {
         var bars = document.querySelectorAll("[data-mus-progress]");
@@ -144743,11 +145188,24 @@ var HX_GD = (function () {
     var t = e.target && e.target.closest ? e.target.closest("[data-mus-act]") : null;
     if (!t) return;
     var a = t.getAttribute("data-mus-act");
-    if (a === "musicOn") { setMusicOn(!cfg.musicOn, { silent: true }); syncSettingsControls(); }
+    if (a === "ancPlay") { ancTogglePlay(); }
+    else if (a === "ancPrev") { ancStep(-1); }
+    else if (a === "ancNext") { ancStep(1); }
+    else if (a === "ancLoop") { ancLoopToggle(); }
+    else if (a === "musicOn") { setMusicOn(!cfg.musicOn, { silent: true }); syncSettingsControls(); }
     else if (a === "sfxOn") { setSfxOn(!cfg.sfxOn); syncSettingsControls(); }
     else if (a === "notifyOn") { setNotifyOn(!cfg.notifyOn); syncSettingsControls(); }
     else if (a === "ambOn") { setAmbOn(!cfg.ambOn); syncSettingsControls(); }
-    else if (a === "libMode") { setLibMode(t.getAttribute("data-lib")); syncSettingsControls(); }
+    else if (a === "libMode") {
+      if (t.getAttribute("data-lib") === "ancient" && cfg.libMode !== "ancient") {
+        if (!setLibMode("ancient")) {
+          /* 未就绪时已自动发起重读；这里给一次即时说明 */
+          var A = root.HX && root.HX.ancient;
+          if (A && !A.ready()) toastSafe(ancNotReadyMsg());
+        }
+      } else setLibMode(t.getAttribute("data-lib"));
+      syncSettingsControls();
+    }
     else if (a === "dockToggle") {
       var dk = document.getElementById("mxDock");
       if (dk) {
@@ -144767,6 +145225,7 @@ var HX_GD = (function () {
   document.addEventListener("input", function (e) {
     var t = e.target;
     if (!t || !t.getAttribute) return;
+    if (t.getAttribute("data-mus-ancpick")) { ancPlay(parseInt(t.value, 10)); syncSettingsControls(); return; }
     var k = t.getAttribute("data-mus-cfg");
     if (!k) return;
     var v = clamp01((+t.value) / 100, 0.5);
@@ -144836,6 +145295,8 @@ var HX_GD = (function () {
     cfg: function () { return { musicOn: cfg.musicOn, musicVol: cfg.musicVol, sfxOn: cfg.sfxOn, sfxVol: cfg.sfxVol, notifyOn: cfg.notifyOn, notifyVol: cfg.notifyVol, ambOn: cfg.ambOn, libMode: cfg.libMode }; },
     setMusicOn: setMusicOn, setMusicVol: setMusicVol, setSfxOn: setSfxOn, setSfxVol: setSfxVol, setNotifyOn: setNotifyOn, setNotifyVol: setNotifyVol, setAmbOn: setAmbOn,
     setLibMode: setLibMode, ancientOn: ancientOn,
+    ancPlay: function (idx) { ancPlay(typeof idx === "number" ? idx : undefined); },
+    ancPause: ancPause, ancToggle: ancTogglePlay, ancPrev: function () { ancStep(-1); }, ancNext: function () { ancStep(1); }, ancLoop: ancLoopToggle,
     ancient: function () { return (root.HX && root.HX.ancient) ? root.HX.ancient.state() : { load: "none", n: 0 }; },
     status: function () {
       var playing = !!(cur && cur.el && !cur.el.paused && !cur.el.ended && !cur.error && cfg.musicOn);
@@ -144866,7 +145327,7 @@ var HX_GD = (function () {
   };
   function _stopInternalReset() { manualPaused = false; override = null; }
 
-  try { setInterval(function () { try { frame(false); tickDock(); } catch (e) { } }, 1500); } catch (e) { }
+  try { setInterval(function () { try { frame(false); tickDock(); if (cfg.libMode === "ancient") syncAncPlayerControls(); } catch (e) { } }, 1500); } catch (e) { }
   /* 启动时读古风索引：上次选的是古风但素材没跟上，就如实回到原声；素材在，就按古风播 */
   try {
     if (root.HX && root.HX.ancient) root.HX.ancient.load(function () {
@@ -144874,13 +145335,7 @@ var HX_GD = (function () {
       else if (cfg.libMode === "ancient") { posByFile = {}; lastAnySwitch = 0; }
       persistCfg();
       /* 索引异步到达：启动时已渲染的设置面板可能还停在「素材未就位」，就地按最新索引状态重绘 */
-      try {
-        var sets = document.querySelectorAll(".mx-set");
-        for (var si = 0; si < sets.length; si++) {
-          var tmp = document.createElement("div"); tmp.innerHTML = settingsHtml();
-          if (tmp.firstChild && sets[si].parentNode) sets[si].parentNode.replaceChild(tmp.firstChild, sets[si]);
-        }
-      } catch (eRe) { }
+      refreshSettingsAll();
       syncSettingsControls();
     });
   } catch (eAnc) { }
@@ -165340,6 +165795,10 @@ function meetOrdersCardHtml(){
     return op;
   }
   function restoreOp(op, which) {
+    var g0 = G();
+    if (op.jself && g0) {
+      op.jself.forEach(function (x) { var l = g0.juris && g0.juris[x.t] && g0.juris[x.t].list; if (l && l[x.i]) { l[x.i].self = which === "b" ? x.bs : x.as; l[x.i].chiefId = which === "b" ? x.bc : x.ac; } });
+    }
     op.tg.forEach(function (x) { var o = locate(x.s); if (o) applySide(o, x[which]); });
     op.sc.forEach(function (x) { var g = G(); if (!g) return; var ks = String(x.p).split("."), last = ks.pop(), h = g; ks.forEach(function (k) { h = (h == null) ? undefined : h[k]; }); if (h) h[last] = deep(x[which]); });
   }
@@ -165554,15 +166013,37 @@ function meetOrdersCardHtml(){
     if (o.pick && root.TRACK_MAP && root.TRACK_MAP[o.pick]) notes.push("分管→" + root.TRACK_MAP[o.pick].n);
     if (o.unit) notes.push("单位→" + o.unit);
     var key = ["rank", q, o.prov || "", o.city || "", o.county || "", o.town || "", o.dept || "", o.track || "", o.pick || "", o.unit || "", o.title || ""].join("|");
-    if (!confirmOnce("postpc", key, "", "", "把玩家从「" + (cur ? cur.title + " · " + cur.place : "现职") + "」调任为「" + tgt + " · " + (TIER_CN[tierOfRank(q)] || "") + "」？" + (notes.length ? "（" + notes.join("；") + "）" : "") + "辖区榜单、身边人、分管路线、履历与任免档案会一起按游戏规矩换")) return { ok: true, silent: true };
-    var sc = ["rank", "tenure", "track", "trackPick", "trackHistory", "ministry", "dept", "history", "postSnap", "prevRank", "prevTrack", "stats", "place2", "rolePlaceOverride", "postName", "jur", "place", "local", "leadership", "aptDocs", "power", "topUsed"];
+    /* 一次点击立即生效（不再 8 秒内连点两次）；需要反悔用修改器顶部「撤销」一键完整还原 */
     var tt = tierOfRank(q);
-    if (tt === "prov" || tt === "city" || tt === "county" || tt === "town") sc.push("juris." + tt + ".list");
-    if (q === 0) { sc.push("juris.town.list"); sc.push("juris.county.list"); }
-    var op0 = begin("玩家任免：" + (cur ? cur.title : "") + " → " + tgt, null, ["npc", "projects"], sc);
+    var sc = ["rank", "tenure", "track", "trackPick", "trackHistory", "ministry", "dept", "history", "postSnap", "prevRank", "prevTrack", "stats", "place2", "rolePlaceOverride", "postName", "jur", "place", "local", "leadership", "aptDocs", "power", "topUsed", "queue", "mapSel", "rankView"];
+    var tg = ["npc", "projects"];
+    var wantJur = (tt === "town" || tt === "county" || tt === "city" || tt === "prov")
+      ? String(o[tt === "prov" ? "prov" : tt] || (g.place2 && g.place2[tt]) || "") : "";
+    if (g.world && Array.isArray(g.world.npcs)) {
+      g.world.npcs.forEach(function (x) {
+        if (!x || x.alive === false || x.status !== "active" || x.tier !== tt) return;
+        var sm = typeof root.seatTitleMatch === "function" ? root.seatTitleMatch(x.title, tgt) : (x.title === tgt);
+        if (!sm) return;
+        if (wantJur && !(x.jur === wantJur || x.place === wantJur)) return;
+        tg.push("npc:" + x.id); tg.push("rel:" + x.id);
+      });
+    }
+    var oldCloseIds = [];
+    [g.npc && g.npc.boss, g.npc && g.npc.disc, g.npc && g.npc.rival].forEach(function (p) { if (p && p.wid) oldCloseIds.push(p.wid); });
+    ((g.npc && g.npc.peers) || []).forEach(function (p) { if (p && p.wid) oldCloseIds.push(p.wid); });
+    ((g.npc && g.npc.staff) || []).forEach(function (p) { if (p && p.wid) oldCloseIds.push(p.wid); });
+    oldCloseIds.forEach(function (id) { tg.push("rel:" + id); });
+    var op0 = begin("玩家任免：" + (cur ? cur.title : "") + " → " + tgt, null, tg, sc);
+    /* 榜单只快照 self 与 chiefId（不复制整份企业账），撤销时按行精确还原 */
+    op0.jself = [];
+    ["prov", "city", "county", "town"].forEach(function (t) {
+      var list = (g.juris && g.juris[t] && g.juris[t].list) || [];
+      list.forEach(function (r, i) { if (r) op0.jself.push({ t: t, i: i, bs: !!r.self, bc: r.chiefId }); });
+    });
     var res = null;
     try { res = L.playerPostApply(o); } catch (e) { res = { ok: false, msg: "任免没有生效：" + (e && e.message) }; }
     if (!res || res.ok === false) return { ok: false, msg: (res && res.msg) || "任免没有生效" };
+    op0.jself.forEach(function (x) { var l = (g.juris && g.juris[x.t] && g.juris[x.t].list) || [], r = l[x.i]; x.as = !!(r && r.self); x.ac = r ? r.chiefId : null; });
     ["prank", "ptitlePc", "pprov", "pcity", "pcounty", "ptown", "pdept", "ptrack", "ppick", "punit"].forEach(function (k) { delete inputs[k + "||||"]; });
     commit(op0);
     return { ok: true, msg: res.msg };
@@ -175298,20 +175779,7 @@ button.icon-btn.mv-card-btn:hover{background:#EFE8D9 !important;border-color:#B8
     /* 9) 职务表单位缓存重算 */
     try { ROLES.forEach(function (rl) { if (rl) rl.place = _pcall("rolePlace", [rl.rank], rl.place || ""); }); } catch (e2) { U.noteErr("post.rebuildPlaces", e2); }
 
-    /* 10) 地方态势按新辖区榜单行的现况重算（与 hxMoveJurisdiction 同口径） */
-    if (movedRow && movedRow.dims && g.local) {
-      try {
-        var bl = _pcall("baseLocal", [], null), RD = window.RANK_DIM || [];
-        if (bl) {
-          for (var di = 0; di < RD.length; di++) {
-            var kd = RD[di] && RD[di].k; if (!kd) continue;
-            var v = (movedRow.dims[kd] !== undefined) ? movedRow.dims[kd] : bl[kd];
-            if (g.local[kd] !== undefined && v !== undefined) g.local[kd] = Math.max(0, Math.min(100, Math.round(v)));
-          }
-          if (typeof bl.debt === "number" && g.local.debt !== undefined) g.local.debt = Math.max(0, Math.min(100, Math.round(bl.debt + (U.hash("debt|" + movedName + "|" + q) % 15))));
-        }
-      } catch (e10) { U.noteErr("post.local", e10); }
-    }
+    /* 10) 地方态势重算移到确认有变化之后（11+ 全局同步块内），无变化的请求绝不动任何状态 */
 
     /* 11) 是否真有变化：没有就不记履历、不发任免通知、不重排身边人 */
     var newTitle = _pcall("titleOf", [q], "") || (ROLES[q].title || "");
@@ -175324,6 +175792,100 @@ button.icon-btn.mv-card-btn:hover{background:#EFE8D9 !important;border-color:#B8
       || (oldPlace2 !== (g.place2 ? JSON.stringify(g.place2) : "")) || (oldTenure !== g.tenure)
       || (oldUnit !== newUnit) || (oldOverrideTitle !== newOverrideTitle) || !!movedRow;
     if (!changed) return { ok: false, msg: "现在就是这个职位（" + newTitle + " · " + newPlace + "）" };
+
+    /* 11+) 改职全局同步：四级榜 self 对齐、地方态势重算、同席原任让位、中央班子挂对、
+       撤下旧层级待办普通事件、清除旧榜单视角并把地图切到新任职省 */
+    var syncInfo = { displacedNames: [], displacedIds: [], relIds: [], droppedEv: 0 };
+    try {
+      /* a. place2 四格与各级榜 self 对齐（榜上确有这一行才切，不伪造榜单行） */
+      var ja = g.place2;
+      if (ja) {
+        ["prov", "city", "county", "town"].forEach(function (tk) {
+          var nm = ja[tk]; if (!nm) return;
+          var rb = _boardRow(g, tk, nm);
+          if (rb && !rb.self) {
+            _moveSelfRow(g, tk, nm);
+            if (!movedRow) { movedRow = rb; movedTier = tk; movedName = nm; }
+          }
+        });
+      }
+      /* b. 地方态势 G.local：层级、任职地或主官行变了，按当前层级 self 行重算 */
+      if ((movedRow || placeReq || oldTier !== newTier2) && g.local) {
+        var bkL = newTier2 === "town" ? (g.juris.town ? "town" : "county") : (newTier2 === "county" ? "county" : (newTier2 === "city" ? "city" : "prov"));
+        var bl0 = (g.juris && g.juris[bkL] && g.juris[bkL].list) ? g.juris[bkL].list.filter(function (x) { return x && x.self && x.dims; })[0] : null;
+        if (bl0) {
+          var bl = _pcall("baseLocal", [], null), RD = window.RANK_DIM || [];
+          for (var di = 0; di < RD.length; di++) {
+            var kd = RD[di] && RD[di].k; if (!kd) continue;
+            var v = (bl0.dims[kd] !== undefined) ? bl0.dims[kd] : (bl ? bl[kd] : undefined);
+            if (g.local[kd] !== undefined && v !== undefined) g.local[kd] = Math.max(0, Math.min(100, Math.round(v)));
+          }
+          if (bl && typeof bl.debt === "number" && g.local.debt !== undefined) g.local.debt = Math.max(0, Math.min(100, Math.round(bl.debt + (U.hash("debt|" + (bl0.name || "") + "|" + q) % 15))));
+        }
+      }
+      /* c. 同席原任让位：一把手称谓、中央领导单席或玩家点名职务，原任调离（参考 NPC 阶梯 applyAmbRung） */
+      var seatTitle = newTitle || Life.playerPostTitleFor(q) || newTitle;
+      var LP = window.LEADERSHIP_POSTS || [];
+      var isLeadSingle = LP.some(function (l) { return l && seatTitleMatch(l.post, seatTitle) && !/副总理|政务委员/.test(l.post); });
+      var uniqSeat = _pcall("isChiefTitle", [seatTitle], false) || isLeadSingle || !!wantTitle;
+      var isLocTier = (newTier2 === "town" || newTier2 === "county" || newTier2 === "city" || newTier2 === "prov");
+      var targetJur = isLocTier ? String((g.place2 && g.place2[newTier2]) || "") : "";
+      var candIds = {};
+      if (Array.isArray(g.world && g.world.npcs)) {
+        g.world.npcs.forEach(function (x) {
+          if (!x || x.alive === false || x.status !== "active" || x.biz || x.isPc) return;
+          if (x.tier !== newTier2) return;
+          if (!seatTitleMatch(x.title, seatTitle)) return;
+          var matched = isLocTier ? (x.jur === targetJur || x.place === targetJur) : true;
+          if (matched) candIds[x.id] = true;
+        });
+      }
+      if (!uniqSeat) {
+        var keepNpc = _pcall("npcHoldingPost", [newTier2, seatTitle, targetJur || null, null], null);
+        var onlyId = keepNpc && keepNpc.id;
+        Object.keys(candIds).forEach(function (id) { if (id !== onlyId) delete candIds[id]; });
+      }
+      if (Array.isArray(g.world && g.world.npcs)) {
+        g.world.npcs.forEach(function (x) {
+          if (!x || !candIds[x.id]) return;
+          x.status = "transfer";
+          x.note = _pcall("absYear", [], g.year) + "年调离（由你接任" + seatTitle + "）";
+          x.close = false;
+          _pcall("closeCircleRefill", [x, "调离"], null);
+          syncInfo.displacedNames.push(x.name); syncInfo.displacedIds.push(x.id); syncInfo.relIds.push(x.id);
+        });
+      }
+      if (syncInfo.displacedIds.length) {
+        var rFix = new (window.RNG)(U.fin(g.seed, 0) + U.fin(g.year, 1) * 97 + q);
+        ["prov", "city", "county", "town"].forEach(function (t) {
+          var b = g.juris && g.juris[t]; if (!b || !b.list) return;
+          b.list.forEach(function (row) {
+            if (!row || row.isNation || syncInfo.displacedIds.indexOf(row.chiefId) < 0) return;
+            var bt = _pcall("boardChiefTitle", [t, row.name], "");
+            var nid = _pcall("jurisChiefFor", [rFix, row.name, !!row.self, t, bt], null);
+            if (nid && syncInfo.displacedIds.indexOf(nid) < 0) row.chiefId = nid;
+          });
+        });
+      }
+      /* d. 撤下不再符合新职位的普通排队事件（保留会议/年报/任免文书/链条专用/隐患爆发卡） */
+      if (Array.isArray(g.queue)) {
+        g.queue = g.queue.filter(function (it) {
+          if (!it || !it.event) return true;
+          var e = it.event;
+          if (it.must || it.keep || e.factTrigger || e.chainOnly || e._sbx) return true;
+          var tierBad = !!(e.tier && e.tier.length && e.tier.indexOf(newTier2) < 0);
+          var cd = e.cond || {}, rkBad = (cd.rankMin !== undefined && q < +cd.rankMin) || (cd.rankMax !== undefined && q > +cd.rankMax);
+          if (tierBad || rkBad) { syncInfo.droppedEv++; return false; }
+          return true;
+        });
+      }
+      /* e. 视图跟随新层级与新任职地 */
+      try { if (g.rankView) delete g.rankView; } catch (eRV) { g.rankView = null; }
+      try { g.mapSel = { k: _pcall("playerRegionKey", [], null) || (window.WORLD && window.WORLD.home) || "P06", d: 0, city: null, county: null, town: null, village: null }; } catch (eMS) { }
+      _pcall("safeBuildLeadership", [], false);
+      try { if (typeof window.eraCabClear === "function") window.eraCabClear(); } catch (eEC) { }
+      window.__hxLastPostSync = syncInfo;
+    } catch (eSync) { U.noteErr("post.globalSync", eSync); window.__hxLastPostSync = syncInfo; }
 
     /* 12) 履历、邸报任免栏、任免通知、日志 */
     try { (g.history = g.history || []).push({ year: g.year, age: g.age, rank: q, title: newTitle, place: newPlace, m: g.month || 1 }); } catch (e3) { }
@@ -175346,7 +175908,9 @@ button.icon-btn.mv-card-btn:hover{background:#EFE8D9 !important;border-color:#B8
     if (newTier2 === "nation" && g.ministry && g.ministry.n && newPlace.indexOf(g.ministry.n) < 0) parts.push(g.ministry.n);
     var msg = (dir === "up" ? "已升任" : (dir === "down" ? "已改任" : "已调任")) + "「" + parts.join(" · ") + "」";
     if (movedName) msg += "，辖区主官行已切到" + movedName;
-    msg += "；身边人、分管路线、履历与任免档案已同步";
+    if (syncInfo.displacedNames.length) msg += "；原任" + syncInfo.displacedNames.slice(0, 3).join("、") + (syncInfo.displacedNames.length > 3 ? "等" : "") + "已调离让位";
+    if (syncInfo.droppedEv) msg += "；已撤下" + syncInfo.droppedEv + "件旧岗位待办事件";
+    msg += "；身边人、榜单排名、地图位置、分管路线、履历与任免档案已同步";
     return { ok: true, msg: msg, info: Life.playerPostInfo() };
   };
 

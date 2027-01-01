@@ -19,22 +19,43 @@
    "missing": 0
   },
   "btns": 2,
-  "unready": 1
+  "dis": false
  },
  "a3": {
   "r": true,
   "mode": "ancient",
   "w": {
-   "id": "shanhe",
-   "file": "/music/gov-night.mp3",
-   "loop": true,
-   "kind": "scene",
-   "reason": "国家总览与地图·山河",
-   "title": "测试·官署夜",
+   "id": null,
+   "file": null,
+   "kind": "",
+   "reason": "古风沉浸：未点播放，保持安静",
+   "title": "",
    "chain": []
   },
-  "w2": "/music/gov-night.mp3",
-  "w3": "/music/gov-night.mp3",
+  "wFile": null,
+  "st": {
+   "enabled": true,
+   "musicOn": true,
+   "musicVol": 0.62,
+   "sfxOn": true,
+   "sfxVol": 0.7,
+   "notifyOn": true,
+   "notifyVol": 0.7,
+   "id": "shanhe",
+   "file": "music/shanhe.mp3",
+   "title": "山河序曲",
+   "playing": false,
+   "paused": true,
+   "loop": true,
+   "manual": false,
+   "reason": "国家总览与地图·山河",
+   "libMode": "ancient",
+   "aid": null,
+   "mood": null,
+   "currentTime": 0,
+   "duration": 0,
+   "liveAudios": 0
+  },
   "fm": {
    "aid": "t-gov",
    "file": "/music/gov-night.mp3",
@@ -51,47 +72,18 @@
     "history"
    ],
    "phase": null
+  },
+  "ps": {
+   "n": 5,
+   "cur": 0,
+   "curId": "t-daily",
+   "title": "测试·人间",
+   "playing": false,
+   "loopMode": "one"
   }
  },
  "a3s": {
-  "enabled": true,
-  "musicOn": true,
-  "musicVol": 0.62,
-  "sfxOn": true,
-  "sfxVol": 0.7,
-  "notifyOn": true,
-  "notifyVol": 0.7,
-  "id": "shanhe",
-  "file": "/music/gov-night.mp3",
-  "title": "测试·官署夜",
-  "playing": true,
-  "paused": false,
-  "loop": true,
-  "manual": false,
-  "reason": "国家总览与地图·山河",
-  "libMode": "ancient",
-  "aid": "t-gov",
-  "mood": [
-   "official",
-   "court",
-   "menu",
-   "history"
-  ],
-  "currentTime": 2.193218,
-  "duration": 139.148435,
-  "liveAudios": 1
- },
- "a4": {
-  "w": {
-   "id": "crisis-front",
-   "file": "/music/intl-crisis.mp3",
-   "loop": true,
-   "kind": "",
-   "reason": "危机事件·风暴前线",
-   "title": "测试·风起",
-   "chain": []
-  },
-  "st": {
+  "status": {
    "enabled": true,
    "musicOn": true,
    "musicVol": 0.62,
@@ -99,61 +91,14 @@
    "sfxVol": 0.7,
    "notifyOn": true,
    "notifyVol": 0.7,
-   "id": "crisis-front",
-   "file": "/music/intl-crisis.mp3",
-   "title": "测试·风起",
-   "playing": true,
-   "paused": false,
-   "loop": true,
-   "manual": false,
-   "reason": "危机事件·风暴前线",
-   "libMode": "ancient",
-   "aid": "t-tense2",
-   "mood": [
-    "tense",
-    "escalate"
-   ],
-   "currentTime": 0,
-   "duration": 0,
-   "liveAudios": 1
-  }
- },
- "a5": {
-  "want": "/music/gov-night.mp3",
-  "hold": true,
-  "after": "/music/intl-crisis.mp3",
-  "id": "crisis-front"
- },
- "a5b": {
-  "id": "grief:t-grief",
-  "file": "/music/luomu-lonely.mp3"
- },
- "a5c": {
-  "w": {
-   "id": "shanhe",
-   "file": "/music/gov-night.mp3",
-   "loop": true,
-   "kind": "scene",
-   "reason": "国家总览与地图·山河",
-   "title": "测试·官署夜",
-   "chain": []
-  },
-  "st": {
-   "enabled": true,
-   "musicOn": true,
-   "musicVol": 0.62,
-   "sfxOn": true,
-   "sfxVol": 0.7,
-   "notifyOn": true,
-   "notifyVol": 0.7,
-   "id": "shanhe",
+   "id": "anc:t-gov",
    "file": "/music/gov-night.mp3",
    "title": "测试·官署夜",
    "playing": true,
    "paused": false,
    "loop": true,
-   "manual": false,
-   "reason": "国家总览与地图·山河",
+   "manual": true,
+   "reason": "古风手选",
    "libMode": "ancient",
    "aid": "t-gov",
    "mood": [
@@ -162,22 +107,28 @@
     "menu",
     "history"
    ],
-   "currentTime": 2.194749,
-   "duration": 0,
+   "currentTime": 1.932842,
+   "duration": 139.148435,
    "liveAudios": 1
+  },
+  "ps": {
+   "n": 5,
+   "cur": 1,
+   "curId": "t-gov",
+   "title": "测试·官署夜",
+   "playing": true,
+   "loopMode": "one"
   }
  },
- "a6": {
-  "w": "/assets/audio/ancient/none.mp3"
- },
- "a6b": {
-  "w": "music/shanhe.mp3",
-  "anc": {
-   "load": "ready",
-   "n": 1,
-   "dir": "assets/audio/ancient/",
-   "indexedAt": 1798788599099,
-   "missing": 1
+ "a4": {
+  "w": {
+   "id": "anc:t-gov",
+   "file": "/music/gov-night.mp3",
+   "loop": true,
+   "kind": "anc",
+   "reason": "古风手选",
+   "title": "测试·官署夜",
+   "chain": []
   },
   "st": {
    "enabled": true,
@@ -187,25 +138,102 @@
    "sfxVol": 0.7,
    "notifyOn": true,
    "notifyVol": 0.7,
-   "id": "shanhe",
-   "file": "music/shanhe.mp3",
-   "title": "山河序曲",
+   "id": "anc:t-gov",
+   "file": "/music/gov-night.mp3",
+   "title": "测试·官署夜",
+   "playing": true,
+   "paused": false,
+   "loop": true,
+   "manual": true,
+   "reason": "古风手选",
+   "libMode": "ancient",
+   "aid": "t-gov",
+   "mood": [
+    "official",
+    "court",
+    "menu",
+    "history"
+   ],
+   "currentTime": 1.934063,
+   "duration": 139.148435,
+   "liveAudios": 1
+  }
+ },
+ "a5": {
+  "during": "music/cold-water-event.mp3",
+  "after": "/music/gov-night.mp3",
+  "st": {
+   "enabled": true,
+   "musicOn": true,
+   "musicVol": 0.62,
+   "sfxOn": true,
+   "sfxVol": 0.7,
+   "notifyOn": true,
+   "notifyVol": 0.7,
+   "id": "anc:t-gov",
+   "file": "/music/gov-night.mp3",
+   "title": "测试·官署夜",
    "playing": true,
    "paused": false,
    "loop": true,
    "manual": false,
-   "reason": "国家总览与地图·山河",
+   "reason": "古风手选",
    "libMode": "ancient",
-   "aid": null,
-   "mood": null,
-   "currentTime": 1.467629,
-   "duration": 133.126916,
-   "liveAudios": 2
+   "aid": "t-gov",
+   "mood": [
+    "official",
+    "court",
+    "menu",
+    "history"
+   ],
+   "currentTime": 0,
+   "duration": 0,
+   "liveAudios": 0
   }
  },
+ "a6": {
+  "m1": {
+   "aid": "t-missing",
+   "file": "/assets/audio/ancient/none.mp3",
+   "title": "t-missing",
+   "sub": "古风",
+   "loop": true,
+   "gain": 1,
+   "fadeMs": 0,
+   "fadeOutMs": 0,
+   "mood": [
+    "official"
+   ],
+   "phase": null
+  },
+  "m2": {
+   "aid": "t-ok",
+   "file": "/music/gov-night.mp3",
+   "title": "可用",
+   "sub": "古风",
+   "loop": true,
+   "gain": 1,
+   "fadeMs": 0,
+   "fadeOutMs": 0,
+   "mood": [
+    "official"
+   ],
+   "phase": null
+  },
+  "missing": 1
+ },
  "a7": {
-  "preview": "music/gov-night.mp3",
-  "after": "/music/gov-night.mp3"
+  "preview": "music/shanhe.mp3",
+  "mode": "ancient",
+  "after": "/music/gov-night.mp3",
+  "ps": {
+   "n": 5,
+   "cur": 1,
+   "curId": "t-gov",
+   "title": "测试·官署夜",
+   "playing": true,
+   "loopMode": "one"
+  }
  },
  "u1": {
   "dir": "row",
@@ -214,7 +242,7 @@
    "ancient"
   ],
   "pressed": "true",
-  "hint": "古风曲库 5 首，按场景与剧情自动选曲；重大变故之后音乐会留一段余韵。"
+  "hasAncBtns": true
  },
  "u2": {
   "dir": "column",
@@ -228,10 +256,19 @@
    "load": "ready",
    "n": 5,
    "dir": "assets/audio/ancient/",
-   "indexedAt": 1798788602879,
+   "indexedAt": 1798796553341,
    "missing": 0
   },
-  "ls": "ancient"
+  "ls": "ancient",
+  "ps": {
+   "n": 5,
+   "cur": 1,
+   "curId": "t-gov",
+   "title": "测试·官署夜",
+   "playing": false,
+   "loopMode": "one"
+  },
+  "st": false
  },
  "a9b": {
   "mode": "ost",
@@ -245,7 +282,7 @@
  },
  "a10": {
   "r": true,
-  "inAnc": "/music/gov-night.mp3",
+  "inAnc": "/music/renjian.mp3",
   "after": "music/shanhe.mp3",
   "st": {
    "enabled": true,
@@ -268,5 +305,26 @@
    "duration": 0,
    "liveAudios": 0
   }
+ },
+ "a10b": {
+  "enabled": true,
+  "musicOn": true,
+  "musicVol": 0.62,
+  "sfxOn": true,
+  "sfxVol": 0.7,
+  "notifyOn": true,
+  "notifyVol": 0.7,
+  "id": "shanhe",
+  "file": "music/shanhe.mp3",
+  "title": "山河序曲",
+  "playing": false,
+  "paused": true,
+  "loop": true,
+  "manual": false,
+  "reason": "主菜单",
+  "libMode": "ost",
+  "currentTime": 0,
+  "duration": 0,
+  "liveAudios": 1
  }
 }

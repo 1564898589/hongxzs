@@ -53,7 +53,7 @@ export default async function (page) {
   rec("P2 玩家仕途面板控件齐全：职级（15 档真实职务名）、职务称谓、主责路线、副职分管、单位名、执行按钮与当前任职摘要",
     p2.hasRank && p2.rankOpts === 15 && p2.hasTitle && p2.titleOpts >= 5 && p2.hasTrack && p2.hasPick && p2.hasUnit && p2.hasBtn && p2.hasCurrent && p2.hasNote, p2);
 
-  // P3 DOM 实操：选 6 级（市长）→ 面板切到地市选项 → 选清川市 → 两次点击执行 → 真实生效
+  // P3 DOM 实操：选 6 级（市长）→ 面板切到地市选项 → 选清川市 → 一次点击立即生效
   const p3 = await page.eval(`(function(){
     var root=document.querySelector('.scr-sbx');
     var sel=root.querySelector('[data-sbx-in="prank"]');
@@ -68,12 +68,12 @@ export default async function (page) {
     citySel.dispatchEvent(new Event('input',{bubbles:true}));
     citySel.dispatchEvent(new Event('change',{bubbles:true}));
     var btn=document.querySelector('.scr-sbx [data-sbx="post"][data-a="pc"]');
-    btn.click(); // 第一次：弹二次确认
+    btn.click(); // 一次点击立即生效
     var msg1=(HX.console._ui()&&HX.console._ui().msg)||'';
     var conf=HX.console._ui().confirm;
     var rankAfterClick1=G.rank;
     btn=document.querySelector('.scr-sbx [data-sbx="post"][data-a="pc"]');
-    btn.click(); // 第二次：确认执行
+    // 一次生效，无需第二次点击
     var P=HX.ud.power.powerOf('pc');
     var msg2=(HX.console._ui()&&HX.console._ui().msg)||'';
     var info=HX.life.playerPostInfo();
@@ -86,8 +86,8 @@ export default async function (page) {
       bossOk:!!(G.npc&&G.npc.boss&&G.npc.boss.name), hist:G.history.length, used:G.sbxUsed
     };
   })()`);
-  rec("P3 DOM 实操调任：改职级后按新层级出现地市榜单选项，二次确认生效，市长·清川市人民政府·榜单主官行/权力校验/身边人/履历同步",
-    p3.hadConfirm === true && p3.rankAfterClick1 === 0 && p3.rank === 6 && p3.title === '市长' && p3.place === '清川市人民政府'
+  rec("P3 DOM 实操调任：改职级后按新层级出现地市榜单选项，一次点击立即生效，市长·清川市人民政府·榜单主官行/权力校验/身边人/履历同步",
+    p3.hadConfirm === false && p3.rankAfterClick1 === 6 && p3.rank === 6 && p3.title === '市长' && p3.place === '清川市人民政府'
     && p3.place2 && p3.place2.city === '清川市' && p3.selfCity && p3.selfCity.length === 1 && p3.selfCity[0] === '清川市'
     && p3.pTitle === '市长' && p3.pHead === true && p3.pJur === '清川市' && p3.pDecide >= 50 && p3.bossOk && p3.hist === 2 && p3.used === true
     && /市长/.test(p3.msg2) && p3.msg2.indexOf('undefined') < 0 && p3.msg1.indexOf('undefined') < 0, p3);
