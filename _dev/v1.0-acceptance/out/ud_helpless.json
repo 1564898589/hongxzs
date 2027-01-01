@@ -1,0 +1,574 @@
+{
+  "at": "2027-01-01T04:45:37.121Z",
+  "pass": 14,
+  "total": 14,
+  "detail": [
+    {
+      "name": "R1 提携领导有 5 类真实事迹（机会/解难/推荐/指导/解释），落实在玩家真实属性与关系史上（非预设文本）",
+      "ok": true,
+      "ev": {
+        "deedsLen": 5,
+        "ds": [
+          "opportunity",
+          "solveProblem",
+          "recommend",
+          "guide",
+          "explainFor"
+        ],
+        "isMentor": true,
+        "achUp": true,
+        "compUp": true,
+        "trustUp": true,
+        "relLogged": true,
+        "pcFirst": true,
+        "mentorSenior": true,
+        "playerInv": 1
+      }
+    },
+    {
+      "name": "R2 针对领导的行动计划成立：真实发起者与利益动机、≥2 名冲突者进入参与者角色、不同认知分层、7 类材料之一与 9 类玩家行动挂载",
+      "ok": true,
+      "ev": {
+        "kind": "plot",
+        "status": "active",
+        "initIsNpc": true,
+        "rivalsInPc": 3,
+        "partCount": 3,
+        "mtOk": true,
+        "belOk": true,
+        "act9": true,
+        "motiveTxt": 60,
+        "graceSnap": 2,
+        "supCnt": 6,
+        "oldCnt": 0,
+        "phaseSeqLen": 6,
+        "seqStr": "workAnomaly>tiesAdjust>develop>absentMeeting>supportersWait>oldGuardChoice"
+      }
+    },
+    {
+      "name": "R3 测试A：低职玩家无权限不能直接调查（返回 noPower 并列出 9 类可行替代）且读不了机密卷宗，开局不知道真凶与材料性质",
+      "ok": true,
+      "ev": {
+        "diOk": true,
+        "canDiOk": true,
+        "have": 1,
+        "need": 45,
+        "accBlocked": true,
+        "unkKept": true,
+        "noInitLeakAtStart": true,
+        "noMtLeakAtStart": true,
+        "piStartLen": 0
+      }
+    },
+    {
+      "name": "R4 测试A：随时间推进玩家通过消息/观察逐步发现异常（playerIntel 增长且带 10 类标签），但不自动泄露 secret 底层参数",
+      "ok": true,
+      "ev": {
+        "startLen": 0,
+        "endLen": 8,
+        "grew": true,
+        "hasRumorTag": true,
+        "noSecretField": true,
+        "firstSenseAt": 16,
+        "types": [
+          "heard",
+          "rumor"
+        ],
+        "stillHasUnknown": true,
+        "errors": []
+      }
+    },
+    {
+      "name": "R5 测试C：9 类行动全部在低权限下可独立执行，精力成本准确扣除、效果指纹 9 种互不重复、冷却与精力不足拦截生效",
+      "ok": true,
+      "ev": {
+        "allOk": true,
+        "distinctFp": 9,
+        "costMatch": true,
+        "silentProtectsSelf": true,
+        "publicStandsCost": true,
+        "warnBranchesDiffer": true,
+        "noEnergyBlocked": true,
+        "rows": [
+          {
+            "id": "warn",
+            "code": "warnNotBelieved",
+            "costE": 6,
+            "eSpent": 6,
+            "risk": 0,
+            "tr": -2
+          },
+          {
+            "id": "gather",
+            "code": "gatherStarted",
+            "costE": 12,
+            "eSpent": 12,
+            "risk": 6,
+            "tr": 0
+          },
+          {
+            "id": "inquire",
+            "code": "concealed",
+            "costE": 5,
+            "eSpent": 5,
+            "risk": 10,
+            "tr": 0
+          },
+          {
+            "id": "askHelp",
+            "code": "helpEffective",
+            "costE": 8,
+            "eSpent": 8,
+            "risk": 0,
+            "tr": 0
+          },
+          {
+            "id": "reportUp",
+            "code": "reportFiledOnly",
+            "costE": 8,
+            "eSpent": 8,
+            "risk": 10,
+            "tr": 0
+          },
+          {
+            "id": "contactSupporters",
+            "code": "supporterFirmUp",
+            "costE": 7,
+            "eSpent": 7,
+            "risk": 0,
+            "tr": 0
+          },
+          {
+            "id": "preserveDocs",
+            "code": "preservedNotes",
+            "costE": 6,
+            "eSpent": 6,
+            "risk": 0,
+            "tr": 0
+          },
+          {
+            "id": "keepSilent",
+            "code": "stayedSilent",
+            "costE": 0,
+            "eSpent": -4,
+            "risk": -8,
+            "tr": -4
+          },
+          {
+            "id": "publicSupport",
+            "code": "publicBacked",
+            "costE": 8,
+            "eSpent": 8,
+            "risk": 20,
+            "tr": 12
+          }
+        ]
+      }
+    },
+    {
+      "name": "R6 测试C：沉默确实自保但伤信任（风险↓信任↓），公开支持提高风险且加深领导信任，私下提醒听与不听产生不同结果",
+      "ok": true,
+      "ev": {
+        "allOk": true,
+        "distinctFp": 9,
+        "costMatch": true,
+        "silentProtectsSelf": true,
+        "publicStandsCost": true,
+        "warnBranchesDiffer": true,
+        "noEnergyBlocked": true,
+        "rows": [
+          {
+            "id": "warn",
+            "code": "warnNotBelieved",
+            "costE": 6,
+            "eSpent": 6,
+            "risk": 0,
+            "tr": -2
+          },
+          {
+            "id": "gather",
+            "code": "gatherStarted",
+            "costE": 12,
+            "eSpent": 12,
+            "risk": 6,
+            "tr": 0
+          },
+          {
+            "id": "inquire",
+            "code": "concealed",
+            "costE": 5,
+            "eSpent": 5,
+            "risk": 10,
+            "tr": 0
+          },
+          {
+            "id": "askHelp",
+            "code": "helpEffective",
+            "costE": 8,
+            "eSpent": 8,
+            "risk": 0,
+            "tr": 0
+          },
+          {
+            "id": "reportUp",
+            "code": "reportFiledOnly",
+            "costE": 8,
+            "eSpent": 8,
+            "risk": 10,
+            "tr": 0
+          },
+          {
+            "id": "contactSupporters",
+            "code": "supporterFirmUp",
+            "costE": 7,
+            "eSpent": 7,
+            "risk": 0,
+            "tr": 0
+          },
+          {
+            "id": "preserveDocs",
+            "code": "preservedNotes",
+            "costE": 6,
+            "eSpent": 6,
+            "risk": 0,
+            "tr": 0
+          },
+          {
+            "id": "keepSilent",
+            "code": "stayedSilent",
+            "costE": 0,
+            "eSpent": -4,
+            "risk": -8,
+            "tr": -4
+          },
+          {
+            "id": "publicSupport",
+            "code": "publicBacked",
+            "costE": 8,
+            "eSpent": 8,
+            "risk": 20,
+            "tr": 12
+          }
+        ]
+      }
+    },
+    {
+      "name": "R7 测试C：寻找证据需耗时约 2 个月（期间世界照常推进）且找到材料握在手里不会自动给领导加防，须经向有权限部门反映才进入案卷；误导材料不剧透却真实起反作用",
+      "ok": true,
+      "ev": {
+        "startedPending": true,
+        "noInstantDefenseBoost": true,
+        "settledByRealMonths": true,
+        "notUsedYetSame": true,
+        "realReportWorked": true,
+        "decoyNoSpoiler": true,
+        "decoyBackfired": true,
+        "accuseInitiatorRuns": true
+      }
+    },
+    {
+      "name": "R8 测试C：打听严格走 NPC 持有版本/隐瞒/不知边界（玩家端绝不标 misinfo/forged）；保存材料只对有权原件做时点快照，原件篡改灭失后副本仍可读原文，低权限只能存手记剪报且不泄未知秘密",
+      "ok": true,
+      "ev": {
+        "q1Ok": true,
+        "qUnkHonest": true,
+        "q2Runs": true,
+        "q2HeardWorks": true,
+        "noSpoilerTypes": true,
+        "copyBeforeOk": true,
+        "copySurvivesLossAndTamper": true,
+        "copySelfAccess": true,
+        "notesFallback": true,
+        "notesDontContainSecretKey": true
+      }
+    },
+    {
+      "name": "R9 存档/读档/刷新往返保持数据一致：危机子状态、9 类行动历史、提携事迹与私人留存副本正文完整保留",
+      "ok": true,
+      "ev": {
+        "okSave": true,
+        "hasCopy": true,
+        "deedsAfter": 2,
+        "actsAfter": 2
+      }
+    },
+    {
+      "name": "R10 测试B：材料有明确来源/形成历史与 7 类性质，受害者按权限与察觉做反调查行动，进入审查后正式权限实时归零、恢复履职权限还原",
+      "ok": true,
+      "ev": {
+        "docOk": true,
+        "docSource": "左德彰提供并整理",
+        "docMt": "exaggerated",
+        "defActs": 2,
+        "defenseWorked": true,
+        "zeroWhenInvestigate": true,
+        "powerRestored": true,
+        "noDirectPlayerInvestigate": true,
+        "intakeAttempts": 1,
+        "caseOpened": false,
+        "procStageReached": "procedure"
+      }
+    },
+    {
+      "name": "R11 失势时间轴非固定十步：不同事件走 2–7 个中间节点的不等序列、存在条件跳步，且玩家可见时间轴绝不混入其当时未察觉的后台节点",
+      "ok": true,
+      "ev": {
+        "crisisCount": 8,
+        "distinctSeq": 8,
+        "seqLens": [
+          6,
+          6,
+          5,
+          6,
+          6,
+          7,
+          3,
+          4
+        ],
+        "minLen": 3,
+        "maxLen": 7,
+        "distinctLen": 5,
+        "noneTenSteps": true,
+        "skipTotal": 6,
+        "histLens": [
+          5,
+          6,
+          5,
+          5,
+          3,
+          6,
+          3,
+          3
+        ],
+        "tpItemsChecked": 28,
+        "hiddenLeaks": 0
+      }
+    },
+    {
+      "name": "R12 测试B：12 个周目跑到底全部闭环且离开方式 ≥4 种、绝不固定强制领导死亡；积极营救与纯沉默/公开站队的风险代价方向系统性不同",
+      "ok": true,
+      "ev": {
+        "total": 12,
+        "allClosed": true,
+        "exitKindN": 4,
+        "exitKinds": {
+          "cleared": 6,
+          "longSidelined": 1,
+          "relationshipBroke": 3,
+          "stayedWeakened": 2
+        },
+        "deaths": 0,
+        "avgRiskBold": 90,
+        "avgRiskSilent": 0,
+        "avgTrustRescue": 81.7,
+        "avgTrustSilent": 18.3,
+        "runs": [
+          {
+            "i": 0,
+            "group": 0,
+            "closed": true,
+            "exitKind": "cleared",
+            "resultCode": "plotFailed",
+            "alive": true,
+            "status": "active",
+            "riskExp": 32,
+            "actionsDone": 20,
+            "orgAtt": 30,
+            "relTrust": 85,
+            "months": 15,
+            "stagesLogLen": 8
+          },
+          {
+            "i": 1,
+            "group": 1,
+            "closed": true,
+            "exitKind": "longSidelined",
+            "resultCode": "plotFailed",
+            "alive": true,
+            "status": "active",
+            "riskExp": 74,
+            "actionsDone": 9,
+            "orgAtt": 0,
+            "relTrust": 91,
+            "months": 12,
+            "stagesLogLen": 6
+          },
+          {
+            "i": 2,
+            "group": 2,
+            "closed": true,
+            "exitKind": "relationshipBroke",
+            "resultCode": "plotFailed",
+            "alive": true,
+            "status": "active",
+            "riskExp": 0,
+            "actionsDone": 4,
+            "orgAtt": 0,
+            "relTrust": 18,
+            "months": 11,
+            "stagesLogLen": 6
+          },
+          {
+            "i": 3,
+            "group": 3,
+            "closed": true,
+            "exitKind": "cleared",
+            "resultCode": "plotFailed",
+            "alive": true,
+            "status": "active",
+            "riskExp": 0,
+            "actionsDone": 5,
+            "orgAtt": 0,
+            "relTrust": 45,
+            "months": 8,
+            "stagesLogLen": 5
+          },
+          {
+            "i": 4,
+            "group": 0,
+            "closed": true,
+            "exitKind": "stayedWeakened",
+            "resultCode": "plotFailed",
+            "alive": true,
+            "status": "active",
+            "riskExp": 66,
+            "actionsDone": 17,
+            "orgAtt": 60,
+            "relTrust": 76,
+            "months": 10,
+            "stagesLogLen": 8
+          },
+          {
+            "i": 5,
+            "group": 1,
+            "closed": true,
+            "exitKind": "cleared",
+            "resultCode": "plotFailed",
+            "alive": true,
+            "status": "active",
+            "riskExp": 96,
+            "actionsDone": 9,
+            "orgAtt": 0,
+            "relTrust": 100,
+            "months": 9,
+            "stagesLogLen": 6
+          },
+          {
+            "i": 6,
+            "group": 2,
+            "closed": true,
+            "exitKind": "relationshipBroke",
+            "resultCode": "plotFailed",
+            "alive": true,
+            "status": "active",
+            "riskExp": 0,
+            "actionsDone": 3,
+            "orgAtt": 0,
+            "relTrust": 22,
+            "months": 9,
+            "stagesLogLen": 6
+          },
+          {
+            "i": 7,
+            "group": 3,
+            "closed": true,
+            "exitKind": "stayedWeakened",
+            "resultCode": "plotFailed",
+            "alive": true,
+            "status": "active",
+            "riskExp": 10,
+            "actionsDone": 6,
+            "orgAtt": 0,
+            "relTrust": 50,
+            "months": 11,
+            "stagesLogLen": 5
+          },
+          {
+            "i": 8,
+            "group": 0,
+            "closed": true,
+            "exitKind": "cleared",
+            "resultCode": "plotFailed",
+            "alive": true,
+            "status": "active",
+            "riskExp": 96,
+            "actionsDone": 22,
+            "orgAtt": 61,
+            "relTrust": 84,
+            "months": 13,
+            "stagesLogLen": 8
+          },
+          {
+            "i": 9,
+            "group": 1,
+            "closed": true,
+            "exitKind": "cleared",
+            "resultCode": "plotFailed",
+            "alive": true,
+            "status": "active",
+            "riskExp": 100,
+            "actionsDone": 12,
+            "orgAtt": 0,
+            "relTrust": 100,
+            "months": 11,
+            "stagesLogLen": 6
+          },
+          {
+            "i": 10,
+            "group": 2,
+            "closed": true,
+            "exitKind": "relationshipBroke",
+            "resultCode": "plotFailed",
+            "alive": true,
+            "status": "active",
+            "riskExp": 0,
+            "actionsDone": 4,
+            "orgAtt": 0,
+            "relTrust": 15,
+            "months": 10,
+            "stagesLogLen": 6
+          },
+          {
+            "i": 11,
+            "group": 3,
+            "closed": true,
+            "exitKind": "cleared",
+            "resultCode": "plotFailed",
+            "alive": true,
+            "status": "active",
+            "riskExp": 10,
+            "actionsDone": 5,
+            "orgAtt": 0,
+            "relTrust": 45,
+            "months": 7,
+            "stagesLogLen": 5
+          }
+        ]
+      }
+    },
+    {
+      "name": "R13 经历可完整回看且受信息边界约束（未落幕只见当时所知，落幕后可读完整叙事始末），长期模拟后 mentor 账本与事件结构有界且 0 错误",
+      "ok": true,
+      "ev": {
+        "activePartialOk": true,
+        "hasStory": true,
+        "storyLen": 727,
+        "mentorN": 2,
+        "activeMc": 0,
+        "totalEv": 26,
+        "overflow": false,
+        "errors": []
+      }
+    },
+    {
+      "name": "R14 与游戏本体联动：关键节点写入通知中心（不弹窗轰炸），打开涉事领导人物档案正常渲染且全程无未捕获异常",
+      "ok": true,
+      "ev": {
+        "noticesLen": 1,
+        "modalOk": true,
+        "errors": [],
+        "curStatus": "active"
+      }
+    }
+  ]
+}

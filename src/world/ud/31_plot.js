@@ -285,10 +285,15 @@
           }
         } else {
           f.confessCount++;
-          f.distrust = U.clamp(f.distrust + 20, 0, 100);
+          f.distrust = U.clamp(f.distrust + 16, 0, 100);
+          if (f.exitedMembers.indexOf(mid) < 0) f.exitedMembers.push(mid);
+          f.defense.clarity = U.clamp(U.fin(f.defense.clarity, 0) + 14, 0, 100);
+          f.defense.evidence = U.clamp(U.fin(f.defense.evidence, 0) + 10, 0, 100);
           U.evHistory(ev, "confess", mn.name + "顶不住压力，向组织说明了自己参与递交的情况（其中提到「" + mBeliefText(belief) + "」）");
-          collapsePlot(ev, mn.name + "向组织作了说明，参与者之间的口径随之崩开，这件事提前瓦解了", "collapsed");
-          return;
+          if (f.confessCount >= 2 || f.cohesion <= 22 || f.exitedMembers.length >= 3) {
+            collapsePlot(ev, mn.name + "等人先后向组织作了说明，参与者之间的口径随之崩开，这件事提前瓦解了", "collapsed");
+            return;
+          }
         }
       }
     }
@@ -351,9 +356,11 @@
       }
       case "explain":
         // 解释事实的效果取决于真实底子：底子干净时越解释越清楚
-        var clean = (1 - U.clamp(U.fin(tg.probity, 0.5) - 0.5, -0.5, 0.5) * 2); // probity 越高 clean 越接近 1（换算如下行）
         var cleanFactor = U.clamp((U.fin(tg.probity, 0.5) - 0.2) / 0.75, 0.1, 1);
-        def.clarity = U.clamp(U.fin(def.clarity, 0) + Math.round(8 + cleanFactor * 14), 0, 100);
+        var dim = U.clamp(1 - U.fin(def.clarity, 0) / 78, 0.12, 1);
+        var repeatCut = (U.ym() - U.fin(def.lastExplainYm, -99) <= 1) ? 0.55 : 1;
+        def.lastExplainYm = U.ym();
+        def.clarity = U.clamp(U.fin(def.clarity, 0) + Math.max(2, Math.round((7 + cleanFactor * 12) * dim * repeatCut)), 0, 100);
         out.text = tg.name + "向分管领导递交了书面情况说明，把当时的时间、决策背景与经办人一一写清";
         break;
       case "reflect":
@@ -406,8 +413,12 @@
         break;
       case "fightBack": {
         // 必要时反击：只有掌握相当证据与察觉后才走正式渠道反举报对手（否则不予受理）
-        if (f.suspicion >= 45 && (def.evidence >= 25 || def.clarity >= 35)) {
+        if (U.ym() - U.fin(def.lastFightYm, -99) < 3) {
+          out.ok = false;
+          out.text = tg.name + "斟酌了一下反击的时机，这阵子先按下不表，免得落个缠斗不清的印象";
+        } else if (f.suspicion >= 45 && (def.evidence >= 25 || (def.clarity >= 45 && def.evidence >= 15))) {
           out.ok = true;
+          def.lastFightYm = U.ym();
           def.fight = U.clamp(U.fin(def.fight, 0) + 15, 0, 100);
           var perpId = ev.roles.proposer[0];
           var perp = U.personObj(perpId);
@@ -438,8 +449,8 @@
   function tickDefense(ev, tg) {
     var f = ev.flags, m = U.personaModel(tg), pw = P.powerOf(tg);
     // 被动察觉增长：来自对手放风强度与自身敏锐度；目标绝不自动全知阴谋全貌
-    var naturalNotice = (f.whisperHeat * 0.8) + (f.caseOpened ? 12 : 2) + m.guile * 5;
-    f.suspicion = U.clamp(U.fin(f.suspicion, 0) + naturalNotice * (pw.status === "investigate" ? 1.3 : 0.65), 0, 100);
+    var naturalNotice = (f.whisperHeat * 0.42) + (f.caseOpened ? 14 : 0.8) + m.guile * 3;
+    f.suspicion = U.clamp(U.fin(f.suspicion, 0) + naturalNotice * (tg.status === "investigate" ? 1.35 : 0.6), 0, 100);
 
     if (f.suspicion < 18) return; // 还没察觉异常，不做针对性反调查
     var d = f.defense;
@@ -458,7 +469,7 @@
       add("identifyLeak", 12 + m.guile * 30);
       add("exitTies", 8 + m.weights.cautious * 25);
     }
-    if (f.suspicion >= 55 && (d.evidence >= 25 || d.clarity >= 35)) add("fightBack", 10 + m.amb * 25 + (1 - m.weights.cautious) * 18);
+    if (f.suspicion >= 52 && d.evidence >= 28 && U.ym() - U.fin(d.lastFightYm, -99) >= 3) add("fightBack", 8 + m.amb * 18 + (1 - m.weights.cautious) * 12);
     cands.sort(function (a, b) { return b.w - a.w; });
     if (cands.length) Plots.runDefenseAct(tg, cands[0].k, ev);
 
@@ -553,29 +564,8 @@
         break;
       }
       case "pressure": {
-        // 观察对方反应，继续施压或暂时收手（4.2 步骤 9）
-        if (f.caseOpened && tg.status === "investigate") {
-          // 已立案：在压力阶段反复加码或在僵局时降温，由防御与猜忌决定
-          if (f.defense.support >= 35 && U.rand(salt + ":back") < 0.4) {
-            f.pressureHold = true;
-            U.evHistory(ev, "pressure", "见对方背后还有老同志愿意为他说话，发起一方暂时收敛了加码的动作，等待核查结论");
-          } else {
-            f.whisperHeat = U.clamp(U.fin(f.whisperHeat, 0) + 8, 0, 40);
-            U.evHistory(ev, "pressure", "外围仍有人在议论核查中的风声，给当事人的处境继续施压");
-          }
-        } else {
-          // 未立案（舆论/程序排挤）：评估继续施压还是收手
-          var pushP = U.clamp(0.45 + f.cohesion * 0.004 - f.defense.support * 0.005 - (tg.udProtectedYm === U.ym() ? 0.2 : 0), 0.15, 0.85);
-          if (U.chance(pushP, salt + ":press")) {
-            tg.plotRisk = U.clamp(U.fin(tg.plotRisk, 0) + 3, 0, 20);
-            pushTaggedRumor("又有人提起" + tg.name + "那桩旧事，说得比先前有鼻子有眼，但也有人觉得蹊跷。", [tg.id], ev, 45, "distorted");
-            f.suspicion = U.clamp(U.fin(f.suspicion, 0) + 12, 0, 100);
-            U.evHistory(ev, "pressure", "发起一方看对方还未完全站稳，选择继续在外围施压");
-          } else {
-            U.evHistory(ev, "pressure", "见对方托了人说情、上面也没人松口，发起一方决定暂时收手，先不打草惊蛇");
-            f.pulledBack = true;
-          }
-        }
+        f.nonCasePressureDone = true;
+        U.evHistory(ev, "pressureEnter", f.caseOpened ? "核查程序推进的同时，各方都在看风向与说情的分量" : "正式立案未走通，发起一方转入分工、舆论与人事层面的持续施压");
         break;
       }
       case "fallout": {
@@ -646,8 +636,50 @@
           }
         }
       }
-    } else if (st === "pressure" && !f.caseOpened && !f.pulledBack) {
-      f.whisperHeat = U.clamp(U.fin(f.whisperHeat, 0) + 3, 0, 45);
+    } else if (st === "procedure" && !f.caseOpened) {
+      var maxTries = f.isReport ? 1 : 3;
+      if (U.fin(f.intakeAttempts, 0) < maxTries) {
+        doProcedurePush(ev, tg, U.personObj(initNId(ev)));
+      }
+    } else if (st === "pressure" && !f.pulledBack) {
+      var saltP = "sp:" + ev.id + ":" + U.ym();
+      if (f.caseOpened && tg.status === "investigate") {
+        if (f.defense.support >= 35 && U.rand(saltP + ":back") < 0.4) {
+          f.pressureHold = true;
+          U.evHistory(ev, "pressure", "见对方背后还有老同志愿意为他说话，发起一方暂时收敛了加码的动作，等待核查结论");
+        } else {
+          f.whisperHeat = U.clamp(U.fin(f.whisperHeat, 0) + 8, 0, 60);
+          U.evHistory(ev, "pressure", "外围仍有人在议论核查中的风声，给当事人的处境继续施压");
+        }
+      } else {
+        // 未立案（舆论/程序排挤）：按月评估继续施压还是收手；防守方的支持者、玩家请来的高官都能让对方投鼠忌器
+        var pcHigh = (ev.flags.patronCrisis && ev.flags.patronCrisis.highBackerIds && ev.flags.patronCrisis.highBackerIds.length) ? 8 : 0;
+        var pushP = U.clamp(0.52 + f.cohesion * 0.003 - f.defense.support * 0.004 - pcHigh * 0.01 - (tg.udProtectedYm === U.ym() ? 0.15 : 0), 0.2, 0.85);
+        if (U.chance(pushP, saltP + ":press")) {
+          f.pressFrustration = 0;
+          tg.plotRisk = U.clamp(U.fin(tg.plotRisk, 0) + 3, 0, 20);
+          pushTaggedRumor("又有人提起" + tg.name + "那桩旧事，说得比先前有鼻子有眼，但也有人觉得蹊跷。", [tg.id], ev, 45, "distorted");
+          f.whisperHeat = U.clamp(U.fin(f.whisperHeat, 0) + 8, 0, 65);
+          f.suspicion = U.clamp(U.fin(f.suspicion, 0) + 10, 0, 100);
+          f.nonCasePressureHits = U.fin(f.nonCasePressureHits, 0) + 1;
+          if (U.chance(0.45 - pcHigh * 0.02, "ncCut:" + ev.id + ":" + U.ym())) {
+            tg.udPowerCutUntil = Math.max(U.fin(tg.udPowerCutUntil, 0), U.ym() + 3);
+            tg.udPowerCutRatio = Math.max(U.fin(tg.udPowerCutRatio, 0), 0.28);
+          }
+          U.evHistory(ev, "pressure", "发起一方看对方还未完全站稳，选择继续在外围施压，一些原本归他拍板的事开始被拿去「再研究研究」");
+        } else {
+          f.pressFrustration = U.fin(f.pressFrustration, 0) + 1;
+          f.whisperHeat = U.clamp(U.fin(f.whisperHeat, 0) + 4, 0, 60);
+          var foldNow = (f.pressFrustration >= 2 && f.defense.support >= 20) || f.pressFrustration >= 3 || f.defense.support >= 55 || pcHigh >= 8 && f.pressFrustration >= 2;
+          if (foldNow) {
+            U.evHistory(ev, "pressure", "连续几轮施压都撞上对方托人说情与上面打招呼，发起一方决定暂时收手，先不打草惊蛇");
+            f.pulledBack = true;
+          } else {
+            f.nonCasePressureHits = U.fin(f.nonCasePressureHits, 0) + 1;
+            U.evHistory(ev, "pressure", "发起一方的几次试探被软软挡了回来，虽未收手，风头却明显不如先前那么顺");
+          }
+        }
+      }
     }
   }
 
@@ -661,7 +693,7 @@
 
     if (f.pattern === "whisperWar") {
       // 舆论构陷路径：只有当吹风口很强且有正式职位靠山愿推动时才升级为核查，否则停留在声誉/边缘化层面
-      var upgP = U.clamp(0.22 + f.whisperHeat * 0.012 + (f.intakeAttempts - 1) * 0.12, 0.15, 0.65);
+      var upgP = U.clamp(0.3 + f.whisperHeat * 0.012 + (f.intakeAttempts - 1) * 0.14, 0.2, 0.75);
       if (!U.chance(upgP, "wwUp:" + ev.id + ":" + f.intakeAttempts)) {
         tg.plotRisk = U.clamp(U.fin(tg.plotRisk, 0) + 4, 0, 20);
         U.evHistory(ev, "procedureSkip", "这件事主要在外围舆论层面发酵，尚未达到启动正式核查的条件（声誉与分工压力仍在持续）");
@@ -693,26 +725,27 @@
     // 受理审查评分：证据可信 + 材料性质维持力 + 外部支持 - 反调查澄清与反证
     var cred = doc ? U.fin(doc.cred, 50) : 45;
     var sustain = mInfo.sustain;
-    var supporterBoost = U.fin(f.defense.support, 0) * 0.3;
-    var evidenceScore = cred * 0.5 + sustain * 0.38 + supporterBoost - U.fin(f.defense.clarity, 0) * 0.32 - U.fin(f.defense.evidence, 0) * 0.25;
+    var initPw = init ? P.powerOf(init) : null;
+    var pushPower = initPw ? (U.fin(initPw.formal.decide, 20) * 0.16 + U.fin(initPw.formal.investigate, 20) * 0.08 + U.fin(initPw.informal.network, 30) * 0.08 + U.fin(initPw.informal.prestige, 30) * 0.05) : 10;
+    var defenseSup = U.fin(f.defense.support, 0);
+    var evidenceScore = cred * 0.34 + sustain * 0.36 + pushPower + U.fin(f.whisperHeat, 0) * 0.25 + Math.min(14, Math.max(0, f.intakeAttempts - 1) * 5) + (U.rand("intakeJ:" + ev.id + ":" + f.intakeAttempts) - 0.5) * 10 - U.fin(f.defense.clarity, 0) * 0.24 - U.fin(f.defense.evidence, 0) * 0.2 - defenseSup * 0.12;
     if (chkInternal && chkInternal.ok) evidenceScore += 8; // 正式职权内核查推动更顺畅
     if (backer && backerPwInfo(backer).rank >= P.powerOf(tg).rank + 2) evidenceScore += 6; // 上级重视容易推动受理
 
-    var threshold = 46 + (U.hash("th:" + ev.id) % 13); // 46–58 按个案差异
+    var threshold = 42 + (U.hash("th:" + ev.id) % 12); // 42–53 按个案差异
     U.evHistory(ev, "intake", "材料被递往「" + P.investOrgName(tg.tier, tg.jur) + "」或有管辖权的组织渠道审查（受理评估分 " + Math.round(evidenceScore) + " / 门槛 " + threshold + "）");
 
     if (evidenceScore >= threshold && !f.intakeRejectedHard) {
       openFormalCase(ev, tg, init, backerId);
     } else {
-      // 程序被退回/暂不受理：不直写 status！对手未被立案，阴谋进入 fallout 或收手
-      f.intakeReturned = true;
+      // 程序被退回/暂不受理：不直写 status！对手未被立案。NPC 谋划可在 procedure 有效期内补手续重递，到期再转未立案施压或收尾
       tg.plotRisk = U.clamp(U.fin(tg.plotRisk, 0) + 2, 0, 20);
-      U.evHistory(ev, "returned", "监察/组织部门审查后认为现有材料不足以启动正式调查，暂不予立案，仅作一般性留存或函询提醒");
+      if (f.isReport) f.intakeReturned = true;
       // 若材料捏造痕迹极重，受理部门可能倒查材料来源（由 fallout 阶段结算反噬）
       f.fakeTraceRisk = (mt === "fabricated" || mt === "taintedSource") ? (mt === "fabricated" ? 0.55 : 0.4) : 0.12;
-      if (!ev.stageSeq || f.stageIdx === undefined) return;
-      // 直接进入下一阶段（fallout 或按序列前进）
-      advanceStageManual(ev, tg, init);
+      U.evHistory(ev, "returned", f.isReport || f.intakeAttempts >= 3
+        ? "监察/组织部门审查后认为现有材料不足以启动正式调查，暂不予立案，仅作一般性留存或函询提醒"
+        : "初审认为现有材料分量还不够，把材料退回让补充说明——发起一方没有死心，准备补手续、找人说项再递一次");
     }
   }
   function backerPwInfo(n) { return P.powerOf(n) || { rank: 0 }; }
@@ -762,18 +795,45 @@
     ev.sched.expiresAt = tg.caseUntil + 8;
   }
 
+  function enterInsertedPressure(ev) {
+    ev.flags.inInsertedPressure = true;
+    ev.flags.nonCasePressureDone = true;
+    ev.flags.monthsInStage = 0;
+    U.evStage(ev, "pressure", "正式立案未走通，转入未立案层面的舆论与分工施压");
+    stageEnter(ev, "pressure");
+  }
+
   function advanceStageManual(ev, tg, init) {
     var f = ev.flags;
+    // 插入的未立案政治施压阶段结束后，直接进入收尾阶段（避免 seq 下标错位或倒退回 procedure）
+    if (f.inInsertedPressure) {
+      f.inInsertedPressure = false;
+      f.nonCasePressureDone = true;
+      f.monthsInStage = 0;
+      U.evStage(ev, "fallout", "未立案施压阶段结束，转入收尾");
+      stageEnter(ev, "fallout");
+      return;
+    }
+    var prevSt = ev.stage;
     var seq = f.stageSeq || STAGE_SEQS.fullFrame;
     f.stageIdx = U.fin(f.stageIdx, 0) + 1;
     f.monthsInStage = 0;
+    if (prevSt === "procedure" && !f.caseOpened) f.intakeReturned = true;
     if (f.stageIdx >= seq.length) {
+      if (!f.caseOpened && !f.nonCasePressureDone && !f.pulledBack && !f.isReport) {
+        enterInsertedPressure(ev);
+        return;
+      }
       finishPlot(ev, tg);
       return;
     }
     // 已开过正式案且在调查中的，不重复开案
     var nextSt = seq[f.stageIdx];
     if (nextSt === "procedure" && f.caseOpened) nextSt = "pressure";
+    if (nextSt === "fallout" && !f.caseOpened && !f.nonCasePressureDone && !f.pulledBack && !f.isReport) {
+      enterInsertedPressure(ev);
+      return;
+    }
     U.evStage(ev, nextSt, "阶段转入：" + nextSt);
     stageEnter(ev, nextSt);
   }
@@ -841,9 +901,9 @@
     var docCred = doc ? U.fin(doc.cred, 50) : 50;
     var verBonus = doc && doc.verified === "verified" ? 12 : (doc && doc.verified === "disproved" ? -25 : 0);
     var substantiation = U.clamp(Math.round(
-      truthScore * 0.45 + mInfo.sustain * 0.35 + docCred * 0.18 + verBonus +
-      (U.rand("verdict:" + p.id + ":" + p.caseUntil) - 0.5) * 14 -
-      U.fin(d.clarity, 0) * 0.42 - U.fin(d.evidence, 0) * 0.36
+      truthScore * 0.25 + mInfo.sustain * 0.62 + docCred * 0.2 + verBonus +
+      (U.rand("verdict:" + p.id + ":" + p.caseUntil) - 0.5) * 10 -
+      U.fin(d.clarity, 0) * 0.26 - U.fin(d.evidence, 0) * 0.28 - U.fin(d.support, 0) * 0.12
     ), 0, 100);
 
     var oldOut = [];

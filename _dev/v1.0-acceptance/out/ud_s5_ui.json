@@ -1,0 +1,23 @@
+{
+  "checks": {
+    "foundMentor": true,
+    "graceReal": true,
+    "crisisCreated": true,
+    "noDirectInvestigate": true,
+    "evActRoutes": true,
+    "personCardDOM": true,
+    "historyLayered": true,
+    "saveLoadHistory": true,
+    "zeroUdErrors": true
+  },
+  "personDetail": {
+    "clickedTabs": 5,
+    "labels7": true,
+    "bgPresent": true,
+    "openDomLen": 3340
+  },
+  "historyExit": "stayedWeakened",
+  "noticeCount": 8,
+  "udErrors": [],
+  "pass": true
+}
