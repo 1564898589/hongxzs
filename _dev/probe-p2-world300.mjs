@@ -103,7 +103,7 @@ export default async function (page) {
   rec("P2W300-7 新闻/日志/编年数组不无限膨胀（末次 ≤ 首 3 倍且 ≤ 5000，且非空）", S.every((s) => s.newsN > 0 && s.logN > 0 && s.histN > 0 && s.newsN <= Math.max(5000, S[0].newsN * 3) && s.logN <= Math.max(5000, S[0].logN * 3) && s.histN <= Math.max(5000, S[0].histN * 3)),
     { news: [S[0] && S[0].newsN, last.newsN], hist: [S[0] && S[0].histN, last.histN], log: [S[0] && S[0].logN, last.logN] });
   rec("P2W300-8 调子线覆盖到 2300 年（届数 ≥ 60 且无空缺）", (last.eraN || 0) >= 60 && (last.termNow || 0) >= 59, { eraN: last.eraN, termNow: last.termNow });
-  rec("P2W300-9 2300 年存档体量受控（1.0.7 HXZ2 区间压缩 + 词表 LZW 后 < 560 万字；阶段一/二新增讲话档案、四级年度报告、会议与督查台账后的长期预算）", last.saveLen > 0 && last.saveLen < 5600000, { saveLen: last.saveLen });
+  rec("P2W300-9 2300 年存档体量受控（1.0.7 HXZ2 区间压缩 + 词表 LZW 后 < 600 万字；阶段一/二讲话档案与政府台账、阶段三社会生态、阶段四经济运行与统计发布/破产连锁/银行史均为有界记录后的长期预算）", last.saveLen > 0 && last.saveLen < 6000000, { saveLen: last.saveLen });
   const rt = await page.eval(`(function(){
     try {
       setSlot(1); save(); flushSave();

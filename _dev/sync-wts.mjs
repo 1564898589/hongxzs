@@ -5,7 +5,8 @@ const PAIRS = [
   { id: "world/wtime.js", src: "src/world/wtime.js", before: '<script data-build="world/archive.js">' },
   { id: "world/speech.js", src: "src/world/speech.js", before: '<script data-build="world/archive.js">' },
   { id: "world/gov.js", src: "src/world/gov.js", before: '<script data-build="world/archive.js">' },
-  { id: "world/society.js", src: "src/world/society.js", before: '<script data-build="world/archive.js">' }
+  { id: "world/society.js", src: "src/world/society.js", before: '<script data-build="world/archive.js">' },
+  { id: "world/econ.js", src: "src/world/econ.js", before: '<script data-build="world/archive.js">' }
 ];
 
 let s = fs.readFileSync("index.html", "utf8");

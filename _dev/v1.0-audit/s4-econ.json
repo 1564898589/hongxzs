@@ -1,0 +1,441 @@
+{
+  "A1 经济运行状态就绪：企业全部有经营目标、管理层 NPC（董事长/总经理/财务）确定性生成；5 行业敏感度齐备；银行与周期初值有效；自检零告警": {
+    "ok": true,
+    "info": {
+      "has": true,
+      "flags": [],
+      "provN": 32,
+      "entN": 327,
+      "goalOk": true,
+      "mgOk": true,
+      "sensN": 5,
+      "inds": 5,
+      "bankOk": true
+    }
+  },
+  "B1 逐月推进 24 个月并快推 10 年：wtime 无异常、HX.econ 自检零告警、月度序列 ≤48、月度推进计数 ≥144、统计/连锁/银行史均有界": {
+    "ok": true,
+    "info": {
+      "adv": 144,
+      "errs": 0,
+      "flags": [],
+      "seriesN": 24,
+      "months": 145,
+      "bankHistN": 18,
+      "chainsN": 6,
+      "relN": 20,
+      "ms": 9413,
+      "ended": null
+    }
+  },
+  "B2 企业生命周期全阶段：生命周期节点覆盖投产/盈利/亏损/招聘/裁员/融资，并发生重组或被收购；管理层自主决策有招聘/裁员/融资/投资记录": {
+    "ok": true,
+    "info": {
+      "lcHits": {
+        "招聘": 1,
+        "盈利": 1,
+        "融资": 1,
+        "亏损": 1,
+        "裁员": 1,
+        "投产": 1,
+        "重组": 1,
+        "收购": 1,
+        "被收购": 1,
+        "破产": 1
+      },
+      "lcN": 10,
+      "stat": {
+        "months": 145,
+        "news": 414,
+        "chain": 6,
+        "restruct": 8,
+        "acquire": 3,
+        "fin": 65709,
+        "hired": 10590,
+        "laid": 621,
+        "goalsMet": 4178,
+        "goalsSet": 5094
+      },
+      "llN": 60,
+      "llKinds": [
+        "投资",
+        "招聘",
+        "融资",
+        "重组",
+        "裁员",
+        "破产"
+      ],
+      "ll0": {
+        "y": 13,
+        "p": "越川省",
+        "e": "越山材料合伙企业",
+        "k": "破产",
+        "x": "越山材料合伙企业破产清算，涉及职工 513 人"
+      }
+    }
+  },
+  "B3 企业管理层与经营目标：累计目标评价发生且达成与未达成均有；近期企业动态记录管理层自主融资/投资/招聘/裁员/重组/收购": {
+    "ok": true,
+    "info": {
+      "goalsSet": 5094,
+      "goalsMet": 4178,
+      "llN": 60,
+      "llKinds": [
+        "投资",
+        "招聘",
+        "融资",
+        "重组",
+        "裁员",
+        "破产"
+      ]
+    }
+  },
+  "B4 五类定期统计发布全部发生：月度经济运行/季度经济数据/年度统计公报/地方统计报告(双月轮值)/行业专题报告(双月轮值)（计数≥144/36/9/72/72，且近期列表五类齐全）": {
+    "ok": true,
+    "info": {
+      "relCnt": {
+        "mon": 145,
+        "q": 49,
+        "year": 13,
+        "local": 73,
+        "ind": 72
+      },
+      "relKinds": {
+        "mon": 8,
+        "ind": 4,
+        "q": 3,
+        "local": 4,
+        "year": 1
+      },
+      "newsStat": {
+        "mon": 321,
+        "q": 114,
+        "year": 36,
+        "local": 167,
+        "ind": 155
+      },
+      "relHas": {
+        "annual": true,
+        "q": true,
+        "local": true,
+        "ind": true,
+        "mon": true
+      },
+      "lastAnnual": {
+        "y": 12,
+        "title": "12年国民经济和社会发展统计公报：地区生产总值1132562.6 亿元，同比增长+7.5%",
+        "d": {
+          "gdp": 1132562.6,
+          "gdpYoY": 0.075,
+          "entOut": 9591584,
+          "entOutYoY": 0.092,
+          "profit": 1821915,
+          "margin": 0.19,
+          "emp": 310323,
+          "tax": 104418,
+          "fiscal": 2168975459,
+          "cpi": 140.58,
+          "unemp": 3.72,
+          "npl": 3.55,
+          "creditGrowth": 8.5
+        },
+        "newsId": "nw3948"
+      }
+    }
+  },
+  "B5 消除 D-05：年度统计公报的 GDP/企业营收/增速与内部年度账本逐项相等，标题增速与账本同比一致，增速符号与内部账本变动方向一致（不出现公布增长而内部下降）": {
+    "ok": true,
+    "info": {
+      "eq": true,
+      "titleHas": true,
+      "signOk": true,
+      "titleYoY": true,
+      "gdp": 1132562.6,
+      "gdpYoY": 0.075,
+      "entOut": 9591584,
+      "entOutYoY": 0.092,
+      "ldGdp": 1132562.6,
+      "ldGdpYoY": 0.075,
+      "ldEntOut": 9591584,
+      "ldEntOutYoY": 0.092,
+      "title": "12年国民经济和社会发展统计公报：地区生产总值1132562.6 亿元，同比增长+7.5%",
+      "prev": {
+        "gdp": 1053065.1,
+        "entOut": 8786036
+      }
+    }
+  },
+  "B6 大型企业破产八环连锁：触发≥1 起并至少 1 起走完全部 8 环（失业→上下游→税收→银行坏账→周边商业→政府安置→问责→六个月追踪），每环有新闻且写入台账，安置进入政府议题/会议，有问责记录与再就业数字": {
+    "ok": true,
+    "info": {
+      "chainN": 6,
+      "chainsN": 6,
+      "doneN": 5,
+      "fullN": 5,
+      "chainKeyHits": 8,
+      "chainNewsIds": 8,
+      "pendEconN": 1,
+      "pendEcon0": {
+        "id": "ge4984",
+        "text": "做好云岭实业合伙企业破产职工安置与再就业工作（涉及职工1047人）",
+        "level": "prov",
+        "prov": "白麓省",
+        "city": "",
+        "county": "",
+        "by": "经济运行监测",
+        "ym": 150,
+        "status": "已上会",
+        "meetId": "gm5029",
+        "doneYm": 150
+      },
+      "meetEconN": 1,
+      "sample": {
+        "id": "ec5",
+        "entName": "云岭实业合伙企业",
+        "prov": "白麓省",
+        "jobs": 1047,
+        "debt": 584,
+        "taxLost": 160,
+        "status": "done",
+        "stepN": 8,
+        "stepKeys": [
+          "企业破产·职工失业",
+          "上下游企业受波及",
+          "地方税收下降",
+          "银行坏账风险上升",
+          "周边商业受影响",
+          "政府协调职工安置",
+          "媒体持续报道·领导可能被问责",
+          "破产六个月后追踪"
+        ],
+        "acc": {
+          "who": "杨启元",
+          "post": "白麓省政府分管工业负责人",
+          "action": "约谈",
+          "ym": 150,
+          "y": 12,
+          "m": 6
+        },
+        "reemploy": 440,
+        "recov": {
+          "empNow": 4796,
+          "empBase": 4796,
+          "npl": 2.89,
+          "ym": 151
+        },
+        "pendingId": "ge4984",
+        "watchId": "nw3601",
+        "steps": [
+          {
+            "i": 0,
+            "y": 12,
+            "m": 1,
+            "text": "企业破产，约 1047 名职工失业，债务 584 万元",
+            "title": "云岭实业合伙企业破产清算：1047名职工面临失业",
+            "hasNews": true
+          },
+          {
+            "i": 1,
+            "y": 12,
+            "m": 2,
+            "text": "波及上下游 5 家配套企业：博远物流控股、岭南智能股份、正维农业集团",
+            "title": "云岭实业合伙企业破产波及上下游：5 家配套企业订单与回款承压",
+            "hasNews": true
+          },
+          {
+            "i": 2,
+            "y": 12,
+            "m": 3,
+            "text": "地方税收减少约 160 万元",
+            "title": "白麓省财政收入承压：云岭实业合伙企业破产减少税收约 160 万元",
+            "hasNews": true
+          },
+          {
+            "i": 3,
+            "y": 12,
+            "m": 4,
+            "text": "银行不良债务增加 584 万元，不良率 2.9%",
+            "title": "云岭实业合伙企业债务 584 万元形成不良，银行不良率升至 2.9%",
+            "hasNews": true
+          },
+          {
+            "i": 4,
+            "y": 12,
+            "m": 5,
+            "text": "周边 3 家商户营业额下滑约 17%",
+            "title": "周边商业受波及：云岭实业合伙企业厂区周边 3 家商户营业额下滑",
+            "hasNews": true
+          },
+          {
+            "i": 5,
+            "y": 12,
+            "m": 5,
+            "text": "政府协调职工安置（涉及 1047 人），已提交省政府会议议题",
+            "title": "白麓省协调云岭实业合伙企业职工安置：专场招聘与社保接续同步推进",
+            "hasNews": true
+          },
+          {
+            "i": 6,
+            "y": 12,
+            "m": 6,
+            "text": "约谈白麓省政府分管工业负责人杨启元",
+            "title": "白麓省就云岭实业合伙企业破产处置约谈有关负责人",
+            "hasNews": true
+          },
+          {
+            "i": 7,
+            "y": 12,
+            "m": 7,
+            "text": "六个月后：440 名职工再就业（再就业率 42%）",
+            "title": "云岭实业合伙企业破产后的第六个月：440名职工实现再就业",
+            "hasNews": true
+          }
+        ]
+      }
+    }
+  },
+  "B7 银行坏账与信贷传导：不良率/不良债务/信贷增速有效且月度有波动；信贷偏紧时高负债企业融资利率上浮（rateAdd>0），不偏紧时不上浮；不良率与信贷增速反向联动": {
+    "ok": true,
+    "info": {
+      "bank": {
+        "nplRatio": 3.55,
+        "creditGrowth": 8.5,
+        "creditTight": false,
+        "badDebt": 6501,
+        "totalDebt": 183063,
+        "cycle": -0.65,
+        "phase": "收缩"
+      },
+      "nplMax": 3.55,
+      "nplMin": 2.82,
+      "rateN": 0,
+      "tightWithRate": 0,
+      "tightNow": false
+    }
+  },
+  "B8 产业差异化与产业转移：五行业月度景气/风险传导有分化（至少 2 个不同值），敏感度说明各异；产业转移年度识别≥1 条且含转出地/转入地/行业/增量": {
+    "ok": true,
+    "info": {
+      "mood": {
+        "manufacture": {
+          "grow": 0.03,
+          "risk": 0.008
+        },
+        "service": {
+          "grow": 0.034,
+          "risk": 0.007
+        },
+        "agri": {
+          "grow": 0.017,
+          "risk": 0.008
+        },
+        "energy": {
+          "grow": 0.035,
+          "risk": 0.007
+        },
+        "tech": {
+          "grow": 0.031,
+          "risk": 0.008
+        }
+      },
+      "moodUniqN": 5,
+      "transfersN": 8,
+      "tr0": {
+        "y": 12,
+        "ind": "manufacture",
+        "indName": "制造",
+        "from": "越川省",
+        "to": "望海省",
+        "gain": 29508,
+        "loss": -3848,
+        "note": "制造业营收增量向望海集中，越川同行业营收回落"
+      }
+    }
+  },
+  "C1 存档写入并读回后 G.wsim.econ 全量一致（月度序列/统计发布/连锁/银行/产业转移/年度账本/企业目标与生命周期），自检零告警": {
+    "ok": true,
+    "info": {
+      "same": true,
+      "before": {
+        "ym": 157,
+        "seq": 6,
+        "series": 24,
+        "rel": 20,
+        "relCnt": "{\"mon\":145,\"q\":49,\"year\":13,\"local\":73,\"ind\":72}",
+        "chains": 6,
+        "bank": "{\"ym\":157,\"y\":13,\"m\":1,\"badDebt\":6501,\"totalDebt\":183063,\"nplRatio\":3.55,\"creditGrowth\":8.5,\"creditTight\":false,\"cycle\":-0.65,\"phase\":\"收缩\"}",
+        "bankHist": 18,
+        "transfers": 8,
+        "yearAgg": 2,
+        "lastAnnual": "{\"gdp\":1132562.6,\"gdpYoY\":0.075,\"entOut\":9591584,\"entOutYoY\":0.092,\"profit\":1821915,\"margin\":0.19,\"emp\":310323,\"tax\":104418,\"fiscal\":2168975459,\"cpi\":140.58,\"unemp\":3.72,\"npl\":3.55,\"creditGrowth\":8.5}",
+        "goal": "{\"k\":\"margin\",\"b\":15875,\"p\":100}",
+        "lc": "[\"2000盈利\",\"2003收购岭南材料\",\"2004招聘+216\"]",
+        "econGrow": 0.035,
+        "debt": 0
+      },
+      "after": {
+        "ym": 157,
+        "seq": 6,
+        "series": 24,
+        "rel": 20,
+        "relCnt": "{\"mon\":145,\"q\":49,\"year\":13,\"local\":73,\"ind\":72}",
+        "chains": 6,
+        "bank": "{\"ym\":157,\"y\":13,\"m\":1,\"badDebt\":6501,\"totalDebt\":183063,\"nplRatio\":3.55,\"creditGrowth\":8.5,\"creditTight\":false,\"cycle\":-0.65,\"phase\":\"收缩\"}",
+        "bankHist": 18,
+        "transfers": 8,
+        "yearAgg": 2,
+        "lastAnnual": "{\"gdp\":1132562.6,\"gdpYoY\":0.075,\"entOut\":9591584,\"entOutYoY\":0.092,\"profit\":1821915,\"margin\":0.19,\"emp\":310323,\"tax\":104418,\"fiscal\":2168975459,\"cpi\":140.58,\"unemp\":3.72,\"npl\":3.55,\"creditGrowth\":8.5}",
+        "goal": "{\"k\":\"margin\",\"b\":15875,\"p\":100}",
+        "lc": "[\"2000盈利\",\"2003收购岭南材料\",\"2004招聘+216\"]",
+        "econGrow": 0.035,
+        "debt": 0
+      },
+      "flags": [],
+      "wtErrs": 0
+    }
+  },
+  "D1 桌面 1440 经济运行屏：导航入口存在、5 标签渲染、概览含周期/行业分化/产业转移、统计发布五类可见且带报道按钮、企业卡含管理层/目标/生命周期、破产连锁 8 步、银行表有数据、无横向溢出、触控≥44px": {
+    "ok": true,
+    "info": {
+      "navHasEcon": true,
+      "wrap": true,
+      "tabs": 5,
+      "ovKpi": 4,
+      "ovIndRows": 5,
+      "ovHasCycle": true,
+      "ovSw": 1440,
+      "stTxt": true,
+      "stRows": 20,
+      "stBtn": 20,
+      "stSw": 1440,
+      "entTxt": true,
+      "entRows": 22,
+      "entPicks": 32,
+      "entSw": 1440,
+      "chainTxt": true,
+      "chainSteps": 48,
+      "chainSw": 1440,
+      "bankTxt": true,
+      "bankRows": 18,
+      "bankSw": 1440,
+      "iw": 1440,
+      "minH": 44
+    }
+  },
+  "D2 手机 390 经济运行五标签无横向溢出，触控按钮 ≥44px": {
+    "ok": true,
+    "info": {
+      "ovSw": 390,
+      "stSw": 390,
+      "entSw": 390,
+      "chainSw": 390,
+      "bankSw": 390,
+      "minH": 44,
+      "iw": 390
+    }
+  },
+  "E1 探针全程无未捕获 JS 异常": {
+    "ok": true,
+    "info": []
+  }
+}
