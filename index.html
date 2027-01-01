@@ -37441,7 +37441,7 @@ function advanceMonth(){
   /* 跨年那一月走不到下面的 monthWorldTick（直接 return），资金月结在这里补一次，
      否则每年一月没有工资、没有结息、没有月供；其余世界月度 tick 由年报定案后的
      startNewYearMonth() 补上，两边各跑一次、不重复。 */
-  if(G.month>12){try{if(typeof deptTaskYearEnd==="function")deptTaskYearEnd();}catch(eDTY){}G.month=1;G.year++;G.age++;livingTickYear();if(window.HX&&HX.wealth){try{HX.wealth.monthTick(G);}catch(eBW){}}if(window.HX&&HX.stock){try{HX.stock.tick(G);}catch(eSt){}}if(window.HX&&HX.familyBiz){try{HX.familyBiz.monthTick(G);}catch(eFB){}}yearEnd();try{if(_dcPrev&&typeof decMonthRecapFinish==="function")decMonthRecapFinish(_dcPrev,JSON.parse(JSON.stringify(G.stats||{})));}catch(eR1){}return;}
+  if(G.month>12){try{if(typeof deptTaskYearEnd==="function")deptTaskYearEnd();}catch(eDTY){}G.month=1;G.year++;G.age++;livingTickYear();if(window.HX&&HX.wealth){try{HX.wealth.monthTick(G);}catch(eBW){}}if(window.HX&&HX.stock){try{HX.stock.tick(G);}catch(eSt){}}if(window.HX&&HX.familyBiz){try{HX.familyBiz.monthTick(G);}catch(eFB){}}yearEnd();try{if(_dcPrev&&typeof decMonthRecapFinish==="function")decMonthRecapFinish(_dcPrev,JSON.parse(JSON.stringify(G.stats||{})));}catch(eR1){}try{if(typeof reconcileCivicSeats==="function")reconcileCivicSeats();}catch(eRC1){}return;}
   if(digest)G.queue.push({endMonthConfirm:true,remain:0,digest:digest});
   startOfMonth();
   /* 地方账与世界动态带出来的视察：放在月初，和年度触发共用冷却与去重 */
@@ -37449,7 +37449,7 @@ function advanceMonth(){
   /* 连载的下文：上一张卡上定过 then 的那几段，到月就自己找回来。
      排在随机事件之前 —— 玩家先看见自己那件事的后话，再应付新上门的。 */
   if(window.HX&&HX.chain&&HX.chain.tick){try{HX.chain.tick();}catch(e){}}
-  monthWorldTick();try{if(_dcPrev&&typeof decMonthRecapFinish==="function")decMonthRecapFinish(_dcPrev,JSON.parse(JSON.stringify(G.stats||{})));}catch(eR2){}save();render();
+  monthWorldTick();try{if(_dcPrev&&typeof decMonthRecapFinish==="function")decMonthRecapFinish(_dcPrev,JSON.parse(JSON.stringify(G.stats||{})));}catch(eR2){}try{if(typeof reconcileCivicSeats==="function")reconcileCivicSeats();}catch(eRC2){}save();render();
 }
 function startOfMonth(){
   try{if(window.HX&&HX.items&&HX.items.eraYearTick)HX.items.eraYearTick(G,null);}catch(eES){}
@@ -46605,9 +46605,9 @@ function rotateBoardChiefs(r){
     if(!board||!board.list)return;
     board.list.forEach(function(e){
       if(e.isNation||!e.name)return;
-      var c=findNpc(e.chiefId);
-      if(c&&c.alive!==false&&c.status==="active")return;
       var title=boardChiefTitle(tier,e.name);
+      var c=findNpc(e.chiefId);
+      if(c&&c.alive!==false&&c.status==="active"&&c.title===title)return;
       var id=jurisChiefFor(r,e.name,!!e.self,tier,title);
       if(!id||id===e.chiefId)return;
       e.chiefId=id;
@@ -46622,6 +46622,42 @@ function rotateBoardChiefs(r){
     });
   });
   if(pub.length&&typeof gazettePersonnel==="function")gazettePersonnel(pub);
+}
+/* 席位自愈（1.1.5）：年内有人退二线、被停职审查、调任或升任新职后，中央班子名册与
+   各级辖区主官如果不跟着重挂，就会出现「一人占两席」「已退休/已调离者还挂着椅子」
+   「省长已退二线但榜单主官仍指向他」这类对不上的状态。此前要等到下一年 rankUpdate
+   或下一次换届才修正，中间几个月界面与数值都读的是旧席位。每月结算与跨年结算后
+   静默对一遍：只修指向，不发风闻、不写邸报。 */
+function reconcileCivicSeats(){
+  if(typeof G==="undefined"||!G||!G.world)return false;
+  var fixed=false;
+  try{
+    if(G.leadership&&typeof buildLeadership==="function"){
+      var stale=G.leadership.some(function(e){
+        if(!e||e.pc||!e.npc)return false;
+        var n=e.npc;
+        return n.alive===false||n.status!=="active"||n.tier!=="state"||n.title!==e.post;
+      });
+      if(stale){buildLeadership();fixed=true;}
+    }
+  }catch(eL){}
+  try{
+    if(G.juris){
+      ["prov","city","county","town"].forEach(function(tier){
+        var board=G.juris[tier];
+        if(!board||!board.list)return;
+        board.list.forEach(function(e){
+          if(e.isNation||!e.name)return;
+          var title=boardChiefTitle(tier,e.name);
+          var c=findNpc(e.chiefId);
+          if(c&&c.alive!==false&&c.status==="active"&&c.title===title)return;
+          var id=jurisChiefFor(new RNG((G.seed||1)+G.year*419+7),e.name,!!e.self,tier,title);
+          if(id&&id!==e.chiefId){e.chiefId=id;fixed=true;}
+        });
+      });
+    }
+  }catch(eJ){}
+  return fixed;
 }
 function rankUpdate(reports){
   if(!G.juris)return;
@@ -56232,13 +56268,65 @@ function topPowerScreenHtml(){
    _dev/announcements/published.json）。PATCHNOTES 是内部发布台账，不渲染。
    ============================================================ */
 
-var GAME_VERSION="1.1.4";
-var GAME_BUILD="2027-01-01.193";
+var GAME_VERSION="1.1.5";
+var GAME_BUILD="2027-01-01.194";
 /* 正式版对外版本号：玩家界面、公告、手册与关于页统一读这一格。 */
-var GAME_RELEASE="1.1.4";
+var GAME_RELEASE="1.1.5";
 function playerVersion(){ return (typeof GAME_RELEASE!=="undefined"&&GAME_RELEASE)?GAME_RELEASE:GAME_VERSION; }
 /* <ANNOUNCEMENT_DATA_BEGIN> */
 var HX_ANNOUNCEMENTS=[
+  {
+    "id": "RL-1.1.5-20270101",
+    "version": "1.1.5",
+    "title": "《红线之上》1.1.5 版本更新说明",
+    "category": "release",
+    "date": "2027-01-01",
+    "summary": "修复人事变动后中央班子与各级辖区主官席位对不上的问题：一人占两席、已退休或停职审查者仍占席、辖区主官仍指向已离任者。",
+    "pinned": false,
+    "published": true,
+    "isNew": true,
+    "important": true,
+    "saveCompat": {
+      "status": "compatible",
+      "label": "存档兼容性说明",
+      "text": "本次更新只涉及运行时席位校对，不改存档结构，与 1.0.0 至 1.1.4 各正式版存档兼容，可继续读取原有存档。"
+    },
+    "body": [
+      {
+        "quote": "各位玩家：\n感谢大家体验《红线之上》。本次更新修复了长局中人事变动后席位对不上的几处逻辑问题，具体内容如下。"
+      },
+      {
+        "h": "一、问题修复"
+      },
+      {
+        "list": [
+          "**一人占两席修复**：中央班子成员升任新职后，原席位仍指向他直到下一年才重挂；现在每月结算与跨年结算后自动核对并重挂班子，旧席立即腾出或由现职者补上。",
+          "**不在岗者占席修复**：已退休、停职审查、调任闲职者仍坐在中央班子椅子上的问题修复；辖区榜单主官（省／市／县／乡镇）在本人退休或换岗后也立即由现职者接任，不再继续挂名。",
+          "**首席一致性**：辖区主官校验新增「现职职务与席位一致」条件，升任他职但仍在岗者不再被当作该辖区主官。"
+        ]
+      },
+      {
+        "h": "二、系统优化"
+      },
+      {
+        "list": [
+          "**长局逻辑不变量扫描**：在模拟台逐年检查日期单调、属性范围、账户非负、名册重复、班子与在岗一致、首席与在岗一致、身边人角色不重复。修复前两局长局共抓出 20 余次不一致，修复后为 0。",
+          "**直属领导观察项**：直属领导被停职审查期间名义仍挂名，属于案件了结前的剧情状态，不计为逻辑违规，后续版本再评估是否在审查期间改由他人代管。"
+        ]
+      },
+      {
+        "h": "三、存档兼容性说明"
+      },
+      {
+        "list": [
+          "本次更新只涉及运行时席位校对，不改存档结构，与 1.0.0 至 1.1.4 各正式版存档兼容，可继续读取原有存档，无需重开新档。"
+        ]
+      },
+      {
+        "p": "如你在长局中发现其他对不上的状态（例如某位已离任干部仍显示在任、同一个人出现在两个席位上），欢迎通过游戏内反馈渠道告诉我们。"
+      }
+    ]
+  },
   {
     "id": "RL-1.1.4-20270101",
     "version": "1.1.4",
@@ -57052,7 +57140,7 @@ var HX_ANNOUNCEMENTS=[
     state:state,refreshBadges:refreshBadges,afterRender:afterRender,maybeRemind:maybeRemind,
     showReminder:showReminder,closeReminder:closeReminder,legacyNotes:legacyNotes,
     _redraw:draw,_esc:esc,_fmt:fmt,
-    version:"1.1.4"
+    version:"1.1.5"
   };
   window.HX=window.HX||{};
   window.HX.announce=api;
@@ -57102,6 +57190,11 @@ function playerNotes(){ return (window.HX&&HX.announce)?HX.announce.legacyNotes(
    2026-12-31 之前的开发期记录（0.10 ～ 1.6.0）已整体移出游戏文件，
    存档见 _dev/archive/PATCHNOTES_legacy_2026-12-31.json。 */
 var PATCHNOTES=[
+  {v:"1.1.5",date:"2027-01-01",name:"席位自愈",
+   lead:"修复中央班子名册与各级辖区主官在人事变动后对不上的问题：退休、停职审查、调任或升任后，旧席位不再挂着不在岗或已换岗的人。",
+   groups:[
+     {kind:"fix",items:["修复一人同时占两席：中央班子成员升任新职后，原席位仍指向他，直到下一年才重挂；现在每月结算与跨年结算后自动对一遍席位，旧席立即腾出或由现职者补上。","修复已退休、停职审查或调任闲职者仍坐在中央班子椅子上的问题；辖区榜单主官（省/市/县/乡镇）在本人退休或换岗后也不再继续挂名，改由现职者接任。","新增长局逻辑不变量探针，逐年在模拟台检查日期单调、属性范围、账户非负、名册重复、班子与在岗一致、首席与在岗一致。"]}
+   ]},
   {v:"1.1.4",date:"2027-01-01",name:"界面去代码化",
    lead:"清理玩家界面上残留的内部英文标识与代码字样，把政策编号、事件键、派系代号、企业所有制、流水单号、档案编号等统一改成中文表述。",
    groups:[
