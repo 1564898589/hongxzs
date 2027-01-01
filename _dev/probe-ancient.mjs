@@ -10,7 +10,7 @@ export default async function (page) {
   const ready = "typeof HX!=='undefined'&&HX.musicdyn&&HX.ancient&&document.getElementById('mxDock')&&typeof startGame==='function'";
   const open = async () => { await page.goto(B + "?dev=1"); await page.waitFor(ready, 20000); await sleep(700); };
   const start = async () => {
-    await page.eval("(function(){window.confirm=function(){return true;};localStorage.removeItem('hx_ancient_idx_v1');localStorage.removeItem('hx_ancient_player_v1');startGame('county',515007,'P06');G.queue=[];return true;})()");
+    await page.eval("(function(){window.confirm=function(){return true;};localStorage.removeItem('hx_ancient_idx_v2');localStorage.removeItem('hx_ancient_player_v1');startGame('county',515007,'P06');G.queue=[];return true;})()");
     await page.waitFor("G && G.screen!==undefined && document.querySelector('.topbar')", 20000);
     await page.eval("HX.musicdyn._gap(0)");
   };
@@ -84,11 +84,11 @@ export default async function (page) {
   await E("(function(){var d=document.getElementById('mxDock');if(d)d.classList.remove('open');return true;})()");
 
   // M9 刷新保留：有本地缓存索引 → 保持古风但不自动响；没有 → 如实回原声
-  await E("(function(){HX.musicdyn.ancPause();localStorage.setItem('hx_ancient_idx_v1',JSON.stringify({t:Date.now(),j:" + evJSON + "}));HX.musicdyn.setLibMode('ancient',{silent:true});return HX.musicdyn.cfg().libMode;})()");
+  await E("(function(){HX.musicdyn.ancPause();localStorage.setItem('hx_ancient_idx_v2',JSON.stringify({t:Date.now(),j:" + evJSON + "}));HX.musicdyn.setLibMode('ancient',{silent:true});return HX.musicdyn.cfg().libMode;})()");
   await open();
   const a9 = await E("({mode:HX.musicdyn.cfg().libMode,anc:HX.musicdyn.ancient(),ls:JSON.parse(localStorage.getItem('hx_audio_v2')||'{}').libMode,ps:HX.ancient.playerState(),st:HX.musicdyn.status().playing})");
   ok("M9a 索引有本地缓存时刷新后仍是古风模式且测试曲就绪，但不会未经点击自动出声", !a9.err && a9.mode === "ancient" && a9.anc.n === 5 && a9.ls === "ancient" && a9.ps.playing === false && !a9.st, a9);
-  await E("(function(){localStorage.removeItem('hx_ancient_idx_v1');localStorage.removeItem('hx_ancient_player_v1');return true;})()");
+  await E("(function(){localStorage.removeItem('hx_ancient_idx_v2');localStorage.removeItem('hx_ancient_player_v1');return true;})()");
   await open();
   const a9b = await E("({mode:HX.musicdyn.cfg().libMode,anc:HX.musicdyn.ancient()})");
   ok("M9b 素材不在时刷新后如实回到原声，不假装在播古风", !a9b.err && a9b.mode === "ost" && /missing|empty/.test(a9b.anc.load), a9b);

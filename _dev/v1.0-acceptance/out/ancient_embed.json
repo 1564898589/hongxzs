@@ -1,0 +1,228 @@
+{
+ "e1": {
+  "anc": {
+   "load": "ready",
+   "n": 9,
+   "dir": "assets/audio/ancient/",
+   "indexedAt": 1798803827367,
+   "missing": 0
+  },
+  "list": [
+   {
+    "id": "IcyTzy,水泥eq - 江湖一笑 (和声伴奏）",
+    "file": "assets/audio/ancient/01_jianghu_yixiao.mp3",
+    "title": "江湖一笑（和声伴奏）",
+    "dur": 20
+   },
+   {
+    "id": "刘珂矣 - 半壶纱",
+    "file": "assets/audio/ancient/02_banhusha.mp3",
+    "title": "半壶纱",
+    "dur": 20
+   },
+   {
+    "id": "叹云兮",
+    "file": "assets/audio/ancient/03_tanyunxi.mp3",
+    "title": "叹云兮",
+    "dur": 22
+   },
+   {
+    "id": "尘ah. - 青衣 (DJ我为你唱一曲如游丝的气息)",
+    "file": "assets/audio/ancient/04_qingyi.mp3",
+    "title": "青衣",
+    "dur": 20
+   },
+   {
+    "id": "沈东阳 - 南山雪 (DJ高羽版)",
+    "file": "assets/audio/ancient/05_nanshanxue.mp3",
+    "title": "南山雪（DJ高羽版）",
+    "dur": 20
+   },
+   {
+    "id": "缘为冰 - 弱水三千DJ版（梨花飘落在你窗前）",
+    "file": "assets/audio/ancient/06_ruoshui_sanqian.mp3",
+    "title": "弱水三千（DJ版）",
+    "dur": 20
+   },
+   {
+    "id": "蒋雪儿Snow.J - 落了白 (降调减速版)",
+    "file": "assets/audio/ancient/07_luolebai.mp3",
+    "title": "落了白（降调减速版）",
+    "dur": 20
+   },
+   {
+    "id": "解忧草,冰幽 - 辞九门回忆",
+    "file": "assets/audio/ancient/08_cijiumen_huiyi.mp3",
+    "title": "辞九门回忆",
+    "dur": 20
+   },
+   {
+    "id": "赧然 - 春庭雪 (DJ版)",
+    "file": "assets/audio/ancient/09_chuntingxue.mp3",
+    "title": "春庭雪（DJ版）",
+    "dur": 20
+   }
+  ],
+  "oldKey": true
+ },
+ "e2": [
+  {
+   "i": 0,
+   "ok": true,
+   "ct": 0.36,
+   "rs": 4,
+   "err": 0,
+   "file": "assets/audio/ancient/01_jianghu_yixiao.mp3"
+  },
+  {
+   "i": 1,
+   "ok": true,
+   "ct": 0.36,
+   "rs": 4,
+   "err": 0,
+   "file": "assets/audio/ancient/02_banhusha.mp3"
+  },
+  {
+   "i": 2,
+   "ok": true,
+   "ct": 0.37,
+   "rs": 4,
+   "err": 0,
+   "file": "assets/audio/ancient/03_tanyunxi.mp3"
+  },
+  {
+   "i": 3,
+   "ok": true,
+   "ct": 0.36,
+   "rs": 4,
+   "err": 0,
+   "file": "assets/audio/ancient/04_qingyi.mp3"
+  },
+  {
+   "i": 4,
+   "ok": true,
+   "ct": 0.37,
+   "rs": 4,
+   "err": 0,
+   "file": "assets/audio/ancient/05_nanshanxue.mp3"
+  },
+  {
+   "i": 5,
+   "ok": true,
+   "ct": 0.38,
+   "rs": 4,
+   "err": 0,
+   "file": "assets/audio/ancient/06_ruoshui_sanqian.mp3"
+  },
+  {
+   "i": 6,
+   "ok": true,
+   "ct": 0.38,
+   "rs": 4,
+   "err": 0,
+   "file": "assets/audio/ancient/07_luolebai.mp3"
+  },
+  {
+   "i": 7,
+   "ok": true,
+   "ct": 0.36,
+   "rs": 4,
+   "err": 0,
+   "file": "assets/audio/ancient/08_cijiumen_huiyi.mp3"
+  },
+  {
+   "i": 8,
+   "ok": true,
+   "ct": 0.37,
+   "rs": 4,
+   "err": 0,
+   "file": "assets/audio/ancient/09_chuntingxue.mp3"
+  }
+ ],
+ "e4": {
+  "ok": true,
+  "ct": 0.36
+ },
+ "e5s": {
+  "load": "ready",
+  "n": 9,
+  "dir": "assets/audio/ancient/",
+  "indexedAt": 1798803837025,
+  "missing": 0
+ },
+ "e6": [
+  {
+   "i": 0,
+   "ok": true,
+   "ct": 0.39,
+   "rs": 4,
+   "err": 0,
+   "file": "assets/audio/ancient/01_jianghu_yixiao.mp3"
+  },
+  {
+   "i": 1,
+   "ok": true,
+   "ct": 0.36,
+   "rs": 4,
+   "err": 0,
+   "file": "assets/audio/ancient/02_banhusha.mp3"
+  },
+  {
+   "i": 2,
+   "ok": true,
+   "ct": 0.37,
+   "rs": 4,
+   "err": 0,
+   "file": "assets/audio/ancient/03_tanyunxi.mp3"
+  },
+  {
+   "i": 3,
+   "ok": true,
+   "ct": 0.35,
+   "rs": 4,
+   "err": 0,
+   "file": "assets/audio/ancient/04_qingyi.mp3"
+  },
+  {
+   "i": 4,
+   "ok": true,
+   "ct": 0.39,
+   "rs": 4,
+   "err": 0,
+   "file": "assets/audio/ancient/05_nanshanxue.mp3"
+  },
+  {
+   "i": 5,
+   "ok": true,
+   "ct": 0.38,
+   "rs": 4,
+   "err": 0,
+   "file": "assets/audio/ancient/06_ruoshui_sanqian.mp3"
+  },
+  {
+   "i": 6,
+   "ok": true,
+   "ct": 0.36,
+   "rs": 4,
+   "err": 0,
+   "file": "assets/audio/ancient/07_luolebai.mp3"
+  },
+  {
+   "i": 7,
+   "ok": true,
+   "ct": 0.38,
+   "rs": 4,
+   "err": 0,
+   "file": "assets/audio/ancient/08_cijiumen_huiyi.mp3"
+  },
+  {
+   "i": 8,
+   "ok": true,
+   "ct": 0.36,
+   "rs": 4,
+   "err": 0,
+   "file": "assets/audio/ancient/09_chuntingxue.mp3"
+  }
+ ],
+ "audioReqs": 0
+}

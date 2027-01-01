@@ -53,12 +53,13 @@
    "aid": null,
    "mood": null,
    "currentTime": 0,
-   "duration": 133.126916,
+   "duration": 0,
    "liveAudios": 0
   },
   "fm": {
    "aid": "t-gov",
    "file": "/music/gov-night.mp3",
+   "src": "/music/gov-night.mp3",
    "title": "测试·官署夜",
    "sub": "古风",
    "loop": true,
@@ -107,7 +108,7 @@
     "menu",
     "history"
    ],
-   "currentTime": 1.96171,
+   "currentTime": 1.705335,
    "duration": 139.148435,
    "liveAudios": 1
   },
@@ -154,7 +155,7 @@
     "menu",
     "history"
    ],
-   "currentTime": 1.962527,
+   "currentTime": 1.707097,
    "duration": 139.148435,
    "liveAudios": 1
   }
@@ -195,6 +196,7 @@
   "m1": {
    "aid": "t-missing",
    "file": "/assets/audio/ancient/none.mp3",
+   "src": "/assets/audio/ancient/none.mp3",
    "title": "t-missing",
    "sub": "古风",
    "loop": true,
@@ -209,6 +211,7 @@
   "m2": {
    "aid": "t-ok",
    "file": "/music/gov-night.mp3",
+   "src": "/music/gov-night.mp3",
    "title": "可用",
    "sub": "古风",
    "loop": true,
@@ -256,7 +259,7 @@
    "load": "ready",
    "n": 5,
    "dir": "assets/audio/ancient/",
-   "indexedAt": 1798799791962,
+   "indexedAt": 1798803672587,
    "missing": 0
   },
   "ls": "ancient",

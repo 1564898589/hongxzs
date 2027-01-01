@@ -6,9 +6,9 @@
   "tracks": [
     {
       "id": "IcyTzy,水泥eq - 江湖一笑 (和声伴奏）",
-      "file": "IcyTzy,水泥eq - 江湖一笑 (和声伴奏）.mp3",
+      "file": "01_jianghu_yixiao.mp3",
       "title": "江湖一笑（和声伴奏）",
-      "dur": 46,
+      "dur": 20,
       "mood": [
         "travel",
         "scheme",
@@ -23,13 +23,13 @@
       "fadeIn": 0,
       "fadeOut": 0,
       "phase": null,
-      "note": "精华循环段"
+      "note": "精华循环段（约 20 秒，内嵌于 index.html，离线可播）"
     },
     {
       "id": "刘珂矣 - 半壶纱",
-      "file": "刘珂矣 - 半壶纱.mp3",
+      "file": "02_banhusha.mp3",
       "title": "半壶纱",
-      "dur": 46,
+      "dur": 20,
       "mood": [
         "menu",
         "daily",
@@ -43,11 +43,11 @@
       "fadeIn": 0,
       "fadeOut": 0,
       "phase": null,
-      "note": "精华循环段"
+      "note": "精华循环段（约 20 秒，内嵌于 index.html，离线可播）"
     },
     {
       "id": "叹云兮",
-      "file": "叹云兮.mp3",
+      "file": "03_tanyunxi.mp3",
       "title": "叹云兮",
       "dur": 22,
       "mood": [
@@ -56,18 +56,18 @@
       "tempo": "slow",
       "scenes": [],
       "not": [],
-      "loop": "no",
+      "loop": "yes",
       "gain": 1,
       "fadeIn": 0,
       "fadeOut": 0,
       "phase": "grief",
-      "note": "22 秒短片段，作重大变故后的余韵留白曲（不循环）"
+      "note": "精华循环段（约 20 秒，内嵌于 index.html，离线可播）"
     },
     {
       "id": "尘ah. - 青衣 (DJ我为你唱一曲如游丝的气息)",
-      "file": "尘ah. - 青衣 (DJ我为你唱一曲如游丝的气息).mp3",
+      "file": "04_qingyi.mp3",
       "title": "青衣",
-      "dur": 46,
+      "dur": 20,
       "mood": [
         "court",
         "scheme",
@@ -82,13 +82,13 @@
       "fadeIn": 0,
       "fadeOut": 0,
       "phase": null,
-      "note": "精华循环段"
+      "note": "精华循环段（约 20 秒，内嵌于 index.html，离线可播）"
     },
     {
       "id": "沈东阳 - 南山雪 (DJ高羽版)",
-      "file": "沈东阳 - 南山雪 (DJ高羽版).mp3",
+      "file": "05_nanshanxue.mp3",
       "title": "南山雪（DJ高羽版）",
-      "dur": 46,
+      "dur": 20,
       "mood": [
         "daily",
         "talk",
@@ -102,13 +102,13 @@
       "fadeIn": 0,
       "fadeOut": 0,
       "phase": null,
-      "note": "精华循环段"
+      "note": "精华循环段（约 20 秒，内嵌于 index.html，离线可播）"
     },
     {
       "id": "缘为冰 - 弱水三千DJ版（梨花飘落在你窗前）",
-      "file": "缘为冰 - 弱水三千DJ版（梨花飘落在你窗前）.mp3",
+      "file": "06_ruoshui_sanqian.mp3",
       "title": "弱水三千（DJ版）",
-      "dur": 46,
+      "dur": 20,
       "mood": [
         "talk",
         "parting",
@@ -122,13 +122,13 @@
       "fadeIn": 0,
       "fadeOut": 0,
       "phase": null,
-      "note": "精华循环段"
+      "note": "精华循环段（约 20 秒，内嵌于 index.html，离线可播）"
     },
     {
       "id": "蒋雪儿Snow.J - 落了白 (降调减速版)",
-      "file": "蒋雪儿Snow.J - 落了白 (降调减速版).mp3",
+      "file": "07_luolebai.mp3",
       "title": "落了白（降调减速版）",
-      "dur": 46,
+      "dur": 20,
       "mood": [
         "fall",
         "heavy",
@@ -143,13 +143,13 @@
       "fadeIn": 0,
       "fadeOut": 0,
       "phase": null,
-      "note": "精华循环段"
+      "note": "精华循环段（约 20 秒，内嵌于 index.html，离线可播）"
     },
     {
       "id": "解忧草,冰幽 - 辞九门回忆",
-      "file": "解忧草,冰幽 - 辞九门回忆.mp3",
+      "file": "08_cijiumen_huiyi.mp3",
       "title": "辞九门回忆",
-      "dur": 46,
+      "dur": 20,
       "mood": [
         "memory",
         "history",
@@ -163,13 +163,13 @@
       "fadeIn": 0,
       "fadeOut": 0,
       "phase": null,
-      "note": "精华循环段"
+      "note": "精华循环段（约 20 秒，内嵌于 index.html，离线可播）"
     },
     {
       "id": "赧然 - 春庭雪 (DJ版)",
-      "file": "赧然 - 春庭雪 (DJ版).mp3",
+      "file": "09_chuntingxue.mp3",
       "title": "春庭雪（DJ版）",
-      "dur": 46,
+      "dur": 20,
       "mood": [
         "menu",
         "official",
@@ -184,7 +184,7 @@
       "fadeIn": 0,
       "fadeOut": 0,
       "phase": null,
-      "note": "精华循环段"
+      "note": "精华循环段（约 20 秒，内嵌于 index.html，离线可播）"
     }
   ]
 }

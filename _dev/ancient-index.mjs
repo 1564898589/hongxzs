@@ -32,17 +32,17 @@ function build() {
   const files = fs.readdirSync(DIR).filter((f) => AUDIO.test(f)).sort();
   if (!files.length) { console.error("ERROR " + path.relative(ROOT, DIR) + " 里没有音频文件（mp3/ogg/wav/m4a/flac/aac/opus）"); process.exit(1); }
   const old = readIdx();
-  const byId = {};
-  if (old && Array.isArray(old.tracks)) old.tracks.forEach((t) => { if (t && t.id) byId[t.id] = t; });
+  const byId = {}, byFile = {};
+  if (old && Array.isArray(old.tracks)) old.tracks.forEach((t) => { if (t && t.id) byId[t.id] = t; if (t && t.file) byFile[t.file] = t; });
   const ff = hasFfprobe();
   let added = 0, kept = 0, measured = 0;
   const tracks = files.map((f) => {
-    const id = f.replace(/\.[^.]+$/, "");
-    const prev = byId[id] || byId[f];
-    const t = prev ? Object.assign({}, prev) : { id, file: f, title: id, dur: 0, mood: [], tempo: null, scenes: [], not: [], loop: "auto", gain: 1, fadeIn: 0, fadeOut: 0, phase: null, note: "" };
+    const id0 = f.replace(/\.[^.]+$/, "");
+    const prev = byFile[f] || byId[id0] || byId[f];
+    const t = prev ? Object.assign({}, prev) : { id: id0, file: f, title: id0, dur: 0, mood: [], tempo: null, scenes: [], not: [], loop: "auto", gain: 1, fadeIn: 0, fadeOut: 0, phase: null, note: "" };
     if (prev) kept++; else added++;
-    t.id = id; t.file = f;
-    if (!t.title || t.title === id) t.title = id;
+    t.file = f; if (!t.id) t.id = id0;
+    if (!t.title || t.title === id0) t.title = id0;
     if (ff && (!t.dur || !prev)) { const d = durOf(path.join(DIR, f)); if (d) { t.dur = d; measured++; } }
     if (!Array.isArray(t.mood)) t.mood = []; if (!Array.isArray(t.scenes)) t.scenes = []; if (!Array.isArray(t.not)) t.not = [];
     return t;

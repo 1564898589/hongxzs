@@ -12,7 +12,7 @@ export default async function (page) {
   const dec = (s) => { try { return decodeURIComponent(String(s || "")); } catch (e) { return String(s || ""); } };
 
   await open();
-  await E("(function(){window.confirm=function(){return true;};localStorage.removeItem('hx_ancient_idx_v1');localStorage.removeItem('hx_ancient_player_v1');localStorage.removeItem('hx_audio_v2');return true;})()");
+  await E("(function(){window.confirm=function(){return true;};localStorage.removeItem('hx_ancient_idx_v2');localStorage.removeItem('hx_ancient_player_v1');localStorage.removeItem('hx_audio_v2');return true;})()");
   await open();
   // R1 真实索引加载
   await page.waitFor("HX.ancient.state().load==='ready'&&HX.ancient.state().n===9", 15000);
@@ -36,7 +36,7 @@ export default async function (page) {
   const r3 = await E("(function(){HX.musicdyn.ancPlay(1);return {mode:HX.musicdyn.cfg().libMode,w:HX.musicdyn._want(),ps:HX.ancient.playerState()};})()");
   await sleep(2600);
   const r3s = await E("HX.musicdyn.status()");
-  ok("R3b 玩家点播放后正在播手选的半壶纱真实古风文件，元数据读到、时间在走、只有一路在响", !r3.err && r3.mode === "ancient" && dec(r3s.file).indexOf("assets/audio/ancient/") === 0 && dec(r3s.file).indexOf("半壶纱") >= 0 && r3s.libMode === "ancient" && r3s.playing === true && r3s.duration > 1 && r3s.currentTime > 0.3 && r3s.liveAudios <= 1 && r3.ps.title === "半壶纱", { st: r3s });
+  ok("R3b 玩家点播放后正在播手选的半壶纱真实古风文件，元数据读到、时间在走、只有一路在响", !r3.err && r3.mode === "ancient" && dec(r3s.file).indexOf("assets/audio/ancient/") === 0 && dec(r3s.file).indexOf("02_banhusha") >= 0 && r3s.libMode === "ancient" && r3s.playing === true && r3s.duration > 1 && r3s.currentTime > 0.3 && r3s.liveAudios <= 1 && r3.ps.title === "半壶纱", { st: r3s });
 
   // R4 九首真实文件逐个可取、可解码
   const r4 = await E("(async function(){var out=[];var ts=HX.ancient.list();for(var i=0;i<ts.length;i++){var t=ts[i];var u=encodeURI(t.file);var code=0,len=0;try{var r=await fetch(u);code=r.status;var b=await r.blob();len=b.size;}catch(e){code=-1;}var md=0,err='';try{md=await new Promise(function(res){var a=new Audio();var done=false;var fin=function(v){if(done)return;done=true;res(v);};a.preload='metadata';a.onloadedmetadata=function(){fin(a.duration||0);};a.onerror=function(){fin(-1);};setTimeout(function(){fin(-2);},8000);a.src=u;});}catch(e){err=String(e);}out.push({id:t.id,code:code,len:len,md:(typeof md==='number'&&isFinite(md))?Math.round(md*10)/10:String(md),idx:t.dur,err:err});}return out;})()");
@@ -51,14 +51,14 @@ export default async function (page) {
 
   // R6 普通危机/会议不换歌；事件专属配乐彩蛋插播后回到手选曲
   const r6a = await E("(function(){G.screen='meeting';HX.musicdyn.frame(true);G.screen=null;G.queue=[{event:{id:'audcrisis',cat:'crisis',crisis:true,title:'审计危机',body:'风声很紧',choices:[]}}];HX.musicdyn.frame(true);var s=HX.musicdyn.status(),w=HX.musicdyn._want();return {f:s.file,wf:w.file};})()");
-  ok("R6a 危机事件/会议不强制切歌，仍是玩家手选的半壶纱", !r6a.err && dec(r6a.f).indexOf("半壶纱") >= 0 && dec(r6a.wf).indexOf("半壶纱") >= 0, r6a);
+  ok("R6a 危机事件/会议不强制切歌，仍是玩家手选的半壶纱", !r6a.err && dec(r6a.f).indexOf("02_banhusha") >= 0 && dec(r6a.wf).indexOf("02_banhusha") >= 0, r6a);
   const r6b = await E("(function(){G.queue=[{event:{id:'egg_real',title:'特殊彩蛋',bgm:'music/cold-water-event.mp3',choices:[]}}];HX.musicdyn.frame(true);return {w:HX.musicdyn._want().file};})()");
   await sleep(900);
   const r6b2 = await E("HX.musicdyn.status().file");
   await E("(function(){G.queue=[];HX.musicdyn.frame(true);return true;})()");
   await sleep(900);
   const r6c2 = await E("HX.musicdyn.status()");
-  ok("R6b 特殊事件彩蛋配乐（冷水）临时插播，关闭后回到玩家手选半壶纱", (r6b.w || "").indexOf("cold-water") >= 0 && (r6b2 || "").indexOf("cold-water") >= 0 && dec(r6c2.file).indexOf("半壶纱") >= 0 && r6c2.playing === true, { r6b, r6b2, after: r6c2.file });
+  ok("R6b 特殊事件彩蛋配乐（冷水）临时插播，关闭后回到玩家手选半壶纱", (r6b.w || "").indexOf("cold-water") >= 0 && (r6b2 || "").indexOf("cold-water") >= 0 && dec(r6c2.file).indexOf("02_banhusha") >= 0 && r6c2.playing === true, { r6b, r6b2, after: r6c2.file });
 
   // R7 刷新后保持古风模式与选中曲目，但不自动响
   await E("(function(){HX.musicdyn.setLibMode('ancient',{silent:true});return true;})()");
