@@ -25,7 +25,7 @@
         "pw": {
           "id": "pc",
           "isPc": true,
-          "name": "任电",
+          "name": "全明诚",
           "alive": true,
           "status": "active",
           "active": true,
@@ -258,7 +258,7 @@
         "touchRelLogged": true,
         "conscCount": true,
         "pcFirstOnce": true,
-        "serLen": 3200,
+        "serLen": 3752,
         "errCount": 0,
         "errors": []
       }
@@ -282,7 +282,7 @@
         "touchRelLogged": true,
         "conscCount": true,
         "pcFirstOnce": true,
-        "serLen": 3200,
+        "serLen": 3752,
         "errCount": 0,
         "errors": []
       }
@@ -306,7 +306,7 @@
         "touchRelLogged": true,
         "conscCount": true,
         "pcFirstOnce": true,
-        "serLen": 3200,
+        "serLen": 3752,
         "errCount": 0,
         "errors": []
       }
@@ -330,7 +330,7 @@
         "touchRelLogged": true,
         "conscCount": true,
         "pcFirstOnce": true,
-        "serLen": 3200,
+        "serLen": 3752,
         "errCount": 0,
         "errors": []
       }

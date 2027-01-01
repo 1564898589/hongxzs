@@ -1,0 +1,349 @@
+{
+  "pass": 12,
+  "total": 12,
+  "detail": [
+    {
+      "name": "P1 任免引擎就位，当前任职信息与 titleOf/placeOf/postTier/curTrackKey 同口径，地区选项来自真实榜单",
+      "ok": true,
+      "ev": {
+        "ok": true,
+        "match": true,
+        "info": {
+          "rank": 0,
+          "title": "一级科员",
+          "tier": "county",
+          "tierName": "县市级",
+          "grade": "科员级",
+          "place": "岭山区民政局办公室",
+          "place2": null,
+          "track": "party",
+          "trackName": "行政治理线",
+          "dept": "",
+          "deptName": "",
+          "pick": "",
+          "unitOverride": "",
+          "titleOverride": "",
+          "tenure": 0
+        },
+        "provN": 32,
+        "cityN": 9,
+        "countyN": 8,
+        "townN": 12
+      }
+    },
+    {
+      "name": "P2 玩家仕途面板控件齐全：职级（15 档真实职务名）、职务称谓、主责路线、副职分管、单位名、执行按钮与当前任职摘要",
+      "ok": true,
+      "ev": {
+        "hasRank": true,
+        "rankOpts": 15,
+        "hasTitle": true,
+        "titleOpts": 22,
+        "hasTrack": true,
+        "hasPick": true,
+        "hasUnit": true,
+        "hasBtn": true,
+        "hasCurrent": true,
+        "hasNote": true,
+        "btnText": "执行任免 / 调任"
+      }
+    },
+    {
+      "name": "P3 DOM 实操调任：改职级后按新层级出现地市榜单选项，二次确认生效，市长·清川市人民政府·榜单主官行/权力校验/身边人/履历同步",
+      "ok": true,
+      "ev": {
+        "cityOpts": [
+          "清川市",
+          "松岭市",
+          "中城市",
+          "桥远市",
+          "临澜市",
+          "昌阳市",
+          "永州市",
+          "丹隆市",
+          "松坪市"
+        ],
+        "hadConfirm": true,
+        "rankAfterClick1": 0,
+        "rank": 6,
+        "title": "市长",
+        "place": "清川市人民政府",
+        "tier": "city",
+        "place2": {
+          "town": "关平乡",
+          "county": "丰湾区",
+          "city": "清川市",
+          "prov": "东澜省"
+        },
+        "selfCity": [
+          "清川市"
+        ],
+        "pTitle": "市长",
+        "pHead": true,
+        "pJur": "清川市",
+        "pDecide": 62,
+        "info": {
+          "rank": 6,
+          "title": "市长",
+          "tier": "city",
+          "tierName": "地市级",
+          "grade": "正厅级",
+          "place": "清川市人民政府",
+          "place2": {
+            "town": "关平乡",
+            "county": "丰湾区",
+            "city": "清川市",
+            "prov": "东澜省"
+          },
+          "track": "party",
+          "trackName": "行政治理线",
+          "dept": "",
+          "deptName": "",
+          "pick": "",
+          "unitOverride": "",
+          "titleOverride": "",
+          "tenure": 0
+        },
+        "msg1": "",
+        "msg2": "已升任「市长 · 地市级层 · 清川市人民政府」，辖区主官行已切到清川市；身边人、分管路线、履历与任免档案已同步",
+        "bossOk": true,
+        "hist": 2,
+        "used": true
+      }
+    },
+    {
+      "name": "P4 中央部委任免：选财政部→部长·政务院·财政部·fiscal 条线；换教育部后部委/单位/权力口径全部跟着变",
+      "ok": true,
+      "ev": {
+        "r1ok": true,
+        "r2ok": true,
+        "mof": {
+          "dept": "mof",
+          "ministry": "财政部",
+          "track": "fiscal",
+          "place": "政务院·财政部",
+          "pTrack": "fiscal",
+          "pDept": "mof",
+          "pFiscal": 84
+        },
+        "edu": {
+          "dept": "edu",
+          "ministry": "教育部",
+          "track": "prop",
+          "place": "政务院·教育部",
+          "pTrack": "prop",
+          "pDept": "edu",
+          "pFiscal": 56
+        }
+      }
+    },
+    {
+      "name": "P5 属地调任（区县）：县长/区长岗位在区县榜内切换主官行，单位/权力口径/地方态势随新辖区重算，部委残留被清",
+      "ok": true,
+      "ev": {
+        "r2ok": true,
+        "r3ok": true,
+        "t2": "区长",
+        "pl2": "岭山区人民政府",
+        "ok": true,
+        "msg": "已改任「县长 · 县市级层 · 瑞泉县人民政府」，辖区主官行已切到瑞泉县；身边人、分管路线、履历与任免档案已同步",
+        "rank": 4,
+        "title": "县长",
+        "place": "瑞泉县人民政府",
+        "tier": "county",
+        "place2": {
+          "town": "关平乡",
+          "county": "瑞泉县",
+          "city": "清川市",
+          "prov": "东澜省"
+        },
+        "selfCounty": [
+          "瑞泉县"
+        ],
+        "localChanged": true,
+        "localMatch": true,
+        "dept": true,
+        "ministry": true,
+        "pDept": null,
+        "pTrack": "drc",
+        "pTitle": "县长",
+        "pHead": true,
+        "pDeputy": false,
+        "pTier": "county"
+      }
+    },
+    {
+      "name": "P6 自定义职务称谓：设为县委书记后称谓与权力口径（一把手）真实生效；清除后回默认；副县长仍按副职算",
+      "ok": true,
+      "ev": {
+        "r1ok": true,
+        "s1": {
+          "t": "县委书记",
+          "ov": "县委书记",
+          "pTitle": "县委书记",
+          "pHead": true,
+          "pDep": false
+        },
+        "r2ok": true,
+        "s2": {
+          "t": "县长",
+          "ov": true,
+          "pTitle": "县长"
+        },
+        "r3ok": true,
+        "s3": {
+          "t": "副县长",
+          "pHead": false,
+          "pDep": true
+        }
+      }
+    },
+    {
+      "name": "P7 单位名覆盖与条线：自定义单位真实进 placeOf，清空回模板；副职分管方向写 trackPick 并进权力口径；主责路线可单独指定",
+      "ok": true,
+      "ev": {
+        "r1ok": true,
+        "s1": {
+          "pl": "中共瑞泉县委",
+          "ov": "中共瑞泉县委"
+        },
+        "r2ok": true,
+        "s2": {
+          "pl": "瑞泉县人民政府",
+          "ov": false
+        },
+        "r3ok": true,
+        "s3": {
+          "pick": "law",
+          "track": "law",
+          "pTrack": "law"
+        },
+        "r4ok": true,
+        "s4": {
+          "pick": "",
+          "track": "fiscal",
+          "pTrack": "fiscal"
+        }
+      }
+    },
+    {
+      "name": "P8 省级跨省调任：省长赴天岚市，省榜主官行切换、单位与辖区链级联",
+      "ok": true,
+      "ev": {
+        "ok": true,
+        "msg": "已升任「省长 · 省级层 · 天岚市人民政府」，辖区主官行已切到天岚市；身边人、分管路线、履历与任免档案已同步",
+        "rank": 8,
+        "title": "省长",
+        "place": "天岚市人民政府",
+        "place2": {
+          "town": "仁口乡",
+          "county": "丰岭区",
+          "city": "天岚市",
+          "prov": "天岚市"
+        },
+        "selfProv": [
+          "天岚市"
+        ]
+      }
+    },
+    {
+      "name": "P9 非法与无变化请求被拒且不改任何状态（不在榜单的区县/重复同职/同省同职/不存在的部委）",
+      "ok": true,
+      "ev": {
+        "r1ok": false,
+        "m1": "「不存在县」不在县市级榜单上，不能按真实辖区调任（可选：瑞泉县、北和市、苍溪经开区、海平县、东昌市、玉山县、岭山区、岭丰县）",
+        "same1": true,
+        "r2ok": false,
+        "m2": "现在就是这个职级（省长 · 天岚市人民政府）",
+        "same2": true,
+        "r3ok": false,
+        "same3": true,
+        "r4ok": false,
+        "same4": true
+      }
+    },
+    {
+      "name": "P10 撤销/重做：调任（区县+称谓+单位）撤销后职级/称谓/单位/辖区链/榜单主官行/履历全部还原，重做再次生效",
+      "ok": true,
+      "ev": {
+        "rok": true,
+        "mid": {
+          "r": 4,
+          "t": "县委书记",
+          "p": "中共海平县委",
+          "sp": "海平县",
+          "ov": "县委书记",
+          "unit": "中共海平县委",
+          "h": 16
+        },
+        "uok": true,
+        "after": {
+          "r": 8,
+          "t": "省长",
+          "p": "天岚市人民政府",
+          "p2": "{\"town\":\"仁口乡\",\"county\":\"丰岭区\",\"city\":\"天岚市\",\"prov\":\"天岚市\"}",
+          "sp": "天岚市",
+          "h": 15,
+          "ov": false
+        },
+        "before": {
+          "r": 8,
+          "t": "省长",
+          "p": "天岚市人民政府",
+          "p2": "{\"town\":\"仁口乡\",\"county\":\"丰岭区\",\"city\":\"天岚市\",\"prov\":\"天岚市\"}",
+          "sp": "天岚市",
+          "h": 15
+        },
+        "rdok": true,
+        "redone": {
+          "r": 4,
+          "t": "县委书记",
+          "p": "中共海平县委",
+          "sp": "海平县",
+          "h": 16
+        }
+      }
+    },
+    {
+      "name": "P11 存读档往返：职级/称谓/单位覆盖/部委/条线/辖区链读档后一致，权力校验读档后同样成立",
+      "ok": true,
+      "ev": {
+        "ok": true,
+        "snap": {
+          "r": 10,
+          "t": "部长",
+          "p": "政务院·财政部（特派）",
+          "d": "mof",
+          "m": "mof",
+          "tr": "fiscal",
+          "p2": "{\"town\":\"仁口乡\",\"county\":\"海平县\",\"city\":\"天岚市\",\"prov\":\"东澜省\"}"
+        },
+        "snap2": {
+          "r": 10,
+          "t": "部长",
+          "p": "政务院·财政部（特派）",
+          "d": "mof",
+          "m": "mof",
+          "tr": "fiscal",
+          "p2": "{\"town\":\"仁口乡\",\"county\":\"海平县\",\"city\":\"天岚市\",\"prov\":\"东澜省\"}",
+          "pT": "部长",
+          "pTrack": "fiscal",
+          "pDept": "mof",
+          "ov": "政务院·财政部（特派）"
+        }
+      }
+    },
+    {
+      "name": "P12 全程无运行时错误（HX.ud.errors 与页面异常均为空）",
+      "ok": true,
+      "ev": {
+        "p12": {
+          "uErr": 0,
+          "uList": []
+        },
+        "pageErrors": []
+      }
+    }
+  ],
+  "pageErrors": []
+}

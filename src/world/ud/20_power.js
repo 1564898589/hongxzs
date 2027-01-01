@@ -69,7 +69,10 @@
       var cust = U.call("playerCustody", [], false) || !!g.ended;
       status = g.ended ? "ended" : (cust ? "custody" : "active");
       active = !cust;
-      isHead = (rank >= 2 && ((rank % 2 === 0) || rank >= 13) && rank !== 11);
+      /* 正职判定：职级口径为主；若岗位称谓本身是明确的「一把手」（如县委书记 / 市长 / 部长，
+         修改器自定义职务称谓时也会走到这里），同样按一把手算，不当成副职。 */
+      isHead = (rank >= 2 && ((rank % 2 === 0) || rank >= 13) && rank !== 11)
+        || /^(?!.*副).*(书记|市长|县长|镇长|省长|区长|部长|主席|议长|总理|议事长)$/.test(String(title || ""));
       isDeputy = (rank >= 1 && !isHead);
       deptLabel = dm ? dm.n : (trackLabel(track));
       isOrg = (track === "org" || deptKey === "mohrss" || /组织|人事/.test(title));
