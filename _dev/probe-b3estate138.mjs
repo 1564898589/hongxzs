@@ -134,9 +134,11 @@ export default async function (page) {
       polAct(n2.id,'ally');
       var ea=bondBetween(PC_ID,n2.id,'ally');
       out.ally={isAlly:!!ea,e:G.energy,peers:G.stats.peers-peers0,msg:G.flags.polMsg&&G.flags.polMsg.t,again:polCheck(G,n2,'ally').ok};
-      /* 请托办事：信任/政绩上升、欠人情、关系加深 */
+      /* 请托办事：信任/政绩上升、欠人情、关系加深（build .180 起恩情非100%服从，阳性分支用固定骰子隔离随机拒绝，拒绝分支由 probe-ud-power 专项覆盖） */
       var t0=G.stats.trust,a0=G.stats.achievement,f0=fin(ra.favor,0);
-      G.energy=100;polAct(n2.id,'ask');
+      var _od20=HX.d20.forInteract;
+      try{ HX.d20.forInteract=function(){return {ok:true,roll:19,dc:12};}; G.energy=100;polAct(n2.id,'ask'); }
+      finally{ HX.d20.forInteract=_od20; }
       out.ask={dT:G.stats.trust-t0,dA:G.stats.achievement-a0,dF:fin(ra.favor,0)-f0,msg:G.flags.polMsg&&G.flags.polMsg.t,w:bondBetween(PC_ID,n2.id,'ally').w};
       /* 危机庇护：纪律/审计/风闻/嫌疑下降，名分折损、信任下降 */
       G.hidden.discipline=50;G.hidden.audit=50;G.hidden.suspicion=30;G.expose=G.expose||{};G.expose.heat=40;

@@ -1,0 +1,339 @@
+{
+  "pass": 14,
+  "total": 14,
+  "detail": [
+    {
+      "name": "S1 底座初始化与 11 项正式权限清单",
+      "ok": true,
+      "ev": {
+        "Sok": true,
+        "KEYS": [
+          "decide",
+          "personnel",
+          "fiscal",
+          "resource",
+          "investigate",
+          "info",
+          "meeting",
+          "propose",
+          "approve",
+          "manage",
+          "coordinate"
+        ],
+        "formalKeysOnly11": true,
+        "allZeroInf": true,
+        "pw": {
+          "id": "pc",
+          "isPc": true,
+          "name": "任电",
+          "alive": true,
+          "status": "active",
+          "active": true,
+          "rank": 0,
+          "tier": "county",
+          "tierName": "县市级",
+          "level": 1,
+          "title": "一级科员",
+          "gradeTitle": "一级科员",
+          "deptKey": null,
+          "deptName": "行政治理线",
+          "track": "party",
+          "trackName": "行政治理线",
+          "jur": "苍河区",
+          "orgName": "县市级机关",
+          "isHead": false,
+          "isDeputy": false,
+          "isOfficeDir": false,
+          "isOrg": false,
+          "isDisc": false,
+          "isDiscLeader": false,
+          "isFiscal": false,
+          "isLaw": false,
+          "formal": {
+            "decide": 7,
+            "personnel": 3,
+            "fiscal": 2,
+            "resource": 5,
+            "investigate": 1,
+            "info": 15,
+            "meeting": 5,
+            "propose": 20,
+            "approve": 11,
+            "manage": 4,
+            "coordinate": 7
+          },
+          "can": {
+            "decide": false,
+            "personnel": false,
+            "fiscal": false,
+            "resource": false,
+            "investigate": false,
+            "info": false,
+            "meeting": false,
+            "propose": true,
+            "approve": false,
+            "manage": false,
+            "coordinate": false
+          },
+          "informal": {
+            "network": 15,
+            "prestige": 21,
+            "faction": 54,
+            "grace": 23,
+            "channels": 17,
+            "total": 24
+          },
+          "topAuthority": null,
+          "situation": "正常履职",
+          "situationTags": []
+        },
+        "pcFirstEntered": true
+      }
+    },
+    {
+      "name": "S2 低职科员正式权限受限（调查/人事/财政/管理/会议均不足门槛），非正式影响力独立存在",
+      "ok": true,
+      "ev": {
+        "decide": 7,
+        "personnel": 3,
+        "fiscal": 2,
+        "resource": 5,
+        "investigate": 1,
+        "info": 15,
+        "meeting": 5,
+        "propose": 20,
+        "approve": 11,
+        "manage": 4,
+        "coordinate": 7
+      }
+    },
+    {
+      "name": "S3 职位与条线分化：纪委书记调查权高但财政低，组织部长人事高，财政局长财政高且非万能",
+      "ok": true,
+      "ev": {
+        "disc": {
+          "decide": 21,
+          "personnel": 16,
+          "fiscal": 13,
+          "resource": 31,
+          "investigate": 66,
+          "info": 39,
+          "meeting": 52,
+          "propose": 38,
+          "approve": 27,
+          "manage": 44,
+          "coordinate": 25
+        },
+        "org": {
+          "decide": 30,
+          "personnel": 62,
+          "fiscal": 13,
+          "resource": 31,
+          "investigate": 4,
+          "info": 39,
+          "meeting": 52,
+          "propose": 38,
+          "approve": 27,
+          "manage": 44,
+          "coordinate": 25
+        },
+        "fin": {
+          "decide": 14,
+          "personnel": 12,
+          "fiscal": 54,
+          "resource": 12,
+          "investigate": 1,
+          "info": 19,
+          "meeting": 22,
+          "propose": 28,
+          "approve": 20,
+          "manage": 32,
+          "coordinate": 16
+        }
+      }
+    },
+    {
+      "name": "S4 退休/在查/死亡 NPC 正式权限全部归零、非正式影响力保留且存在退休标识",
+      "ok": true,
+      "ev": {
+        "ret": {
+          "network": 27.496,
+          "prestige": 30,
+          "faction": 50,
+          "grace": 30,
+          "channels": 22,
+          "total": 31
+        },
+        "inv": "investigate"
+      }
+    },
+    {
+      "name": "S5 玩家升职/换部门/在押即时改变正式权限（非缓存陈旧值）",
+      "ok": true,
+      "ev": {
+        "r0": 7,
+        "r6": 62,
+        "mof": 84,
+        "edu": 56
+      }
+    },
+    {
+      "name": "S6 12 项校验顺序与字段完整（低职玩家调查被第6项正式授权拦截并给监察委程序指引）",
+      "ok": true,
+      "ev": {
+        "failed": [
+          "targetOrg",
+          "authority"
+        ],
+        "orgHint": "中央监察委员会（中管干部归中央监察委员会管辖）"
+      }
+    },
+    {
+      "name": "S7 NPC 与玩家受同一权限校验（低职 NPC 同样无调查权限）",
+      "ok": true,
+      "ev": {
+        "failed": [
+          "targetOrg",
+          "authority"
+        ]
+      }
+    },
+    {
+      "name": "S8 目标管辖级别与程序前置生效：下级纪委书记查更高干被第5项拦，未上会决策被第9项拦，目标已故第4项拦",
+      "ok": true,
+      "ev": {
+        "cross": [
+          "targetOrg"
+        ],
+        "proc": [
+          "procedure"
+        ],
+        "dead": [
+          "target"
+        ]
+      }
+    },
+    {
+      "name": "S9 BUG-01 部门不符提示读 requiredDepartment 而非玩家部门，且无「—名单上」残句、附合法协调渠道",
+      "ok": true,
+      "ev": {
+        "b1": {
+          "ok": false,
+          "blockedReason": "不在那拨人里 — 人事与编制管理部名单上没有你（这件事归人事与编制管理部条线承办，你的编制不在这个部门；可发部门协作函请该部门对口同志办理，或向办公室申请转办）"
+        },
+        "b2": {
+          "ok": false,
+          "blockedReason": "不在那拨人里 — 人事与编制管理部名单上没有你（这件事归人事与编制管理部条线承办，你的编制不在这个部门；可发部门协作函请该部门对口同志办理，或向办公室申请转办）"
+        }
+      }
+    },
+    {
+      "name": "S10 BUG-10 恩情不保证服从：拒绝无正收益不扣 favor 并留痕，接受正常结算，人情欠账与冷却不过界",
+      "ok": true,
+      "ev": {
+        "positive": true,
+        "refused": true,
+        "accepted": true,
+        "overdraftBlocked": true,
+        "graceReturn": true,
+        "cooldownNoFalseLog": true
+      }
+    },
+    {
+      "name": "S11 统一事件包含第十一部分全部字段、10 类角色与完整行动权限/成本/风险",
+      "ok": true,
+      "ev": {
+        "fieldsOk": true,
+        "roles10": true,
+        "roleAdded": true,
+        "boundaryOk": true,
+        "notExpiredWhilePaused": true,
+        "resumedNotExpired": true,
+        "stillActiveBeforeDue": true,
+        "expiredOnDue": true,
+        "restarted": true,
+        "resolvedOk": true,
+        "expireResolvedIgnored": true,
+        "firstOnce": true,
+        "touchRelLogged": true,
+        "conscCount": true,
+        "pcFirstOnce": true,
+        "serLen": 3200,
+        "errCount": 0,
+        "errors": []
+      }
+    },
+    {
+      "name": "S12 信息边界：未核实的 unknown 真相不因获知其它线索而混入玩家已知信息",
+      "ok": true,
+      "ev": {
+        "fieldsOk": true,
+        "roles10": true,
+        "roleAdded": true,
+        "boundaryOk": true,
+        "notExpiredWhilePaused": true,
+        "resumedNotExpired": true,
+        "stillActiveBeforeDue": true,
+        "expiredOnDue": true,
+        "restarted": true,
+        "resolvedOk": true,
+        "expireResolvedIgnored": true,
+        "firstOnce": true,
+        "touchRelLogged": true,
+        "conscCount": true,
+        "pcFirstOnce": true,
+        "serLen": 3200,
+        "errCount": 0,
+        "errors": []
+      }
+    },
+    {
+      "name": "S13 生命周期：暂停不过期且恢复顺延期限、到期过期、重启留旧结果与历史、注入证据与解决、终局不可被过期覆盖",
+      "ok": true,
+      "ev": {
+        "fieldsOk": true,
+        "roles10": true,
+        "roleAdded": true,
+        "boundaryOk": true,
+        "notExpiredWhilePaused": true,
+        "resumedNotExpired": true,
+        "stillActiveBeforeDue": true,
+        "expiredOnDue": true,
+        "restarted": true,
+        "resolvedOk": true,
+        "expireResolvedIgnored": true,
+        "firstOnce": true,
+        "touchRelLogged": true,
+        "conscCount": true,
+        "pcFirstOnce": true,
+        "serLen": 3200,
+        "errCount": 0,
+        "errors": []
+      }
+    },
+    {
+      "name": "S14 关系史写原因、首次里程碑不覆盖、玩家选择史非单道德值累积、状态可 JSON 序列化且无运行时错误",
+      "ok": true,
+      "ev": {
+        "fieldsOk": true,
+        "roles10": true,
+        "roleAdded": true,
+        "boundaryOk": true,
+        "notExpiredWhilePaused": true,
+        "resumedNotExpired": true,
+        "stillActiveBeforeDue": true,
+        "expiredOnDue": true,
+        "restarted": true,
+        "resolvedOk": true,
+        "expireResolvedIgnored": true,
+        "firstOnce": true,
+        "touchRelLogged": true,
+        "conscCount": true,
+        "pcFirstOnce": true,
+        "serLen": 3200,
+        "errCount": 0,
+        "errors": []
+      }
+    }
+  ]
+}
