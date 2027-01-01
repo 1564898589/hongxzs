@@ -1,5 +1,5 @@
 {
- "ms": 661809,
+ "ms": 788509,
  "months": 3600,
  "snaps": [
   {
@@ -27,7 +27,7 @@
    "young": 28,
    "eraN": 1,
    "termNow": 0,
-   "newsN": 290,
+   "newsN": 301,
    "histN": 12,
    "logN": 70,
    "entN": 327,
@@ -40,7 +40,7 @@
     "agri": 60
    },
    "techAvg": 57.5,
-   "saveLen": 830274,
+   "saveLen": 843052,
    "atYear": 1
   },
   {
@@ -81,7 +81,7 @@
     "tech": 62
    },
    "techAvg": 65.7,
-   "saveLen": 1628245,
+   "saveLen": 1651396,
    "atYear": 25
   },
   {
@@ -122,7 +122,7 @@
     "agri": 103
    },
    "techAvg": 73.1,
-   "saveLen": 2126617,
+   "saveLen": 2155463,
    "atYear": 50
   },
   {
@@ -163,7 +163,7 @@
     "agri": 103
    },
    "techAvg": 80.1,
-   "saveLen": 3068385,
+   "saveLen": 3114470,
    "atYear": 100
   },
   {
@@ -204,7 +204,7 @@
     "tech": 202
    },
    "techAvg": 81.7,
-   "saveLen": 3603924,
+   "saveLen": 3664076,
    "atYear": 150
   },
   {
@@ -245,7 +245,7 @@
     "tech": 253
    },
    "techAvg": 82.4,
-   "saveLen": 4141374,
+   "saveLen": 4214681,
    "atYear": 200
   },
   {
@@ -286,7 +286,7 @@
     "tech": 309
    },
    "techAvg": 82.4,
-   "saveLen": 4677852,
+   "saveLen": 4765172,
    "atYear": 250
   },
   {
@@ -327,7 +327,7 @@
     "agri": 110
    },
    "techAvg": 82.3,
-   "saveLen": 5298257,
+   "saveLen": 5402232,
    "atYear": 300
   }
  ],

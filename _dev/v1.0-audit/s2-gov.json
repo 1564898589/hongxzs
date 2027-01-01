@@ -30,20 +30,20 @@
       "adv": 144,
       "errs": 0,
       "flags": [],
-      "ms": 10086,
+      "ms": 10884,
       "ended": null
     }
   },
   "B2 七类 NPC 政府会议全部出现（常务/经济/专题/总结/项目/应急/人事）": {
     "ok": true,
     "info": {
-      "personnel": 153,
-      "exec": 393,
-      "special": 224,
+      "personnel": 139,
       "project": 222,
-      "summary": 147,
+      "exec": 385,
+      "special": 248,
+      "summary": 146,
       "econ": 161,
-      "emergency": 20
+      "emergency": 19
     }
   },
   "B3 会议记录上限受控且每场都有议题/参加人员/讨论结果/后续任务，任务有在办→办结/延期流转，部分会议发稿": {
@@ -52,11 +52,11 @@
       "maxMeet": 110,
       "meetN": 110,
       "bad": [],
-      "withNews": 20,
+      "withNews": 19,
       "taskStatus": {
-        "已办结": 43,
-        "延期": 35,
-        "在办": 46
+        "已办结": 56,
+        "延期": 24,
+        "在办": 48
       }
     }
   },
@@ -108,7 +108,7 @@
         "dr": 17.6,
         "un": 3.6,
         "gN": 5,
-        "newsId": "nw3092"
+        "newsId": "nw3292"
       }
     }
   },
@@ -211,7 +211,7 @@
     "ok": true,
     "info": {
       "withPol": 35,
-      "withRes": 36,
+      "withRes": 37,
       "withAdmin": 69,
       "withLedger": 0,
       "sample": {
@@ -219,8 +219,8 @@
         "region": "昌阳市",
         "kindName": "财政资金",
         "attName": "隐瞒不报",
-        "rate": 73,
-        "actual": 47,
+        "rate": 78,
+        "actual": 52,
         "findings": [
           "财政收支缺口约 3.1 亿元，政府债务率约 21.7%，财政可持续压力较大。",
           "抽查发现部分专项资金拨付滞后，个别项目存在以拨代支、重投入轻绩效现象。"
@@ -242,19 +242,19 @@
     "ok": true,
     "info": {
       "watchOk": true,
-      "wid": "w4",
+      "wid": "w51",
       "title": "东澜之声播发：东澜国总议事长 朱怀瑾发表2012年新年贺词",
       "replyOk": true,
       "replySub": "回应关切 · 已责成有关方面核查",
       "replyBody0": "针对此前报道「东澜之声播发：东澜国总议事长 朱怀瑾发表2012年新年贺词」，有关方面今日作出回应，表示已责成相关地区和部门开展核查。",
       "inspectOk": true,
       "msg": "已转专项督查（耗 6 精力）：相关地区 · 财政质量",
-      "govInspId": "gi5292",
+      "govInspId": "gi5382",
       "inspFound": true,
-      "inspId": "gi5292",
+      "inspId": "gi5382",
       "inspAtt": "perfunctory",
-      "inspActual": 62,
-      "inspRate": 62,
+      "inspActual": 63,
+      "inspRate": 63,
       "inspMine": true,
       "inspNews": true,
       "inspDim": "财政质量"
@@ -264,13 +264,13 @@
     "ok": true,
     "info": {
       "followDone": true,
-      "govRate": 62,
-      "govActual": 62,
+      "govRate": 63,
+      "govActual": 63,
       "govAtt": "perfunctory",
       "inspStatus": "done",
-      "artTitle": "专项督查通报：东澜省财政资金整改完成率 62%",
-      "artSub": "督查通报 · 敷衍整改 · 实际核查 62%",
-      "artBody0": "专项督查组通报：针对东澜省财政资金专项督查已完成，整改明显滞后，完成率仅 62%，多项问题未按期销号。"
+      "artTitle": "专项督查通报：东澜省财政资金整改完成率 63%",
+      "artSub": "督查通报 · 敷衍整改 · 实际核查 63%",
+      "artBody0": "专项督查组通报：针对东澜省财政资金专项督查已完成，整改明显滞后，完成率仅 63%，多项问题未按期销号。"
     }
   },
   "H1 玩家提交议题（耗 2 精力、同月限一次、进入待上会）": {
@@ -279,7 +279,7 @@
       "ok": true,
       "msg": "已提交议题「研究本县农村饮水安全工程后续管护」，将列入下一场县级政府会议研究（耗 2 精力）",
       "cost": 2,
-      "pending": 1
+      "pending": 6
     }
   },
   "H2 玩家派出督查组（耗 5 精力、本辖区、mine=true）并可督促整改（实际核查率 +6）": {
@@ -289,20 +289,20 @@
         "ok": true,
         "msg": "已派出督查组进驻岭山区（民生工程，耗 5 精力）；整改要求：限期 2 个月内完成整改并报送销号台账，逾期将挂牌督办。",
         "mine": {
-          "id": "gi5376",
+          "id": "gi5467",
           "title": "县级督查 · 岭山区民生工程",
           "mine": true,
-          "actual": 69,
-          "rate": 69,
+          "actual": 74,
+          "rate": 74,
           "findings": 2,
           "att": "serious"
         }
       },
       "urge": {
         "ok": true,
-        "msg": "已对岭山区作出督促整改批示（耗 3 精力），实际整改率提升至 75%",
+        "msg": "已对岭山区作出督促整改批示（耗 3 精力），实际整改率提升至 80%",
         "urged": true,
-        "actual": 75
+        "actual": 80
       }
     }
   },
@@ -320,7 +320,7 @@
     "ok": true,
     "info": {
       "status": "已上会",
-      "meetId": "gm5423",
+      "meetId": "gm5515",
       "inAgenda": true,
       "inRes": true,
       "inTasks": true,
@@ -331,13 +331,13 @@
     "ok": true,
     "info": {
       "ok": true,
-      "id": "gr5286",
+      "id": "gr5375",
       "title": "岭山区2012年政府工作报告",
       "src": "player",
       "level": "county",
       "gN": 5,
       "newsTitle": "《岭山区2012年政府工作报告》发布：明确 5 项年度目标",
-      "govRepId": "gr5286",
+      "govRepId": "gr5375",
       "govRepTitle": "岭山区2012年政府工作报告",
       "target": "本次报告《岭山区2012年政府工作报告》所列量化目标已分解到责任部门，纳入政府运转目标台账跟踪。",
       "check": "下一年度报告与年中督查将逐项对照目标评价。"
@@ -441,10 +441,10 @@
         "insp": 70,
         "goals": 538,
         "polLog": 60,
-        "pending": 1,
-        "seq": 5452,
-        "stat": "{\"meetN\":1523,\"repN\":650,\"inspN\":677,\"rectN\":667,\"polN\":2601}",
-        "insp0": "gi4852",
+        "pending": 6,
+        "seq": 5544,
+        "stat": "{\"meetN\":1565,\"repN\":650,\"inspN\":677,\"rectN\":667,\"polN\":2601}",
+        "insp0": "gi4935",
         "title0": "全国2000年政府工作报告"
       },
       "after": {
@@ -454,10 +454,10 @@
         "insp": 70,
         "goals": 538,
         "polLog": 60,
-        "pending": 1,
-        "seq": 5452,
-        "stat": "{\"meetN\":1523,\"repN\":650,\"inspN\":677,\"rectN\":667,\"polN\":2601}",
-        "insp0": "gi4852",
+        "pending": 6,
+        "seq": 5544,
+        "stat": "{\"meetN\":1565,\"repN\":650,\"inspN\":677,\"rectN\":667,\"polN\":2601}",
+        "insp0": "gi4935",
         "title0": "全国2000年政府工作报告",
         "flags": [],
         "wtErrs": 0
