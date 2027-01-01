@@ -25,7 +25,7 @@
         "pw": {
           "id": "pc",
           "isPc": true,
-          "name": "翁格物",
+          "name": "罗欣备",
           "alive": true,
           "status": "active",
           "active": true,
@@ -258,7 +258,7 @@
         "touchRelLogged": true,
         "conscCount": true,
         "pcFirstOnce": true,
-        "serLen": 3763,
+        "serLen": 3811,
         "errCount": 0,
         "errors": []
       }
@@ -282,7 +282,7 @@
         "touchRelLogged": true,
         "conscCount": true,
         "pcFirstOnce": true,
-        "serLen": 3763,
+        "serLen": 3811,
         "errCount": 0,
         "errors": []
       }
@@ -306,7 +306,7 @@
         "touchRelLogged": true,
         "conscCount": true,
         "pcFirstOnce": true,
-        "serLen": 3763,
+        "serLen": 3811,
         "errCount": 0,
         "errors": []
       }
@@ -330,7 +330,7 @@
         "touchRelLogged": true,
         "conscCount": true,
         "pcFirstOnce": true,
-        "serLen": 3763,
+        "serLen": 3811,
         "errCount": 0,
         "errors": []
       }

@@ -4,7 +4,7 @@
    "load": "ready",
    "n": 9,
    "dir": "assets/audio/ancient/",
-   "indexedAt": 1798788569806,
+   "indexedAt": 1798790041768,
    "missing": 0
   },
   "list": [
@@ -172,7 +172,7 @@
    "history",
    "talk"
   ],
-  "currentTime": 2.416071,
+  "currentTime": 2.304817,
   "duration": 241.81551,
   "liveAudios": 1
  },
@@ -512,7 +512,7 @@
    "load": "ready",
    "n": 9,
    "dir": "assets/audio/ancient/",
-   "indexedAt": 1798788577269,
+   "indexedAt": 1798790050734,
    "missing": 0
   },
   "w": {

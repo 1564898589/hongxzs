@@ -1,0 +1,55 @@
+{
+ "a1": {
+  "hero": "v1.1.0",
+  "strip": "官方公告\nv1.1.0\n新\n《红线之上》1.1.0 版本更新说明\n2027-01-01\n阅读公告\n全部公告",
+  "ver": "1.1.0",
+  "build": "2027-01-01.187"
+ },
+ "a2": {
+  "title": "《红线之上》1.1.0 版本更新说明",
+  "heads": 7,
+  "lists": 5,
+  "hasSave": true,
+  "hasOld": false,
+  "hasSig": true,
+  "len": 1654
+ },
+ "a3": {
+  "ver": "1.1.0",
+  "rel": "1.1.0",
+  "latest": "1.1.0",
+  "mode": "ost",
+  "anc": {
+   "load": "ready",
+   "n": 9,
+   "dir": "assets/audio/ancient/",
+   "indexedAt": 1798790113958,
+   "missing": 0
+  },
+  "dockSet": 1
+ },
+ "a4": {
+  "n": 4,
+  "unready": 0,
+  "dis": false,
+  "hint": "古风曲库 9 首，按场景与剧情自动选曲；重大变故之后音乐会留一段余韵。",
+  "after": "ancient",
+  "want": {
+   "id": "shitu",
+   "file": "assets/audio/ancient/刘珂矣 - 半壶纱.mp3",
+   "loop": true,
+   "kind": "scene",
+   "reason": "日常政务",
+   "title": "半壶纱",
+   "chain": []
+  }
+ },
+ "a5": {
+  "libMode": "ancient",
+  "file": "assets/audio/ancient/刘珂矣 - 半壶纱.mp3",
+  "playing": true,
+  "dur": 222.01576,
+  "t": 1.949832,
+  "aid": "刘珂矣 - 半壶纱"
+ }
+}

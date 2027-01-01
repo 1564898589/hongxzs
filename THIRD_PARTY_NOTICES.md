@@ -1,7 +1,7 @@
 # 第三方资产与许可声明（THIRD_PARTY_NOTICES）
 
 《红线之上》为完全原创的架空世界单机策略模拟游戏：国家、地区、人物、制度、历史与新闻均为虚构。
-本项目**不联网、不收集玩家数据**（`index.html` 内无 fetch / XMLHttpRequest / WebSocket / sendBeacon）。
+本项目**不联网、不收集玩家数据**（`index.html` 仅在启用古风曲库时读取同目录下的静态索引 `assets/audio/ancient/index.json`，无任何外部请求、统计或上报）。
 
 随游戏分发或引用的第三方资产如下：
 
@@ -13,6 +13,11 @@
 - `music/*.mp3`（43 首在役 + 1 首历史兼容）：谱面编曲为项目原创，经 **GeneralUser GS SoundFont v1.47.1** 离线渲染。
 - 音源作者：**S. Christian Collins**；许可：**GeneralUser GS License v2.0**（允许自由使用、修改、再分发与商业使用，须保留署名与许可声明）。
 - 许可全文：`music/LICENSE-GeneralUser-GS.txt`；制作与署名说明：`music/CREDITS.md`。
+
+## 2b. 古风曲库（玩家自备素材）
+- `assets/audio/ancient/*.mp3`（9 首，曲名见同目录 `index.json`）由玩家自行放入，**版权归各曲原作者与版权方所有**，不属于项目原创或 CC0 资产；本项目仅作本地播放，不主张任何权利。
+- 曲目情绪与场景标注（`index.json` 的 `mood` / `gain` / `phase`）为按曲名与曲风初步归类，可按需调整。
+- 若需公开分发或商用，请自行取得相应授权，或替换为可自由使用的素材。
 
 ## 3. 音效与环境音
 - `assets/sfx/*.mp3`（骰子/扑克 20 个）：**Wyzowl SFX Kit**，**CC0 1.0 Universal**（公有领域），制作说明见 `assets/sfx/CREDITS.md`。

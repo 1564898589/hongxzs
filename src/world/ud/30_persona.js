@@ -607,6 +607,25 @@
     var S = U.ensure(); if (!S) return;
     var npcs = (g.world.npcs || []).filter(function (n) { return n && n.id !== U.PC_ID(); });
     if (!npcs.length) return;
+    // 性能：本月内缓存每位 NPC 的 powerOf 与关系邻接表（关系边数量变化时按需重建），避免逐个候选反复全表扫描
+    var powCache = {};
+    npcs.forEach(function (n) { if (n && n.alive !== false) { try { powCache[n.id] = P.powerOf(n) || null; } catch (e) { powCache[n.id] = null; } } });
+    var adj = {}, adjLen = -1;
+    function rebuildAdj() {
+      var bs = (g.world && g.world.bonds) || [];
+      adj = {}; adjLen = bs.length;
+      for (var i = 0; i < bs.length; i++) {
+        var b = bs[i]; if (!b) continue;
+        if (!adj[b.a]) adj[b.a] = {};
+        if (!adj[b.b]) adj[b.b] = {};
+        adj[b.a][b.b] = b; adj[b.b][b.a] = b;
+      }
+    }
+    function adjOf(id) {
+      var bs = (g.world && g.world.bonds) || [];
+      if (adjLen !== bs.length) rebuildAdj();
+      return adj[id] || null;
+    }
     var saltBase = "polMonth:" + U.absY() + ":" + (g.month || 1);
     var actsThisMonth = 0, maxActs = 14;
     // 退休/非 active 也有低频社交与恢复影响力行动（少量）
@@ -619,7 +638,7 @@
       else if (n.status === "retire") { if (h < 18) inactivePool.push(n); }
     });
     function step(n, salt) {
-      var pw = P.powerOf(n); if (!pw) return;
+      var pw = powCache[n.id] !== undefined ? powCache[n.id] : P.powerOf(n); if (!pw) return;
       var gObj = U.goalsOf(n);
       // 非 active（退休）只做低频社交/恢复影响力
       if (!pw.active) {
@@ -632,7 +651,8 @@
       }
       // 构建 (action, target) 候选对
       var cands = [];
-      var bonds = U.call("bondsOf", [n.id], []) || [];
+      var adjN = adjOf(n.id), bonds = [];
+      if (adjN) Object.keys(adjN).forEach(function (oid) { bonds.push(adjN[oid]); });
       function addCand(tk, tNpc) {
         var base = U.polCandidateScore(n, tk, tNpc || null);
         if (base <= 0) return;
@@ -643,11 +663,12 @@
       for (var i = 0; i < npcs.length; i++) {
         var x = npcs[i]; if (!x || x.id === n.id || x.alive === false || x.status !== "active") continue;
         // 只挑与自己层级/地域相近或已认识的人，控制全知与计算量
-        var knownTie = bonds.some(function (b) { return b && (b.a === x.id || b.b === x.id); });
+        var knownTie = !!(adjN && adjN[x.id]);
         if (!knownTie && Math.abs((x.jur || "") === (n.jur || "") ? 0 : 1) && U.hash(n.id + ":" + x.id) % 5 !== 0) continue;
-        var xp = P.powerOf(x); if (!xp) continue;
+        var xp = powCache[x.id]; if (xp === undefined) { xp = P.powerOf(x); powCache[x.id] = xp || null; }
+        if (!xp) continue;
         if (xp.rank > pw.rank && xp.rank - pw.rank <= 4) supers.push(x);
-        var ed = U.call("bondBetween", [n.id, x.id], null);
+        var ed = adjN ? adjN[x.id] : null;
         if (ed && ed.type === "rival") rivals.push(x);
         else if (ed && (ed.type === "ally" || ed.type === "patron" || ed.type === "sworn")) friends.push(x);
         else if (Math.abs(xp.rank - pw.rank) <= 2) peers.push(x);

@@ -56206,13 +56206,117 @@ function topPowerScreenHtml(){
    _dev/announcements/published.json）。PATCHNOTES 是内部发布台账，不渲染。
    ============================================================ */
 
-var GAME_VERSION="1.0.0";
-var GAME_BUILD="2027-01-01.186";
+var GAME_VERSION="1.1.0";
+var GAME_BUILD="2027-01-01.188";
 /* 正式版对外版本号：玩家界面、公告、手册与关于页统一读这一格。 */
-var GAME_RELEASE="1.0.0";
+var GAME_RELEASE="1.1.0";
 function playerVersion(){ return (typeof GAME_RELEASE!=="undefined"&&GAME_RELEASE)?GAME_RELEASE:GAME_VERSION; }
 /* <ANNOUNCEMENT_DATA_BEGIN> */
 var HX_ANNOUNCEMENTS=[
+  {
+    "id": "RL-1.1.0-20270101",
+    "version": "1.1.0",
+    "title": "《红线之上》1.1.0 版本更新说明",
+    "category": "release",
+    "date": "2027-01-01",
+    "summary": "1.1.0 让干部真正有自己的算盘：自主政治博弈、构陷与调查因果、信息差与证据档案、靠山失势与无力感、人生后半程与旧事回溯；同时补齐音乐情绪线索与古风曲库。",
+    "pinned": false,
+    "published": true,
+    "isNew": true,
+    "important": true,
+    "saveCompat": {
+      "status": "compatible",
+      "label": "存档兼容性说明",
+      "text": "本次更新与 1.0.0 正式版存档兼容，可继续读取原有存档；新增数据均带默认值，旧存档读入后自动补齐。"
+    },
+    "body": [
+      {
+        "quote": "各位玩家：\n1.1.0 是正式版之后第一次较大的内容更新。这一版把重心放在「别人也有自己的算盘」和「你做过的事会留下什么」上，另外把古风曲库素材补齐了。"
+      },
+      {
+        "h": "一、干部自己会动脑筋了"
+      },
+      {
+        "p": "每位干部有性格、野心与长期目标，会按自己的处境和权重决定做什么。你不再是棋盘上唯一的棋手，也不再是所有人围着转的中心。"
+      },
+      {
+        "list": [
+          "**自主政治**：拉拢、站队、排挤、试探、举报、反制与背叛都会发生；高谨慎的人不会凭一时冲动去做风险极高的事。",
+          "**托人办事有分寸**：请托不再百分百灵验。欠着的人情、彼此的恩情、对方的权限与处境都会算进去，被拒绝也不扣交情。",
+          "**构陷与调查**：材料分真凭实据、半真半假与伪造，参与的人知道的深浅不一；调查、反调查、坦白、泄密各有走向。查实会撤职、调离或提前退休，查无实据也可能反过来查举报的人。",
+          "**靠山与失势**：领导的提携与失势是真实发生的事。被陷害时，找证据、托人说情、沉默、公开站队各有代价，也有权限够不着、证据拿不到的时候；离场分为调离、免职、提前退休等十类。"
+        ]
+      },
+      {
+        "h": "二、消息不等于真相"
+      },
+      {
+        "p": "这一版新增了信息差与证据档案：同一件事在不同人嘴里有不同的版本，传得越远越容易走样。"
+      },
+      {
+        "list": [
+          "**传闻有出处**：消息经不同渠道传播，有的快、有的准、有的容易失真，你听到的只标「听说」或「传闻」，不会直接告诉你真相。",
+          "**证据有正文也有性质**：调到的材料要看得出处与保管，涂改、拼接要经过鉴定才能识破；年代久远的材料会散佚，抄本不能当原件用。",
+          "**人物档案分层揭示**：关系亲疏、背景与过往按你与对方的接触深浅逐层展开，交情没到那一步，看到的就是模糊的。"
+        ]
+      },
+      {
+        "h": "三、人生的后半程与旧事回溯"
+      },
+      {
+        "p": "人不会在离场那一刻被一笔带过。退休、撤职、调离、去世各有真实的收口，死因分五类，消息按亲疏分四级送达——至亲挚友立刻知道，外围关系可能几年后才听到卒年。"
+      },
+      {
+        "list": [
+          "**回忆、重逢与葬礼**：与旧人重逢会提起真实发生过的旧事；退休后仍会与旧同事往来、指导后辈。",
+          "**旧事卷宗**：干部档案新增「旧事与人性」，可以翻开自己经手的旧事——调档、了解当年参与者现状、走访、核验材料、申请复查、申请纠正，也可以选择放下。有些事查得清，有些事永远查不清，也不会自动平反。",
+          "**人性画像**：按真实行为分八维记账——保护、担当、沉默、辜负、伤害、妥协、责任、受恩。没有单一道德分，你做过的事不会被抹掉。",
+          "**人物卡「旧事与旧账」**：你怎样对过一个人，他会记着，并影响他对你的评价、合作意愿与关键时候肯不肯替你出头。"
+        ]
+      },
+      {
+        "h": "四、音乐与提示音"
+      },
+      {
+        "list": [
+          "**情绪线索配乐**：初入仕途、领导提携、政治压力、重要会议、领导失势、被迫沉默、人物离别、人物去世、多年后回忆、获得权力、面对旧事，各有对应的配乐线索。人物去世会先留一段安静，再入曲；连续有人离世不会反复同一首。",
+          "**古风曲库素材到位**：9 首古风曲已入库，设置面板「古风沉浸」可直接切换，按场景自动选曲，重大变故后有留白余韵；原声模式不受影响。",
+          "**事件提示音**：设置面板新增独立的「事件提示音」开关与音量，可以只静音提示音，配乐与操作音效照常。"
+        ]
+      },
+      {
+        "h": "五、内置修改器「高级沙盒」补全仕途"
+      },
+      {
+        "p": "修改器现在能真正改到你的任职上：职级、称谓、部委、主责路线、分管、单位名与任职地区都可调整，属地与跨省调任按真实榜单走，履历、任免通知与身边人同步更新。每次修改有二次确认，可撤销。"
+      },
+      {
+        "h": "六、优化与修复"
+      },
+      {
+        "list": [
+          "月度政治推演减少了重复扫描，长时间观世更省性能；旧事回溯、人物卡与档案卡在窄屏下改为单列，入场动画更克制。",
+          "修正了构陷结案后调离去向被错记、席位交接提前挂名、中枢离世后的接任顺序等问题。",
+          "统一了灾害与历史人物人生节点的年份口径；旧事卷宗与人物卡不会泄露尚未获知的死因与未闻死讯。"
+        ]
+      },
+      {
+        "h": "七、存档兼容性说明"
+      },
+      {
+        "p": "本次更新与 1.0.0 正式版存档兼容，可继续读取原有存档；新增数据均带默认值，旧存档读入后自动补齐。存档仍保存在当前浏览器中，换设备或清除浏览器数据前请先导出备份。"
+      },
+      {
+        "note": "古风曲库 9 首曲目的情绪与场景标注是按曲名与曲风初步归类的，试听后如觉得某首放错了场景，可以告诉我们再调。"
+      },
+      {
+        "sig": "《红线之上》开发组\n2027 年 1 月 1 日"
+      },
+      {
+        "hr": true
+      }
+    ]
+  },
   {
     "id": "RL-1.0.0-20261231",
     "version": "1.0.0",
@@ -56642,11 +56746,18 @@ var HX_ANNOUNCEMENTS=[
   }
   function maybeRemind(){
     if(isAutomation())return;
-    var list=all();
+    var list=all(), top=null;
     for(var i=0;i<list.length;i++){
       var a=list[i];
-      if(a.important&&a.isNew&&!isRead(a.id)&&!isReminded(a.id)){markReminded(a.id);showReminder(a);return;}
+      if(a.important&&a.isNew&&!isRead(a.id)&&!isReminded(a.id)){top=a;break;}
     }
+    if(!top)return;
+    /* 只提醒最新一条重要公告；更早的未读重要公告不再单独弹窗，仍可在公告中心查看 */
+    for(var j=0;j<list.length;j++){
+      var b=list[j];
+      if(b!==top&&b.important&&b.isNew&&!isReminded(b.id))markReminded(b.id);
+    }
+    markReminded(top.id);showReminder(top);
   }
   function afterRender(){
     refreshBadges();
@@ -56679,7 +56790,7 @@ var HX_ANNOUNCEMENTS=[
     state:state,refreshBadges:refreshBadges,afterRender:afterRender,maybeRemind:maybeRemind,
     showReminder:showReminder,closeReminder:closeReminder,legacyNotes:legacyNotes,
     _redraw:draw,_esc:esc,_fmt:fmt,
-    version:"1.0.0"
+    version:"1.1.0"
   };
   window.HX=window.HX||{};
   window.HX.announce=api;
@@ -56729,6 +56840,13 @@ function playerNotes(){ return (window.HX&&HX.announce)?HX.announce.legacyNotes(
    2026-12-31 之前的开发期记录（0.10 ～ 1.6.0）已整体移出游戏文件，
    存档见 _dev/archive/PATCHNOTES_legacy_2026-12-31.json。 */
 var PATCHNOTES=[
+  {v:"1.1.0",date:"2027-01-01",name:"人性与旧事",
+   lead:"正式版之后第一次较大的内容更新：干部自主政治、构陷与调查因果、信息差与证据档案、靠山失势与无力感、人生后半程、旧事回溯与人性画像；补齐音乐情绪线索与古风曲库。",
+   groups:[
+     {kind:"new",items:["干部自主政治：性格/野心/长期目标、拉拢站队排挤举报反制背叛；请托按恩情权限与处境判定。","构陷与调查完整因果：真假材料、认知分层、调查反调查坦白泄密；查实撤职/调离/提前退休，查无实据反查。","信息差与证据档案：十类信息十类渠道多跳失真、隐瞒、材料正文与性质分离、涂改拼接需鉴定、高龄散佚、人物档案分层揭示。","靠山与无力感：提携与失势为真实事件、九类行动与权限边界、十类离场。","人生后半程：五类死因、四级获知、退休/撤职/调离/去世真实收口、回忆重逢葬礼、退休生活与晋升年龄窗口。","旧事回溯与人性画像：旧事卷宗九类行动真实办理、八维良知账、人物卡旧事与旧账。","音乐情绪：十二类情绪线索配乐、人物去世先留白再入曲且不连放同首、事件提示音独立开关。","古风曲库 9 首真实素材入库，古风沉浸可切换；高级沙盒修改器玩家真实任免与调任。"]},
+     {kind:"tune",items:["月度 NPC 政治推演缓存权级与关系邻接，减少重复全表扫描。","旧事回溯/人物卡/档案卡窄屏单列、入场动画克制。"]},
+     {kind:"fix",items:["构陷结案调离去向错记、席位交接提前挂名、中枢离世接任顺序、灾害与历史人物节点年份口径；关系记账不扰动事件序号。"]}
+   ]},
   {v:"1.0.0",date:"2026-12-31",name:"正式版起点",
    lead:"正式版本体系自 1.0.0 重新起算：旧的版本公告与开发期更新记录已清空，玩家可见的更新记录统一放在官方公告中心。",
    groups:[
@@ -144754,7 +144872,16 @@ var HX_GD = (function () {
     if (root.HX && root.HX.ancient) root.HX.ancient.load(function () {
       if (cfg.libMode === "ancient" && !root.HX.ancient.ready()) cfg.libMode = "ost";
       else if (cfg.libMode === "ancient") { posByFile = {}; lastAnySwitch = 0; }
-      persistCfg(); syncSettingsControls();
+      persistCfg();
+      /* 索引异步到达：启动时已渲染的设置面板可能还停在「素材未就位」，就地按最新索引状态重绘 */
+      try {
+        var sets = document.querySelectorAll(".mx-set");
+        for (var si = 0; si < sets.length; si++) {
+          var tmp = document.createElement("div"); tmp.innerHTML = settingsHtml();
+          if (tmp.firstChild && sets[si].parentNode) sets[si].parentNode.replaceChild(tmp.firstChild, sets[si]);
+        }
+      } catch (eRe) { }
+      syncSettingsControls();
     });
   } catch (eAnc) { }
   try {
@@ -168859,6 +168986,25 @@ button.icon-btn.mv-card-btn:hover{background:#EFE8D9 !important;border-color:#B8
     var S = U.ensure(); if (!S) return;
     var npcs = (g.world.npcs || []).filter(function (n) { return n && n.id !== U.PC_ID(); });
     if (!npcs.length) return;
+    // 性能：本月内缓存每位 NPC 的 powerOf 与关系邻接表（关系边数量变化时按需重建），避免逐个候选反复全表扫描
+    var powCache = {};
+    npcs.forEach(function (n) { if (n && n.alive !== false) { try { powCache[n.id] = P.powerOf(n) || null; } catch (e) { powCache[n.id] = null; } } });
+    var adj = {}, adjLen = -1;
+    function rebuildAdj() {
+      var bs = (g.world && g.world.bonds) || [];
+      adj = {}; adjLen = bs.length;
+      for (var i = 0; i < bs.length; i++) {
+        var b = bs[i]; if (!b) continue;
+        if (!adj[b.a]) adj[b.a] = {};
+        if (!adj[b.b]) adj[b.b] = {};
+        adj[b.a][b.b] = b; adj[b.b][b.a] = b;
+      }
+    }
+    function adjOf(id) {
+      var bs = (g.world && g.world.bonds) || [];
+      if (adjLen !== bs.length) rebuildAdj();
+      return adj[id] || null;
+    }
     var saltBase = "polMonth:" + U.absY() + ":" + (g.month || 1);
     var actsThisMonth = 0, maxActs = 14;
     // 退休/非 active 也有低频社交与恢复影响力行动（少量）
@@ -168871,7 +169017,7 @@ button.icon-btn.mv-card-btn:hover{background:#EFE8D9 !important;border-color:#B8
       else if (n.status === "retire") { if (h < 18) inactivePool.push(n); }
     });
     function step(n, salt) {
-      var pw = P.powerOf(n); if (!pw) return;
+      var pw = powCache[n.id] !== undefined ? powCache[n.id] : P.powerOf(n); if (!pw) return;
       var gObj = U.goalsOf(n);
       // 非 active（退休）只做低频社交/恢复影响力
       if (!pw.active) {
@@ -168884,7 +169030,8 @@ button.icon-btn.mv-card-btn:hover{background:#EFE8D9 !important;border-color:#B8
       }
       // 构建 (action, target) 候选对
       var cands = [];
-      var bonds = U.call("bondsOf", [n.id], []) || [];
+      var adjN = adjOf(n.id), bonds = [];
+      if (adjN) Object.keys(adjN).forEach(function (oid) { bonds.push(adjN[oid]); });
       function addCand(tk, tNpc) {
         var base = U.polCandidateScore(n, tk, tNpc || null);
         if (base <= 0) return;
@@ -168895,11 +169042,12 @@ button.icon-btn.mv-card-btn:hover{background:#EFE8D9 !important;border-color:#B8
       for (var i = 0; i < npcs.length; i++) {
         var x = npcs[i]; if (!x || x.id === n.id || x.alive === false || x.status !== "active") continue;
         // 只挑与自己层级/地域相近或已认识的人，控制全知与计算量
-        var knownTie = bonds.some(function (b) { return b && (b.a === x.id || b.b === x.id); });
+        var knownTie = !!(adjN && adjN[x.id]);
         if (!knownTie && Math.abs((x.jur || "") === (n.jur || "") ? 0 : 1) && U.hash(n.id + ":" + x.id) % 5 !== 0) continue;
-        var xp = P.powerOf(x); if (!xp) continue;
+        var xp = powCache[x.id]; if (xp === undefined) { xp = P.powerOf(x); powCache[x.id] = xp || null; }
+        if (!xp) continue;
         if (xp.rank > pw.rank && xp.rank - pw.rank <= 4) supers.push(x);
-        var ed = U.call("bondBetween", [n.id, x.id], null);
+        var ed = adjN ? adjN[x.id] : null;
         if (ed && ed.type === "rival") rivals.push(x);
         else if (ed && (ed.type === "ally" || ed.type === "patron" || ed.type === "sworn")) friends.push(x);
         else if (Math.abs(xp.rank - pw.rank) <= 2) peers.push(x);

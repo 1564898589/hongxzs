@@ -7,7 +7,7 @@ const OUT = "_dev/v1.0-acceptance/out";
 const SHOTS = "_dev/shots/ui";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const VPS = (process.env.HX_VP || "1920x1080,1600x900,1440x900,1366x768,360x800,375x812,390x844,412x915,432x960").split(",").map((s) => s.split("x").map(Number));
-const IDS = ["worldarc", "history", "bank", "stock", "estate", "policy", "intl", "dossier", "economy", "map", "handbook", "music", "console", "slots", "globe", "leadership", "factions", "family", "items", "timeline", "memoir", "gazette", "news", "annals", "forecast", "travel", "visit", "talk", "command", "rank", "budget", "hh", "live", "poker", "meet"];
+const IDS = ["worldarc", "history", "bank", "stock", "estate", "policy", "intl", "dossier", "oldcase", "economy", "map", "handbook", "music", "console", "slots", "globe", "leadership", "factions", "family", "items", "timeline", "memoir", "gazette", "news", "annals", "forecast", "travel", "visit", "talk", "command", "rank", "budget", "hh", "live", "poker", "meet"];
 export default async function (page) {
   fs.mkdirSync(OUT, { recursive: true }); if (process.env.HX_SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
   const result = {};
