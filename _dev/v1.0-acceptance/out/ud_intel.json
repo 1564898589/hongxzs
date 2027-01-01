@@ -1,0 +1,265 @@
+{
+  "pass": 15,
+  "total": 15,
+  "detail": [
+    {
+      "name": "I1 十类信息分类与十类传播渠道（含速度/保密/可信度/完整度/失真参数）齐全",
+      "ok": true,
+      "ev": {
+        "ik": true,
+        "ck": true,
+        "lenI": 10,
+        "lenC": 10,
+        "mustN": true
+      }
+    },
+    {
+      "name": "I2 事件情报按来源自动打 10 类标签，玩家视图绝不泄露 unknown/secret 原文",
+      "ok": true,
+      "ev": {
+        "tPub": "worldFact",
+        "tRum": "rumor",
+        "noLeak": true,
+        "hiddenCount": 1,
+        "unkStillThere": true,
+        "fieldsOk": true
+      }
+    },
+    {
+      "name": "I3 同一事件经不同渠道产生不同完整度/保密口径/版本（公开公告不泄内部细节，多跳传播产生多个版本）",
+      "ok": true,
+      "ev": {
+        "pubNoSecret": true,
+        "pcPubInfo": "worldFact",
+        "pcPubNoSecret": true,
+        "talkCh": "私下交谈",
+        "meetCh": "组织会议",
+        "uniqTexts": 6,
+        "chainVerDiff": true,
+        "compDiff": true,
+        "secRefused": 20,
+        "gotFullOf20": 0
+      }
+    },
+    {
+      "name": "I4 绝密调查材料对低权限人员受限（多数被拒或只收到删减版而非完整原文）",
+      "ok": true,
+      "ev": {
+        "secRefused": 20,
+        "gotFullOf20": 0
+      }
+    },
+    {
+      "name": "I5 刻意误导产生 misinfo/失真版本且 NPC 认知账各自独立（玩家端只标 heard/rumor 不剧透受骗）",
+      "ok": true,
+      "ev": {
+        "misleadWorks": true,
+        "infoTypes": [
+          "npcKnown",
+          "misinfo",
+          "misinfo",
+          "misinfo",
+          "npcKnown"
+        ],
+        "distortedCount": 3,
+        "askUnkOk": true,
+        "sameAsHisMind": true,
+        "playerGotIntelType": true,
+        "stillSame": true,
+        "concCount": 1
+      }
+    },
+    {
+      "name": "I6 向 NPC 打听：不知情者不编造、知情者只说他自己听到的版本、刻意隐瞒时收不到新版本",
+      "ok": true,
+      "ev": {
+        "misleadWorks": true,
+        "infoTypes": [
+          "npcKnown",
+          "misinfo",
+          "misinfo",
+          "misinfo",
+          "npcKnown"
+        ],
+        "distortedCount": 3,
+        "askUnkOk": true,
+        "sameAsHisMind": true,
+        "playerGotIntelType": true,
+        "stillSame": true,
+        "concCount": 1
+      }
+    },
+    {
+      "name": "I8 BUG-09：pushRumor 扩展 truth/cred/channel/version/infoType 等字段且保留旧字段兼容",
+      "ok": true,
+      "ev": {
+        "manualFields": true,
+        "oldFieldsKept": true,
+        "gazOk": true,
+        "rumorCount": 57,
+        "noTruthField": 0,
+        "noRawTruth": 0,
+        "badOldCount": 0,
+        "badOldSample": [],
+        "fellowChecked": 5,
+        "fellowBad": 0,
+        "sample": [
+          {
+            "t": "席上有人替滕韵琴算了算年头，说他今年56了，离退休那道线越来越近，近来做事只怕越",
+            "truth": "verified",
+            "ch": "同事交流"
+          },
+          {
+            "t": "有人私下念叨，时振华近来身子骨不太硬朗，人前人后都少了些往日的精神头，酒桌上也坐",
+            "truth": "distorted",
+            "ch": "私下交谈"
+          },
+          {
+            "t": "席间有人拿蒙玉瑶的外号「张罗王」说笑，说他不当班的时候还是老样子，一得空就爱结交",
+            "truth": "verified",
+            "ch": "私下交谈"
+          },
+          {
+            "t": "席上有人替兰沁怡算了算年头，说他今年64了，离退休那道线越来越近，近来做事只怕越",
+            "truth": "verified",
+            "ch": "同事交流"
+          }
+        ]
+      }
+    },
+    {
+      "name": "I9 BUG-09：maybeInsiderRumor 传闻全部绑定真实事实母本（rawTruth），旧编造句清零，同乡传闻对应真实 fellow 边",
+      "ok": true,
+      "ev": {
+        "manualFields": true,
+        "oldFieldsKept": true,
+        "gazOk": true,
+        "rumorCount": 57,
+        "noTruthField": 0,
+        "noRawTruth": 0,
+        "badOldCount": 0,
+        "badOldSample": [],
+        "fellowChecked": 5,
+        "fellowBad": 0,
+        "sample": [
+          {
+            "t": "席上有人替滕韵琴算了算年头，说他今年56了，离退休那道线越来越近，近来做事只怕越",
+            "truth": "verified",
+            "ch": "同事交流"
+          },
+          {
+            "t": "有人私下念叨，时振华近来身子骨不太硬朗，人前人后都少了些往日的精神头，酒桌上也坐",
+            "truth": "distorted",
+            "ch": "私下交谈"
+          },
+          {
+            "t": "席间有人拿蒙玉瑶的外号「张罗王」说笑，说他不当班的时候还是老样子，一得空就爱结交",
+            "truth": "verified",
+            "ch": "私下交谈"
+          },
+          {
+            "t": "席上有人替兰沁怡算了算年头，说他今年64了，离退休那道线越来越近，近来做事只怕越",
+            "truth": "verified",
+            "ch": "同事交流"
+          }
+        ]
+      }
+    },
+    {
+      "name": "I10 无权限调阅不返回原件内容；证据正文不直标材料性质/来源真值，篡改在未鉴定前不向玩家暴露",
+      "ok": true,
+      "ev": {
+        "noPermHidesContent": true,
+        "cleanBodyOk": true,
+        "viewNoNatureLeak": true,
+        "tamperHiddenUntilForensic": true,
+        "disprovedCnt": 8,
+        "tampFoundCnt": 7,
+        "verifiedRealCnt": 8,
+        "vDocFinalTamperShown": true,
+        "weakRejected": true,
+        "trOk": true,
+        "lostOk": true
+      }
+    },
+    {
+      "name": "I11 正式核验受权限与受理门槛约束、材料真实性质影响核验结果、技术勘验识破篡改、移交与灭失权限生效",
+      "ok": true,
+      "ev": {
+        "noPermHidesContent": true,
+        "cleanBodyOk": true,
+        "viewNoNatureLeak": true,
+        "tamperHiddenUntilForensic": true,
+        "disprovedCnt": 8,
+        "tampFoundCnt": 7,
+        "verifiedRealCnt": 8,
+        "vDocFinalTamperShown": true,
+        "weakRejected": true,
+        "trOk": true,
+        "lostOk": true
+      }
+    },
+    {
+      "name": "I12 玩家知悉证据存在与有权调阅原件分离：未知材料不进视图，得知存在后无权限仍读不到正文",
+      "ok": true,
+      "ev": {
+        "hiddenFromList": true,
+        "listedAfterKnown": true,
+        "readStillBlocked": true,
+        "unknownKept": true
+      }
+    },
+    {
+      "name": "I13 BUG-11 修复：关系网亲疏百分比与私下来由按 intelLevel 分层（高了解才见 90% 与来由，人名与世界档案一致）",
+      "ok": true,
+      "ev": {
+        "bondsOk": true,
+        "psGoalMask": true,
+        "psNoNum0": true,
+        "bgOk": true,
+        "bgTagKept": true,
+        "domGoalHidden": true,
+        "tabsN": 5,
+        "modalOk": true,
+        "aName": "戴利民"
+      }
+    },
+    {
+      "name": "I14 BUG-11 修复：人物故事卡志向/精确好感信任数值/私密背景按 lvl 遮罩，DOM 弹窗五签结构与内容权限正常",
+      "ok": true,
+      "ev": {
+        "bondsOk": true,
+        "psGoalMask": true,
+        "psNoNum0": true,
+        "bgOk": true,
+        "bgTagKept": true,
+        "domGoalHidden": true,
+        "tabsN": 5,
+        "modalOk": true,
+        "aName": "戴利民"
+      }
+    },
+    {
+      "name": "I15 月度自然扩散让秘密在人际间流动（spreadCount 与持有人数增长），12 个月真实推进零内部异常且存档有界",
+      "ok": true,
+      "ev": {
+        "spreadCount": 8,
+        "holders": 6,
+        "monthsRun": 12,
+        "ended": false,
+        "serLen": 197997,
+        "errCount": 0,
+        "errors": [],
+        "rumorsWithTruth": 110,
+        "rumorsLen": 110
+      }
+    },
+    {
+      "name": "I16 真实浏览器页面零运行时/控制台异常",
+      "ok": true,
+      "ev": {
+        "pageErrors": []
+      }
+    }
+  ]
+}
