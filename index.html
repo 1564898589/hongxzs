@@ -35198,6 +35198,129 @@ function rebaseAltEraYears(years){
     }
   }catch(e){}
 }
+/* 旧档迁移（2027-01-01 追补，build .178）：170ceb2 之前选择 2010/2025 开局并已存过档的玩家，
+   当时开局推演在基准年未拨回（仍是 2010）的情况下跑完，存下来的新闻/编年/直播/风闻等条目的
+   相对年与绝对年都没减偏移，导致日期落在开局年之后的「未来」（如 2011–2020 年的预推演新闻）。
+   正确做法（与 prepAltEraWorld 末尾的 rebaseAltEraYears 同一套口径）：
+   相对年字段统一减偏移 years=G.startYear-START_YEAR（2010 开局减 10：预推演第 11 年 → 1，第 2 年 → -8），
+   绝对年字段按相对年重算或同样减偏移，再把仍晚于当前公历年份的漏网条目剔除。
+   幂等：迁移完写标记 G._altEraMig=1 随档保存，再读不再重复减；2000 标准开局直接跳过。 */
+function migrateAltEraSave(){
+  if(!G||!G.startYear||G.startYear===START_YEAR)return {skip:true};
+  if(G._altEraMig===1)return {skip:true,already:true};
+  /* 坏档特征：条目里的「相对年」大于当前任职年 G.year（正常档里相对年就是履历第几年，恒 ≤ G.year）。
+     只有带这个特征的档才做偏移，好档一律不动。 */
+  var careerNow=G.year||1,bad=false;
+  function relTooBig(arr,key){
+    if(!Array.isArray(arr))return false;
+    for(var i=0;i<arr.length;i++){var v=arr[i]&&arr[i][key];if(typeof v==="number"&&isFinite(v)&&v>careerNow)return true;}
+    return false;
+  }
+  if(relTooBig(G.news&&G.news.items,"year")||relTooBig(G.annals,"g")||
+     (G.world&&(relTooBig(G.world.rumors,"year")||relTooBig(G.world.bondLog,"y"))))bad=true;
+  if(!bad)return {skip:true,clean:true};
+  var years=G.startYear-START_YEAR,curAbs=absYear(),shifted=0,dropped=0;
+  function sh(v){return (typeof v==="number"&&isFinite(v))?v-years:v;}
+  function relOf(arr,key,fn){
+    if(!Array.isArray(arr))return arr;
+    var out=[],chg=false;
+    for(var i=0;i<arr.length;i++){
+      var o=arr[i];
+      if(!o||typeof o!=="object"){out.push(o);continue;}
+      if(typeof o[key]==="number"){var nv=sh(o[key]);if(nv!==o[key]){o[key]=nv;shifted++;chg=true;}}
+      var abs=fn?fn(o):null;
+      if(typeof abs==="number"&&abs>curAbs){dropped++;chg=true;continue;}
+      out.push(o);
+    }
+    return chg?out:arr;
+  }
+  if(G.news&&Array.isArray(G.news.items)){
+    G.news.items=relOf(G.news.items,"year",function(n){
+      if(typeof n.year!=="number")return typeof n.abs==="number"?n.abs:null;
+      if(typeof n.abs==="number")n.abs=absYearOf(n.year);
+      if(typeof n.sub==="string"&&n.sub.indexOf("年")>=0){
+        n.sub=n.sub.replace(/(\d{4})年/g,function(m,y){return (n.abs||absYearOf(n.year))+"年";});
+      }
+      return absYearOf(n.year);
+    });
+  }
+  if(Array.isArray(G.annals)){
+    G.annals=relOf(G.annals,"g",function(x){
+      if(typeof x.g!=="number")return typeof x.y==="number"?x.y:null;
+      x.y=absYearOf(x.g);return x.y;
+    });
+  }
+  if(G.live&&Array.isArray(G.live.ev)){
+    var lOut=[];
+    G.live.ev.forEach(function(e){
+      if(!e||typeof e!=="object"){lOut.push(e);return;}
+      if(typeof e.year==="number"){
+        e.year=sh(e.year);shifted++;
+        if(typeof e.startAbs==="number"){
+          var ay=absYearOf(e.year),stY=Math.floor(e.startAbs/12);
+          if(stY>0){var d=(ay-stY)*12;e.startAbs+=d;if(typeof e.endAbs==="number")e.endAbs+=d;}
+        }
+        if(absYearOf(e.year)>curAbs){dropped++;return;}
+      }
+      lOut.push(e);
+    });
+    G.live.ev=lOut;
+  }
+  if(G.intl)G.intl.log=relOf(G.intl.log,"year");
+  if(G.world){
+    G.world.rumors=relOf(G.world.rumors,"year");
+    G.world.bondLog=relOf(G.world.bondLog,"y");
+  }
+  G.gazette=relOf(G.gazette,"year");
+  if(G.worldArc)G.worldArc.news=relOf(G.worldArc.news,"year");
+  /* 人物履历与任期里的小年数（相对年）与大年数（绝对年）各自减偏移 */
+  var npcs=(G.world&&G.world.npcs)||[];
+  npcs.forEach(function(n){
+    if(!n)return;
+    ["lifeEv","terms"].forEach(function(k){
+      var arr=n[k];if(!Array.isArray(arr))return;
+      arr.forEach(function(e){
+        if(!e||typeof e.y!=="number")return;
+        if(e.y<=years+2){e.y=sh(e.y);shifted++;}
+        else if(e.y>curAbs){e.y=sh(e.y);shifted++;}
+      });
+    });
+  });
+  /* 政策任期：预推演的任期若落在开局年之后，一并减偏移并重建 idx/abs */
+  try{
+    var P=G.policy;
+    if(P&&Array.isArray(P.terms)){
+      P.terms.forEach(function(t){
+        if(!t)return;
+        if(typeof t.startYear==="number"&&t.startYear>curAbs){t.startYear-=years;shifted++;}
+        if(typeof t.absStart==="number"&&t.absStart>curAbs){t.absStart-=years;shifted++;}
+        if(typeof t.absEnd==="number"&&t.absEnd>curAbs){t.absEnd-=years;}
+        if(typeof t.startYear==="number")t.idx=Math.floor((t.startYear-1)/5);
+      });
+    }
+  }catch(eP){}
+  /* 预推演时按当时基准年写进字符串里的「2020年离任」「2020年1月」：只改预推演期的年/年代，不碰「到2030年」这类政策目标 */
+  function shStr(s){
+    if(typeof s!=="string"||s.indexOf("年")<0)return s;
+    return s.replace(/(20\d\d)年(代?)/g,function(m,y,d){
+      y=+y;if(y>curAbs&&y<=curAbs+years)return (y-years)+"年"+(d||"");
+      return m;
+    });
+  }
+  if(Array.isArray(G.log))G.log.forEach(function(o){if(o&&typeof o.when==="string")o.when=shStr(o.when);});
+  function shNpcList(list){
+    if(!Array.isArray(list))return;
+    list.forEach(function(n){
+      if(!n||typeof n!=="object")return;
+      if(typeof n.note==="string")n.note=shStr(n.note);
+      if(Array.isArray(n.statusHistory))n.statusHistory.forEach(function(h){if(h&&typeof h.reason==="string")h.reason=shStr(h.reason);});
+      if(Array.isArray(n.mem))n.mem.forEach(function(m){if(m){if(typeof m.text==="string")m.text=shStr(m.text);if(typeof m.t==="string")m.t=shStr(m.t);}});
+    });
+  }
+  if(G.world){shNpcList(G.world.npcs);if(Array.isArray(G.world.rumors))G.world.rumors.forEach(function(r){if(r&&typeof r.text==="string")r.text=shStr(r.text);});}
+  shNpcList(G.leadership);
+  G._altEraMig=1;G._altEraMigStat={years:years,shifted:shifted,dropped:dropped};
+}
 function prepAltEraWorld(years){
   if(!(years>0))return;
   var oR=window.render,oS=window.save,oE=window.endGame;
@@ -55925,7 +56048,7 @@ function topPowerScreenHtml(){
    ============================================================ */
 
 var GAME_VERSION="1.0.0";
-var GAME_BUILD="2027-01-01.177";
+var GAME_BUILD="2027-01-01.178";
 /* 正式版对外版本号：玩家界面、公告、手册与关于页统一读这一格。 */
 var GAME_RELEASE="1.0.0";
 function playerVersion(){ return (typeof GAME_RELEASE!=="undefined"&&GAME_RELEASE)?GAME_RELEASE:GAME_VERSION; }
@@ -55992,7 +56115,7 @@ var HX_ANNOUNCEMENTS=[
         "h": "四、存档与体验说明"
       },
       {
-        "p": "三个存档位，月末自动保存；存档体积较大时，会自动转入浏览器的大容量库。正式版启用新的版本号规则（主版本号.次版本号.修订号），此前的版本号与更新记录不再保留。"
+        "p": "三个存档位，月末自动保存；存档体积较大时，会自动转入浏览器的大容量库。正式版启用新的版本号规则（主版本号.次版本号.修订号），此前的版本号与更新记录不再保留。2010 或 2025 年开局的早期存档里，若开局前的预推演新闻、编年或任免记录写着比当前还晚的年份，读档时会自动校准回正确的时间线；已经正常的存档不会被改动。"
       },
       {
         "note": "存档保存在当前浏览器中。清除浏览器数据、使用无痕模式或更换设备都会导致存档不可见，请及时导出备份。"
@@ -56452,7 +56575,7 @@ var PATCHNOTES=[
    groups:[
      {kind:"new",items:["建立全新的正式版本公告。","高级沙盒控制台：人物/仕途/关系/经济/时间/剧情导演/世界，线性撤销与独立沙盒档。","双音乐系统：原声模式保留，古风沉浸模式（素材未就位时标明并回落原声）。"]},
      {kind:"tune",items:["正式版本号、内部构建号与存档数据版本号分开管理。","界面底线层：全站字号下限 11px、手机触控目标 ≥44px、宽屏容器 1400px、手机节奏条紧凑一行。"]},
-     {kind:"fix",items:["深层逻辑审计 A/B/C/D：一月空转、NPC 自主行动残缺、构陷收尾复活、一把手多占位、密谋起意过稀。"]}
+     {kind:"fix",items:["深层逻辑审计 A/B/C/D：一月空转、NPC 自主行动残缺、构陷收尾复活、一把手多占位、密谋起意过稀。","补修：2010／2025 开局旧存档中日期晚于当前年份的旧新闻与编年条目，读档时自动追溯修正。"]}
    ]}
 ];
 
@@ -74147,6 +74270,7 @@ function continueGame(_idbRetry){
   /* 通用字段补全 + 正国级权力台（见 _p11b.txt 的 SAVE_DEFAULTS）。
      放在这里而不是函数开头，是因为下面每一条重建都可能读表里的字段。 */
   migrateSaveData();
+  migrateAltEraSave();
   if(G.elect.st&&!G.elect.st.cfg)G.elect.st=null;
   if(G.screen==="election"&&!G.elect.st)G.screen=null;
   if(G.elect&&G.elect.st)repairElectState();

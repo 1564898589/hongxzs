@@ -1,0 +1,146 @@
+[
+ {
+  "file": "_dev/v1.0-acceptance/shots-v100/1920x1080_overview.png",
+  "w": 1920,
+  "h": 1080,
+  "over": -10,
+  "tiny": [],
+  "txt": 2073,
+  "errs": 0
+ },
+ {
+  "file": "_dev/v1.0-acceptance/shots-v100/1920x1080_dossier.png",
+  "w": 1920,
+  "h": 1080,
+  "over": 0,
+  "tiny": [],
+  "txt": 468,
+  "errs": 0
+ },
+ {
+  "file": "_dev/v1.0-acceptance/shots-v100/1920x1080_economy.png",
+  "w": 1920,
+  "h": 1080,
+  "over": 0,
+  "tiny": [],
+  "txt": 670,
+  "errs": 0
+ },
+ {
+  "file": "_dev/v1.0-acceptance/shots-v100/1920x1080_news.png",
+  "w": 1920,
+  "h": 1080,
+  "over": 0,
+  "tiny": [],
+  "txt": 2841,
+  "errs": 0
+ },
+ {
+  "file": "_dev/v1.0-acceptance/shots-v100/1366x768_overview.png",
+  "w": 1366,
+  "h": 768,
+  "over": -10,
+  "tiny": [],
+  "txt": 2073,
+  "errs": 0
+ },
+ {
+  "file": "_dev/v1.0-acceptance/shots-v100/1366x768_dossier.png",
+  "w": 1366,
+  "h": 768,
+  "over": 0,
+  "tiny": [],
+  "txt": 470,
+  "errs": 0
+ },
+ {
+  "file": "_dev/v1.0-acceptance/shots-v100/1366x768_economy.png",
+  "w": 1366,
+  "h": 768,
+  "over": 0,
+  "tiny": [],
+  "txt": 670,
+  "errs": 0
+ },
+ {
+  "file": "_dev/v1.0-acceptance/shots-v100/1366x768_news.png",
+  "w": 1366,
+  "h": 768,
+  "over": 0,
+  "tiny": [],
+  "txt": 2839,
+  "errs": 0
+ },
+ {
+  "file": "_dev/v1.0-acceptance/shots-v100/390x844_overview.png",
+  "w": 390,
+  "h": 844,
+  "over": 0,
+  "tiny": [],
+  "txt": 1860,
+  "errs": 0
+ },
+ {
+  "file": "_dev/v1.0-acceptance/shots-v100/390x844_dossier.png",
+  "w": 390,
+  "h": 844,
+  "over": 0,
+  "tiny": [],
+  "txt": 445,
+  "errs": 0
+ },
+ {
+  "file": "_dev/v1.0-acceptance/shots-v100/390x844_economy.png",
+  "w": 390,
+  "h": 844,
+  "over": 0,
+  "tiny": [],
+  "txt": 647,
+  "errs": 0
+ },
+ {
+  "file": "_dev/v1.0-acceptance/shots-v100/390x844_news.png",
+  "w": 390,
+  "h": 844,
+  "over": 0,
+  "tiny": [],
+  "txt": 2816,
+  "errs": 0
+ },
+ {
+  "file": "_dev/v1.0-acceptance/shots-v100/360x800_overview.png",
+  "w": 360,
+  "h": 800,
+  "over": 0,
+  "tiny": [],
+  "txt": 1860,
+  "errs": 0
+ },
+ {
+  "file": "_dev/v1.0-acceptance/shots-v100/360x800_dossier.png",
+  "w": 360,
+  "h": 800,
+  "over": 0,
+  "tiny": [],
+  "txt": 444,
+  "errs": 0
+ },
+ {
+  "file": "_dev/v1.0-acceptance/shots-v100/360x800_economy.png",
+  "w": 360,
+  "h": 800,
+  "over": 0,
+  "tiny": [],
+  "txt": 647,
+  "errs": 0
+ },
+ {
+  "file": "_dev/v1.0-acceptance/shots-v100/360x800_news.png",
+  "w": 360,
+  "h": 800,
+  "over": 0,
+  "tiny": [],
+  "txt": 2816,
+  "errs": 0
+ }
+]

@@ -1,0 +1,129 @@
+{
+ "a2010": {
+  "era": 2010,
+  "before": {
+   "newsN": 299
+  },
+  "r1": {
+   "cur": 2010,
+   "sy": 2010,
+   "mig": 1,
+   "stat": {
+    "years": 10,
+    "shifted": 1685,
+    "dropped": 0
+   },
+   "newsN": 299,
+   "maxAbs": 2010,
+   "maxRel": 2010,
+   "mismatch": 0,
+   "annN": 41,
+   "annMax": 2010,
+   "annGMax": 2010,
+   "liveMax": 2010,
+   "rumMax": 2010,
+   "intlMax": 2010,
+   "gazMax": 2010,
+   "bondMax": 2010,
+   "lifeMax": 2010,
+   "rawSavedLen": 890513
+  },
+  "r2": {
+   "cur": 2010,
+   "sy": 2010,
+   "mig": 1,
+   "stat": {
+    "years": 10,
+    "shifted": 1685,
+    "dropped": 0
+   },
+   "newsN": 299,
+   "maxAbs": 2010,
+   "maxRel": 2010,
+   "mismatch": 0,
+   "annN": 41,
+   "annMax": 2010,
+   "annGMax": 2010,
+   "liveMax": 2010,
+   "rumMax": 2010,
+   "intlMax": 2010,
+   "gazMax": 2010,
+   "bondMax": 2010,
+   "lifeMax": 2010,
+   "rawSavedLen": 893549
+  },
+  "uiFuture": [],
+  "snips": [],
+  "htmlLen": 8529073
+ },
+ "a2025": {
+  "era": 2025,
+  "before": {
+   "newsN": 420
+  },
+  "r1": {
+   "cur": 2025,
+   "sy": 2025,
+   "mig": 1,
+   "stat": {
+    "years": 25,
+    "shifted": 2339,
+    "dropped": 0
+   },
+   "newsN": 420,
+   "maxAbs": 2025,
+   "maxRel": 2025,
+   "mismatch": 0,
+   "annN": 104,
+   "annMax": 2025,
+   "annGMax": 2025,
+   "liveMax": 2025,
+   "rumMax": 2025,
+   "intlMax": 2025,
+   "gazMax": 2025,
+   "bondMax": 2025,
+   "lifeMax": 2025,
+   "rawSavedLen": 1042814
+  },
+  "r2": {
+   "cur": 2025,
+   "sy": 2025,
+   "mig": 1,
+   "stat": {
+    "years": 25,
+    "shifted": 2339,
+    "dropped": 0
+   },
+   "newsN": 420,
+   "maxAbs": 2025,
+   "maxRel": 2025,
+   "mismatch": 0,
+   "annN": 104,
+   "annMax": 2025,
+   "annGMax": 2025,
+   "liveMax": 2025,
+   "rumMax": 2025,
+   "intlMax": 2025,
+   "gazMax": 2025,
+   "bondMax": 2025,
+   "lifeMax": 2025,
+   "rawSavedLen": 1044602
+  },
+  "uiFuture": [],
+  "snips": [],
+  "htmlLen": 8529123
+ },
+ "ctrl": {
+  "goodAfter": {
+   "newsN": 295,
+   "beforeN": 295,
+   "mig": 0,
+   "skip": true
+  },
+  "stdAfter": {
+   "mig": 0,
+   "skip": true,
+   "yr": 1
+  }
+ }
+}
