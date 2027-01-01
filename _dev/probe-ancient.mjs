@@ -25,6 +25,10 @@ export default async function (page) {
   ] };
   const evJSON = JSON.stringify(IDX);
 
+  // 真实古风素材已就位（assets/audio/ancient/index.json），本探针验证的是「缺素材降级/测试索引」机制本身：
+  // 在每个新文档里拦掉 index.json 的 fetch，让页面回到「素材未就位」的初始态，再用 _setIndex 注入测试索引。
+  await page.send("Page.addScriptToEvaluateOnNewDocument", { source: "(()=>{try{var of=window.fetch&&window.fetch.bind(window);if(of){window.fetch=function(u,o){var s=String((u&&u.url)||u||'');if(s.indexOf('assets/audio/ancient/index.json')>=0)return Promise.reject(new Error('probe-ancient: stub missing index'));return of(u,o);};}}catch(e){}})()" });
+
   await open(); await start();
   // M1 默认原声
   const a1 = await E("({cfg:HX.musicdyn.cfg(),file:HX.musicdyn._want().file,anc:HX.musicdyn.ancient(),btns:document.querySelectorAll('[data-mus-act=\"libMode\"]').length,unready:document.querySelectorAll('[data-mus-act=\"libMode\"][data-unready]').length})");

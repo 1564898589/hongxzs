@@ -5,6 +5,8 @@
    "musicVol": 0.62,
    "sfxOn": true,
    "sfxVol": 0.7,
+   "notifyOn": true,
+   "notifyVol": 0.7,
    "ambOn": false,
    "libMode": "ost"
   },
@@ -57,6 +59,8 @@
   "musicVol": 0.62,
   "sfxOn": true,
   "sfxVol": 0.7,
+  "notifyOn": true,
+  "notifyVol": 0.7,
   "id": "shanhe",
   "file": "/music/gov-night.mp3",
   "title": "测试·官署夜",
@@ -73,7 +77,7 @@
    "menu",
    "history"
   ],
-  "currentTime": 1.969844,
+  "currentTime": 2.193218,
   "duration": 139.148435,
   "liveAudios": 1
  },
@@ -93,6 +97,8 @@
    "musicVol": 0.62,
    "sfxOn": true,
    "sfxVol": 0.7,
+   "notifyOn": true,
+   "notifyVol": 0.7,
    "id": "crisis-front",
    "file": "/music/intl-crisis.mp3",
    "title": "测试·风起",
@@ -138,6 +144,8 @@
    "musicVol": 0.62,
    "sfxOn": true,
    "sfxVol": 0.7,
+   "notifyOn": true,
+   "notifyVol": 0.7,
    "id": "shanhe",
    "file": "/music/gov-night.mp3",
    "title": "测试·官署夜",
@@ -154,7 +162,7 @@
     "menu",
     "history"
    ],
-   "currentTime": 1.970894,
+   "currentTime": 2.194749,
    "duration": 0,
    "liveAudios": 1
   }
@@ -168,7 +176,7 @@
    "load": "ready",
    "n": 1,
    "dir": "assets/audio/ancient/",
-   "indexedAt": 1798734104729,
+   "indexedAt": 1798788599099,
    "missing": 1
   },
   "st": {
@@ -177,6 +185,8 @@
    "musicVol": 0.62,
    "sfxOn": true,
    "sfxVol": 0.7,
+   "notifyOn": true,
+   "notifyVol": 0.7,
    "id": "shanhe",
    "file": "music/shanhe.mp3",
    "title": "山河序曲",
@@ -188,9 +198,9 @@
    "libMode": "ancient",
    "aid": null,
    "mood": null,
-   "currentTime": 1.771122,
+   "currentTime": 1.467629,
    "duration": 133.126916,
-   "liveAudios": 1
+   "liveAudios": 2
   }
  },
  "a7": {
@@ -218,7 +228,7 @@
    "load": "ready",
    "n": 5,
    "dir": "assets/audio/ancient/",
-   "indexedAt": 1798734108786,
+   "indexedAt": 1798788602879,
    "missing": 0
   },
   "ls": "ancient"
@@ -243,6 +253,8 @@
    "musicVol": 0.62,
    "sfxOn": true,
    "sfxVol": 0.7,
+   "notifyOn": true,
+   "notifyVol": 0.7,
    "id": "shanhe",
    "file": "music/shanhe.mp3",
    "title": "山河序曲",

@@ -1,0 +1,555 @@
+{
+ "r1": {
+  "anc": {
+   "load": "ready",
+   "n": 9,
+   "dir": "assets/audio/ancient/",
+   "indexedAt": 1798788569806,
+   "missing": 0
+  },
+  "list": [
+   {
+    "id": "IcyTzy,水泥eq - 江湖一笑 (和声伴奏）",
+    "file": "assets/audio/ancient/IcyTzy,水泥eq - 江湖一笑 (和声伴奏）.mp3",
+    "mood": [
+     "travel",
+     "scheme",
+     "rise",
+     "tense"
+    ],
+    "dur": 155
+   },
+   {
+    "id": "刘珂矣 - 半壶纱",
+    "file": "assets/audio/ancient/刘珂矣 - 半壶纱.mp3",
+    "mood": [
+     "menu",
+     "daily",
+     "official"
+    ],
+    "dur": 222
+   },
+   {
+    "id": "叹云兮",
+    "file": "assets/audio/ancient/叹云兮.mp3",
+    "mood": [
+     "grief"
+    ],
+    "dur": 22
+   },
+   {
+    "id": "尘ah. - 青衣 (DJ我为你唱一曲如游丝的气息)",
+    "file": "assets/audio/ancient/尘ah. - 青衣 (DJ我为你唱一曲如游丝的气息).mp3",
+    "mood": [
+     "court",
+     "scheme",
+     "tense",
+     "escalate"
+    ],
+    "dur": 188
+   },
+   {
+    "id": "沈东阳 - 南山雪 (DJ高羽版)",
+    "file": "assets/audio/ancient/沈东阳 - 南山雪 (DJ高羽版).mp3",
+    "mood": [
+     "daily",
+     "talk",
+     "travel"
+    ],
+    "dur": 166
+   },
+   {
+    "id": "缘为冰 - 弱水三千DJ版（梨花飘落在你窗前）",
+    "file": "assets/audio/ancient/缘为冰 - 弱水三千DJ版（梨花飘落在你窗前）.mp3",
+    "mood": [
+     "talk",
+     "parting",
+     "daily"
+    ],
+    "dur": 239
+   },
+   {
+    "id": "蒋雪儿Snow.J - 落了白 (降调减速版)",
+    "file": "assets/audio/ancient/蒋雪儿Snow.J - 落了白 (降调减速版).mp3",
+    "mood": [
+     "fall",
+     "heavy",
+     "death",
+     "memory"
+    ],
+    "dur": 224
+   },
+   {
+    "id": "解忧草,冰幽 - 辞九门回忆",
+    "file": "assets/audio/ancient/解忧草,冰幽 - 辞九门回忆.mp3",
+    "mood": [
+     "memory",
+     "history",
+     "talk"
+    ],
+    "dur": 242
+   },
+   {
+    "id": "赧然 - 春庭雪 (DJ版)",
+    "file": "assets/audio/ancient/赧然 - 春庭雪 (DJ版).mp3",
+    "mood": [
+     "menu",
+     "official",
+     "rise",
+     "court"
+    ],
+    "dur": 173
+   }
+  ]
+ },
+ "r2": {
+  "btns": 2,
+  "unready": 0,
+  "dis": false,
+  "hint": "古风曲库 9 首，按场景与剧情自动选曲；重大变故之后音乐会留一段余韵。",
+  "dock": true
+ },
+ "r3": {
+  "ret": true,
+  "mode": "ancient",
+  "w": {
+   "id": "shanhe",
+   "file": "assets/audio/ancient/解忧草,冰幽 - 辞九门回忆.mp3",
+   "loop": true,
+   "kind": "scene",
+   "reason": "国家总览与地图·山河",
+   "title": "辞九门回忆",
+   "chain": []
+  },
+  "st": {
+   "enabled": true,
+   "musicOn": true,
+   "musicVol": 0.62,
+   "sfxOn": true,
+   "sfxVol": 0.7,
+   "notifyOn": true,
+   "notifyVol": 0.7,
+   "id": "shanhe",
+   "file": "assets/audio/ancient/解忧草,冰幽 - 辞九门回忆.mp3",
+   "title": "辞九门回忆",
+   "playing": true,
+   "paused": false,
+   "loop": true,
+   "manual": false,
+   "reason": "国家总览与地图·山河",
+   "libMode": "ancient",
+   "aid": "解忧草,冰幽 - 辞九门回忆",
+   "mood": [
+    "memory",
+    "history",
+    "talk"
+   ],
+   "currentTime": 0,
+   "duration": 0,
+   "liveAudios": 0
+  }
+ },
+ "r3s": {
+  "enabled": true,
+  "musicOn": true,
+  "musicVol": 0.62,
+  "sfxOn": true,
+  "sfxVol": 0.7,
+  "notifyOn": true,
+  "notifyVol": 0.7,
+  "id": "shanhe",
+  "file": "assets/audio/ancient/解忧草,冰幽 - 辞九门回忆.mp3",
+  "title": "辞九门回忆",
+  "playing": true,
+  "paused": false,
+  "loop": true,
+  "manual": false,
+  "reason": "国家总览与地图·山河",
+  "libMode": "ancient",
+  "aid": "解忧草,冰幽 - 辞九门回忆",
+  "mood": [
+   "memory",
+   "history",
+   "talk"
+  ],
+  "currentTime": 2.416071,
+  "duration": 241.81551,
+  "liveAudios": 1
+ },
+ "r4": [
+  {
+   "id": "IcyTzy,水泥eq - 江湖一笑 (和声伴奏）",
+   "code": 200,
+   "len": 3833455,
+   "md": 154.6,
+   "idx": 155,
+   "err": ""
+  },
+  {
+   "id": "刘珂矣 - 半壶纱",
+   "code": 200,
+   "len": 5684337,
+   "md": 222,
+   "idx": 222,
+   "err": ""
+  },
+  {
+   "id": "叹云兮",
+   "code": 200,
+   "len": 349983,
+   "md": "Infinity",
+   "idx": 22,
+   "err": ""
+  },
+  {
+   "id": "尘ah. - 青衣 (DJ我为你唱一曲如游丝的气息)",
+   "code": 200,
+   "len": 4674103,
+   "md": 187.5,
+   "idx": 188,
+   "err": ""
+  },
+  {
+   "id": "沈东阳 - 南山雪 (DJ高羽版)",
+   "code": 200,
+   "len": 4318012,
+   "md": 165.7,
+   "idx": 166,
+   "err": ""
+  },
+  {
+   "id": "缘为冰 - 弱水三千DJ版（梨花飘落在你窗前）",
+   "code": 200,
+   "len": 5935748,
+   "md": 239.4,
+   "idx": 239,
+   "err": ""
+  },
+  {
+   "id": "蒋雪儿Snow.J - 落了白 (降调减速版)",
+   "code": 200,
+   "len": 5457389,
+   "md": 224.5,
+   "idx": 224,
+   "err": ""
+  },
+  {
+   "id": "解忧草,冰幽 - 辞九门回忆",
+   "code": 200,
+   "len": 5977664,
+   "md": 241.8,
+   "idx": 242,
+   "err": ""
+  },
+  {
+   "id": "赧然 - 春庭雪 (DJ版)",
+   "code": 200,
+   "len": 4542271,
+   "md": 173.4,
+   "idx": 173,
+   "err": ""
+  }
+ ],
+ "r5": {
+  "out": {
+   "shanhe": {
+    "aid": "解忧草,冰幽 - 辞九门回忆",
+    "file": "assets/audio/ancient/解忧草,冰幽 - 辞九门回忆.mp3",
+    "sub": "古风",
+    "mood": [
+     "memory",
+     "history",
+     "talk"
+    ],
+    "loop": true,
+    "gain": 1
+   },
+   "shitu": {
+    "aid": "刘珂矣 - 半壶纱",
+    "file": "assets/audio/ancient/刘珂矣 - 半壶纱.mp3",
+    "sub": "古风",
+    "mood": [
+     "menu",
+     "daily",
+     "official"
+    ],
+    "loop": true,
+    "gain": 1
+   },
+   "anliu": {
+    "aid": "刘珂矣 - 半壶纱",
+    "file": "assets/audio/ancient/刘珂矣 - 半壶纱.mp3",
+    "sub": "古风",
+    "mood": [
+     "menu",
+     "daily",
+     "official"
+    ],
+    "loop": true,
+    "gain": 1
+   },
+   "meet-council": {
+    "aid": "尘ah. - 青衣 (DJ我为你唱一曲如游丝的气息)",
+    "file": "assets/audio/ancient/尘ah. - 青衣 (DJ我为你唱一曲如游丝的气息).mp3",
+    "sub": "古风",
+    "mood": [
+     "court",
+     "scheme",
+     "tense",
+     "escalate"
+    ],
+    "loop": true,
+    "gain": 0.85
+   },
+   "crisis-front": {
+    "aid": "IcyTzy,水泥eq - 江湖一笑 (和声伴奏）",
+    "file": "assets/audio/ancient/IcyTzy,水泥eq - 江湖一笑 (和声伴奏）.mp3",
+    "sub": "古风",
+    "mood": [
+     "travel",
+     "scheme",
+     "rise",
+     "tense"
+    ],
+    "loop": true,
+    "gain": 1
+   },
+   "npc-rival": {
+    "aid": "尘ah. - 青衣 (DJ我为你唱一曲如游丝的气息)",
+    "file": "assets/audio/ancient/尘ah. - 青衣 (DJ我为你唱一曲如游丝的气息).mp3",
+    "sub": "古风",
+    "mood": [
+     "court",
+     "scheme",
+     "tense",
+     "escalate"
+    ],
+    "loop": true,
+    "gain": 0.85
+   },
+   "npc-boss": {
+    "aid": "缘为冰 - 弱水三千DJ版（梨花飘落在你窗前）",
+    "file": "assets/audio/ancient/缘为冰 - 弱水三千DJ版（梨花飘落在你窗前）.mp3",
+    "sub": "古风",
+    "mood": [
+     "talk",
+     "parting",
+     "daily"
+    ],
+    "loop": true,
+    "gain": 0.85
+   },
+   "luomu-peak": {
+    "aid": "赧然 - 春庭雪 (DJ版)",
+    "file": "assets/audio/ancient/赧然 - 春庭雪 (DJ版).mp3",
+    "sub": "古风",
+    "mood": [
+     "menu",
+     "official",
+     "rise",
+     "court"
+    ],
+    "loop": false,
+    "gain": 0.85
+   },
+   "luomu-blocked": {
+    "aid": "蒋雪儿Snow.J - 落了白 (降调减速版)",
+    "file": "assets/audio/ancient/蒋雪儿Snow.J - 落了白 (降调减速版).mp3",
+    "sub": "古风",
+    "mood": [
+     "fall",
+     "heavy",
+     "death",
+     "memory"
+    ],
+    "loop": false,
+    "gain": 1
+   },
+   "luomu-ideal": {
+    "aid": "蒋雪儿Snow.J - 落了白 (降调减速版)",
+    "file": "assets/audio/ancient/蒋雪儿Snow.J - 落了白 (降调减速版).mp3",
+    "sub": "古风",
+    "mood": [
+     "fall",
+     "heavy",
+     "death",
+     "memory"
+    ],
+    "loop": false,
+    "gain": 1
+   },
+   "npc-family-shadow": {
+    "aid": "叹云兮",
+    "file": "assets/audio/ancient/叹云兮.mp3",
+    "sub": "古风",
+    "mood": [
+     "grief"
+    ],
+    "loop": false,
+    "gain": 1
+   },
+   "cold-water": {
+    "aid": "蒋雪儿Snow.J - 落了白 (降调减速版)",
+    "file": "assets/audio/ancient/蒋雪儿Snow.J - 落了白 (降调减速版).mp3",
+    "sub": "古风",
+    "mood": [
+     "fall",
+     "heavy",
+     "death",
+     "memory"
+    ],
+    "loop": false,
+    "gain": 1
+   },
+   "luomu-legacy": {
+    "aid": "蒋雪儿Snow.J - 落了白 (降调减速版)",
+    "file": "assets/audio/ancient/蒋雪儿Snow.J - 落了白 (降调减速版).mp3",
+    "sub": "古风",
+    "mood": [
+     "fall",
+     "heavy",
+     "death",
+     "memory"
+    ],
+    "loop": false,
+    "gain": 1
+   },
+   "c-test": {
+    "aid": "刘珂矣 - 半壶纱",
+    "file": "assets/audio/ancient/刘珂矣 - 半壶纱.mp3",
+    "sub": "古风",
+    "mood": [
+     "menu",
+     "daily",
+     "official"
+    ],
+    "loop": true,
+    "gain": 1
+   }
+  },
+  "distinct": [
+   "解忧草,冰幽 - 辞九门回忆",
+   "刘珂矣 - 半壶纱",
+   "尘ah. - 青衣 (DJ我为你唱一曲如游丝的气息)",
+   "IcyTzy,水泥eq - 江湖一笑 (和声伴奏）",
+   "缘为冰 - 弱水三千DJ版（梨花飘落在你窗前）",
+   "赧然 - 春庭雪 (DJ版)",
+   "蒋雪儿Snow.J - 落了白 (降调减速版)",
+   "叹云兮"
+  ]
+ },
+ "r6": {
+  "w": {
+   "id": "crisis-front",
+   "file": "assets/audio/ancient/IcyTzy,水泥eq - 江湖一笑 (和声伴奏）.mp3",
+   "loop": true,
+   "kind": "",
+   "reason": "危机事件·风暴前线",
+   "title": "江湖一笑（和声伴奏）",
+   "chain": []
+  },
+  "st": {
+   "enabled": true,
+   "musicOn": true,
+   "musicVol": 0.62,
+   "sfxOn": true,
+   "sfxVol": 0.7,
+   "notifyOn": true,
+   "notifyVol": 0.7,
+   "id": "crisis-front",
+   "file": "assets/audio/ancient/IcyTzy,水泥eq - 江湖一笑 (和声伴奏）.mp3",
+   "title": "江湖一笑（和声伴奏）",
+   "playing": true,
+   "paused": false,
+   "loop": true,
+   "manual": false,
+   "reason": "危机事件·风暴前线",
+   "libMode": "ancient",
+   "aid": "IcyTzy,水泥eq - 江湖一笑 (和声伴奏）",
+   "mood": [
+    "travel",
+    "scheme",
+    "rise",
+    "tense"
+   ],
+   "currentTime": 0,
+   "duration": 0,
+   "liveAudios": 1
+  }
+ },
+ "r6b": {
+  "file": "assets/audio/ancient/IcyTzy,水泥eq - 江湖一笑 (和声伴奏）.mp3",
+  "dur": 154.644898,
+  "aid": "IcyTzy,水泥eq - 江湖一笑 (和声伴奏）",
+  "mood": [
+   "travel",
+   "scheme",
+   "rise",
+   "tense"
+  ],
+  "playing": true
+ },
+ "r6c": {
+  "want": "assets/audio/ancient/解忧草,冰幽 - 辞九门回忆.mp3",
+  "hold": true,
+  "after": "assets/audio/ancient/IcyTzy,水泥eq - 江湖一笑 (和声伴奏）.mp3"
+ },
+ "r6d": {
+  "id": "grief:叹云兮",
+  "file": "assets/audio/ancient/叹云兮.mp3",
+  "aid": "叹云兮"
+ },
+ "r6e": {
+  "id": "grief:叹云兮",
+  "file": "assets/audio/ancient/叹云兮.mp3",
+  "aid": "叹云兮",
+  "dur": 21.76,
+  "playing": true
+ },
+ "r7": {
+  "mode": "ancient",
+  "anc": {
+   "load": "ready",
+   "n": 9,
+   "dir": "assets/audio/ancient/",
+   "indexedAt": 1798788577269,
+   "missing": 0
+  },
+  "w": {
+   "id": "shanhe",
+   "file": "assets/audio/ancient/解忧草,冰幽 - 辞九门回忆.mp3",
+   "loop": true,
+   "kind": "menu",
+   "reason": "主菜单",
+   "title": "辞九门回忆",
+   "chain": []
+  },
+  "ls": "ancient"
+ },
+ "r8": {
+  "r": true,
+  "mode": "ost",
+  "w": "music/shanhe.mp3",
+  "st": {
+   "enabled": true,
+   "musicOn": true,
+   "musicVol": 0.62,
+   "sfxOn": true,
+   "sfxVol": 0.7,
+   "notifyOn": true,
+   "notifyVol": 0.7,
+   "id": "shanhe",
+   "file": "music/shanhe.mp3",
+   "title": "山河序曲",
+   "playing": false,
+   "paused": true,
+   "loop": true,
+   "manual": false,
+   "reason": "主菜单",
+   "libMode": "ost",
+   "currentTime": 0,
+   "duration": 0,
+   "liveAudios": 0
+  }
+ }
+}
