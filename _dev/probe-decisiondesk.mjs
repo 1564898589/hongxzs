@@ -308,8 +308,11 @@ export default async function (page) {
       var btns=[].slice.call(document.querySelectorAll('#decPace .dec-btn, #decTodo .dec-todo-main, #decTodo .dec-todo-more'));
       var btnMin=Math.min.apply(null,btns.map(function(b){return Math.round(b.getBoundingClientRect().height);}));
       var dock=q('#hxPaceDock');
+      /* 1.0.0 界面底线层：手机上节奏条收紧为一行（状态·位置·推进一格·下一决策），其余按钮按规范隐藏；
+         触控下限只量「看得见的按钮」，隐藏项不算触控目标。 */
       var dockBtns=dock?[].slice.call(dock.querySelectorAll('button')):[];
-      var dockMin=dockBtns.length?Math.min.apply(null,dockBtns.map(function(b){return Math.round(b.getBoundingClientRect().height);})):0;
+      var dockVis=dockBtns.filter(function(b){return getComputedStyle(b).display!=='none'&&b.getBoundingClientRect().height>0;});
+      var dockMin=dockVis.length?Math.min.apply(null,dockVis.map(function(b){return Math.round(b.getBoundingClientRect().height);})):0;
       var adv=[].slice.call(document.querySelectorAll('#hxPaceDock .hx-dock-adv'));
       var advVis=adv.length>0&&adv.every(function(b){return getComputedStyle(b).display!=='none'&&b.getBoundingClientRect().height>=44;});
       var advNames=adv.map(function(b){return b.textContent.trim();});
