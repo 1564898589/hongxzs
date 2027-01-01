@@ -56233,7 +56233,7 @@ function topPowerScreenHtml(){
    ============================================================ */
 
 var GAME_VERSION="1.1.2";
-var GAME_BUILD="2027-01-01.190";
+var GAME_BUILD="2027-01-01.191";
 /* 正式版对外版本号：玩家界面、公告、手册与关于页统一读这一格。 */
 var GAME_RELEASE="1.1.2";
 function playerVersion(){ return (typeof GAME_RELEASE!=="undefined"&&GAME_RELEASE)?GAME_RELEASE:GAME_VERSION; }
@@ -56265,7 +56265,7 @@ var HX_ANNOUNCEMENTS=[
       {
         "list": [
           "**线上大文件加载修复**：修复古风曲库「只有《叹云兮》能放，其它曲目都提示加载失败」的问题。实测在部分网络环境下，从线上静态站播放单首 3.7～6.1MB 的大音频时迟迟读不到音频数据、最终超时（游戏自带的 3MB 以上原声也会遇到同样情况），只有约 341KB 的《叹云兮》能正常下完开播。现在把另外 8 首长曲剪辑为约 46 秒的旋律精华循环段，单首体积降到约 0.64MB，线上也能几秒内开播。",
-          "**网络波动先重试**：遇到网络中断类错误时，先原地自动重新连接重试一次，仍失败再切下一首，减少因一时网络抖动误切歌的情况。"
+          "**网络波动与卡死自愈**：遇到网络中断会先原地自动重连一次；若超过 10 秒还没出声音会自动重新缓冲连接，超过 20 秒仍无声会自动切到下一首并明确提示（连续多首超时则停下提示检查网络）。面板也会先显示「缓冲/加载中」，真正出声才显示「播放中」，不会再出现看似在放其实一直没声的情况。"
         ]
       },
       {
@@ -56993,7 +56993,7 @@ var PATCHNOTES=[
    lead:"修复线上古风只有《叹云兮》能放、其余 8 首大文件全部加载超时的问题：8 首长曲精简为约 46 秒精华循环段并去封面压码率，单首降到约 0.64MB，线上国内网络也能几秒内开播。",
    groups:[
      {kind:"tune",items:["8 首古风长曲剪辑为约 46 秒旋律高潮循环段（带淡入淡出、去内嵌封面、112kbps），单首由 3.7～6.1MB 降至约 0.64MB；选曲下拉框标注每首时长秒数。"]},
-     {kind:"fix",items:["修复线上 GitHub Pages 国内链路拉不动 3MB 以上音频流导致除《叹云兮》外全部加载失败的问题；网络类中断错误（code 2）先原地重连重试一次再判失败切歌。"]}
+     {kind:"fix",items:["修复线上 GitHub Pages 国内链路拉不动 3MB 以上音频流导致除《叹云兮》外全部加载失败的问题；网络类中断错误（code 2）先原地重连重试一次再判失败切歌。","新增慢载看门狗：点播放后 10 秒仍未出声自动重新缓冲连接，20 秒仍无声自动切下一首（连续超时停下提示，不无限空转）；修复暂停/切歌/load 产生的 AbortError 被误判为加载失败的问题；面板状态区分「缓冲/加载中」与「播放中」。"]}
    ]},
   {v:"1.1.1",date:"2027-01-01",name:"古风手选与任免同步",
    lead:"古风沉浸改为完全由玩家手选点播（不自动放歌、仅特殊彩蛋插播后回原曲），修齐本地双击与低音量/加载失败等无声漏洞；修改器改职位一次点击生效并全局同步让位、榜单、地图、档案与待办事件。",
@@ -144396,6 +144396,7 @@ var HX_GD = (function () {
         if (!cur || cur.el !== slot) return;
         if (t.ancManual) {
           var nm = String((err && err.name) || ""), em = String((err && err.message) || "");
+          if (nm === "AbortError") { return; }
           if (nm === "NotAllowedError" || /user gesture|user didn.?t interact|interact with the document/i.test(em)) {
             /* 浏览器自动播放策略拦截：不是没放，是需要一次页面手势解锁 */
             slot.volume = effVol();
@@ -144919,14 +144920,78 @@ var HX_GD = (function () {
     toastSafe("《" + (title || "当前曲目") + "》加载失败，自动切到下一首");
     setTimeout(function () { try { ancStep(1, true); } catch (eF) { } }, 350);
   }
+  var ancStallTimer = null, ancStallState = { file: "", since: 0, retried: false }, ancStallSkip = { t: 0, n: 0 };
+  function ancSoundingNow() {
+    return !!(cur && cur.ancManual && cur.el && !cur.el.paused && !cur.el.ended && !cur.error && cfg.musicOn && cur.el.readyState >= 2);
+  }
+  function scheduleAncStallTick() {
+    if (ancStallTimer) { clearTimeout(ancStallTimer); ancStallTimer = null; }
+    ancStallTimer = setTimeout(function () {
+      ancStallTimer = null;
+      try {
+        var r = ancWatchdogCheck();
+        if (r && (r.state === "waiting" || r.state === "retried")) scheduleAncStallTick();
+      } catch (eW) { }
+    }, 1000);
+  }
+  function ancWatchdogCheck(nowMs) {
+    nowMs = nowMs || Date.now();
+    try {
+      if (!ancientOn() || !root.HX || !root.HX.ancient) return { state: "idle" };
+      var pst = root.HX.ancient.playerState();
+      if (!pst || !pst.playing || !cfg.musicOn || !cur || !cur.ancManual || !cur.el || cur.error) return { state: "idle" };
+      if (cur.file !== ancStallState.file) {
+        ancStallState = { file: cur.file, since: nowMs, retried: false };
+      }
+      if (ancSoundingNow()) {
+        if (ancStallTimer) { clearTimeout(ancStallTimer); ancStallTimer = null; }
+        return { state: "sounding" };
+      }
+      var age = nowMs - ancStallState.since;
+      if (age >= 20000) {
+        if (nowMs - ancStallSkip.t > 90000) { ancStallSkip.t = nowMs; ancStallSkip.n = 0; }
+        ancStallSkip.n++;
+        if (ancStallSkip.n > 4) {
+          root.HX.ancient.playerSetPlaying(false);
+          crossfadeOutOnly(300, true);
+          toastSafe("多首古风曲目网络加载超时，已停止自动切歌。请检查网络，或改用本地文件播放。");
+          syncSettingsControls();
+          return { state: "stopped", age: age, since: ancStallState.since };
+        }
+        var skTitle = cur.title || "当前曲目";
+        toastSafe("《" + skTitle + "》加载超时，已自动切到下一首");
+        ancStep(1, true);
+        return { state: "skipped", age: age, since: ancStallState.since };
+      }
+      if (age >= 10000 && !ancStallState.retried) {
+        ancStallState.retried = true;
+        var rtTitle = cur.title || "当前曲目";
+        toastSafe("网络较慢，《" + rtTitle + "》正在重新缓冲连接…");
+        cur.error = false;
+        try {
+          cur.el.load();
+          var pr = cur.el.play();
+          if (pr && pr.catch) pr.catch(function (e) {
+            var nm = String((e && e.name) || "");
+            if (nm === "NotAllowedError") { try { armGesture(); } catch (eG) { } }
+          });
+        } catch (eRL) { }
+        syncSettingsControls();
+        return { state: "retried", age: age, since: ancStallState.since };
+      }
+      return { state: "waiting", age: age, since: ancStallState.since };
+    } catch (eC) { return { state: "idle" }; }
+  }
   function ancBufWatch() {
     if (ancBufTimer) { clearTimeout(ancBufTimer); ancBufTimer = null; }
+    ancStallState = { file: (cur && cur.file) || "", since: Date.now(), retried: false };
+    scheduleAncStallTick();
     ancBufTimer = setTimeout(function () {
       ancBufTimer = null;
       try {
         syncSettingsControls();
-        if (ancientOn() && root.HX.ancient.playerState().playing && cur && cur.ancManual && cur.el && cur.el.paused && !cur.error && cur.el.readyState === 0) {
-          toastSafe("音频正在缓冲下载（首次加载一首需几秒），稍候即响……");
+        if (ancientOn() && root.HX.ancient.playerState().playing && cur && cur.ancManual && cur.el && !ancSoundingNow() && !cur.error) {
+          toastSafe("音频正在缓冲下载（轻量曲目一般几秒内出声），稍候即响……");
         }
       } catch (eB) { }
     }, 2600);
@@ -144956,6 +145021,7 @@ var HX_GD = (function () {
     });
   }
   function ancPause() {
+    if (typeof ancStallTimer !== "undefined" && ancStallTimer) { clearTimeout(ancStallTimer); ancStallTimer = null; }
     try { if (root.HX && root.HX.ancient) root.HX.ancient.playerSetPlaying(false); } catch (e) { }
     crossfadeOutOnly(300, true);
     if (root.MUSIC) root.MUSIC.playing = false;
@@ -145126,7 +145192,8 @@ var HX_GD = (function () {
       var A = root.HX && root.HX.ancient, ok = !!(A && A.ready()), st = ok ? A.playerState() : null;
       var playingNow = !!(st && st.playing && cur && cur.ancManual && cur.el && !cur.el.paused && !cur.ended && !cur.error && cfg.musicOn);
       var infos = document.querySelectorAll("[data-mus-anc-info]");
-      var txt = ok ? ("第 " + (st.cur + 1) + "/" + st.n + " 首 · " + (st.title || "") + (playingNow ? "（播放中）" : (st.playing ? "（缓冲/加载中…）" : "（未播放 · 点「播放」出声）"))) : "曲库未就位";
+      var soundingNow = !!(playingNow && cur.el.readyState >= 2);
+      var txt = ok ? ("第 " + (st.cur + 1) + "/" + st.n + " 首 · " + (st.title || "") + (soundingNow ? "（播放中）" : (st.playing ? "（缓冲/加载中…）" : "（未播放 · 点「播放」出声）"))) : "曲库未就位";
       for (var i = 0; i < infos.length; i++) infos[i].textContent = txt;
       var ps = document.querySelectorAll("[data-mus-anc-toggle]");
       for (var j = 0; j < ps.length; j++) { ps[j].textContent = playingNow ? "暂停" : "播放"; ps[j].classList.toggle("on", true); }
@@ -145370,6 +145437,7 @@ var HX_GD = (function () {
     setMusicOn: setMusicOn, setMusicVol: setMusicVol, setSfxOn: setSfxOn, setSfxVol: setSfxVol, setNotifyOn: setNotifyOn, setNotifyVol: setNotifyVol, setAmbOn: setAmbOn,
     setLibMode: setLibMode, ancientOn: ancientOn,
     ancPlay: function (idx) { ancPlay(typeof idx === "number" ? idx : undefined); },
+    _ancStallCheck: ancWatchdogCheck, _ancSoundingNow: ancSoundingNow, _cur: function () { return cur; },
     ancPause: ancPause, ancToggle: ancTogglePlay, ancPrev: function () { ancStep(-1); }, ancNext: function () { ancStep(1); }, ancLoop: ancLoopToggle,
     ancient: function () { return (root.HX && root.HX.ancient) ? root.HX.ancient.state() : { load: "none", n: 0 }; },
     status: function () {

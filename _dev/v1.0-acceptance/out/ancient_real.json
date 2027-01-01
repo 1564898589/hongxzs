@@ -4,7 +4,7 @@
    "load": "ready",
    "n": 9,
    "dir": "assets/audio/ancient/",
-   "indexedAt": 1798799087324,
+   "indexedAt": 1798799773478,
    "missing": 0
   },
   "list": [
@@ -152,7 +152,7 @@
    "daily",
    "official"
   ],
-  "currentTime": 2.546258,
+  "currentTime": 2.533245,
   "duration": 46.5,
   "liveAudios": 1
  },
@@ -420,7 +420,7 @@
    "daily",
    "official"
   ],
-  "currentTime": 0.844861,
+  "currentTime": 0.859457,
   "duration": 46.5,
   "liveAudios": 1
  },
@@ -430,7 +430,7 @@
    "load": "ready",
    "n": 9,
    "dir": "assets/audio/ancient/",
-   "indexedAt": 1798799093739,
+   "indexedAt": 1798799779900,
    "missing": 0
   },
   "w": {

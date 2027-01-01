@@ -53,7 +53,7 @@
    "aid": null,
    "mood": null,
    "currentTime": 0,
-   "duration": 0,
+   "duration": 133.126916,
    "liveAudios": 0
   },
   "fm": {
@@ -107,7 +107,7 @@
     "menu",
     "history"
    ],
-   "currentTime": 1.941466,
+   "currentTime": 1.96171,
    "duration": 139.148435,
    "liveAudios": 1
   },
@@ -154,7 +154,7 @@
     "menu",
     "history"
    ],
-   "currentTime": 1.942584,
+   "currentTime": 1.962527,
    "duration": 139.148435,
    "liveAudios": 1
   }
@@ -256,7 +256,7 @@
    "load": "ready",
    "n": 5,
    "dir": "assets/audio/ancient/",
-   "indexedAt": 1798799116969,
+   "indexedAt": 1798799791962,
    "missing": 0
   },
   "ls": "ancient",

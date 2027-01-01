@@ -97,6 +97,34 @@ export default async function (page) {
     return {pausedPlaying:paused.playing, ostMode:ost.libMode, ostFile:ost.file};
   })()`);
   ok("P6 暂停后保持安静；切回游戏原声恢复自动配乐", !p6.pausedPlaying && p6.ostMode === "ost" && /^music\//.test(p6.ostFile||""), p6);
-  ok("P7 全程无脚本错误", (page.errors || []).length === 0, page.errors);
+  // P7 慢载看门狗：真出声不打扰；模拟无声卡死 10s 自动重连一次、20s 自动切下一首
+  const p7w = await page.eval(`(async function(){
+    var M=HX.musicdyn;
+    M.setLibMode('ancient',{silent:true});
+    M.ancPlay(0);
+    var t0=Date.now();
+    while(!M._ancSoundingNow() && Date.now()-t0<6000){ await new Promise(function(s){setTimeout(s,150);}); }
+    var wasSounding=M._ancSoundingNow();
+    var idx0=HX.ancient.playerState().cur;
+    var rSound=M._ancStallCheck(Date.now()+60000);
+    var idxAfterSound=HX.ancient.playerState().cur;
+    M.ancPlay(1);
+    await new Promise(function(s){setTimeout(s,500);});
+    var idxStall=HX.ancient.playerState().cur;
+    var el=M._cur().el; el.pause();
+    var w0=M._ancStallCheck(Date.now());
+    var r10=M._ancStallCheck(w0.since+10500);
+    var elAfterLoad=M._cur().el; elAfterLoad.pause();
+    var r20=M._ancStallCheck(w0.since+21000);
+    var idxAfterSkip=HX.ancient.playerState().cur;
+    M.ancPause();
+    return {wasSounding:wasSounding, rSound:rSound.state, idx0:idx0, idxAfterSound:idxAfterSound,
+      idxStall:idxStall, wState:w0.state, r10:r10.state, r20:r20.state, idxAfterSkip:idxAfterSkip};
+  })()`);
+  ok("P7 慢载看门狗：正在出声不打扰；卡死 10s 自动重连一次、20s 仍无声自动切下一首",
+    p7w.wasSounding && p7w.rSound === "sounding" && p7w.idx0 === p7w.idxAfterSound
+    && p7w.wState === "waiting" && p7w.r10 === "retried" && p7w.r20 === "skipped"
+    && p7w.idxAfterSkip === ((p7w.idxStall + 1) % 9), p7w);
+  ok("P8 全程无脚本错误", (page.errors || []).length === 0, page.errors);
   console.log("SUMMARY probe-ancmanual " + res.filter(Boolean).length + "/" + res.length);
 }
