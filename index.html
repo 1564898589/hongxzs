@@ -56323,7 +56323,7 @@ function topPowerScreenHtml(){
    ============================================================ */
 
 var GAME_VERSION="1.2.0";
-var GAME_BUILD="2027-01-02.205";
+var GAME_BUILD="2027-01-02.206";
 /* 正式版对外版本号：玩家界面、公告、手册与关于页统一读这一格。 */
 var GAME_RELEASE="1.2.0";
 function playerVersion(){ return (typeof GAME_RELEASE!=="undefined"&&GAME_RELEASE)?GAME_RELEASE:GAME_VERSION; }
@@ -57297,7 +57297,8 @@ var HX_ANNOUNCEMENTS=[
       var b=list[j];
       if(b!==top&&b.important&&b.isNew&&!isReminded(b.id))markReminded(b.id);
     }
-    markReminded(top.id);showReminder(top);
+    /* 2027-01-02 用户要求：不再自动弹出新版本提醒窗打扰对局，仅在公告中心显示未读角标 */
+    markReminded(top.id);
   }
   function afterRender(){
     refreshBadges();
@@ -173576,6 +173577,8 @@ function meetOrdersCardHtml(){
     if (!A.people || typeof A.people !== "object") A.people = {};
     if (!Array.isArray(A.news)) A.news = [];
     if (!A.newsArc || typeof A.newsArc !== "object" || !Array.isArray(A.newsArc.chunks)) A.newsArc = { chunks: [] };
+    /* 1.2.0 长局瘦身：新闻永久档案分块上限 600 块（约 7 万条旧闻），超出丢弃最旧块，防止三百年后存档膨胀拖慢世界时钟 */
+    if (A.newsArc.chunks.length > 600) A.newsArc.chunks.splice(0, A.newsArc.chunks.length - 600);
     if (!A.newsSeen || typeof A.newsSeen !== "object") A.newsSeen = {};
     if (!A.countries || typeof A.countries !== "object") A.countries = {};
     if (!Array.isArray(A.pending)) A.pending = [];
@@ -174365,6 +174368,7 @@ function meetOrdersCardHtml(){
     var payload = JSON.stringify({ s: pool, n: nn });
     var z = (typeof window !== "undefined" && window.HX && HX.histsim && HX.histsim.compressSaveText) ? HX.histsim.compressSaveText(payload) : payload;
     A.newsArc.chunks.push(z);
+    if (A.newsArc.chunks.length > 600) A.newsArc.chunks.splice(0, A.newsArc.chunks.length - 600);
     A.news = keep;
     /* 已折进归档块的旧闻不再留在去重表：newsSeen 只记未折卷的在册新闻，避免三百年后键表无限膨胀 */
     if (A.newsSeen) { for (var di = 0; di < fold.length; di++) { if (fold[di] && fold[di].id) delete A.newsSeen[fold[di].id]; } }
