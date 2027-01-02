@@ -1740,6 +1740,7 @@
       "@media (max-width:760px){.gv-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.gv-doc{padding:16px 14px}.gv-doc h1{font-size:17px}.gv-tab{flex:1 1 auto}}"
     ].join("\n");
     (root.document.head || root.document.documentElement).appendChild(st);
+    try { if (HX.viz && HX.viz.css) HX.viz.css(); } catch (eV) { }
   }
   function open(opts) {
     var G = G_(); if (!G || G.ended) return false;
@@ -1956,7 +1957,11 @@
     var h = '<div class="gv-panel"><h3>本级年度目标台账</h3><div class="gv-meta">报告中的量化目标逐项落账，明确责任部门，下一年度报告与年中督查对照评价。</div></div>';
     if (rep) {
       var goals = goalsOfReport(G, rep);
+      var gCnt = { ok: 0, basic: 0, no: 0, track: 0 };
+      goals.forEach(function (g) { var st0 = g.status || "跟踪中"; if (/基本/.test(st0)) gCnt.basic++; else if (/达成/.test(st0)) gCnt.ok++; else if (/未达成/.test(st0)) gCnt.no++; else gCnt.track++; });
       h += '<div class="gv-panel"><h3>' + esc(rep.title) + " · " + goals.length + " 项目标</h3>";
+      if (HX.viz) h += HX.viz.stats([{ n: "已达成", v: gCnt.ok + " 项" }, { n: "基本达成", v: gCnt.basic + " 项" }, { n: "未达成", v: gCnt.no + " 项" }, { n: "跟踪中", v: gCnt.track + " 项" }])
+        + HX.viz.bars([{ n: "已达成", v: gCnt.ok, t: gCnt.ok + " 项", c: "#2f7a4f" }, { n: "基本达成", v: gCnt.basic, t: gCnt.basic + " 项", c: "#b8912f" }, { n: "未达成", v: gCnt.no, t: gCnt.no + " 项", c: "#9a2b2b" }, { n: "跟踪中", v: gCnt.track, t: gCnt.track + " 项", c: "#3f6ea8" }], { unit: " 项" });
       goals.forEach(function (g) {
         var st = g.status || "跟踪中";
         var cls = /达成/.test(st) ? "gv-ok" : (/未达成/.test(st) ? "gv-bad" : "");

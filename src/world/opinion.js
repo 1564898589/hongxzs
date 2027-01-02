@@ -1669,6 +1669,7 @@
       "@media (max-width:760px){.op-panel{padding:12px}.op-tab{flex:1 1 40%;padding:0 10px}.op-btn{flex:1 1 100%}}"
     ].join("\n");
     (root.document.head || root.document.documentElement).appendChild(st);
+    try { if (HX.viz && HX.viz.css) HX.viz.css(); } catch (eV) { }
   }
 
   function open(opts) {
@@ -1714,6 +1715,9 @@
       + '<div class="op-kpi"><span>跨省 / 全国传播</span><b>' + ov.scopeC.region + " / " + ov.scopeC.nation + ' 件</b></div>'
       + '<div class="op-kpi"><span>舆情温度 / 信访压力</span><b>' + ov.sentiment + " / " + ov.petition + '</b></div>'
       + "</div>";
+    if (HX.viz && ov.groups && ov.groups.length) {
+      h += '<div class="op-panel"><h3>八类群体满意度</h3>' + HX.viz.bars(ov.groups.map(function (g) { return { n: g.name, v: clamp(fin(g.sat, 0), 0, 100), t: g.sat + " · " + g.igWord, c: (g.sat >= 60 ? "#2f7a4f" : (g.sat >= 45 ? "#b8912f" : "#b4552d")) }; }), { max: 100 }) + "</div>";
+    }
     h += '<div class="op-panel"><h3>八类群体态度与利益分歧（对应官方 8 类口径 · 沿用 intGroups 同一套群体账）</h3>'
       + '<div class="op-meta" style="margin-bottom:8px">「满意度」来自既有六类扩展为八类的 HX.intGroups 真账；「事件净评价」汇总当前进行中舆情事件对该群体的冲击（−100~+100）。点击群体卡查看最关心的事件。黑色正号倾向支持、红色倾向反对。</div>'
       + '<div class="op-g8">';
@@ -1762,11 +1766,16 @@
     h += '<div class="op-panel"><h3>' + esc(it.title) + ' <span class="op-badge gold">' + esc(SRC_N[it.src].n) + '</span>' + scopeBadge(it.scope) + '</h3>'
       + '<div class="op-meta">' + esc(it.prov) + ' · 责任部门：' + esc(it.dept) + ' · 严重程度 ' + it.sev + ' 级 · 涉及约 ' + fmtNum(it.people) + ' 人 · 最大扩散边界：' + esc(SCOPE_N[it.cap] || it.cap) + '</div>'
       + '<div class="op-meta">当前身份：' + esc(roleTitle(G)) + '（' + LV_N[lv] + '）。地市级及以下限处置本省舆情，省级限本省或全国性舆情，部委及以上全国可处置。</div>'
-      + '<div class="op-kpis" style="margin-top:10px">'
+      + (HX.viz ? '<div class="op-panel" style="margin-top:10px"><div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center">'
+        + HX.viz.gauge(clamp(fin(it.heat, 0), 0, 100), { label: "舆情热度", sub: "高=烧得旺", color: "#b4552d", size: 64, stroke: 8 })
+        + HX.viz.gauge(clamp(fin(it.trust, 0), 0, 100), { label: "社会信任", sub: "公众对处置的信任", color: "#2f7a4f", size: 64, stroke: 8 })
+        + HX.viz.gauge(clamp(fin(it.handle, 0), 0, 100), { label: "实质处置进度", sub: "调查/整改/问责", color: "#3f6ea8", size: 64, stroke: 8 })
+        + HX.viz.gauge(clamp(fin(it.deptResp, 0), 0, 100), { label: "部门回应扎实度", sub: "回应是否具体", color: "#b8912f", size: 64, stroke: 8 })
+        + "</div></div>" : '<div class="op-kpis" style="margin-top:10px">'
       + '<div class="op-kpi"><span>舆情热度（高=烧得旺）</span><b>' + it.heat + '</b></div>'
       + '<div class="op-kpi"><span>社会信任</span><b>' + it.trust + '</b></div>'
       + '<div class="op-kpi"><span>实质处置进度</span><b>' + it.handle + '</b></div>'
-      + '<div class="op-kpi"><span>部门回应扎实度</span><b>' + it.deptResp + '</b></div></div>'
+      + '<div class="op-kpi"><span>部门回应扎实度</span><b>' + it.deptResp + '</b></div></div>')
       + '<div style="margin-top:6px;font-size:12.5px;color:var(--ink-2)"><b>八类群体针对此事的净评价</b>（非单一满意度数字）：</div>'
       + evalChipsHtml(it);
     if (it.invest && it.invest.done) h += '<div class="op-meta" style="margin-top:8px"><b>调查结论：</b>' + esc(it.invest.txt) + '</div>';

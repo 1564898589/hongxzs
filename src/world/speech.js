@@ -730,7 +730,7 @@
     var rec = {
       id: id, type: typeKey, title: title, sub: opts.sub || subTitle(typeKey, sp, ds),
       ay: ay, year: root.HX.wtime ? root.HX.wtime.relYear(ay, G) : G.year, m: m, d: day, time: time,
-      dateStr: ay + "年" + m + "月" + day + "日 " + time,
+      dateStr: ay + "年" + m + "月" + day + "日",
       speakerName: sp.name, speakerTitle: sp.title, level: sp.level, region: scope.label || sp.prov,
       prov: sp.prov || scope.prov, city: sp.city || scope.city || "", county: sp.county || scope.county || "", style: opts.style || "pragmatic",
       pc: !!sp.isPc, npcId: sp.npcId || (sp.isPc ? "pc" : ""), goals: goals || [], corePoint: opts.corePoint || ""
@@ -1014,11 +1014,11 @@
     /* Y 年 12 月 → 迎接 Y+1 年 */
     pushTask(out, "ny:" + Y + ":pre", ms(Y, 12, 30, 10, 0), Y + "贺词预告", function (G, t, c) {
       HX.news.add(G, {
-        cat: "politics", col: "shizheng", outlet: "zsrb", title: "岁末迎新安排公布：新年贺词将于 12 月 31 日 19 时播出",
+        cat: "politics", col: "shizheng", outlet: "zsrb", title: "岁末迎新安排公布：新年贺词将于 12 月 31 日（元旦前一天）发布",
         sub: Y + "年 12 月 30 日 · 官方节目预告", importance: 2, noAlt: true, noWatch: true,
         year: c.year, month: 12, day: 30, time: "10:00", place: "云津市", eventKey: "ny:" + Y,
-        body: ["据东澜新闻台与东澜之声消息，国家最高领导人发表新年贺词的实况将于 12 月 31 日 19 时（北京时间）播出。",
-          "东澜之声广播电台同步直播广播信号，18 时起各媒体平台推出岁末盘点与收听收看指引。"]
+        body: ["据东澜新闻台与东澜之声消息，国家最高领导人发表新年贺词的实况将于 12 月 31 日（元旦前一天）播出。",
+          "东澜之声广播电台同步播发，各媒体平台推出岁末盘点与收听收看指引。"]
       });
     });
 
@@ -1033,25 +1033,25 @@
         body: [
           Y + "年即将收官。按各省现行账本汇总测算，全国地区生产总值约 " + yi(ds.gdpYi) + " 亿元，年度同比增长约 " + ds.gdpYoY + "%，城镇调查失业率约 " + ds.unemp + "%。",
           "从财政账看，全年地方财政收入汇总约 " + yi(ds.revYi) + " 亿元、支出约 " + yi(ds.expYi) + " 亿元，收支缺口约 " + yi(ds.deficitYi) + " 亿元；债务与生产总值之比约 " + ds.debtRatio + "%。",
-          "一方面，" + ds.goods.join("；") + "；另一方面，" + ds.problems.slice(0, 2).join("；") + "。这些基本面，也将成为今晚新年贺词解读的注脚。"
+          "一方面，" + ds.goods.join("；") + "；另一方面，" + ds.problems.slice(0, 2).join("；") + "。这些基本面，也将成为新年贺词解读的注脚。"
         ]
       });
     });
 
-    pushTask(out, "ny:" + Y + ":warm", ms(Y, 12, 31, 18, 0), Y + "贺词 18:00 预热", function (G, t, c) {
+    pushTask(out, "ny:" + Y + ":warm", ms(Y, 12, 31, 18, 0), Y + " 新年贺词预热报道", function (G, t, c) {
       HX.news.add(G, {
-        cat: "politics", col: "shizheng", outlet: "dlgb", title: "今晚 19 时东澜之声播发新年贺词：各地组织收听收看",
+        cat: "politics", col: "shizheng", outlet: "dlgb", title: "元旦前一天东澜之声播发新年贺词：各地组织收听收看",
         sub: "贺词播出倒计时一小时 · 现场预热报道", importance: 2, noAlt: true, noWatch: true, src: "tonggao",
         year: c.year, month: 12, day: 31, time: "18:00", eventKey: "ny:" + Y,
         body: [
-          "北京时间 12 月 31 日 18 时，距离新年贺词播出还有一小时。东澜之声广播电台预告，国家最高领导人将于今晚 19 时通过广播发表新年贺词。",
+          "12 月 31 日，元旦前一天。东澜之声广播电台预告，国家最高领导人将于当天通过广播发表新年贺词。",
           "在各地社区活动中心、车站候车厅和基层值班室，干部群众陆续聚到屏幕与收音机前。许多基层干部表示，最关心新一年的就业、收入和民生实事怎么安排。",
-          "各省级党报与地方广播电视台已做好转载准备，19 时 20 分起《中枢日报》将刊发贺词全文，各省级媒体将在今晚至明晨陆续推出转载与本地化解读。"
+          "各省级党报与地方广播电视台已做好转载准备，《中枢日报》将刊发贺词全文，各省级媒体随后陆续推出转载与本地化解读。"
         ]
       });
     });
 
-    pushTask(out, "ny:" + Y + ":lead", ms(Y, 12, 31, 19, 0), Y + " 19:00 最高领导人新年贺词", function (G, t, c) {
+    pushTask(out, "ny:" + Y + ":lead", ms(Y, 12, 31, 19, 0), Y + " 最高领导人新年贺词（元旦前一天）", function (G, t, c) {
       var S = ensure(G);
       var ly = nationalLeader(G);
       /* 若玩家就是最高领导人且已在本年发表过自己的新年贺词，不重复代发 NPC 版 */
@@ -1069,8 +1069,8 @@
       var paras = buildParas("newyear", ds, sp, style, { ay: Y, greetYear: greetY, salt: "leader19" });
       var id = "sp" + (++S.seq);
       var rec = {
-        id: id, type: "newyear", title: title, sub: "东澜国最高领导人新年贺词 · 北京时间 " + Y + " 年 12 月 31 日 19:00",
-        ay: Y, year: c.year, m: 12, d: 31, time: "19:00", dateStr: Y + "年12月31日 19:00",
+        id: id, type: "newyear", title: title, sub: "东澜国最高领导人新年贺词 · " + Y + " 年 12 月 31 日（元旦前一天）",
+        ay: Y, year: c.year, m: 12, d: 31, time: "19:00", dateStr: Y + "年12月31日",
         speakerName: ly.name, speakerTitle: spTitle, level: "national", region: "全国", prov: "全国",
         style: style, pc: !!ly.isPc, npcId: ly.npcId, goals: ds.goals, corePoint: ds.goals[0] ? ds.goals[0].text : ""
       };
@@ -1083,9 +1083,9 @@
         cat: "nation", col: "shizheng", kind: "speech", outlet: "dlgb", src: "tonggao",
         title: "东澜之声播发：" + title, sub: "新年贺词实况播发 · 全文与权威解读随后刊出",
         body: [
-          "【东澜之声 19:00 快讯】国家最高领导人、" + spTitle + " " + ly.name + "今天晚间通过东澜之声发表" + greetY + "年新年贺词。",
+          "【东澜之声快讯】国家最高领导人、" + spTitle + " " + ly.name + "在元旦前一天通过东澜之声发表" + greetY + "年新年贺词。",
           paras[0].replace(/\n/g, ""), paras[1] || "", paras[paras.length - 1],
-          "（贺词全文已同步存入国家文献档案，点击文末「阅读讲话全文」或等待 19:20《中枢日报》刊发全文。）"
+          "（贺词全文已同步存入国家文献档案，点击文末「阅读讲话全文」，国家媒体随后刊发全文与解读。）"
         ],
         importance: 5, ticker: true, noAlt: true, noWatch: true,
         year: c.year, month: 12, day: 31, time: "19:00", place: "云津市", eventKey: "ny:" + Y, speechId: rec.id, docId: doc.id
@@ -1094,10 +1094,10 @@
       keepNews(G, it);
       rec.newsId = it.id; rec.newsIds = [it.id]; rec.headlineId = it.id;
       spreadMemory(G, sp, title, ds.goals[0] ? ds.goals[0].text : "新年祝福", ly.prov);
-      pushArcLine(G, "pol", Y + "年12月31日 19:00 国家领导人" + ly.name + "发表" + greetY + "年新年贺词，提出「" + (ds.goals[0] ? ds.goals[0].text : "稳中求进") + "」。");
+      pushArcLine(G, "pol", Y + "年12月31日 国家领导人" + ly.name + "发表" + greetY + "年新年贺词，提出「" + (ds.goals[0] ? ds.goals[0].text : "稳中求进") + "」。");
     });
 
-    pushTask(out, "ny:" + Y + ":full", ms(Y, 12, 31, 19, 20), Y + " 19:20 国家媒体全文与解读", function (G, t, c) {
+    pushTask(out, "ny:" + Y + ":full", ms(Y, 12, 31, 19, 20), Y + " 国家媒体刊发贺词全文与解读", function (G, t, c) {
       var S = ensure(G);
       var docRec = null;
       for (var i = S.list.length - 1; i >= 0; i--) if (S.list[i].ay === Y && S.list[i].type === "newyear" && S.list[i].level === "national" && S.list[i].time === "19:00") { docRec = S.list[i]; break; }
@@ -1108,7 +1108,7 @@
       var full = HX.news.add(G, {
         cat: "nation", col: "shizheng", kind: "speech", outlet: "zsrb", src: "tonggao",
         title: "（受权播发）" + docRec.title + "（全文）",
-        sub: "新年贺词全文 · 19 时 20 分受权刊发", body: doc.paras.slice(),
+        sub: "新年贺词全文 · 受权刊发", body: doc.paras.slice(),
         importance: 4, noAlt: true, noWatch: true, same: docRec.headlineId || docRec.newsId,
         year: c.year, month: 12, day: 31, time: "19:20", place: "云津市", eventKey: "ny:" + Y, speechId: docRec.id, docId: doc.id
       });
@@ -1144,7 +1144,7 @@
             cat: "local", col: "difang", kind: "speech", outlet: provOut, src: "tonggao",
             title: prow.name + "各界收听新年贺词：把嘱托化为" + traitCn(prow) + "的年度行动",
             sub: "转载最高领导人新年贺词 · 本省反响", repostOf: doc.newsIds[0] || "",
-            body: [prow.name + "媒体今晚全文转载了国家最高领导人新年贺词。" + provShort(prow.name) + "的读者与基层干部在第一时间收看了播发。",
+            body: [prow.name + "媒体全文转载了国家最高领导人新年贺词。" + provShort(prow.name) + "的读者与基层干部在第一时间收看了播发。",
               "结合本地实际看，当前" + provShort(prow.name) + "地区生产总值增长约 " + ds.gdpYoY + "%，调查失业率约 " + ds.unemp + "%。不少受访者表示，贺词中关于稳岗就业与民生保障的部署，回应了基层最关心的问题。"].concat(doc.paras.slice(1, 2)),
             importance: showMain ? 1 : 1, noAlt: true, noWatch: true, same: docRec.headlineId || docRec.newsId,
             year: c.year, month: 12, day: 31, time: timeStr, place: prow.name, eventKey: "ny:" + Y,
@@ -1625,7 +1625,7 @@
     if (!r) return mineHtml(G, S);
     var doc = S.docs[r.docId];
     var h = '<div class="sp-panel"><h3>讲话发表回执</h3>'
-      + '<div class="sp-meta">' + esc(r.title) + '<br>发表时刻：' + esc(r.dateStr) + '（北京时间） · 讲话人：' + esc(r.speakerTitle) + ' ' + esc(r.speakerName) + '</div>'
+      + '<div class="sp-meta">' + esc(r.title) + '<br>发表时间：' + esc(r.dateStr) + ' · 讲话人：' + esc(r.speakerTitle) + ' ' + esc(r.speakerName) + '</div>'
       + '<div style="margin-top:10px"><span class="sp-badge seal">传播统计</span><span class="sp-meta">关联报道与转载共 ' + (doc ? doc.newsIds.length : 0) + ' 篇，NPC 记忆提及写入 ' + (r.memTouched || 0) + ' 位人物</span></div>'
       + '<div class="sp-btnrow"><button class="sp-btn" onclick="HX.speech.openDoc(\'' + r.docId + '\',\'mine\')">阅读权威全文</button>'
       + '<button class="sp-btn ghost" onclick="HX.speech.setUiTab(\'mine\')">返回我的讲话</button></div></div>';
@@ -1667,11 +1667,11 @@
         }).join("") + '</div></div>';
     }
     return '<div class="sp-panel"><b>新年政治活动档案（按公历年份归档）</b>'
-      + '<div class="sp-help">国家最高领导人新年贺词固定在 12 月 31 日 19:00 发表（19:20 国家媒体刊全文与解读、当晚地方转载）；次年 1 月 1 日早晨，32 个省级行政区负责人及各地市县负责人分别发表各自的新年致辞。</div>'
+      + '<div class="sp-help">国家最高领导人新年贺词固定在每年 12 月 31 日（元旦前一天）发表，国家媒体随后刊发全文与解读，地方媒体转载；次年 1 月 1 日，32 个省级行政区负责人及各地市县负责人分别发表各自的新年致辞。</div>'
       + '<div class="sp-btnrow"><span class="sp-meta">选择年度（次年起始年）：</span><select class="sp-sel" style="max-width:220px" onchange="HX.speech.setNyYear(this.value)">'
       + keys.map(function (y) { return '<option value="' + y + '"' + (y === sel ? " selected" : "") + '>' + (y - 1) + ' 岁末—' + y + ' 元旦（共 ' + avail[y] + ' 篇）</option>'; }).join("")
       + '</select></div></div>'
-      + group("国家领导人新年贺词", nat, "包含 12 月 31 日 19:00 播发的完整讲话原件。")
+      + group("国家领导人新年贺词", nat, "包含 12 月 31 日发布的完整讲话原件。")
       + group("各省级行政区负责人新年致辞", prov, "32 个省份/直辖市各自撰写：不同讲话人、不同经济底账、不同语言风格与目标。")
       + group("地市负责人新年致辞", city, "玩家所在城市及各年轮换的地市负责人致辞。")
       + group("县（区）负责人新年致辞", cty, "玩家所在县（区）及抽样县域负责人致辞。");
@@ -1686,7 +1686,7 @@
       + '<h1>' + esc(doc.title) + '</h1>'
       + (doc.sub ? '<div style="text-align:center;font-size:13px;color:var(--ink-2);margin-bottom:8px">' + esc(doc.sub) + '</div>' : "")
       + '<div class="sp-meta" style="text-align:center;margin-bottom:16px">讲话人：' + esc(doc.speaker.title) + ' ' + esc(doc.speaker.name)
-      + '　|　发表时间（北京时间）：' + doc.date.ay + ' 年 ' + doc.date.m + ' 月 ' + doc.date.d + ' 日 ' + esc(doc.date.time)
+      + '　|　发表时间：' + doc.date.ay + ' 年 ' + doc.date.m + ' 月 ' + doc.date.d + ' 日'
       + '　|　语言风格：' + esc(doc.styleName || "") + (doc.compact ? '　|　（地方旧档摘要版）' : '　|　全文完整保存') + '</div>'
       + (doc.paras || []).map(function (p) { return '<p class="' + (/^（|^【|^一、|^二、|^三、/.test(p) ? "noind" : "") + '">' + esc(p).replace(/\n/g, "<br>") + '</p>'; }).join("")
       + '<div class="sp-panel" style="margin-top:20px"><h3>本篇讲话提出的量化目标（纳入后续报告对照）</h3>'

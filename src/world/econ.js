@@ -655,6 +655,23 @@
     var hrec = { ym: c.ym, y: c.year, m: c.month, npl: r2(npl), cg: r1(cg), tight: tight, bad: Math.round(bad) };
     if (last && last.ym === c.ym) E.bankHist[E.bankHist.length - 1] = hrec; else E.bankHist.push(hrec);
     if (E.bankHist.length > 18) E.bankHist.splice(0, E.bankHist.length - 18);
+    /* 当月信贷环境变化即时传导到企业融资利率，避免「信贷已偏紧但当月企业利率未上浮」的错位 */
+    try {
+      provRows(G).forEach(function (row) {
+        (row.enterprises || []).forEach(function (en) {
+          if (!en || en.status !== "active") return;
+          if (tight) {
+            var highDebt = fin(en.debt, 0) > fin(en.invest, 0) * 0.35;
+            var prevRate = fin(en.rateAdd, 0);
+            en.rateAdd = highDebt ? 0.012 : 0.004;
+            if (!(prevRate > 0) && highDebt) {
+              en.econGrow = r3(clamp(fin(en.econGrow, 0) - 0.008, -0.035, 0.035));
+              en.econRisk = r3(clamp(fin(en.econRisk, 0) + 0.012, -0.04, 0.04));
+            }
+          } else if (en.rateAdd !== undefined) delete en.rateAdd;
+        });
+      });
+    } catch (eRT) { }
   }
 
   /* ============================================================
@@ -1301,9 +1318,11 @@
       ".ec-step{border-left:2px solid var(--line-2);padding:4px 0 8px 12px;margin-left:4px}",
       ".ec-step.done{border-left-color:var(--pine)}",
       "@media (max-width:980px){.ec-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}",
-      "@media (max-width:760px){.ec-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ec-panel{padding:12px}.ec-tab{flex:1 1 auto}}"
+      ".ec-grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}",
+      "@media (max-width:760px){.ec-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ec-panel{padding:12px}.ec-tab{flex:1 1 auto}.ec-grid2{grid-template-columns:1fr}}"
     ].join("\n");
     (root.document.head || root.document.documentElement).appendChild(st);
+    try { if (HX.viz && HX.viz.css) HX.viz.css(); } catch (eV) { }
   }
   function open(opts) {
     var G = G_(); if (!G || G.ended) return false;
@@ -1343,6 +1362,15 @@
       + '<div class="ec-kpi"><span>从业人员 / 企业利润</span><b>' + agg.emp + " 人 / " + fmtWan(agg.profit) + '</b></div>'
       + '<div class="ec-kpi"><span>周期区间 / 信贷</span><b>' + esc(ov.phase) + " · " + (bank.creditTight ? '<span class="ec-bad">偏紧</span>' : '<span class="ec-ok">平稳</span>') + '</b></div>'
       + "</div>";
+    var V = HX.viz || null;
+    if (V && E.series && E.series.length >= 2) {
+      var revs = E.series.slice(-24).map(function (x) { return fin(x.rev, 0); });
+      var profs = E.series.slice(-24).map(function (x) { return fin(x.profit, 0); });
+      h += '<div class="ec-panel"><h3>近 ' + revs.length + ' 个月重点监测企业营收与利润（万元）</h3><div class="ec-grid2"><div>' + V.line(revs, { color: "#2f7a4f", label: "企业营收", w: 320, h: 76, l0: "最早", l1: "最新", unit: " 万元", d: 0 }) + '</div><div>' + V.line(profs, { color: "#b8912f", label: "企业利润", w: 320, h: 76, l0: "最早", l1: "最新", unit: " 万元", d: 0 }) + '</div></div></div>';
+    }
+    if (V) {
+      h += '<div class="ec-panel"><h3>五大行业营收分布（万元 / 亿元）</h3>' + V.bars(INDS.map(function (k, i) { var x = cur[k] || { rev: 0 }; return { n: IND_N[k], v: fin(x.rev, 0), t: fmtWan(x.rev), c: V.pal[i % V.pal.length] }; }), { unit: " 万元" }) + '</div>';
+    }
     h += '<div class="ec-panel"><h3>经济周期与金融</h3>'
       + '<div class="ec-meta">周期波幅 ' + r2(bank.cycle) + " · 居民消费价格 " + r2(ov.series.length ? ov.series[ov.series.length - 1].cpi : 100)
       + " · 城镇调查失业率 " + r2(ov.series.length ? ov.series[ov.series.length - 1].unemp : 0) + "%"
@@ -1377,6 +1405,12 @@
       + '<div class="ec-kpi"><span>年度统计公报</span><b>' + fin(rc.year, 0) + ' 期</b></div>'
       + '<div class="ec-kpi"><span>地方 / 行业报告</span><b>' + fin(rc.local, 0) + " / " + fin(rc.ind, 0) + ' 期</b></div>'
       + "</div>";
+    var V2 = HX.viz || null;
+    if (V2 && E.series && E.series.length >= 2) {
+      var cpis = E.series.slice(-24).map(function (x) { return fin(x.cpi, 100); });
+      var uns = E.series.slice(-24).map(function (x) { return fin(x.unemp, 5); });
+      h += '<div class="ec-panel"><h3>居民消费价格与城镇调查失业率（近 ' + cpis.length + ' 个月）</h3><div class="ec-grid2"><div>' + V2.line(cpis, { color: "#b4552d", label: "CPI", w: 320, h: 76, l0: "最早", l1: "最新", unit: "", d: 1, min: Math.min.apply(null, cpis) - 0.5, max: Math.max.apply(null, cpis) + 0.5 }) + '</div><div>' + V2.line(uns, { color: "#3f6ea8", label: "失业率", w: 320, h: 76, l0: "最早", l1: "最新", unit: "%", d: 1, min: Math.min.apply(null, uns) - 0.3, max: Math.max.apply(null, uns) + 0.3 }) + '</div></div></div>';
+    }
     h += '<div class="ec-panel"><h3>最新年度账本口径</h3><div class="ec-meta">地区生产总值 ' + fmtYi(agg.gdp) + "（同比" + pct(agg.gdpYoY) + "） · 重点企业样本营收 " + fmtWan(agg.entOut) + "（同比" + pct(agg.entOutYoY) + "） · 利润 " + fmtWan(agg.profit) + " · 样本企业就业 " + agg.emp + " 人 · 财政 " + fmtWan(agg.fiscal) + "</div>"
       + '<div class="ec-meta" style="margin-top:6px">统计发布口径与内部账本同源：GDP 取省 GDP 账本全口径，企业营收、利润、就业取重点企业样本账本（非全部市场主体）；月度/季度/年度/地方/行业五类发布共用一套数据，不出现「公布增长而内部下降」。</div></div>';
     h += '<div class="ec-panel"><h3>已发布统计（最近 ' + E.releases.length + ' 期）</h3>';
@@ -1411,7 +1445,7 @@
       + '<div class="ec-kpi"><span>筹建 / 成长 / 成熟</span><b>' + fin(stageCnt.new, 0) + " / " + fin(stageCnt.growing, 0) + " / " + fin(stageCnt.mature, 0) + '</b></div>'
       + '<div class="ec-kpi"><span>收缩 / 破产 / 被收购</span><b>' + fin(stageCnt.declining, 0) + " / " + fin(stageCnt.bankrupt, 0) + " / " + fin(stageCnt.merged, 0) + '</b></div>'
       + '<div class="ec-kpi"><span>累计融资 / 重组 / 收购</span><b>' + fmtWan(E.stat.fin) + " / " + E.stat.restruct + " / " + E.stat.acquire + '</b></div>'
-      + "</div>" + provPicks(G, E);
+      + "</div>" + ((HX.viz) ? '<div class="ec-panel" style="margin-top:0"><h3>企业生命周期阶段分布（' + esc(prov) + '）</h3>' + HX.viz.bars([["new", "筹建"], ["growing", "成长"], ["mature", "成熟"], ["declining", "收缩"], ["bankrupt", "破产"], ["merged", "被收购"]].map(function (x, i) { return { n: x[1], v: fin(stageCnt[x[0]], 0), t: fin(stageCnt[x[0]], 0) + " 家", c: HX.viz.pal[i % HX.viz.pal.length] }; }), { unit: " 家" }) + "</div>" : "") + provPicks(G, E);
     var list = ents.slice().sort(function (a, b) { return fin(b.revenue, 0) - fin(a.revenue, 0); }).slice(0, 12);
     if (!list.length) h += '<div class="ec-meta">该省暂无重点企业样本。</div>';
     list.forEach(function (en) {
@@ -1469,6 +1503,10 @@
     h += '<div class="ec-panel"><h3>坏账与信贷传导</h3>'
       + '<div class="ec-meta">不良债务口径：破产两年内企业债务的 85% + 收缩期高风险企业债务的 25% + 连续两年亏损企业债务的 8%（破产两年以上按处置进度折算）。信贷增速 = 11.5 − max(0, 不良率−2.2)×1.35 + 周期波幅×2.5 − (失业率−5)×0.35。</div>'
       + '<div class="ec-meta" style="margin-top:6px">不良率 ≥5.5% 或信贷增速 &lt;2.5% 时信贷环境转为偏紧：高负债企业（债务/投资 &gt;0.35）融资利率上浮 1.2 个百分点、景气承压、管理层新增融资受阻，其余企业利率上浮 0.4 个百分点。</div></div>';
+    if (HX.viz && E.bankHist.length >= 2) {
+      var bh = E.bankHist.slice(-18);
+      h += '<div class="ec-panel"><h3>近 ' + bh.length + ' 个月不良率与信贷增速</h3><div class="ec-grid2"><div>' + HX.viz.line(bh.map(function (x) { return fin(x.npl, 0); }), { color: "#9a2b2b", label: "不良率", w: 320, h: 76, l0: "最早", l1: "最新", unit: "%", d: 2 }) + '</div><div>' + HX.viz.line(bh.map(function (x) { return fin(x.cg, 0); }), { color: "#2f7a4f", label: "信贷增速", w: 320, h: 76, l0: "最早", l1: "最新", unit: "%", d: 1 }) + '</div></div></div>';
+    }
     h += '<div class="ec-panel"><h3>近 18 个月银行与信贷</h3><div class="ec-scroll"><table class="ec-tbl"><thead><tr><th>时间</th><th>不良率</th><th>不良债务</th><th>信贷增速</th><th>信贷环境</th></tr></thead><tbody>';
     hist.forEach(function (x) {
       h += "<tr><td>" + esc(absY(G, x.y) + " 年 " + x.m + " 月") + "</td><td>" + r2(x.npl) + "%</td><td>" + fmtWan(x.bad) + "</td><td>" + r1(x.cg) + "%</td><td>" + (x.tight ? '<span class="ec-bad">偏紧</span>' : '<span class="ec-ok">平稳</span>') + "</td></tr>";

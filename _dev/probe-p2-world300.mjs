@@ -71,20 +71,31 @@ export default async function (page) {
       } catch (e) { return { err: String(e) }; }
     };
     window.__w300go = function(years){
-      var snaps = [], t0 = Date.now(), st = 0;
-      var init0 = window.__w300snap(); init0.atYear = 0;
-      for (var i = 0; i < years; i++) {
-        var r = HX.worldClock.fastForward(G, 12, { allowEnded: true });
-        st += (r.advancedMo || 0);
-        if (!r.ok || r.advancedMo === 0) break;
-        /* 第 40 章观察节点：2001(起点快照) / 2025 / 2050 / 2100 / 2150 / 2200 / 2250 / 2300 */
-        if (i % 50 === 49 || i === 0 || i === 24 || i === years - 1) { var s = window.__w300snap(); s.atYear = i + 1; snaps.push(s); }
+      /* 分段可续跑：每次调用推进到累计 years 年，避免单次长阻塞被浏览器挂起 */
+      var st0 = window.__w300state;
+      if (!st0 || st0.years !== years) {
+        st0 = window.__w300state = { i: 0, snaps: [], months: 0, t0: Date.now(), init0: null, years: years };
       }
-      return { ms: Date.now() - t0, months: st, snaps: snaps, init0: init0, nowAbs: absYear() };
+      if (!st0.init0) { st0.init0 = window.__w300snap(); st0.init0.atYear = 0; }
+      var end = st0.i + 10; if (end > years) end = years;
+      for (; st0.i < end; st0.i++) {
+        var i = st0.i;
+        var r = HX.worldClock.fastForward(G, 12, { allowEnded: true });
+        st0.months += (r.advancedMo || 0);
+        if (!r.ok || r.advancedMo === 0) { st0.i = years; break; }
+        /* 第 40 章观察节点：2001(起点快照) / 2025 / 2050 / 2100 / 2150 / 2200 / 2250 / 2300 */
+        if (i % 50 === 49 || i === 0 || i === 24 || i === years - 1) { var s = window.__w300snap(); s.atYear = i + 1; st0.snaps.push(s); }
+      }
+      return { ms: Date.now() - st0.t0, months: st0.months, snaps: st0.snaps, init0: st0.init0, nowAbs: absYear(), done: st0.i >= years, at: st0.i };
     };
     return true;
   })()`);
-  const r = await page.eval(`window.__w300go(300)`);
+  let r = null;
+  for (let k = 0; k < 31; k++) {
+    r = await page.eval(`window.__w300go(300)`);
+    console.log("  chunk " + k + " at=" + r.at + " months=" + r.months + " elapsed=" + r.ms + "ms");
+    if (r.done) break;
+  }
   const S = r.snaps || [];
   console.log("  三百年推进: " + r.ms + "ms, 推进月数=" + r.months + ", 年=" + S.map((x) => x.absY).join(","));
   for (const s of S) console.log("   " + s.atYear + "年(" + s.absY + "): gdp=" + s.gdp + " world=" + s.world + " pop=" + s.pop + " infl=" + s.infl + " u=" + s.u + " debt=" + s.debt + " share=" + s.share + " maxC=" + s.maxCountry + " minStab=" + s.minStab + " npc=" + s.npcN + " dead=" + s.deadN + " init=" + s.initInList + "/" + s.aliveInit + " era=" + s.eraN + " ent=" + s.entN + "/" + s.entDead + " tech=" + s.techAvg + " news=" + s.newsN + " hist=" + s.histN + " save=" + s.saveLen + " bad=" + s.bad + "/" + s.cbad + (s.err ? " ERR=" + s.err : ""));

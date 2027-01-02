@@ -37,16 +37,16 @@
    "ok": true,
    "info": {
     "err": null,
-    "ms": 3651,
-    "colMs": 52,
-    "total": 3113,
+    "ms": 2513,
+    "colMs": 35,
+    "total": 3117,
     "counts": {
      "chronicle": 26,
-     "annualnews": 1297,
+     "annualnews": 1299,
      "speech": 125,
      "report": 92,
      "personnel": 103,
-     "project": 76,
+     "project": 78,
      "enterprise": 156,
      "econ": 74,
      "society": 309,
@@ -64,13 +64,13 @@
     "badSample": [],
     "flags": [],
     "errs": 0,
-    "n": 3113
+    "n": 3117
    }
   },
   "B2 多维检索：关键词命中、按年份区间过滤（结果年份全部等于区间年）、按地区命中、按人物命中、按类别过滤（全部为所选类别），结果上限 200 条": {
    "ok": true,
    "info": {
-    "allTotal": 3113,
+    "allTotal": 3117,
     "kw": "天岚重大",
     "kwTotal": 20,
     "y": 2002,
@@ -130,7 +130,7 @@
     "goN": 45,
     "badGo": 0,
     "flag": [],
-    "htmlLen": 8099,
+    "htmlLen": 8094,
     "hasTitle": true
    }
   },
@@ -178,7 +178,7 @@
   "H1 存档往返：档案馆/动态中心/日历全部只读聚合，不在 G 上新增存档字段，同档两次写盘一致，自检零告警，体量可控": {
    "ok": true,
    "info": {
-    "len": 1081880,
+    "len": 1082376,
     "same": true,
     "newKeys": [],
     "aFlags": [],
@@ -267,9 +267,9 @@
    "info": {
     "y0": 3,
     "y": 6,
-    "total": 6176,
-    "colMs": 484,
-    "kwN": 362,
+    "total": 6169,
+    "colMs": 376,
+    "kwN": 364,
     "aFlags": [],
     "wFlags": [],
     "yFlags": [],

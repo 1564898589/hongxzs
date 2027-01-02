@@ -57,7 +57,7 @@ export default async function (page) {
     W.catchUp(G, W.ms(ay0,12,31,17,59));
     var warmBefore18 = has(function(x){return x.time==='18:00';});
     W.catchUp(G, W.ms(ay0,12,31,18,0));
-    var warmAt18 = has(function(x){return x.time==='18:00' && /19/.test(x.title);});
+    var warmAt18 = has(function(x){return x.time==='18:00' && /新年贺词/.test(x.title) && /元旦前一天/.test(x.title);});
     var leadBefore19 = has(function(x){return x.time==='19:00' && x.importance===5;});
     W.catchUp(G, W.ms(ay0,12,31,19,0));
     var lead19 = (N.items||[]).filter(function(x){return x.time==='19:00' && x.importance===5 && x.speechId;})[0]||null;
@@ -90,7 +90,7 @@ export default async function (page) {
       provN:provRecs.length, cityN:cityRecs.length, ctyN:ctyRecs.length, uniqTexts:new Set(texts).size,
       styleKinds:Object.keys(styles).length, styles:styles, provOutletOk:provOutletOk, errs:errs};
   })()`);
-  rec("B1 时间线精确：12-30 10:00 预告、17:59 无预热、18:00 准时预热、18:00 时无 19:00 贺词、19:00 准时播发全文文献、19:20 前无全文稿",
+  rec("B1 时间线精确：12-30 10:00 预告、17:59 无预热、18:00 准时预热（元旦前一天播发预告）、18:00 时无 19:00 贺词、19:00 准时播发全文文献、19:20 前无全文稿",
     t1.preAt30 && !t1.warmBefore18 && t1.warmAt18 && !t1.leadBefore19 && !!t1.lead19 && t1.docLen >= 8 && t1.docPerm && !t1.fullBefore1920, t1);
   rec("B2 19:20 国家媒体全文与权威解读同步出现，20:30–22:34 完成 32 省媒体转载",
     t1.fullAt1920 && t1.expAt1920 && t1.reposts32 >= 32, { fullAt1920: t1.fullAt1920, expAt1920: t1.expAt1920, reposts32: t1.reposts32 });

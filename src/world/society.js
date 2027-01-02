@@ -1161,6 +1161,7 @@
       "@media (max-width:760px){.so-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.so-panel{padding:12px}.so-tab{flex:1 1 auto}.so-grid{grid-template-columns:1fr}}"
     ].join("\n");
     (root.document.head || root.document.documentElement).appendChild(st);
+    try { if (HX.viz && HX.viz.css) HX.viz.css(); } catch (eV) { }
   }
 
   function open(opts) {
@@ -1201,6 +1202,11 @@
       + '<div class="so-kpi"><span>出行 / 消费指数</span><b>' + st.travel + " / " + st.consume + '</b></div>'
       + '<div class="so-kpi"><span>旅游指数 / 企业开工率</span><b>' + st.tourism + " / " + Math.round(st.work * 100) + '%</b></div>'
       + '<div class="so-kpi"><span>学校状态</span><b>' + esc(st.school) + "</b></div></div>";
+    h += '<div class="so-panel"><h3>年度社会生活日历 · 月份分布</h3><div class="hxv-chips" style="gap:6px">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(function (mm) {
+      var nms = CAL14.filter(function (d) { return d.months.indexOf(mm) >= 0; }).map(function (d) { return d.n; });
+      var cur = mm === fin(cal.m, 0);
+      return '<span class="hxv-chip" style="' + (cur ? "background:#2f2a22;color:#fffdf6" : "") + '" title="' + esc(nms.join("、") || "常态") + '">' + mm + " 月" + (nms.length ? " · " + esc(nms[0]) + (nms.length > 1 ? " 等" + nms.length + " 项" : "") : "") + "</span>";
+    }).join("") + "</div></div>";
     if (cal.items.length) {
       h += '<div class="so-panel"><h3>本月社会活动（' + esc(cal.ay + " 年 " + cal.m + " 月") + '）</h3>';
       items.forEach(function (it) {
@@ -1220,6 +1226,10 @@
         + '<div class="so-kpi"><span>消费 / 旅游热度</span><b>+' + sp.consumeBoost + "% / +" + sp.tourismBoost + '%</b></div>'
         + '<div class="so-kpi"><span>走访慰问 / 文化活动</span><b>' + sp.visitWan + " 万户 / " + sp.cultureN + " 场</b></div>"
         + "</div>"
+        + (HX.viz ? '<div style="margin:6px 0 8px"><div class="so-meta" style="margin-bottom:4px">跨区域流动方式拆分（亿人次）</div>' + HX.viz.bars([
+          { n: "铁路", v: sp.railYi, t: sp.railYi + " 亿人次", c: "#3f6ea8" }, { n: "公路", v: sp.roadYi, t: sp.roadYi + " 亿人次", c: "#2f7a4f" },
+          { n: "民航", v: sp.airYi, t: sp.airYi + " 亿人次", c: "#b8912f" }, { n: "水运等其他", v: fin(sp.otherYi, 0), t: fin(sp.otherYi, 0) + " 亿人次", c: "#7a4f8a" }
+        ], { unit: " 亿人次", max: Math.max(fin(sp.railYi, 0), fin(sp.roadYi, 0), fin(sp.airYi, 0), fin(sp.otherYi, 0)) }) + "</div>" : "")
         + '<div class="so-meta">铁路约 ' + sp.railYi + " 亿人次、公路约 " + sp.roadYi + " 亿人次、民航约 " + sp.airYi + " 亿人次、水运等其他约 " + fin(sp.otherYi, 0) + " 亿人次；客流指数 " + sp.transportIndex + "，货运指数 " + sp.freightIndex + "；在册干部中约 " + sp.reunionN + " 人返乡探亲（占在册干部 " + Math.round(sp.reunionN / Math.max(1, fin(sp.cadreN, 1)) * 100) + "%）。</div>"
         + '<div class="so-meta" style="margin-top:6px"><b>各地春节文化活动：</b>' + sp.culture.slice(0, 8).map(function (x) { return esc(x.prov + "·" + x.name); }).join("、") + (sp.culture.length > 8 ? " 等 " + sp.culture.length + " 场" : "") + "</div>"
         + '<div class="so-meta" style="margin-top:6px"><b>走访慰问：</b>' + sp.visits.slice(0, 4).map(function (x) { return esc(x.prov + " " + x.post + " " + x.leader + " 走访 " + x.household + "（" + x.amount + " 元）"); }).join("；") + " 等 " + sp.visits.length + " 个省份</div>"
@@ -1307,7 +1317,9 @@
 
   function gapTabHtml(G, S) {
     var top = (S.gapTop || []).slice(0, 8);
-    var h = '<div class="so-panel"><h3>教育医疗缺口排序</h3><div class="so-scroll"><table class="so-tbl"><thead><tr><th>地区</th><th>缺口类型</th><th>缺口规模</th><th>缺口率</th><th>教师/医生缺口</th></tr></thead><tbody>';
+    var h = "";
+    if (HX.viz && top.length) h += '<div class="so-panel"><h3>缺口率排序（%）</h3>' + HX.viz.bars(top.map(function (t) { return { n: t.prov + " · " + (t.kind === "edu" ? "学位" : "床位"), v: r1(t.r * 100), t: r1(t.r * 100) + "%", c: (t.r >= 0.09 ? "#9a2b2b" : "#b4552d") }; }), { unit: "%" }) + "</div>";
+    h += '<div class="so-panel"><h3>教育医疗缺口排序</h3><div class="so-scroll"><table class="so-tbl"><thead><tr><th>地区</th><th>缺口类型</th><th>缺口规模</th><th>缺口率</th><th>教师/医生缺口</th></tr></thead><tbody>';
     top.forEach(function (t) {
       var g = S.gaps[t.prov] || {};
       h += "<tr><td>" + esc(t.prov) + "</td><td>" + (t.kind === "edu" ? "中小学学位" : "医疗床位") + "</td><td>" + (t.kind === "edu" ? r2(t.gap / 10000) + " 万个" : r2(t.gap / 10000) + " 万张") + "</td><td>" + r1(t.r * 100) + "%</td><td>" + (t.kind === "edu" ? "教师缺 " + fin(g.tea, 0) + " 人" : "医生缺 " + fin(g.doc, 0) + " 人") + "</td></tr>";

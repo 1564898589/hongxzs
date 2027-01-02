@@ -1145,7 +1145,14 @@
       + ".wx-btn[disabled]{opacity:.45;cursor:not-allowed}"
       + ".wx-btn.pri{background:var(--ink,#2f2a22);color:var(--paper,#fffdf6)}"
       + ".wx-note{font-size:12px;color:var(--ink-3,#6b6455);margin-top:6px;line-height:1.6}"
-      + ".wx-empty{padding:18px;text-align:center;color:var(--ink-3,#6b6455);font-size:13px}";
+      + ".wx-empty{padding:18px;text-align:center;color:var(--ink-3,#6b6455);font-size:13px}"
+      + ".wx-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}"
+      + ".wx-mrow{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:6px;font-size:11.5px;color:var(--ink-3,#6b6455);margin-top:4px}"
+      + ".wx-mtrack{height:8px;border-radius:4px;background:var(--paper-3,#efe9dc);overflow:hidden}"
+      + ".wx-mfill{height:100%;border-radius:4px}"
+      + ".wx-card.lv2{border-color:#c9a24a}.wx-card.lv3{border-color:#b4552d}.wx-card.lv4{border-color:#9a2b2b;box-shadow:inset 0 0 0 1px #9a2b2b}"
+      + ".wx-grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}"
+      + "@media (max-width:760px){.wx-grid2{grid-template-columns:1fr}}";
     root.document.head.appendChild(st);
   }
   function tabBar(W) {
@@ -1158,18 +1165,41 @@
     var y = fin(G.year, 0), m = fin(G.month, 1);
     var all = wxAll(G, y, m);
     var ov = overviewOf(G);
+    var V = HX.viz || null;
     var sorted = all.slice().sort(function (a, b) { return (b.top ? b.top.score : 0) - (a.top ? a.top.score : 0); });
-    var h = '<div class="wx-sec"><div class="wx-h">' + esc(absOf(G, y) + " 年 " + m + " 月 · " + ov.seasonFull) + '</div>'
-      + '<div class="wx-meta">全国 32 省平均气温 ' + ov.avgTemp + '℃ · 平均降水量 ' + ov.avgRain + ' 毫米 · 进行中灾害 ' + W.inc.length + ' 起 · 累计 ' + W.stat.n + ' 起</div>'
-      + '<div class="wx-meta">沿海省份夏季易受台风影响，山地丘陵雨季易发地质灾害与森林火灾，北方冬季易发寒潮暴雪，农业主产区易旱易涝；防灾能力越高（省情平安/民生 + 物资储备），成灾概率与伤亡越低。</div></div>';
+    var hiN = all.filter(function (x) { return x.top && x.top.score >= 1.0; }).length;
+    var h = '<div class="wx-sec"><div class="wx-h">' + esc(absOf(G, y) + " 年 " + m + " 月 · " + ov.seasonFull) + '</div>';
+    if (V) {
+      h += V.stats([
+        { n: "全国平均气温", v: ov.avgTemp + "℃", s: "32 省算术平均" },
+        { n: "平均降水量", v: ov.avgRain + " 毫米", s: "本月" },
+        { n: "进行中灾害", v: W.inc.length + " 起", s: "累计 " + W.stat.n + " 起" },
+        { n: "高风险省份", v: hiN + " 个", s: "风险指数 ≥ 1.0" }
+      ]);
+    } else {
+      h += '<div class="wx-meta">全国 32 省平均气温 ' + ov.avgTemp + '℃ · 平均降水量 ' + ov.avgRain + ' 毫米 · 进行中灾害 ' + W.inc.length + ' 起 · 累计 ' + W.stat.n + ' 起</div>';
+    }
+    h += '<div class="wx-meta">沿海省份夏季易受台风影响，山地丘陵雨季易发地质灾害与森林火灾，北方冬季易发寒潮暴雪，农业主产区易旱易涝；防灾能力越高（省情平安/民生 + 物资储备），成灾概率与伤亡越低。</div></div>';
     h += '<div class="wx-grid">';
     sorted.forEach(function (x) {
       var top = x.top;
-      var hotCls = top && top.score >= 1.0 ? " hot" : "";
+      var sc = top ? top.score : 0;
+      var lv = sc >= 1.6 ? 4 : (sc >= 1.0 ? 3 : (sc >= 0.55 ? 2 : 1));
+      var lvTxt = ["平稳", "关注", "较高", "高"][lv - 1];
+      var lvCol = ["#2f7a4f", "#b8912f", "#b4552d", "#9a2b2b"][lv - 1];
+      var hotCls = lv >= 2 ? " lv" + lv : "";
+      /* 气温条：-15℃ ~ 40℃ 映射 0~100% */
+      var tPct = Math.max(3, Math.min(100, Math.round((x.temp + 15) / 55 * 100)));
+      var tCol = x.temp >= 30 ? "#b4552d" : (x.temp <= 2 ? "#3f6ea8" : "#2f7a4f");
+      var rainPct = Math.max(3, Math.min(100, Math.round(x.rain / Math.max(1, x.normal * 2) * 100)));
+      var dPct = Math.max(3, Math.min(100, Math.round(x.d * 100)));
       h += '<div class="wx-card' + hotCls + '">'
-        + '<div class="wx-ch"><span>' + esc(x.name) + '</span><span class="wx-badge">' + esc(x.geo.terrainLabel || "") + (x.geo.coastal ? " · 沿海" : " · 内陆") + '</span></div>'
-        + '<div class="wx-meta">' + esc(x.seasonN) + ' · 气温 ' + x.temp + '℃ · 降水 ' + x.rain + ' 毫米（常年 ' + x.normal + '）· 旱情指数 ' + Math.round(x.dry * 100) + '%</div>'
-        + '<div class="wx-meta">防灾能力 ' + Math.round(x.d * 100) + '% · 首要风险：' + (top ? esc(top.n) + '（' + top.score.toFixed(2) + '）' : '无明显风险') + '</div>'
+        + '<div class="wx-ch"><span>' + esc(x.name) + '</span><span class="wx-badge" style="background:' + lvCol + ';color:#fff">' + lvTxt + (top ? " " + sc.toFixed(2) : "") + '</span></div>'
+        + '<div class="wx-meta">' + esc(x.seasonN) + ' · ' + esc(x.geo.terrainLabel || "") + (x.geo.coastal ? " · 沿海" : " · 内陆") + '</div>'
+        + '<div class="wx-mrow"><span>气温 ' + x.temp + '℃</span><div class="wx-mtrack"><div class="wx-mfill" style="width:' + tPct + '%;background:' + tCol + '"></div></div><span></span></div>'
+        + '<div class="wx-mrow"><span>降水 ' + x.rain + 'mm</span><div class="wx-mtrack"><div class="wx-mfill" style="width:' + rainPct + '%;background:#3f6ea8"></div></div><span>常年 ' + x.normal + '</span></div>'
+        + '<div class="wx-mrow"><span>防灾 ' + Math.round(x.d * 100) + '%</span><div class="wx-mtrack"><div class="wx-mfill" style="width:' + dPct + '%;background:#2f7a4f"></div></div><span>旱情 ' + Math.round(x.dry * 100) + '%</span></div>'
+        + '<div class="wx-meta">首要风险：' + (top ? '<b style="color:' + lvCol + '">' + esc(top.n) + "（" + top.score.toFixed(2) + "）</b>" : "无明显风险") + '</div>'
         + '</div>';
     });
     h += '</div>';
@@ -1244,11 +1274,23 @@
   }
   function histTabHtml(G, W) {
     var st = W.stat;
+    var V = HX.viz || null;
     var byK = KIND_ORDER.map(function (k) { return { n: KIND[k].n, v: fin(st.byKind[k], 0) }; }).filter(function (x) { return x.v > 0; });
-    var h = '<div class="wx-sec"><div class="wx-h">长期运行统计</div>'
-      + '<div class="wx-meta">累计灾害 <b>' + st.n + '</b> 起 · 其中迟报 <b>' + st.lateN + '</b> 起、初判偏低 <b>' + st.misN + '</b> 起 · 启动响应 <b>' + st.respN + '</b> 起 · 完成评估 <b>' + st.evalN + '</b> 起</div>'
-      + '<div class="wx-meta">累计死亡 <b>' + st.dead + '</b> 人 · 受伤 <b>' + st.inj + '</b> 人 · 转移安置 <b>' + st.moved + '</b> 万人 · 责任调查问责 <b>' + st.accN + '</b> 起 · 澄清正名 <b>' + st.clearN + '</b> 起</div>'
-      + '<div class="wx-meta">灾种分布：' + (byK.length ? byK.map(function (x) { return x.n + " " + x.v + " 起"; }).join(" · ") : "暂无") + '</div></div>';
+    var h = '<div class="wx-sec"><div class="wx-h">长期运行统计</div>';
+    if (V) {
+      h += V.stats([
+        { n: "累计灾害", v: st.n + " 起", s: "迟报 " + st.lateN + " · 初判偏低 " + st.misN },
+        { n: "启动响应", v: st.respN + " 起", s: "完成评估 " + st.evalN + " 起" },
+        { n: "累计死亡 / 受伤", v: st.dead + " / " + st.inj + " 人", s: "转移安置 " + st.moved + " 万人" },
+        { n: "责任问责 / 澄清正名", v: st.accN + " / " + st.clearN + " 起", s: "整改清单入档" }
+      ]);
+      if (byK.length) h += '<div style="margin:8px 0 2px;font-size:12px;color:var(--ink-3,#6b6455)">灾种分布（起）</div>' + V.bars(byK.map(function (x, i) { return { n: x.n, v: x.v, t: x.v + " 起", c: V.pal[i % V.pal.length] }; }), { unit: " 起" });
+    } else {
+      h += '<div class="wx-meta">累计灾害 <b>' + st.n + '</b> 起 · 其中迟报 <b>' + st.lateN + '</b> 起、初判偏低 <b>' + st.misN + '</b> 起 · 启动响应 <b>' + st.respN + '</b> 起 · 完成评估 <b>' + st.evalN + '</b> 起</div>'
+        + '<div class="wx-meta">累计死亡 <b>' + st.dead + '</b> 人 · 受伤 <b>' + st.inj + '</b> 人 · 转移安置 <b>' + st.moved + '</b> 万人 · 责任调查问责 <b>' + st.accN + '</b> 起 · 澄清正名 <b>' + st.clearN + '</b> 起</div>'
+        + '<div class="wx-meta">灾种分布：' + (byK.length ? byK.map(function (x) { return x.n + " " + x.v + " 起"; }).join(" · ") : "暂无") + '</div>';
+    }
+    h += '</div>';
     var hist = historyOf(G);
     if (!hist.length) return h + '<div class="wx-empty">还没有已记录的灾害历史。灾害的八个处置环节与结论会归档在这里，逐年可查。</div>';
     hist.slice(0, 10).forEach(function (inc) {

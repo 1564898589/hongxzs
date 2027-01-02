@@ -615,6 +615,7 @@
       + ".dp-empty{font-size:12.5px;color:var(--ink-3,#6b6455);padding:8px 0}"
       + "@media (max-width:760px){.dp-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.dp-panel{padding:10px}}";
     (root.document.head || root.document.documentElement).appendChild(st);
+    try { if (HX.viz && HX.viz.css) HX.viz.css(); } catch (eV) { }
   }
   function open(opts) {
     var G = G_(); if (!G || G.ended) return false;
@@ -663,52 +664,78 @@
   }
   function summaryTab(G, D) {
     var o = overviewOf(G), st = o.stat;
-    var h = '<div class="dp-kpis">'
-      + '<div class="dp-kpi"><span>东元汇率指数</span><b class="' + (o.trend.cls === "bad" ? "dp-bad" : (o.trend.cls === "ok" ? "dp-ok" : "")) + '">' + r2(o.fx) + ' · ' + esc(o.trend.txt) + '</b></div>'
-      + '<div class="dp-kpi"><span>本月进出口</span><b>' + st.tradeLast + ' 亿元</b></div>'
-      + '<div class="dp-kpi"><span>外交访问 / 国际会议</span><b>' + st.visitN + " / " + st.summitN + '</b></div>'
-      + '<div class="dp-kpi"><span>领导人更替 / 国际冲突</span><b>' + st.leaderN + " / " + st.conflictN + '</b></div></div>';
-    h += '<div class="dp-kpis">'
-      + '<div class="dp-kpi"><span>国际科技合作 / 文化交流</span><b>' + st.techN + " / " + st.cultN + '</b></div>'
-      + '<div class="dp-kpi"><span>投资 / 经济波动动态</span><b>' + st.investN + " / " + st.econN + '</b></div>'
-      + '<div class="dp-kpi"><span>汇率显著波动（弱/强）</span><b>' + st.fxWeak + " / " + st.fxStrong + '</b></div>'
-      + '<div class="dp-kpi"><span>玩家外事办理 / 政策议题</span><b>' + st.actsN + " / " + st.policyN + '</b></div></div>';
-    h += '<div class="dp-panel"><h3 class="dp-h">主要国家关系（按双边关系排序）</h3><div class="dp-scroll"><table class="dp-tbl"><thead><tr><th>国家</th><th>关系</th><th>协定</th><th>状态</th></tr></thead><tbody>';
-    o.partners.forEach(function (p) {
-      var tr = [];
-      if (p.treaties && p.treaties.trade) tr.push("贸易");
-      if (p.treaties && p.treaties.invest) tr.push("投资");
-      if (p.treaties && p.treaties.tech) tr.push("科技");
-      if (p.treaties && p.treaties.energy) tr.push("能源");
-      h += '<tr><td>' + esc(p.name) + '</td><td>' + p.rel + '</td><td>' + esc(tr.join("、") || "—") + '</td><td>' + (p.war ? "交战" : (p.sanction ? "已制裁" : (p.sanctionBy ? "被制裁" : "正常"))) + '</td></tr>';
-    });
-    h += '</tbody></table></div></div>';
+    var V = HX.viz || null;
+    var h = "";
+    if (V) {
+      h += V.stats([
+        { n: "东元汇率指数", v: r2(o.fx) + " · " + o.trend.txt, s: "汇率显著波动 弱/强 " + st.fxWeak + "/" + st.fxStrong },
+        { n: "本月进出口", v: st.tradeLast + " 亿元", s: "外汇与贸易联动" },
+        { n: "外交访问 / 国际会议", v: st.visitN + " / " + st.summitN, s: "出访、峰会与多边活动" },
+        { n: "领导人更替 / 国际冲突", v: st.leaderN + " / " + st.conflictN, s: "对外口径随之同步" }
+      ]);
+      h += V.stats([
+        { n: "国际科技合作 / 文化交流", v: st.techN + " / " + st.cultN, s: "带动科技指数与民心相通" },
+        { n: "投资 / 经济波动动态", v: st.investN + " / " + st.econN, s: "外资净流与全球景气" },
+        { n: "玩家外事办理 / 政策议题", v: st.actsN + " / " + st.policyN, s: "按职级参与外事" },
+        { n: "本国威望 / 科技 / 排名", v: (o.own ? o.own.prestige : "—") + " / " + (o.own ? o.own.tech : "—") + " / " + (o.own && o.own.rank ? "第 " + o.own.rank : "—"), s: "国际地位" }
+      ]);
+    } else {
+      h += '<div class="dp-kpis">'
+        + '<div class="dp-kpi"><span>东元汇率指数</span><b>' + r2(o.fx) + ' · ' + esc(o.trend.txt) + '</b></div>'
+        + '<div class="dp-kpi"><span>本月进出口</span><b>' + st.tradeLast + ' 亿元</b></div>'
+        + '<div class="dp-kpi"><span>外交访问 / 国际会议</span><b>' + st.visitN + " / " + st.summitN + '</b></div>'
+        + '<div class="dp-kpi"><span>领导人更替 / 国际冲突</span><b>' + st.leaderN + " / " + st.conflictN + '</b></div></div>';
+    }
+    if (o.partners.length) {
+      h += '<div class="dp-panel"><h3 class="dp-h">主要国家关系（按双边关系排序）</h3>';
+      if (V) {
+        h += '<div style="margin-bottom:8px">' + V.bars(o.partners.slice(0, 8).map(function (p, i) {
+          return { n: p.name, v: Math.max(0, p.rel), t: p.rel + (p.war ? " · 交战" : (p.sanction ? " · 已制裁" : "")), c: p.war ? "#9a2b2b" : (p.sanction ? "#b4552d" : V.pal[i % V.pal.length]) };
+        }), { max: 100, unit: "" }) + "</div>";
+      }
+      h += '<div class="dp-scroll"><table class="dp-tbl"><thead><tr><th>国家</th><th>关系</th><th>协定</th><th>状态</th></tr></thead><tbody>';
+      o.partners.forEach(function (p) {
+        var tr = [];
+        if (p.treaties && p.treaties.trade) tr.push("贸易");
+        if (p.treaties && p.treaties.invest) tr.push("投资");
+        if (p.treaties && p.treaties.tech) tr.push("科技");
+        if (p.treaties && p.treaties.energy) tr.push("能源");
+        h += '<tr><td>' + esc(p.name) + '</td><td>' + p.rel + '</td><td>' + esc(tr.join("、") || "—") + '</td><td>' + (p.war ? '<span class="dp-badge bad">交战</span>' : (p.sanction ? '<span class="dp-badge warn">已制裁</span>' : (p.sanctionBy ? '<span class="dp-badge warn">被制裁</span>' : '<span class="dp-badge ok">正常</span>'))) + '</td></tr>';
+      });
+      h += '</tbody></table></div></div>';
+    }
     return h;
   }
   function fxTab(G, D) {
     var o = overviewOf(G), cl = o.climate || {}, h = "";
+    var V = HX.viz || null;
     var hist = D.fx.hist.slice(-12);
     h += '<div class="dp-panel"><h3 class="dp-h">东元汇率指数走势（近 ' + hist.length + ' 期）</h3>';
-    if (hist.length) {
-      var maxV = 0, minV = 999;
-      hist.forEach(function (x) { maxV = Math.max(maxV, x.v); minV = Math.min(minV, x.v); });
-      var span = Math.max(0.5, maxV - minV);
-      h += '<div style="display:flex;align-items:flex-end;gap:4px;height:110px;padding:6px 0">' + hist.map(function (x) {
-        var hp = Math.round(12 + (x.v - minV) / span * 78);
-        return '<div style="flex:1;min-width:10px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%">'
-          + '<span style="font-size:10px;color:var(--ink-3,#6b6455)">' + r1(x.v) + '</span>'
-          + '<div style="width:70%;height:' + hp + '%;background:var(--ink-2,#4a4438);border-radius:3px 3px 0 0;min-height:4px"></div>'
-          + '<span style="font-size:10px;color:var(--ink-3,#6b6455)">' + x.m + '月</span></div>';
-      }).join("") + '</div>';
+    if (hist.length >= 2 && V) {
+      var vs = hist.map(function (x) { return x.v; });
+      var mn = Math.min.apply(null, vs), mx = Math.max.apply(null, vs);
+      h += V.line(vs, { color: "#3f6ea8", label: "东元汇率指数", w: 320, h: 92, l0: esc(hist[0].m + "月"), l1: esc(hist[hist.length - 1].m + "月"), l0v: vs[0], l1v: vs[vs.length - 1], min: mn - 0.5, max: mx + 0.5, d: 1, unit: "" })
+        + '<div class="dp-meta">区间最低 ' + r1(mn) + ' · 最高 ' + r1(mx) + ' · 当前 ' + r2(o.fx) + '（' + esc(o.trend.txt) + '）</div>';
+    } else if (hist.length) {
+      h += '<div class="dp-meta">' + hist.map(function (x) { return x.m + "月 " + r1(x.v); }).join(" · ") + '</div>';
     } else h += '<div class="dp-empty">尚无汇率记录。</div>';
     h += '<div class="dp-meta">汇率指数由贸易与投资顺差、制裁与战争拖累、油价与全球景气、本国威望与均值回归逐月推导；剧烈波动会传导至沿海贸易省份经济面，并在必要时进入政务院会议议题。</div></div>';
-    h += '<div class="dp-panel"><h3 class="dp-h">全球宏观经济环境</h3>'
-      + '<div class="dp-kpis">'
-      + '<div class="dp-kpi"><span>全球景气</span><b>' + r1(fin(cl.net, 0)) + '</b></div>'
-      + '<div class="dp-kpi"><span>贸易 / 投资 / 科技拉动</span><b>' + r2(fin(cl.trade, 0)) + " / " + r2(fin(cl.invest, 0)) + " / " + r2(fin(cl.tech, 0)) + '</b></div>'
-      + '<div class="dp-kpi"><span>制裁成本 / 战争成本</span><b>' + r2(fin(cl.sancCost, 0)) + " / " + r2(fin(cl.warCost, 0)) + '</b></div>'
-      + '<div class="dp-kpi"><span>能源价格 / 外资净流</span><b>' + r1(fin(cl.energy, 0)) + " / " + r2(fin(cl.fdi, 0)) + '</b></div></div>'
-      + '<div class="dp-meta">本国威望 ' + (o.own ? o.own.prestige : "—") + ' · 科技指数 ' + (o.own ? o.own.tech : "—") + ' · 世界排名 ' + (o.own && o.own.rank ? "第 " + o.own.rank + " 位" : "—") + '</div></div>';
+    h += '<div class="dp-panel"><h3 class="dp-h">全球宏观经济环境</h3>';
+    if (V) {
+      h += V.stats([
+        { n: "全球景气", v: r1(fin(cl.net, 0)), s: "综合拉动减去拖累" },
+        { n: "贸易 / 投资拉动", v: r2(fin(cl.trade, 0)) + " / " + r2(fin(cl.invest, 0)), s: "进出口与外资" },
+        { n: "科技 / 能源", v: r2(fin(cl.tech, 0)) + " / " + r1(fin(cl.energy, 0)), s: "技术合作与油价" },
+        { n: "制裁 / 战争成本", v: r2(fin(cl.sancCost, 0)) + " / " + r2(fin(cl.warCost, 0)), s: "外资净流 " + r2(fin(cl.fdi, 0)) }
+      ]);
+    } else {
+      h += '<div class="dp-kpis">'
+        + '<div class="dp-kpi"><span>全球景气</span><b>' + r1(fin(cl.net, 0)) + '</b></div>'
+        + '<div class="dp-kpi"><span>贸易 / 投资 / 科技拉动</span><b>' + r2(fin(cl.trade, 0)) + " / " + r2(fin(cl.invest, 0)) + " / " + r2(fin(cl.tech, 0)) + '</b></div>'
+        + '<div class="dp-kpi"><span>制裁成本 / 战争成本</span><b>' + r2(fin(cl.sancCost, 0)) + " / " + r2(fin(cl.warCost, 0)) + '</b></div>'
+        + '<div class="dp-kpi"><span>能源价格 / 外资净流</span><b>' + r1(fin(cl.energy, 0)) + " / " + r2(fin(cl.fdi, 0)) + '</b></div></div>';
+    }
+    h += '<div class="dp-meta">本国威望 ' + (o.own ? o.own.prestige : "—") + ' · 科技指数 ' + (o.own ? o.own.tech : "—") + ' · 世界排名 ' + (o.own && o.own.rank ? "第 " + o.own.rank + " 位" : "—") + '</div></div>';
     return h;
   }
   function screenHtml() {

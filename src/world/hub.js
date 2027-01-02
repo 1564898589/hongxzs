@@ -985,7 +985,7 @@
       });
     } catch (e1) { }
     /* 重要讲话 */
-    add(12, "speech", "国家最高领导人新年贺词（12 月 31 日 19:00 发布）", "年度");
+    add(12, "speech", "国家最高领导人新年贺词（12 月 31 日发布）", "年度");
     add(12, "speech", "各省级领导新年致辞（地方媒体同步刊播）", "年度");
     add(3, "speech", "全国议会与国家年度工作报告讲话", "年度");
     try {
@@ -1140,6 +1140,7 @@
         "@media(max-width:640px){.hb-title{font-size:18px}.hb-months{grid-template-columns:1fr}.hb-input.hb-num{flex:1 1 80px}.hb-btn{min-height:44px}.hb-chip{min-height:40px}.hb-row{padding:10px 11px}.hb-rt{font-size:13.5px}.hb-dtext{font-size:13px}}"
       ].join("\n");
       (document.head || document.documentElement).appendChild(st);
+      try { if (HX.viz && HX.viz.css) HX.viz.css(); } catch (eV) { }
     } catch (e) { }
   }
 

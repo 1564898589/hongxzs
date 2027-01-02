@@ -38,7 +38,8 @@
   }
   function cursorText(G) {
     G = G || root.G; if (!G) return "未开局";
-    return fmt(ensure(G).cursor).text + "（北京时间）";
+    var f = fmt(ensure(G).cursor);
+    return f.ay + " 年 " + f.m + " 月";
   }
 
   function ensure(G) {

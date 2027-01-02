@@ -22,9 +22,9 @@
       "seriesN": 24,
       "months": 145,
       "bankHistN": 18,
-      "chainsN": 5,
+      "chainsN": 4,
       "relN": 20,
-      "ms": 16753,
+      "ms": 11676,
       "ended": null
     }
   },
@@ -46,20 +46,19 @@
       "lcN": 10,
       "stat": {
         "months": 145,
-        "news": 392,
-        "chain": 5,
-        "restruct": 7,
+        "news": 383,
+        "chain": 4,
+        "restruct": 5,
         "acquire": 3,
-        "fin": 60415,
-        "hired": 10799,
-        "laid": 501,
-        "goalsMet": 4157,
-        "goalsSet": 5085
+        "fin": 62610,
+        "hired": 10535,
+        "laid": 692,
+        "goalsMet": 4156,
+        "goalsSet": 5064
       },
       "llN": 60,
       "llKinds": [
         "融资",
-        "重组",
         "招聘",
         "投资",
         "裁员",
@@ -77,12 +76,11 @@
   "B3 企业管理层与经营目标：累计目标评价发生且达成与未达成均有；近期企业动态记录管理层自主融资/投资/招聘/裁员/重组/收购": {
     "ok": true,
     "info": {
-      "goalsSet": 5085,
-      "goalsMet": 4157,
+      "goalsSet": 5064,
+      "goalsMet": 4156,
       "llN": 60,
       "llKinds": [
         "融资",
-        "重组",
         "招聘",
         "投资",
         "裁员",
@@ -123,23 +121,23 @@
       },
       "lastAnnual": {
         "y": 2011,
-        "title": "2011年国民经济和社会发展统计公报：地区生产总值1,131,144.1 亿元，同比增长+7.7%",
+        "title": "2011年国民经济和社会发展统计公报：地区生产总值1,121,023.3 亿元，同比增长+7.7%",
         "d": {
-          "gdp": 1131144.1,
+          "gdp": 1121023.3,
           "gdpYoY": 0.077,
-          "entOut": 9735982,
-          "entOutYoY": 0.088,
-          "profit": 1844173,
-          "margin": 0.189,
-          "emp": 316481,
-          "tax": 105480,
-          "fiscal": 2147541572,
-          "cpi": 140.93,
-          "unemp": 3.74,
-          "npl": 3.52,
-          "creditGrowth": 8.5
+          "entOut": 9572299,
+          "entOutYoY": 0.08,
+          "profit": 1831002,
+          "margin": 0.191,
+          "emp": 308961,
+          "tax": 104845,
+          "fiscal": 2140268574,
+          "cpi": 140.65,
+          "unemp": 3.9,
+          "npl": 6.29,
+          "creditGrowth": 4.7
         },
-        "newsId": "nw6547"
+        "newsId": "nw6535"
       }
     }
   },
@@ -150,52 +148,52 @@
       "titleHas": true,
       "signOk": true,
       "titleYoY": true,
-      "gdp": 1131144.1,
+      "gdp": 1121023.3,
       "gdpYoY": 0.077,
-      "entOut": 9735982,
-      "entOutYoY": 0.088,
-      "ldGdp": 1131144.1,
+      "entOut": 9572299,
+      "entOutYoY": 0.08,
+      "ldGdp": 1121023.3,
       "ldGdpYoY": 0.077,
-      "ldEntOut": 9735982,
-      "ldEntOutYoY": 0.088,
-      "title": "2011年国民经济和社会发展统计公报：地区生产总值1,131,144.1 亿元，同比增长+7.7%",
+      "ldEntOut": 9572299,
+      "ldEntOutYoY": 0.08,
+      "title": "2011年国民经济和社会发展统计公报：地区生产总值1,121,023.3 亿元，同比增长+7.7%",
       "prev": {
-        "gdp": 1050453.1,
-        "entOut": 8951248
+        "gdp": 1040908.5,
+        "entOut": 8864537
       }
     }
   },
   "B6 大型企业破产八环连锁：触发≥1 起并至少 1 起走完全部 8 环（失业→上下游→税收→银行坏账→周边商业→政府安置→问责→六个月追踪），每环有新闻且写入台账，安置进入政府议题/会议，有问责记录与再就业数字": {
     "ok": true,
     "info": {
-      "chainN": 5,
-      "chainsN": 5,
-      "doneN": 4,
-      "fullN": 4,
+      "chainN": 4,
+      "chainsN": 4,
+      "doneN": 3,
+      "fullN": 3,
       "chainKeyHits": 8,
       "chainNewsIds": 8,
-      "pendEconN": 2,
+      "pendEconN": 1,
       "pendEcon0": {
-        "id": "ge4408",
-        "text": "做好启元实业股份破产职工安置与再就业工作（涉及职工697人）",
+        "id": "ge4752",
+        "text": "做好启元实业股份破产职工安置与再就业工作（涉及职工672人）",
         "level": "prov",
         "prov": "宁朔省",
         "city": "",
         "county": "",
         "by": "经济运行监测",
-        "ym": 126,
+        "ym": 138,
         "status": "已上会",
-        "meetId": "gm4449",
-        "doneYm": 126
+        "meetId": "gm4802",
+        "doneYm": 138
       },
       "meetEconN": 0,
       "sample": {
-        "id": "ec4",
-        "entName": "启元新能源合伙企业",
-        "prov": "龙原省",
-        "jobs": 533,
-        "debt": 1747,
-        "taxLost": 72,
+        "id": "ec3",
+        "entName": "启元实业股份",
+        "prov": "宁朔省",
+        "jobs": 672,
+        "debt": 2192,
+        "taxLost": 80,
         "status": "done",
         "stepN": 8,
         "stepKeys": [
@@ -209,85 +207,85 @@
           "破产六个月后追踪"
         ],
         "acc": {
-          "who": "盛国柱",
+          "who": "贺诚意",
           "post": "常务副省长",
-          "action": "成立工作专班",
+          "action": "约谈",
           "ym": 138,
           "y": 11,
           "m": 6
         },
-        "reemploy": 233,
+        "reemploy": 292,
         "recov": {
-          "empNow": 15732,
-          "empBase": 15716,
-          "npl": 2.4,
+          "empNow": 9612,
+          "empBase": 9594,
+          "npl": 2.91,
           "ym": 139
         },
-        "pendingId": "ge4914",
-        "watchId": "nw5465",
+        "pendingId": "ge4752",
+        "watchId": "nw5437",
         "steps": [
           {
             "i": 0,
             "y": 11,
             "m": 1,
-            "text": "企业破产，约 533 名职工失业，债务 1747 万元",
-            "title": "启元新能源合伙企业破产清算：533名职工面临失业",
+            "text": "企业破产，约 672 名职工失业，债务 2192 万元",
+            "title": "启元实业股份破产清算：672名职工面临失业",
             "hasNews": true
           },
           {
             "i": 1,
             "y": 11,
             "m": 2,
-            "text": "波及上下游 5 家配套企业：青禾文旅有限公司、中州医药控股、青禾化工集团",
-            "title": "启元新能源合伙企业破产波及上下游：5 家配套企业订单与回款承压",
+            "text": "波及上下游 4 家配套企业：西川智能集团、松岭食品合伙企业、博远物流控股",
+            "title": "启元实业股份破产波及上下游：4 家配套企业订单与回款承压",
             "hasNews": true
           },
           {
             "i": 2,
             "y": 11,
             "m": 3,
-            "text": "地方税收减少约 72 万元",
-            "title": "龙原省财政收入承压：启元新能源合伙企业破产减少税收约 72 万元",
+            "text": "地方税收减少约 80 万元",
+            "title": "宁朔省财政收入承压：启元实业股份破产减少税收约 80 万元",
             "hasNews": true
           },
           {
             "i": 3,
             "y": 11,
             "m": 4,
-            "text": "银行不良债务增加 1747 万元，不良率 2.4%",
-            "title": "启元新能源合伙企业债务 1747 万元形成不良，银行不良率升至 2.4%",
+            "text": "银行不良债务增加 2192 万元，不良率 2.92%",
+            "title": "启元实业股份债务 2192 万元形成不良，银行不良率升至 2.92%",
             "hasNews": true
           },
           {
             "i": 4,
             "y": 11,
             "m": 5,
-            "text": "周边 4 家商户营业额下滑约 12%",
-            "title": "周边商业受波及：启元新能源合伙企业厂区周边 4 家商户营业额下滑",
+            "text": "周边 2 家商户营业额下滑约 14%",
+            "title": "周边商业受波及：启元实业股份厂区周边 2 家商户营业额下滑",
             "hasNews": true
           },
           {
             "i": 5,
             "y": 11,
             "m": 5,
-            "text": "政府协调职工安置（涉及 533 人），已提交省政府会议议题",
-            "title": "龙原省协调启元新能源合伙企业职工安置：专场招聘与社保接续同步推进",
+            "text": "政府协调职工安置（涉及 672 人），已提交省政府会议议题",
+            "title": "宁朔省协调启元实业股份职工安置：专场招聘与社保接续同步推进",
             "hasNews": true
           },
           {
             "i": 6,
             "y": 11,
             "m": 6,
-            "text": "成立专班：常务副省长盛国柱",
-            "title": "龙原省成立启元新能源合伙企业破产处置工作专班",
+            "text": "约谈常务副省长贺诚意",
+            "title": "宁朔省就启元实业股份破产处置约谈有关负责人",
             "hasNews": true
           },
           {
             "i": 7,
             "y": 11,
             "m": 7,
-            "text": "六个月后：233 名职工再就业（再就业率 44%）",
-            "title": "启元新能源合伙企业破产后的第六个月：233名职工实现再就业",
+            "text": "六个月后：292 名职工再就业（再就业率 43%）",
+            "title": "启元实业股份破产后的第六个月：292名职工实现再就业",
             "hasNews": true
           }
         ]
@@ -298,19 +296,19 @@
     "ok": true,
     "info": {
       "bank": {
-        "nplRatio": 3.52,
-        "creditGrowth": 8.5,
-        "creditTight": false,
-        "badDebt": 6066,
-        "totalDebt": 172251,
+        "nplRatio": 6.29,
+        "creditGrowth": 4.7,
+        "creditTight": true,
+        "badDebt": 11342,
+        "totalDebt": 180468,
         "cycle": -0.65,
         "phase": "收缩"
       },
-      "nplMax": 3.52,
-      "nplMin": 2.39,
-      "rateN": 0,
-      "tightWithRate": 0,
-      "tightNow": false
+      "nplMax": 6.29,
+      "nplMin": 2.9,
+      "rateN": 482,
+      "tightWithRate": 23,
+      "tightNow": true
     }
   },
   "B8 产业差异化与产业转移：五行业月度景气/风险传导有分化（至少 2 个不同值），敏感度说明各异；产业转移年度识别≥1 条且含转出地/转入地/行业/增量": {
@@ -318,7 +316,7 @@
     "info": {
       "mood": {
         "manufacture": {
-          "grow": 0.031,
+          "grow": 0.03,
           "risk": 0.008
         },
         "service": {
@@ -338,7 +336,7 @@
           "risk": 0.008
         }
       },
-      "moodUniqN": 3,
+      "moodUniqN": 4,
       "transfersN": 8,
       "tr0": {
         "y": 12,
@@ -346,7 +344,7 @@
         "indName": "服务",
         "from": "淮宁省",
         "to": "天岚市",
-        "gain": 249676,
+        "gain": 212200,
         "loss": -9141,
         "note": "服务业营收增量向天岚集中，淮宁同行业营收回落"
       }
@@ -358,37 +356,37 @@
       "same": true,
       "before": {
         "ym": 157,
-        "seq": 5,
+        "seq": 4,
         "series": 24,
         "rel": 20,
         "relCnt": "{\"mon\":145,\"q\":49,\"year\":13,\"local\":73,\"ind\":72}",
-        "chains": 5,
-        "bank": "{\"ym\":157,\"y\":13,\"m\":1,\"badDebt\":6066,\"totalDebt\":172251,\"nplRatio\":3.52,\"creditGrowth\":8.5,\"creditTight\":false,\"cycle\":-0.65,\"phase\":\"收缩\"}",
+        "chains": 4,
+        "bank": "{\"ym\":157,\"y\":13,\"m\":1,\"badDebt\":11342,\"totalDebt\":180468,\"nplRatio\":6.29,\"creditGrowth\":4.7,\"creditTight\":true,\"cycle\":-0.65,\"phase\":\"收缩\"}",
         "bankHist": 18,
         "transfers": 8,
         "yearAgg": 2,
-        "lastAnnual": "{\"gdp\":1131144.1,\"gdpYoY\":0.077,\"entOut\":9735982,\"entOutYoY\":0.088,\"profit\":1844173,\"margin\":0.189,\"emp\":316481,\"tax\":105480,\"fiscal\":2147541572,\"cpi\":140.93,\"unemp\":3.74,\"npl\":3.52,\"creditGrowth\":8.5}",
-        "goal": "{\"k\":\"margin\",\"b\":14225,\"p\":100}",
-        "lc": "[\"2000盈利\"]",
+        "lastAnnual": "{\"gdp\":1121023.3,\"gdpYoY\":0.077,\"entOut\":9572299,\"entOutYoY\":0.08,\"profit\":1831002,\"margin\":0.191,\"emp\":308961,\"tax\":104845,\"fiscal\":2140268574,\"cpi\":140.65,\"unemp\":3.9,\"npl\":6.29,\"creditGrowth\":4.7}",
+        "goal": "{\"k\":\"margin\",\"b\":1838,\"p\":10}",
+        "lc": "[\"2000盈利\",\"2003招聘+3\",\"2009 受益于重大科技成果转化\"]",
         "econGrow": 0.035,
-        "debt": 0
+        "debt": 504
       },
       "after": {
         "ym": 157,
-        "seq": 5,
+        "seq": 4,
         "series": 24,
         "rel": 20,
         "relCnt": "{\"mon\":145,\"q\":49,\"year\":13,\"local\":73,\"ind\":72}",
-        "chains": 5,
-        "bank": "{\"ym\":157,\"y\":13,\"m\":1,\"badDebt\":6066,\"totalDebt\":172251,\"nplRatio\":3.52,\"creditGrowth\":8.5,\"creditTight\":false,\"cycle\":-0.65,\"phase\":\"收缩\"}",
+        "chains": 4,
+        "bank": "{\"ym\":157,\"y\":13,\"m\":1,\"badDebt\":11342,\"totalDebt\":180468,\"nplRatio\":6.29,\"creditGrowth\":4.7,\"creditTight\":true,\"cycle\":-0.65,\"phase\":\"收缩\"}",
         "bankHist": 18,
         "transfers": 8,
         "yearAgg": 2,
-        "lastAnnual": "{\"gdp\":1131144.1,\"gdpYoY\":0.077,\"entOut\":9735982,\"entOutYoY\":0.088,\"profit\":1844173,\"margin\":0.189,\"emp\":316481,\"tax\":105480,\"fiscal\":2147541572,\"cpi\":140.93,\"unemp\":3.74,\"npl\":3.52,\"creditGrowth\":8.5}",
-        "goal": "{\"k\":\"margin\",\"b\":14225,\"p\":100}",
-        "lc": "[\"2000盈利\"]",
+        "lastAnnual": "{\"gdp\":1121023.3,\"gdpYoY\":0.077,\"entOut\":9572299,\"entOutYoY\":0.08,\"profit\":1831002,\"margin\":0.191,\"emp\":308961,\"tax\":104845,\"fiscal\":2140268574,\"cpi\":140.65,\"unemp\":3.9,\"npl\":6.29,\"creditGrowth\":4.7}",
+        "goal": "{\"k\":\"margin\",\"b\":1838,\"p\":10}",
+        "lc": "[\"2000盈利\",\"2003招聘+3\",\"2009 受益于重大科技成果转化\"]",
         "econGrow": 0.035,
-        "debt": 0
+        "debt": 504
       },
       "flags": [],
       "wtErrs": 0
@@ -413,7 +411,7 @@
       "entPicks": 32,
       "entSw": 1440,
       "chainTxt": true,
-      "chainSteps": 40,
+      "chainSteps": 32,
       "chainSw": 1440,
       "bankTxt": true,
       "bankRows": 18,
