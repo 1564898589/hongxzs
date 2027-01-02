@@ -114,7 +114,7 @@ export default async function (page) {
     return {impN:im.length, hasLeft:gIds.every(function(x){return x.left===2;}), cmp:cmp, compN:comp.length, ser:ser};
   }catch(e){return {err:String(e),st:String(e&&e.stack||'').slice(0,300)};}})()`);
   ok("C1 在役设施按月写入 intGroups 群体脉冲（先清后写不堆积），好学校惠及群体反馈优于差学校，G 可正常序列化",
-    !C.err && C.impN > 0 && C.hasLeft && C.ser && C.compN === 6 && (!C.cmp || C.cmp.a > C.cmp.b), C);
+    !C.err && C.impN > 0 && C.hasLeft && C.ser && C.compN === 8 && (!C.cmp || C.cmp.a > C.cmp.b), C);
 
   /* D. 邻域变化重估（学校旁落厂房）与迁建闭环 */
   const D = await page.eval(`(function(){try{

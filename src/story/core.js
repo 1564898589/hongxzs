@@ -289,6 +289,10 @@
       var seen = s.seen[p.id];
       if (seen && p.once) continue;
       if (s.cool[p.id] && s.cool[p.id] > now) continue;
+      /* 职级门槛：高层会议/分管决策类事件用 minRank/maxRank 声明适用职级，避免一级科员抽到常委会这类越位场景 */
+      var _rk = (typeof c.rank === "number") ? c.rank : 0;
+      if (p.minRank != null && _rk < p.minRank) continue;
+      if (p.maxRank != null && _rk > p.maxRank) continue;
       if (p.arc) {
         var a = s.arcs[p.arc] || {};
         if (p.step != null && (a.step || 0) >= p.step) continue;

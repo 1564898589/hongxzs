@@ -21,9 +21,9 @@ export default async function (page) {
     var tagged=hs.filter(function(h){return !!h.intGroup;}).length;
     return {n:gs.length, sum:sum, minS:minS, all4:all4, names:names, sampleN:hs.length, tagged:tagged};
   }catch(e){return {err:String(e)};}})()`);
-  ok("A1 六类群体齐全（产业工人/个体小微/农业种植户/技术白领/退休老人/灵活零工），各有 4 项诉求，占比≥5% 且合计精确 100%",
-    !A.err && A.n === 6 && A.sum === 100 && A.minS >= 5 && A.all4 &&
-    A.names.join(",") === "产业工人,个体小微,农业种植户,技术白领,退休老人,灵活零工", A);
+  ok("A1 八类群体齐全（保留产业工人/个体小微/农业种植户/技术白领/退休老人/灵活零工原 6 群并扩展学生群体/公务人员），各有 4 项诉求，占比≥5% 且合计精确 100%",
+    !A.err && A.n === 8 && A.sum === 100 && A.minS >= 5 && A.all4 &&
+    A.names.join(",") === "产业工人,个体小微,农业种植户,技术白领,退休老人,灵活零工,学生群体,公务人员", A);
   ok("A2 本省家庭抽样户被映射到对应收入群体（intGroup 落档）", !A.err && A.sampleN >= 6 && A.tagged >= A.sampleN - 1, A);
 
   /* B. 物价（通胀）与失业率对群体诉求的真实方向影响 */
@@ -169,14 +169,14 @@ export default async function (page) {
   await new Promise((r) => setTimeout(r, 80));
   await page.shot("_dev/shots/intgroups-desktop.png");
   const F1 = await page.eval(`(function(){
-    var mapOk=facPanelHtml({k:"county",city:"",county:"",town:""}).indexOf("六类收入群体风向")>=0;
+    var mapOk=facPanelHtml({k:"county",city:"",county:"",town:""}).indexOf("八类社会群体风向")>=0;
     var btn=document.querySelector('#hxIntGroupsOv .xgp-tbtn:not([disabled])');
     var n0=G.intGroups.active.length;
     if(btn)btn.click();
     var n1=G.intGroups.active.length, ovStillOpen=!!document.getElementById('hxIntGroupsOv');
     return {mapOk:mapOk, hasBtn:!!btn, deltaActive:n1-n0, ovStillOpen:ovStillOpen};
   })()`);
-  ok("F1 地图面板挂载「六类收入群体风向」；弹层点击倾斜按钮真实新增生效政策并保持弹层刷新",
+  ok("F1 地图面板挂载「八类社会群体风向」；弹层点击倾斜按钮真实新增生效政策并保持弹层刷新",
     F1.mapOk && F1.hasBtn && F1.deltaActive === 1 && F1.ovStillOpen, F1);
 
   await page.send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
