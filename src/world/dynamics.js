@@ -18,6 +18,12 @@
   var HX = root.HX = root.HX || {};
 
   function fin(v, d) { return (v === undefined || v === null || isNaN(v)) ? d : v; }
+  function absYof(G, y) {
+    var v = fin(y, 0);
+    if (v >= 1900) return v;
+    try { if (typeof root.absYearOf === "function") return root.absYearOf(v); } catch (e) { }
+    return fin(G && G.startYear, 2000) + v - 1;
+  }
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function rng(seed) {
     var f = HX.economy._rngFrom(seed);
@@ -163,7 +169,7 @@
     if (!G || !p || !p.biz) return null;
     if (p.age >= 50) p.health = clamp(fin(p.health, 80) - r.range(0, 2), 0, 100);
     if (p.health <= 10 || (p.health <= 28 && r.chance(.16))) {
-      p.alive = false; p.status = "dead"; p.note = G.year + "年去世";
+      p.alive = false; p.status = "dead"; p.note = absYof(G, G.year) + "年去世";
       var en = p.enId ? findEnterprise(G, p.enId) : null;
       if (out) out.push({ kind: "death", depth: 0, related: [p.id],
         text: "商界人物" + p.name + (en ? "（" + en.name + "）" : "") + "走了，名下的生意交给了家里人。" });
@@ -174,7 +180,7 @@
     if (p.age >= 68 && p.status === "active" && r.chance(.08 + (p.age - 68) * 0.04)) {
       p.status = "retire";
       p.title = String(p.title || "").replace(/董事长$/, "名誉董事长");
-      p.note = G.year + "年退居二线";
+      p.note = absYof(G, G.year) + "年退居二线";
       if (root.remember) root.remember(p, "退下来了，把摊子交给了小辈", "");
       var en2 = p.enId ? findEnterprise(G, p.enId) : null;
       if (en2) succeed(G, en2, p, "retire");
@@ -766,7 +772,7 @@
         var bnpc = en.ownerId && root.findNpc ? root.findNpc(en.ownerId) : null;
         if (bnpc) {
           bnpc.status = "removed";
-          bnpc.note = G.year + "年企业破产";
+          bnpc.note = absYof(G, G.year) + "年企业破产";
           if (bnpc.mem) bnpc.mem.push({ text: "企业倒了，人也散了", year: G.year, month: G.month, cls: "bad" });
           if (root.getRel) {
             var rel = root.getRel(bnpc.id);

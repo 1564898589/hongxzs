@@ -80,8 +80,8 @@
       "expAt1920": true,
       "reposts32": 32,
       "provN": 32,
-      "cityN": 8,
-      "ctyN": 5,
+      "cityN": 5,
+      "ctyN": 4,
       "uniqTexts": 32,
       "styleKinds": 5,
       "styles": {
@@ -116,8 +116,8 @@
         "steady": 3
       },
       "provOutletOk": true,
-      "cityN": 8,
-      "ctyN": 5,
+      "cityN": 5,
+      "ctyN": 4,
       "errs": []
     }
   },
@@ -215,12 +215,12 @@
       "townHasHighTier": false,
       "natPrimaryTier": 1,
       "natDbg": {
-        "pid": "nw90",
+        "pid": "nw86",
         "lv": "national",
         "out": "zsrb"
       },
       "npcMemHits": 22,
-      "arcN": 12,
+      "arcN": 8,
       "deadN": 1,
       "deadHasPerson": true
     }
@@ -257,12 +257,12 @@
       "townHasHighTier": false,
       "natPrimaryTier": 1,
       "natDbg": {
-        "pid": "nw90",
+        "pid": "nw86",
         "lv": "national",
         "out": "zsrb"
       },
       "npcMemHits": 22,
-      "arcN": 12,
+      "arcN": 8,
       "deadN": 1,
       "deadHasPerson": true
     }
@@ -299,12 +299,12 @@
       "townHasHighTier": false,
       "natPrimaryTier": 1,
       "natDbg": {
-        "pid": "nw90",
+        "pid": "nw86",
         "lv": "national",
         "out": "zsrb"
       },
       "npcMemHits": 22,
-      "arcN": 12,
+      "arcN": 8,
       "deadN": 1,
       "deadHasPerson": true
     }
@@ -315,7 +315,7 @@
       "mainTabs": 9,
       "colPills": 14,
       "tabsTxt": "今日要闻|时政|经济|地方|社会|国际|人事|讲话|历史档案",
-      "mCards": 53,
+      "mCards": 49,
       "hasArt": true,
       "hasDocBtn": true,
       "hasDayTime": true,
@@ -336,7 +336,7 @@
       "mainTabs": 9,
       "colPills": 14,
       "tabsTxt": "今日要闻|时政|经济|地方|社会|国际|人事|讲话|历史档案",
-      "mCards": 53,
+      "mCards": 49,
       "hasArt": true,
       "hasDocBtn": true,
       "hasDayTime": true,

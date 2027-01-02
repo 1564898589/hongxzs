@@ -19,6 +19,12 @@
   var HX = root.HX;
 
   function G_() { return root.G || null; }
+  function absY(G, y) {
+    var v = fin(y, 0);
+    if (v >= 1900) return v;
+    try { if (typeof root.absYearOf === "function") return root.absYearOf(v); } catch (e) { }
+    return fin(G && G.startYear, 2000) + v - 1;
+  }
   function fin(v, d) { return (v === undefined || v === null || isNaN(v)) ? d : v; }
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function r1(v) { return Math.round(fin(v, 0) * 10) / 10; }
@@ -1783,7 +1789,7 @@
     h += '<div class="op-grid2"><div class="op-panel"><h3>舆情传播链（六段状态机）</h3>';
     for (var i = 0; i < 6; i++) {
       var done = it.stages[i], cur = it.status === "active" && it.stages.length - 1 === i;
-      h += '<div class="op-step ' + (done ? "done" : (cur ? "cur" : "")) + '"><div style="font-size:12.5px;color:var(--ink)"><b>' + (i + 1) + ". " + esc(ST_N[i]) + "</b> " + (done ? '<span class="op-meta" style="display:inline">' + esc(done.y + "年" + done.m + "月") + "</span>" : '<span class="op-meta" style="display:inline">（待推进）</span>') + "</div>";
+      h += '<div class="op-step ' + (done ? "done" : (cur ? "cur" : "")) + '"><div style="font-size:12.5px;color:var(--ink)"><b>' + (i + 1) + ". " + esc(ST_N[i]) + "</b> " + (done ? '<span class="op-meta" style="display:inline">' + esc(absY(G, done.y) + "年" + done.m + "月") + "</span>" : '<span class="op-meta" style="display:inline">（待推进）</span>') + "</div>";
       if (done) {
         h += '<div class="op-meta">' + esc(done.txt) + "</div>";
         if (done.newsId) h += '<div style="margin-top:5px"><button type="button" class="op-btn ghost" style="min-height:44px" onclick="HX.news.openArticle(\'' + esc(done.newsId) + '\')">查看对应报道</button></div>';
@@ -1842,7 +1848,7 @@
     var h = '<div class="op-panel"><h3>玩家处置记录（最近 40 条）</h3>';
     if (!O.log.length) h += '<div class="op-meta">尚未处置过舆情事件。可在「传播链与处置」标签中针对选中事件采取行动。</div>';
     O.log.forEach(function (l) {
-      h += '<div class="op-row" style="cursor:default"><div class="t">' + esc(l.y + "年" + l.m + "月") + " · " + esc(l.n) + ' <span class="op-badge">' + esc(l.title) + "</span></div>"
+      h += '<div class="op-row" style="cursor:default"><div class="t">' + esc(absY(G, l.y) + "年" + l.m + "月") + " · " + esc(l.n) + ' <span class="op-badge">' + esc(l.title) + "</span></div>"
         + '<div class="op-meta">' + esc(l.msg) + "</div></div>";
     });
     var st = O.stat;

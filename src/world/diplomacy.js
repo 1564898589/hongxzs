@@ -656,7 +656,7 @@
     h += '</div>';
     if (D.log.length) {
       h += '<div class="dp-panel"><h3 class="dp-h">近期国际事务日志</h3>' + D.log.slice(0, 10).map(function (x) {
-        return '<div class="dp-meta">' + esc(x.y + " 年 " + x.m + " 月 · " + x.t) + '</div>';
+        return '<div class="dp-meta">' + esc(dateTxt(G, x.y, x.m) + " · " + x.t) + '</div>';
       }).join("") + '</div>';
     }
     return h;
@@ -715,15 +715,17 @@
     var G = G_(); if (!G) return "";
     injectCss();
     var D = ensure(G);
+    var top = (typeof root.screenTop === "function")
+      ? root.screenTop("外交与国际动态", "国际动态 · 外交与经贸 · 外汇与全球波动", '<button class="icon-btn" onclick="closeScreen()">返回</button>')
+      : "";
     var tabs = [["feed", "国际动态"], ["summary", "外交与经贸"], ["fx", "外汇与全球波动"]];
-    var h = '<div class="dp-wrap"><div class="dp-tabs" role="tablist">' + tabs.map(function (t) {
+    var body = '<div class="dp-tabs" role="tablist">' + tabs.map(function (t) {
       return '<button class="dp-tab' + (D.ui.tab === t[0] ? " on" : "") + '" role="tab" aria-selected="' + (D.ui.tab === t[0]) + '" onclick="HX.diplomacy.setTab(\'' + t[0] + '\')">' + t[1] + "</button>";
     }).join("") + "</div>";
-    if (D.ui.tab === "summary") h += summaryTab(G, D);
-    else if (D.ui.tab === "fx") h += fxTab(G, D);
-    else h += feedTab(G, D);
-    h += "</div>";
-    return h;
+    if (D.ui.tab === "summary") body += summaryTab(G, D);
+    else if (D.ui.tab === "fx") body += fxTab(G, D);
+    else body += feedTab(G, D);
+    return '<div class="screen"><div class="screen-in">' + top + '<div class="screen-body"><div class="dp-wrap">' + body + "</div></div></div></div>";
   }
 
   /* ============================================================

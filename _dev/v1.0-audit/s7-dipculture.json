@@ -22,7 +22,7 @@
    "ok": true,
    "info": {
     "err": null,
-    "ms": 3170,
+    "ms": 3768,
     "stat": {
      "leaderN": 2,
      "visitN": 12,
@@ -147,7 +147,7 @@
    "ok": true,
    "info": {
     "err": null,
-    "ms": 2323,
+    "ms": 2647,
     "stat": {
      "gamesN": 0,
      "leagueN": 9,
@@ -194,7 +194,7 @@
      "project": 1
     },
     "evN": 40,
-    "newsN": 301,
+    "newsN": 298,
     "flags": [],
     "errs": 0,
     "league": {
@@ -283,7 +283,7 @@
     "tour1": 2879.1,
     "cons0": 1001.6,
     "cons1": 1013.6,
-    "locals": 300,
+    "locals": 297,
     "big": 15
    }
   },
@@ -319,7 +319,7 @@
        "role": "赛事志愿者"
       }
      ],
-     "newsId": "nw1662",
+     "newsId": "nw1682",
      "extra": "比分 2:1"
     },
     "logHas": false,
@@ -331,7 +331,7 @@
   "H1 存档往返：G.wsim.dip / G.wsim.culture 随档保存（动态/汇率/活动/俱乐部齐全），同档两次写盘一致，自检零告警，体量可控": {
    "ok": true,
    "info": {
-    "len": 1156784,
+    "len": 1161677,
     "hasD": true,
     "hasC": true,
     "feedN": 30,

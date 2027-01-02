@@ -138203,7 +138203,7 @@ var HX_GD = (function () {
         body += '<div class="hhc-ev" data-eid="' + esc(evItem.id) + '"><div class="hhc-ev-h"><b>' + esc(evItem.title) + '</b>'
           + '<span class="pill">' + esc(evItem.provName) + ' · ' + esc(evItem.kindName) + '</span>'
           + '<span class="pill">' + (evItem.done ? "已结案" : "跟踪第 " + Math.max(1, evItem.age + 1) + " 月") + '</span></div>'
-          + '<div class="hhc-sub">' + (evItem.y) + '年' + (evItem.m) + '月波及 ' + evItem.targets.length + ' 户' + (evItem.dir === "bad" ? "（起点月收约 " + (evItem.targets.length && map[evItem.targets[0]] && map[evItem.targets[0]].chain ? map[evItem.targets[0]].chain.baseInc : 0) + " 元）" : "") + ' · ' + chips + '</div>'
+          + '<div class="hhc-sub">' + dispYear(evItem.y) + '年' + (evItem.m) + '月波及 ' + evItem.targets.length + ' 户' + (evItem.dir === "bad" ? "（起点月收约 " + (evItem.targets.length && map[evItem.targets[0]] && map[evItem.targets[0]].chain ? map[evItem.targets[0]].chain.baseInc : 0) + " 元）" : "") + ' · ' + chips + '</div>'
           + reliefLine
           + (evItem.done && evItem.stats ? '<div class="hhc-sub">善后结果：满意度平均较事发 ' + (evItem.stats.satDiffAvg >= 0 ? "+" : "") + evItem.stats.satDiffAvg + ' 点；省民生 ' + (evItem.feedback.livelihood >= 0 ? "+" : "") + evItem.feedback.livelihood + '、信访压力 ' + (evItem.feedback.petition >= 0 ? "+" : "") + evItem.feedback.petition + '</div>' : "")
           + '<div class="hhc-rows">' + rowsH + '</div>'
@@ -139760,7 +139760,7 @@ var HX_GD = (function () {
     return add(G, {
       cat: "local", importance: 1, outlet: "dfrb", ticker: true, year: year, month: month,
       title: row.name + theme + "：常住人口 " + Math.round(pop) + " 万，本月重点盯" + focus,
-      sub: "地方月度记事 · " + year + "年" + month + "月",
+      sub: "地方月度记事 · " + (typeof absYearOf === "function" ? absYearOf(year) : year) + "年" + month + "月",
       body: [
         row.name + "本月按惯例抓" + theme + "，重点在" + focus + "。当地常住人口约 " + Math.round(pop) + " 万人，政府债务余额 " + wan(debt) + "。",
         "基层干部表示，这类季节性工作每年都做，难的是钱和人手：既要保进度，也要防出岔子被追责。"
@@ -160983,7 +160983,7 @@ function meetOrdersCardHtml(){
           var ds = dossier(G, buildScope(G, "prov", prow.name), false);
           var it = HX.news.add(G, {
             cat: "local", col: "difang", kind: "speech", outlet: provOut, src: "tonggao",
-            title: prow.name + "各界收听新年贺词：把嘱托化为" + (prow.trait || "实干") + "的年度行动",
+            title: prow.name + "各界收听新年贺词：把嘱托化为" + traitCn(prow) + "的年度行动",
             sub: "转载最高领导人新年贺词 · 本省反响", repostOf: doc.newsIds[0] || "",
             body: [prow.name + "媒体今晚全文转载了国家最高领导人新年贺词。" + provShort(prow.name) + "的读者与基层干部在第一时间收看了播发。",
               "结合本地实际看，当前" + provShort(prow.name) + "地区生产总值增长约 " + ds.gdpYoY + "%，调查失业率约 " + ds.unemp + "%。不少受访者表示，贺词中关于稳岗就业与民生保障的部署，回应了基层最关心的问题。"].concat(doc.paras.slice(1, 2)),
@@ -161061,6 +161061,13 @@ function meetOrdersCardHtml(){
   }
 
   function provShort(s) { return String(s || "").replace(/(省|市|自治区)$/, ""); }
+  var TRAIT_CN = { metro: "实干", coastal_mfg: "制造", port_trade: "开放", logi: "枢纽", tech: "创新", heavy: "转型", energy: "能源", agri: "农业", eco: "生态", tourism: "文旅", outflow: "增收", rich: "提质", transfer: "振兴" };
+  function traitCn(row) {
+    if (!row) return "实干";
+    if (row.traitLabel && !/[a-z_]/.test(String(row.traitLabel))) return String(row.traitLabel);
+    var k = String(row.trait || "");
+    return TRAIT_CN[k] || "实干";
+  }
 
   function emitCityCountyNewYear(G, greetYear, cal, tier, sampleN) {
     var pPl = playerLevelInfo(G);
@@ -165121,6 +165128,12 @@ function meetOrdersCardHtml(){
     try { if (root.absYear) return root.absYear(); } catch (e) { }
     return fin(G && G.startYear, 2000) + fin(G && G.year, 1) - 1;
   }
+  function absY(G, y) {
+    var v = fin(y, 0);
+    if (v >= 1900) return v;
+    try { if (typeof root.absYearOf === "function") return root.absYearOf(v); } catch (e) { }
+    return fin(G && G.startYear, 2000) + v - 1;
+  }
   function ymOf(y, m) { return fin(y, 0) * 12 + fin(m, 1); }
   function shortProv(name) { return String(name || "").replace(/(省|市|自治区|特别行政区|区)$/, ""); }
   function provRows(G) {
@@ -166436,7 +166449,7 @@ function meetOrdersCardHtml(){
     if (!tr.length) h += '<div class="ec-meta">年度结算后按各省分行业营收增量识别产业转移方向。</div>';
     else {
       tr.slice().reverse().forEach(function (t) {
-        h += '<div class="ec-row"><div class="t">' + esc(t.y + " 年 · " + t.indName + "业：" + shortProv(t.from) + " → " + shortProv(t.to)) + '</div><div class="ec-meta">' + esc(t.note) + "；转入地营收增加约 " + fmtWan(t.gain) + "，转出地回落约 " + fmtWan(-t.loss) + "</div></div>";
+        h += '<div class="ec-row"><div class="t">' + esc(absY(G, t.y) + " 年 · " + t.indName + "业：" + shortProv(t.from) + " → " + shortProv(t.to)) + '</div><div class="ec-meta">' + esc(t.note) + "；转入地营收增加约 " + fmtWan(t.gain) + "，转出地回落约 " + fmtWan(-t.loss) + "</div></div>";
       });
     }
     h += "</div>";
@@ -166505,7 +166518,7 @@ function meetOrdersCardHtml(){
     var ll = E.lifeLog.slice(-10).reverse();
     h += '<div class="ec-panel"><h3>近期企业动态（管理层自主决策）</h3>';
     if (!ll.length) h += '<div class="ec-meta">暂无。</div>';
-    ll.forEach(function (x) { h += '<div class="ec-row"><div class="ec-meta"><b>' + esc(x.y + " 年 · " + x.p + " · " + x.k) + "</b>：" + esc(x.x) + "</div></div>"; });
+    ll.forEach(function (x) { h += '<div class="ec-row"><div class="ec-meta"><b>' + esc(absY(G, x.y) + " 年 · " + x.p + " · " + x.k) + "</b>：" + esc(x.x) + "</div></div>"; });
     h += "</div>";
     return h;
   }
@@ -166516,17 +166529,17 @@ function meetOrdersCardHtml(){
     if (!chs.length) h += '<div class="ec-panel"><div class="ec-meta">尚未发生符合条件的大型企业破产。企业与经济系统持续运转，破产连锁会在发生后逐月推进。</div></div>';
     chs.forEach(function (ch) {
       h += '<div class="ec-panel"><h3>' + esc(ch.entName) + ' <span class="ec-badge">' + esc(ch.prov + " · " + ch.indName) + '</span><span class="ec-badge ' + (ch.status === "done" ? "pine" : "seal") + '">' + (ch.status === "done" ? "已完结" : "进行中") + "</span></h3>"
-        + '<div class="ec-meta">职工 ' + ch.jobs + " 人 · 债务 " + fmtWan(ch.debt) + " · 年税收约 " + fmtWan(ch.taxLost) + " · 破产时间 " + esc((ch.y || "") + " 年 " + (ch.m || "") + " 月") + (ch.watchId ? ' · <span class="ec-badge gold">已列督办</span>' : "") + (ch.pendingId ? ' · <span class="ec-badge pine">已提省政府议题</span>' : "") + "</div>";
+        + '<div class="ec-meta">职工 ' + ch.jobs + " 人 · 债务 " + fmtWan(ch.debt) + " · 年税收约 " + fmtWan(ch.taxLost) + " · 破产时间 " + esc((ch.y ? absY(G, ch.y) : "") + " 年 " + (ch.m || "") + " 月") + (ch.watchId ? ' · <span class="ec-badge gold">已列督办</span>' : "") + (ch.pendingId ? ' · <span class="ec-badge pine">已提省政府议题</span>' : "") + "</div>";
       for (var i = 0; i < 8; i++) {
         var done = ch.steps && ch.steps[i];
-        h += '<div class="ec-step' + (done ? " done" : "") + '"><div class="ec-meta"><b>' + (i + 1) + ". " + esc(STEP_N[i]) + "</b>" + (done ? "（" + esc((done.y || "") + " 年 " + (done.m || "") + " 月）") : "（待推进）") + "</div>";
+        h += '<div class="ec-step' + (done ? " done" : "") + '"><div class="ec-meta"><b>' + (i + 1) + ". " + esc(STEP_N[i]) + "</b>" + (done ? "（" + esc((done.y ? absY(G, done.y) : "") + " 年 " + (done.m || "") + " 月）") : "（待推进）") + "</div>";
         if (done) {
           h += '<div class="ec-meta">' + esc(done.text || "") + (done.title ? " · " + esc(done.title) : "") + "</div>";
           if (done.newsId) h += '<div style="margin-top:4px"><button class="ec-btn ghost" onclick="HX.news.openArticle(\'' + esc(done.newsId) + '\')">查看报道</button></div>';
         }
         h += "</div>";
       }
-      if (ch.acc) h += '<div class="ec-meta" style="margin-top:6px"><b>问责/处置：</b>' + esc(ch.acc.action + " · " + ch.acc.post + " " + ch.acc.who + "（" + ch.acc.y + " 年 " + ch.acc.m + " 月）") + "</div>";
+      if (ch.acc) h += '<div class="ec-meta" style="margin-top:6px"><b>问责/处置：</b>' + esc(ch.acc.action + " · " + ch.acc.post + " " + ch.acc.who + "（" + absY(G, ch.acc.y) + " 年 " + ch.acc.m + " 月）") + "</div>";
       if (ch.reemploy) h += '<div class="ec-meta"><b>六个月后：</b>实现再就业 ' + ch.reemploy + " 人，再就业率约 " + Math.round(ch.reemploy / Math.max(1, ch.jobs) * 100) + "%</div>";
       h += "</div>";
     });
@@ -166545,7 +166558,7 @@ function meetOrdersCardHtml(){
       + '<div class="ec-meta" style="margin-top:6px">不良率 ≥5.5% 或信贷增速 &lt;2.5% 时信贷环境转为偏紧：高负债企业（债务/投资 &gt;0.35）融资利率上浮 1.2 个百分点、景气承压、管理层新增融资受阻，其余企业利率上浮 0.4 个百分点。</div></div>';
     h += '<div class="ec-panel"><h3>近 18 个月银行与信贷</h3><div class="ec-scroll"><table class="ec-tbl"><thead><tr><th>时间</th><th>不良率</th><th>不良债务</th><th>信贷增速</th><th>信贷环境</th></tr></thead><tbody>';
     hist.forEach(function (x) {
-      h += "<tr><td>" + esc(x.y + " 年 " + x.m + " 月") + "</td><td>" + r2(x.npl) + "%</td><td>" + fmtWan(x.bad) + "</td><td>" + r1(x.cg) + "%</td><td>" + (x.tight ? '<span class="ec-bad">偏紧</span>' : '<span class="ec-ok">平稳</span>') + "</td></tr>";
+      h += "<tr><td>" + esc(absY(G, x.y) + " 年 " + x.m + " 月") + "</td><td>" + r2(x.npl) + "%</td><td>" + fmtWan(x.bad) + "</td><td>" + r1(x.cg) + "%</td><td>" + (x.tight ? '<span class="ec-bad">偏紧</span>' : '<span class="ec-ok">平稳</span>') + "</td></tr>";
     });
     if (!hist.length) h += '<tr><td colspan="5">尚无数据</td></tr>';
     h += "</tbody></table></div></div>";
@@ -166647,6 +166660,12 @@ function meetOrdersCardHtml(){
   var HX = root.HX;
 
   function G_() { return root.G || null; }
+  function absY(G, y) {
+    var v = fin(y, 0);
+    if (v >= 1900) return v;
+    try { if (typeof root.absYearOf === "function") return root.absYearOf(v); } catch (e) { }
+    return fin(G && G.startYear, 2000) + v - 1;
+  }
   function fin(v, d) { return (v === undefined || v === null || isNaN(v)) ? d : v; }
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function r1(v) { return Math.round(fin(v, 0) * 10) / 10; }
@@ -168411,7 +168430,7 @@ function meetOrdersCardHtml(){
     h += '<div class="op-grid2"><div class="op-panel"><h3>舆情传播链（六段状态机）</h3>';
     for (var i = 0; i < 6; i++) {
       var done = it.stages[i], cur = it.status === "active" && it.stages.length - 1 === i;
-      h += '<div class="op-step ' + (done ? "done" : (cur ? "cur" : "")) + '"><div style="font-size:12.5px;color:var(--ink)"><b>' + (i + 1) + ". " + esc(ST_N[i]) + "</b> " + (done ? '<span class="op-meta" style="display:inline">' + esc(done.y + "年" + done.m + "月") + "</span>" : '<span class="op-meta" style="display:inline">（待推进）</span>') + "</div>";
+      h += '<div class="op-step ' + (done ? "done" : (cur ? "cur" : "")) + '"><div style="font-size:12.5px;color:var(--ink)"><b>' + (i + 1) + ". " + esc(ST_N[i]) + "</b> " + (done ? '<span class="op-meta" style="display:inline">' + esc(absY(G, done.y) + "年" + done.m + "月") + "</span>" : '<span class="op-meta" style="display:inline">（待推进）</span>') + "</div>";
       if (done) {
         h += '<div class="op-meta">' + esc(done.txt) + "</div>";
         if (done.newsId) h += '<div style="margin-top:5px"><button type="button" class="op-btn ghost" style="min-height:44px" onclick="HX.news.openArticle(\'' + esc(done.newsId) + '\')">查看对应报道</button></div>';
@@ -168470,7 +168489,7 @@ function meetOrdersCardHtml(){
     var h = '<div class="op-panel"><h3>玩家处置记录（最近 40 条）</h3>';
     if (!O.log.length) h += '<div class="op-meta">尚未处置过舆情事件。可在「传播链与处置」标签中针对选中事件采取行动。</div>';
     O.log.forEach(function (l) {
-      h += '<div class="op-row" style="cursor:default"><div class="t">' + esc(l.y + "年" + l.m + "月") + " · " + esc(l.n) + ' <span class="op-badge">' + esc(l.title) + "</span></div>"
+      h += '<div class="op-row" style="cursor:default"><div class="t">' + esc(absY(G, l.y) + "年" + l.m + "月") + " · " + esc(l.n) + ' <span class="op-badge">' + esc(l.title) + "</span></div>"
         + '<div class="op-meta">' + esc(l.msg) + "</div></div>";
     });
     var st = O.stat;
@@ -171061,7 +171080,7 @@ function meetOrdersCardHtml(){
     h += '</div>';
     if (D.log.length) {
       h += '<div class="dp-panel"><h3 class="dp-h">近期国际事务日志</h3>' + D.log.slice(0, 10).map(function (x) {
-        return '<div class="dp-meta">' + esc(x.y + " 年 " + x.m + " 月 · " + x.t) + '</div>';
+        return '<div class="dp-meta">' + esc(dateTxt(G, x.y, x.m) + " · " + x.t) + '</div>';
       }).join("") + '</div>';
     }
     return h;
@@ -171120,15 +171139,17 @@ function meetOrdersCardHtml(){
     var G = G_(); if (!G) return "";
     injectCss();
     var D = ensure(G);
+    var top = (typeof root.screenTop === "function")
+      ? root.screenTop("外交与国际动态", "国际动态 · 外交与经贸 · 外汇与全球波动", '<button class="icon-btn" onclick="closeScreen()">返回</button>')
+      : "";
     var tabs = [["feed", "国际动态"], ["summary", "外交与经贸"], ["fx", "外汇与全球波动"]];
-    var h = '<div class="dp-wrap"><div class="dp-tabs" role="tablist">' + tabs.map(function (t) {
+    var body = '<div class="dp-tabs" role="tablist">' + tabs.map(function (t) {
       return '<button class="dp-tab' + (D.ui.tab === t[0] ? " on" : "") + '" role="tab" aria-selected="' + (D.ui.tab === t[0]) + '" onclick="HX.diplomacy.setTab(\'' + t[0] + '\')">' + t[1] + "</button>";
     }).join("") + "</div>";
-    if (D.ui.tab === "summary") h += summaryTab(G, D);
-    else if (D.ui.tab === "fx") h += fxTab(G, D);
-    else h += feedTab(G, D);
-    h += "</div>";
-    return h;
+    if (D.ui.tab === "summary") body += summaryTab(G, D);
+    else if (D.ui.tab === "fx") body += fxTab(G, D);
+    else body += feedTab(G, D);
+    return '<div class="screen"><div class="screen-in">' + top + '<div class="screen-body"><div class="dp-wrap">' + body + "</div></div></div></div>";
   }
 
   /* ============================================================
@@ -171758,14 +171779,14 @@ function meetOrdersCardHtml(){
     h += '</div>';
     var recent = C.events.slice(-14).reverse();
     if (recent.length) {
-      h += '<div class="cu-panel"><h3 class="cu-h">近期活动回顾</h3>' + recent.map(function (ev) { return '<div class="cu-meta">' + esc(ev.y + " 年 " + ev.m + " 月 · " + ev.kindN + " · " + ev.n) + '</div>'; }).join("") + '</div>';
+      h += '<div class="cu-panel"><h3 class="cu-h">近期活动回顾</h3>' + recent.map(function (ev) { return '<div class="cu-meta">' + esc(dateTxt(G, ev.y, ev.m) + " · " + ev.kindN + " · " + ev.n) + '</div>'; }).join("") + '</div>';
     }
     return h;
   }
   function leagueTab(G, C) {
     var o = overviewOf(G), L = o.league, h = "";
     h += '<div class="cu-kpis">'
-      + '<div class="cu-kpi"><span>联赛赛季 / 轮次</span><b>' + (L.y || "—") + " / " + L.round + '</b></div>'
+      + '<div class="cu-kpi"><span>联赛赛季 / 轮次</span><b>' + (L.y ? absOf(G, L.y) : "—") + " / " + L.round + '</b></div>'
       + '<div class="cu-kpi"><span>卫冕冠军</span><b>' + esc(L.champ || "赛季进行中") + '</b></div>'
       + '<div class="cu-kpi"><span>联赛累计场次</span><b>' + o.stat.matchN + '</b></div>'
       + '<div class="cu-kpi"><span>国际比赛 / 全运会</span><b>' + o.stat.intlN + " / " + o.stat.gamesN + '</b></div></div>';
@@ -171781,14 +171802,14 @@ function meetOrdersCardHtml(){
     var g = o.games;
     h += '<div class="cu-panel"><h3 class="cu-h">全国运动会（四年一届）</h3>';
     if (g) {
-      h += '<div class="cu-meta">' + esc(g.y + " 年 · 主办：" + g.host + "（" + g.hostCity + "）· " + (g.closed ? "已闭幕" : "进行中")) + '</div>'
+      h += '<div class="cu-meta">' + esc(absOf(G, g.y) + " 年 · 主办：" + g.host + "（" + g.hostCity + "）· " + (g.closed ? "已闭幕" : "进行中")) + '</div>'
         + '<div class="cu-scroll"><table class="cu-tbl"><thead><tr><th>名次</th><th>代表团</th><th>金</th><th>银</th><th>铜</th></tr></thead><tbody>'
         + g.medals.map(function (m, i) { return '<tr><td>' + (i + 1) + '</td><td>' + esc(m.prov) + '</td><td>' + m.g + '</td><td>' + m.s + '</td><td>' + m.b + '</td></tr>'; }).join("")
         + '</tbody></table></div>';
     } else h += '<div class="cu-empty">全国运动会四年一届（开局年及之后每四年举办，9 月开幕、10 月闭幕）。</div>';
     h += '</div>';
     var intls = eventsOf(G, { kind: "intl", limit: 6 });
-    if (intls.length) h += '<div class="cu-panel"><h3 class="cu-h">国际比赛</h3>' + intls.map(function (ev) { return '<div class="cu-meta">' + esc(ev.y + " 年 " + ev.m + " 月 · " + ev.n) + '</div>'; }).join("") + '</div>';
+    if (intls.length) h += '<div class="cu-panel"><h3 class="cu-h">国际比赛</h3>' + intls.map(function (ev) { return '<div class="cu-meta">' + esc(dateTxt(G, ev.y, ev.m) + " · " + ev.n) + '</div>'; }).join("") + '</div>';
     return h;
   }
   function mediaTab(G, C) {
@@ -171800,7 +171821,7 @@ function meetOrdersCardHtml(){
       + '<div class="cu-kpi"><span>国际文化交流</span><b>' + st.exchangeN + ' 场</b></div></div>';
     h += '<div class="cu-panel"><h3 class="cu-h">近期上映电影</h3>' + (w.films.length ? w.films.map(function (f) { return '<div class="cu-row"><div class="cu-t">《' + esc(f.title) + '》</div><div class="cu-meta">' + esc(f.dir + " 执导 · 主演 " + (f.cast || []).join("、") + " · 首月票房约 " + f.boxWan + " 万元 · 评分 " + f.score) + '</div></div>'; }).join("") : '<div class="cu-empty">暂无影片记录。</div>') + '</div>';
     h += '<div class="cu-panel"><h3 class="cu-h">新书出版</h3>' + (w.books.length ? w.books.map(function (b) { return '<div class="cu-row"><div class="cu-t">《' + esc(b.title) + '》</div><div class="cu-meta">' + esc(b.author + " 著 · " + b.pub + " · 首月销量约 " + b.salesWan + " 万册") + '</div></div>'; }).join("") : '<div class="cu-empty">暂无新书记录。</div>') + '</div>';
-    h += '<div class="cu-panel"><h3 class="cu-h">城市文化节庆</h3>' + (eventsOf(G, { kind: "fest", limit: 6 }).map(function (ev) { return '<div class="cu-meta">' + esc(ev.y + " 年 " + ev.m + " 月 · " + ev.n) + '</div>'; }).join("") || '<div class="cu-empty">暂无节庆记录。</div>') + '</div>';
+    h += '<div class="cu-panel"><h3 class="cu-h">城市文化节庆</h3>' + (eventsOf(G, { kind: "fest", limit: 6 }).map(function (ev) { return '<div class="cu-meta">' + esc(dateTxt(G, ev.y, ev.m) + " · " + ev.n) + '</div>'; }).join("") || '<div class="cu-empty">暂无节庆记录。</div>') + '</div>';
     return h;
   }
   function techTab(G, C) {
@@ -171810,25 +171831,27 @@ function meetOrdersCardHtml(){
       + '<div class="cu-kpi"><span>科技展览</span><b>' + st.expoN + ' 届</b></div>'
       + '<div class="cu-kpi"><span>大型工程竣工</span><b>' + st.projN + ' 个</b></div>'
       + '<div class="cu-kpi"><span>累计带动游客 / 消费</span><b>' + st.tourWan + " 万 / " + st.consWan + ' 亿</b></div></div>';
-    h += '<div class="cu-panel"><h3 class="cu-h">重大科技成果发布</h3>' + (w.techs.length ? w.techs.map(function (t) { return '<div class="cu-row"><div class="cu-t">' + esc(t.n) + '</div><div class="cu-meta">' + esc(t.y + " 年 " + t.m + " 月 · " + t.team) + '</div></div>'; }).join("") : '<div class="cu-empty">暂无成果记录。</div>') + '</div>';
-    h += '<div class="cu-panel"><h3 class="cu-h">科技展览</h3>' + (w.expos.length ? w.expos.map(function (e) { return '<div class="cu-row"><div class="cu-t">' + esc(e.city + e.n + "（" + e.y + " 年）") + '</div><div class="cu-meta">参观约 ' + e.visitors + ' 万人次 · 普通市民与学生成为参观主体</div></div>'; }).join("") : '<div class="cu-empty">暂无展览记录。</div>') + '</div>';
-    h += '<div class="cu-panel"><h3 class="cu-h">大型工程竣工仪式</h3>' + (w.projects.length ? w.projects.map(function (p) { return '<div class="cu-row"><div class="cu-t">' + esc(p.n) + '</div><div class="cu-meta">' + esc(p.y + " 年 " + p.m + " 月 · " + p.prov + " · 总投资约 " + p.inv + " 亿元 · 建设者与市民代表共同剪彩") + '</div></div>'; }).join("") : '<div class="cu-empty">暂无竣工工程记录。</div>') + '</div>';
+    h += '<div class="cu-panel"><h3 class="cu-h">重大科技成果发布</h3>' + (w.techs.length ? w.techs.map(function (t) { return '<div class="cu-row"><div class="cu-t">' + esc(t.n) + '</div><div class="cu-meta">' + esc(dateTxt(G, t.y, t.m) + " · " + t.team) + '</div></div>'; }).join("") : '<div class="cu-empty">暂无成果记录。</div>') + '</div>';
+    h += '<div class="cu-panel"><h3 class="cu-h">科技展览</h3>' + (w.expos.length ? w.expos.map(function (e) { return '<div class="cu-row"><div class="cu-t">' + esc(e.city + e.n + "（" + absOf(G, e.y) + " 年）") + '</div><div class="cu-meta">参观约 ' + e.visitors + ' 万人次 · 普通市民与学生成为参观主体</div></div>'; }).join("") : '<div class="cu-empty">暂无展览记录。</div>') + '</div>';
+    h += '<div class="cu-panel"><h3 class="cu-h">大型工程竣工仪式</h3>' + (w.projects.length ? w.projects.map(function (p) { return '<div class="cu-row"><div class="cu-t">' + esc(p.n) + '</div><div class="cu-meta">' + esc(dateTxt(G, p.y, p.m) + " · " + p.prov + " · 总投资约 " + p.inv + " 亿元 · 建设者与市民代表共同剪彩") + '</div></div>'; }).join("") : '<div class="cu-empty">暂无竣工工程记录。</div>') + '</div>';
     return h;
   }
   function screenHtml() {
     var G = G_(); if (!G) return "";
     injectCss();
     var C = ensure(G);
+    var top = (typeof root.screenTop === "function")
+      ? root.screenTop("文化体育与社会活动", "文体活动 · 赛事与联赛 · 影视出版 · 科技与工程", '<button class="icon-btn" onclick="closeScreen()">返回</button>')
+      : "";
     var tabs = [["events", "文体活动"], ["league", "赛事与联赛"], ["media", "影视出版"], ["tech", "科技与工程"]];
-    var h = '<div class="cu-wrap"><div class="cu-tabs" role="tablist">' + tabs.map(function (t) {
+    var body = '<div class="cu-tabs" role="tablist">' + tabs.map(function (t) {
       return '<button class="cu-tab' + (C.ui.tab === t[0] ? " on" : "") + '" role="tab" aria-selected="' + (C.ui.tab === t[0]) + '" onclick="HX.culture.setTab(\'' + t[0] + '\')">' + t[1] + "</button>";
     }).join("") + "</div>";
-    if (C.ui.tab === "league") h += leagueTab(G, C);
-    else if (C.ui.tab === "media") h += mediaTab(G, C);
-    else if (C.ui.tab === "tech") h += techTab(G, C);
-    else h += eventsTab(G, C);
-    h += "</div>";
-    return h;
+    if (C.ui.tab === "league") body += leagueTab(G, C);
+    else if (C.ui.tab === "media") body += mediaTab(G, C);
+    else if (C.ui.tab === "tech") body += techTab(G, C);
+    else body += eventsTab(G, C);
+    return '<div class="screen"><div class="screen-in">' + top + '<div class="screen-body"><div class="cu-wrap">' + body + "</div></div></div></div>";
   }
 
   /* ============================================================

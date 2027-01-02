@@ -587,14 +587,14 @@
     h += '</div>';
     var recent = C.events.slice(-14).reverse();
     if (recent.length) {
-      h += '<div class="cu-panel"><h3 class="cu-h">近期活动回顾</h3>' + recent.map(function (ev) { return '<div class="cu-meta">' + esc(ev.y + " 年 " + ev.m + " 月 · " + ev.kindN + " · " + ev.n) + '</div>'; }).join("") + '</div>';
+      h += '<div class="cu-panel"><h3 class="cu-h">近期活动回顾</h3>' + recent.map(function (ev) { return '<div class="cu-meta">' + esc(dateTxt(G, ev.y, ev.m) + " · " + ev.kindN + " · " + ev.n) + '</div>'; }).join("") + '</div>';
     }
     return h;
   }
   function leagueTab(G, C) {
     var o = overviewOf(G), L = o.league, h = "";
     h += '<div class="cu-kpis">'
-      + '<div class="cu-kpi"><span>联赛赛季 / 轮次</span><b>' + (L.y || "—") + " / " + L.round + '</b></div>'
+      + '<div class="cu-kpi"><span>联赛赛季 / 轮次</span><b>' + (L.y ? absOf(G, L.y) : "—") + " / " + L.round + '</b></div>'
       + '<div class="cu-kpi"><span>卫冕冠军</span><b>' + esc(L.champ || "赛季进行中") + '</b></div>'
       + '<div class="cu-kpi"><span>联赛累计场次</span><b>' + o.stat.matchN + '</b></div>'
       + '<div class="cu-kpi"><span>国际比赛 / 全运会</span><b>' + o.stat.intlN + " / " + o.stat.gamesN + '</b></div></div>';
@@ -610,14 +610,14 @@
     var g = o.games;
     h += '<div class="cu-panel"><h3 class="cu-h">全国运动会（四年一届）</h3>';
     if (g) {
-      h += '<div class="cu-meta">' + esc(g.y + " 年 · 主办：" + g.host + "（" + g.hostCity + "）· " + (g.closed ? "已闭幕" : "进行中")) + '</div>'
+      h += '<div class="cu-meta">' + esc(absOf(G, g.y) + " 年 · 主办：" + g.host + "（" + g.hostCity + "）· " + (g.closed ? "已闭幕" : "进行中")) + '</div>'
         + '<div class="cu-scroll"><table class="cu-tbl"><thead><tr><th>名次</th><th>代表团</th><th>金</th><th>银</th><th>铜</th></tr></thead><tbody>'
         + g.medals.map(function (m, i) { return '<tr><td>' + (i + 1) + '</td><td>' + esc(m.prov) + '</td><td>' + m.g + '</td><td>' + m.s + '</td><td>' + m.b + '</td></tr>'; }).join("")
         + '</tbody></table></div>';
     } else h += '<div class="cu-empty">全国运动会四年一届（开局年及之后每四年举办，9 月开幕、10 月闭幕）。</div>';
     h += '</div>';
     var intls = eventsOf(G, { kind: "intl", limit: 6 });
-    if (intls.length) h += '<div class="cu-panel"><h3 class="cu-h">国际比赛</h3>' + intls.map(function (ev) { return '<div class="cu-meta">' + esc(ev.y + " 年 " + ev.m + " 月 · " + ev.n) + '</div>'; }).join("") + '</div>';
+    if (intls.length) h += '<div class="cu-panel"><h3 class="cu-h">国际比赛</h3>' + intls.map(function (ev) { return '<div class="cu-meta">' + esc(dateTxt(G, ev.y, ev.m) + " · " + ev.n) + '</div>'; }).join("") + '</div>';
     return h;
   }
   function mediaTab(G, C) {
@@ -629,7 +629,7 @@
       + '<div class="cu-kpi"><span>国际文化交流</span><b>' + st.exchangeN + ' 场</b></div></div>';
     h += '<div class="cu-panel"><h3 class="cu-h">近期上映电影</h3>' + (w.films.length ? w.films.map(function (f) { return '<div class="cu-row"><div class="cu-t">《' + esc(f.title) + '》</div><div class="cu-meta">' + esc(f.dir + " 执导 · 主演 " + (f.cast || []).join("、") + " · 首月票房约 " + f.boxWan + " 万元 · 评分 " + f.score) + '</div></div>'; }).join("") : '<div class="cu-empty">暂无影片记录。</div>') + '</div>';
     h += '<div class="cu-panel"><h3 class="cu-h">新书出版</h3>' + (w.books.length ? w.books.map(function (b) { return '<div class="cu-row"><div class="cu-t">《' + esc(b.title) + '》</div><div class="cu-meta">' + esc(b.author + " 著 · " + b.pub + " · 首月销量约 " + b.salesWan + " 万册") + '</div></div>'; }).join("") : '<div class="cu-empty">暂无新书记录。</div>') + '</div>';
-    h += '<div class="cu-panel"><h3 class="cu-h">城市文化节庆</h3>' + (eventsOf(G, { kind: "fest", limit: 6 }).map(function (ev) { return '<div class="cu-meta">' + esc(ev.y + " 年 " + ev.m + " 月 · " + ev.n) + '</div>'; }).join("") || '<div class="cu-empty">暂无节庆记录。</div>') + '</div>';
+    h += '<div class="cu-panel"><h3 class="cu-h">城市文化节庆</h3>' + (eventsOf(G, { kind: "fest", limit: 6 }).map(function (ev) { return '<div class="cu-meta">' + esc(dateTxt(G, ev.y, ev.m) + " · " + ev.n) + '</div>'; }).join("") || '<div class="cu-empty">暂无节庆记录。</div>') + '</div>';
     return h;
   }
   function techTab(G, C) {
@@ -639,25 +639,27 @@
       + '<div class="cu-kpi"><span>科技展览</span><b>' + st.expoN + ' 届</b></div>'
       + '<div class="cu-kpi"><span>大型工程竣工</span><b>' + st.projN + ' 个</b></div>'
       + '<div class="cu-kpi"><span>累计带动游客 / 消费</span><b>' + st.tourWan + " 万 / " + st.consWan + ' 亿</b></div></div>';
-    h += '<div class="cu-panel"><h3 class="cu-h">重大科技成果发布</h3>' + (w.techs.length ? w.techs.map(function (t) { return '<div class="cu-row"><div class="cu-t">' + esc(t.n) + '</div><div class="cu-meta">' + esc(t.y + " 年 " + t.m + " 月 · " + t.team) + '</div></div>'; }).join("") : '<div class="cu-empty">暂无成果记录。</div>') + '</div>';
-    h += '<div class="cu-panel"><h3 class="cu-h">科技展览</h3>' + (w.expos.length ? w.expos.map(function (e) { return '<div class="cu-row"><div class="cu-t">' + esc(e.city + e.n + "（" + e.y + " 年）") + '</div><div class="cu-meta">参观约 ' + e.visitors + ' 万人次 · 普通市民与学生成为参观主体</div></div>'; }).join("") : '<div class="cu-empty">暂无展览记录。</div>') + '</div>';
-    h += '<div class="cu-panel"><h3 class="cu-h">大型工程竣工仪式</h3>' + (w.projects.length ? w.projects.map(function (p) { return '<div class="cu-row"><div class="cu-t">' + esc(p.n) + '</div><div class="cu-meta">' + esc(p.y + " 年 " + p.m + " 月 · " + p.prov + " · 总投资约 " + p.inv + " 亿元 · 建设者与市民代表共同剪彩") + '</div></div>'; }).join("") : '<div class="cu-empty">暂无竣工工程记录。</div>') + '</div>';
+    h += '<div class="cu-panel"><h3 class="cu-h">重大科技成果发布</h3>' + (w.techs.length ? w.techs.map(function (t) { return '<div class="cu-row"><div class="cu-t">' + esc(t.n) + '</div><div class="cu-meta">' + esc(dateTxt(G, t.y, t.m) + " · " + t.team) + '</div></div>'; }).join("") : '<div class="cu-empty">暂无成果记录。</div>') + '</div>';
+    h += '<div class="cu-panel"><h3 class="cu-h">科技展览</h3>' + (w.expos.length ? w.expos.map(function (e) { return '<div class="cu-row"><div class="cu-t">' + esc(e.city + e.n + "（" + absOf(G, e.y) + " 年）") + '</div><div class="cu-meta">参观约 ' + e.visitors + ' 万人次 · 普通市民与学生成为参观主体</div></div>'; }).join("") : '<div class="cu-empty">暂无展览记录。</div>') + '</div>';
+    h += '<div class="cu-panel"><h3 class="cu-h">大型工程竣工仪式</h3>' + (w.projects.length ? w.projects.map(function (p) { return '<div class="cu-row"><div class="cu-t">' + esc(p.n) + '</div><div class="cu-meta">' + esc(dateTxt(G, p.y, p.m) + " · " + p.prov + " · 总投资约 " + p.inv + " 亿元 · 建设者与市民代表共同剪彩") + '</div></div>'; }).join("") : '<div class="cu-empty">暂无竣工工程记录。</div>') + '</div>';
     return h;
   }
   function screenHtml() {
     var G = G_(); if (!G) return "";
     injectCss();
     var C = ensure(G);
+    var top = (typeof root.screenTop === "function")
+      ? root.screenTop("文化体育与社会活动", "文体活动 · 赛事与联赛 · 影视出版 · 科技与工程", '<button class="icon-btn" onclick="closeScreen()">返回</button>')
+      : "";
     var tabs = [["events", "文体活动"], ["league", "赛事与联赛"], ["media", "影视出版"], ["tech", "科技与工程"]];
-    var h = '<div class="cu-wrap"><div class="cu-tabs" role="tablist">' + tabs.map(function (t) {
+    var body = '<div class="cu-tabs" role="tablist">' + tabs.map(function (t) {
       return '<button class="cu-tab' + (C.ui.tab === t[0] ? " on" : "") + '" role="tab" aria-selected="' + (C.ui.tab === t[0]) + '" onclick="HX.culture.setTab(\'' + t[0] + '\')">' + t[1] + "</button>";
     }).join("") + "</div>";
-    if (C.ui.tab === "league") h += leagueTab(G, C);
-    else if (C.ui.tab === "media") h += mediaTab(G, C);
-    else if (C.ui.tab === "tech") h += techTab(G, C);
-    else h += eventsTab(G, C);
-    h += "</div>";
-    return h;
+    if (C.ui.tab === "league") body += leagueTab(G, C);
+    else if (C.ui.tab === "media") body += mediaTab(G, C);
+    else if (C.ui.tab === "tech") body += techTab(G, C);
+    else body += eventsTab(G, C);
+    return '<div class="screen"><div class="screen-in">' + top + '<div class="screen-body"><div class="cu-wrap">' + body + "</div></div></div></div>";
   }
 
   /* ============================================================

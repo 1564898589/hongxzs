@@ -1142,7 +1142,7 @@
           var ds = dossier(G, buildScope(G, "prov", prow.name), false);
           var it = HX.news.add(G, {
             cat: "local", col: "difang", kind: "speech", outlet: provOut, src: "tonggao",
-            title: prow.name + "各界收听新年贺词：把嘱托化为" + (prow.trait || "实干") + "的年度行动",
+            title: prow.name + "各界收听新年贺词：把嘱托化为" + traitCn(prow) + "的年度行动",
             sub: "转载最高领导人新年贺词 · 本省反响", repostOf: doc.newsIds[0] || "",
             body: [prow.name + "媒体今晚全文转载了国家最高领导人新年贺词。" + provShort(prow.name) + "的读者与基层干部在第一时间收看了播发。",
               "结合本地实际看，当前" + provShort(prow.name) + "地区生产总值增长约 " + ds.gdpYoY + "%，调查失业率约 " + ds.unemp + "%。不少受访者表示，贺词中关于稳岗就业与民生保障的部署，回应了基层最关心的问题。"].concat(doc.paras.slice(1, 2)),
@@ -1220,6 +1220,13 @@
   }
 
   function provShort(s) { return String(s || "").replace(/(省|市|自治区)$/, ""); }
+  var TRAIT_CN = { metro: "实干", coastal_mfg: "制造", port_trade: "开放", logi: "枢纽", tech: "创新", heavy: "转型", energy: "能源", agri: "农业", eco: "生态", tourism: "文旅", outflow: "增收", rich: "提质", transfer: "振兴" };
+  function traitCn(row) {
+    if (!row) return "实干";
+    if (row.traitLabel && !/[a-z_]/.test(String(row.traitLabel))) return String(row.traitLabel);
+    var k = String(row.trait || "");
+    return TRAIT_CN[k] || "实干";
+  }
 
   function emitCityCountyNewYear(G, greetYear, cal, tier, sampleN) {
     var pPl = playerLevelInfo(G);

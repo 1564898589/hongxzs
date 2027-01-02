@@ -749,7 +749,7 @@
         body += '<div class="hhc-ev" data-eid="' + esc(evItem.id) + '"><div class="hhc-ev-h"><b>' + esc(evItem.title) + '</b>'
           + '<span class="pill">' + esc(evItem.provName) + ' · ' + esc(evItem.kindName) + '</span>'
           + '<span class="pill">' + (evItem.done ? "已结案" : "跟踪第 " + Math.max(1, evItem.age + 1) + " 月") + '</span></div>'
-          + '<div class="hhc-sub">' + (evItem.y) + '年' + (evItem.m) + '月波及 ' + evItem.targets.length + ' 户' + (evItem.dir === "bad" ? "（起点月收约 " + (evItem.targets.length && map[evItem.targets[0]] && map[evItem.targets[0]].chain ? map[evItem.targets[0]].chain.baseInc : 0) + " 元）" : "") + ' · ' + chips + '</div>'
+          + '<div class="hhc-sub">' + dispYear(evItem.y) + '年' + (evItem.m) + '月波及 ' + evItem.targets.length + ' 户' + (evItem.dir === "bad" ? "（起点月收约 " + (evItem.targets.length && map[evItem.targets[0]] && map[evItem.targets[0]].chain ? map[evItem.targets[0]].chain.baseInc : 0) + " 元）" : "") + ' · ' + chips + '</div>'
           + reliefLine
           + (evItem.done && evItem.stats ? '<div class="hhc-sub">善后结果：满意度平均较事发 ' + (evItem.stats.satDiffAvg >= 0 ? "+" : "") + evItem.stats.satDiffAvg + ' 点；省民生 ' + (evItem.feedback.livelihood >= 0 ? "+" : "") + evItem.feedback.livelihood + '、信访压力 ' + (evItem.feedback.petition >= 0 ? "+" : "") + evItem.feedback.petition + '</div>' : "")
           + '<div class="hhc-rows">' + rowsH + '</div>'

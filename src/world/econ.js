@@ -41,6 +41,12 @@
     try { if (root.absYear) return root.absYear(); } catch (e) { }
     return fin(G && G.startYear, 2000) + fin(G && G.year, 1) - 1;
   }
+  function absY(G, y) {
+    var v = fin(y, 0);
+    if (v >= 1900) return v;
+    try { if (typeof root.absYearOf === "function") return root.absYearOf(v); } catch (e) { }
+    return fin(G && G.startYear, 2000) + v - 1;
+  }
   function ymOf(y, m) { return fin(y, 0) * 12 + fin(m, 1); }
   function shortProv(name) { return String(name || "").replace(/(省|市|自治区|特别行政区|区)$/, ""); }
   function provRows(G) {
@@ -1356,7 +1362,7 @@
     if (!tr.length) h += '<div class="ec-meta">年度结算后按各省分行业营收增量识别产业转移方向。</div>';
     else {
       tr.slice().reverse().forEach(function (t) {
-        h += '<div class="ec-row"><div class="t">' + esc(t.y + " 年 · " + t.indName + "业：" + shortProv(t.from) + " → " + shortProv(t.to)) + '</div><div class="ec-meta">' + esc(t.note) + "；转入地营收增加约 " + fmtWan(t.gain) + "，转出地回落约 " + fmtWan(-t.loss) + "</div></div>";
+        h += '<div class="ec-row"><div class="t">' + esc(absY(G, t.y) + " 年 · " + t.indName + "业：" + shortProv(t.from) + " → " + shortProv(t.to)) + '</div><div class="ec-meta">' + esc(t.note) + "；转入地营收增加约 " + fmtWan(t.gain) + "，转出地回落约 " + fmtWan(-t.loss) + "</div></div>";
       });
     }
     h += "</div>";
@@ -1425,7 +1431,7 @@
     var ll = E.lifeLog.slice(-10).reverse();
     h += '<div class="ec-panel"><h3>近期企业动态（管理层自主决策）</h3>';
     if (!ll.length) h += '<div class="ec-meta">暂无。</div>';
-    ll.forEach(function (x) { h += '<div class="ec-row"><div class="ec-meta"><b>' + esc(x.y + " 年 · " + x.p + " · " + x.k) + "</b>：" + esc(x.x) + "</div></div>"; });
+    ll.forEach(function (x) { h += '<div class="ec-row"><div class="ec-meta"><b>' + esc(absY(G, x.y) + " 年 · " + x.p + " · " + x.k) + "</b>：" + esc(x.x) + "</div></div>"; });
     h += "</div>";
     return h;
   }
@@ -1436,17 +1442,17 @@
     if (!chs.length) h += '<div class="ec-panel"><div class="ec-meta">尚未发生符合条件的大型企业破产。企业与经济系统持续运转，破产连锁会在发生后逐月推进。</div></div>';
     chs.forEach(function (ch) {
       h += '<div class="ec-panel"><h3>' + esc(ch.entName) + ' <span class="ec-badge">' + esc(ch.prov + " · " + ch.indName) + '</span><span class="ec-badge ' + (ch.status === "done" ? "pine" : "seal") + '">' + (ch.status === "done" ? "已完结" : "进行中") + "</span></h3>"
-        + '<div class="ec-meta">职工 ' + ch.jobs + " 人 · 债务 " + fmtWan(ch.debt) + " · 年税收约 " + fmtWan(ch.taxLost) + " · 破产时间 " + esc((ch.y || "") + " 年 " + (ch.m || "") + " 月") + (ch.watchId ? ' · <span class="ec-badge gold">已列督办</span>' : "") + (ch.pendingId ? ' · <span class="ec-badge pine">已提省政府议题</span>' : "") + "</div>";
+        + '<div class="ec-meta">职工 ' + ch.jobs + " 人 · 债务 " + fmtWan(ch.debt) + " · 年税收约 " + fmtWan(ch.taxLost) + " · 破产时间 " + esc((ch.y ? absY(G, ch.y) : "") + " 年 " + (ch.m || "") + " 月") + (ch.watchId ? ' · <span class="ec-badge gold">已列督办</span>' : "") + (ch.pendingId ? ' · <span class="ec-badge pine">已提省政府议题</span>' : "") + "</div>";
       for (var i = 0; i < 8; i++) {
         var done = ch.steps && ch.steps[i];
-        h += '<div class="ec-step' + (done ? " done" : "") + '"><div class="ec-meta"><b>' + (i + 1) + ". " + esc(STEP_N[i]) + "</b>" + (done ? "（" + esc((done.y || "") + " 年 " + (done.m || "") + " 月）") : "（待推进）") + "</div>";
+        h += '<div class="ec-step' + (done ? " done" : "") + '"><div class="ec-meta"><b>' + (i + 1) + ". " + esc(STEP_N[i]) + "</b>" + (done ? "（" + esc((done.y ? absY(G, done.y) : "") + " 年 " + (done.m || "") + " 月）") : "（待推进）") + "</div>";
         if (done) {
           h += '<div class="ec-meta">' + esc(done.text || "") + (done.title ? " · " + esc(done.title) : "") + "</div>";
           if (done.newsId) h += '<div style="margin-top:4px"><button class="ec-btn ghost" onclick="HX.news.openArticle(\'' + esc(done.newsId) + '\')">查看报道</button></div>';
         }
         h += "</div>";
       }
-      if (ch.acc) h += '<div class="ec-meta" style="margin-top:6px"><b>问责/处置：</b>' + esc(ch.acc.action + " · " + ch.acc.post + " " + ch.acc.who + "（" + ch.acc.y + " 年 " + ch.acc.m + " 月）") + "</div>";
+      if (ch.acc) h += '<div class="ec-meta" style="margin-top:6px"><b>问责/处置：</b>' + esc(ch.acc.action + " · " + ch.acc.post + " " + ch.acc.who + "（" + absY(G, ch.acc.y) + " 年 " + ch.acc.m + " 月）") + "</div>";
       if (ch.reemploy) h += '<div class="ec-meta"><b>六个月后：</b>实现再就业 ' + ch.reemploy + " 人，再就业率约 " + Math.round(ch.reemploy / Math.max(1, ch.jobs) * 100) + "%</div>";
       h += "</div>";
     });
@@ -1465,7 +1471,7 @@
       + '<div class="ec-meta" style="margin-top:6px">不良率 ≥5.5% 或信贷增速 &lt;2.5% 时信贷环境转为偏紧：高负债企业（债务/投资 &gt;0.35）融资利率上浮 1.2 个百分点、景气承压、管理层新增融资受阻，其余企业利率上浮 0.4 个百分点。</div></div>';
     h += '<div class="ec-panel"><h3>近 18 个月银行与信贷</h3><div class="ec-scroll"><table class="ec-tbl"><thead><tr><th>时间</th><th>不良率</th><th>不良债务</th><th>信贷增速</th><th>信贷环境</th></tr></thead><tbody>';
     hist.forEach(function (x) {
-      h += "<tr><td>" + esc(x.y + " 年 " + x.m + " 月") + "</td><td>" + r2(x.npl) + "%</td><td>" + fmtWan(x.bad) + "</td><td>" + r1(x.cg) + "%</td><td>" + (x.tight ? '<span class="ec-bad">偏紧</span>' : '<span class="ec-ok">平稳</span>') + "</td></tr>";
+      h += "<tr><td>" + esc(absY(G, x.y) + " 年 " + x.m + " 月") + "</td><td>" + r2(x.npl) + "%</td><td>" + fmtWan(x.bad) + "</td><td>" + r1(x.cg) + "%</td><td>" + (x.tight ? '<span class="ec-bad">偏紧</span>' : '<span class="ec-ok">平稳</span>') + "</td></tr>";
     });
     if (!hist.length) h += '<tr><td colspan="5">尚无数据</td></tr>';
     h += "</tbody></table></div></div>";
