@@ -770,9 +770,10 @@
   function collectSources(G, O, ctx) {
     var ym = ctx.ym, spawned = 0, bySrc = {};
     SRC10.forEach(function (s) { bySrc[s.k] = 0; });
-    function canSpawn(srcK) {
-      if (activeCount(O) >= 10) return false;
-      if (spawned >= 1) return false;
+    function canSpawn(srcK, prio) {
+      /* prio：与重大突发事件（如直播灾害）直接挂钩的舆情不受每月 1 件轮转名额限制，活跃池上限也放宽到 14 */
+      if (activeCount(O) >= (prio ? 14 : 10)) return false;
+      if (!prio && spawned >= 1) return false;
       if ((bySrc[srcK] || 0) >= 1) return false; /* 每个来源每月最多 1 件，10 类轮转均衡产出 */
       return true;
     }

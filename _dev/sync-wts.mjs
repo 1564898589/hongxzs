@@ -8,7 +8,9 @@ const PAIRS = [
   { id: "world/society.js", src: "src/world/society.js", before: '<script data-build="world/archive.js">' },
   { id: "world/econ.js", src: "src/world/econ.js", before: '<script data-build="world/archive.js">' },
   { id: "world/opinion.js", src: "src/world/opinion.js", before: '<script data-build="world/archive.js">' },
-  { id: "world/seats.js", src: "src/world/seats.js", before: '<script data-build="world/archive.js">' }
+  { id: "world/seats.js", src: "src/world/seats.js", before: '<script data-build="world/archive.js">' },
+  { id: "world/live.js", src: "src/world/live.js", before: '<script data-build="world/archive.js">' },
+  { id: "world/weather.js", src: "src/world/weather.js", before: '<script data-build="world/archive.js">' }
 ];
 
 let s = fs.readFileSync("index.html", "utf8");

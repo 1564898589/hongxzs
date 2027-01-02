@@ -98,8 +98,10 @@
     var moved = fin(d.moved, 1), isFlood = d.isFlood !== false;
     var mult = { full: 0.55, standard: 0.8, lite: 1.25, none: 1.6 }[key];
     if (mult === undefined) mult = 1;
-    var dead = Math.round(moved * 10000 * (isFlood ? 0.000045 : 0.000006) * mult);
-    var injured = Math.round(moved * 10000 * (isFlood ? 0.00018 : 0.00003) * mult);
+    /* 阶段六：天气模块可按预警/转移/防灾能力/灾种折算伤亡系数（未传时恒为 1，旧口径不变） */
+    var cf = (d.casFactor === undefined || d.casFactor === null || isNaN(d.casFactor)) ? 1 : clamp(+d.casFactor, 0.2, 12);
+    var dead = Math.round(moved * 10000 * (isFlood ? 0.000045 : 0.000006) * mult * cf);
+    var injured = Math.round(moved * 10000 * (isFlood ? 0.00018 : 0.00003) * mult * cf);
     var missing = Math.round(dead * 0.2);
     return { dead: dead, injured: injured, missing: missing, mult: mult };
   }
@@ -213,10 +215,14 @@
       if (ev.relief.household) facts.push({ k: "受灾户", v: ev.relief.household.name + " · 满意度 " + ev.relief.household.satBefore + " → " + ev.relief.household.satAfter });
       res.facts = facts;
       var pn = ev.relief.prov || ev.place || "灾区";
-      if (ev.relief.key === "full") res.text = pn + "启动一级响应，抢险力量与救灾资金先行到位，受灾群众得到转移安置；灾害损失被压到较低水平，重建支出进入省财政账本。";
-      else if (ev.relief.key === "standard") res.text = pn + "按预案分级处置，重点险段完成排查与安置；灾害损失与重建支出按常规口径计入省财政账本。";
-      else if (ev.relief.key === "lite") res.text = pn + "以保生产为主，抢险与救助投入有限；企业生产较快恢复，但受灾户恢复慢，群众满意度下降。";
-      else res.text = pn + "未作专项调度，灾情按一般口径收官；灾区恢复主要靠自身消化，受灾户与省财政均承受损失。";
+      var _rt = "";
+      if (ev.relief.key === "full") _rt = pn + "启动一级响应，抢险力量与救灾资金先行到位，受灾群众得到转移安置；灾害损失被压到较低水平，重建支出进入省财政账本。";
+      else if (ev.relief.key === "standard") _rt = pn + "按预案分级处置，重点险段完成排查与安置；灾害损失与重建支出按常规口径计入省财政账本。";
+      else if (ev.relief.key === "lite") _rt = pn + "以保生产为主，抢险与救助投入有限；企业生产较快恢复，但受灾户恢复慢，群众满意度下降。";
+      else _rt = pn + "未作专项调度，灾情按一般口径收官；灾区恢复主要靠自身消化，受灾户与省财政均承受损失。";
+      /* 天气灾害（HX.weather）在后续评估阶段已写入处置与责任调查结论，这里保留并补充应急调度口径 */
+      if (ev.disaster && ev.disaster.wxId && res.text) res.text = res.text + _rt;
+      else res.text = _rt;
     }
     if (res.news) {
       var list = Array.isArray(res.news) ? res.news : [res.news];
@@ -271,8 +277,14 @@
     };
   }
 
-  /* 2. 自然灾害 */
+  /* 2. 自然灾害：阶段六起由 HX.weather 按季节/地理/防灾能力选省选灾种（灾种与文字随之更新），缺省退回旧抽签 */
   function genDisaster(G, r, year) {
+    try {
+      if (root.HX && root.HX.weather && root.HX.weather.liveEvent) {
+        var wx = root.HX.weather.liveEvent(G, r, year);
+        if (wx) return wx;
+      }
+    } catch (eWx) { }
     var prov = pick(r, provNames(G));
     var rows = provRows(G);
     var row = rows.filter(function (x) { return x.name === prov; })[0] || rows[0];
@@ -391,7 +403,7 @@
     return result;
   }
 
-  function disasterRespond(id, key) {
+  function disasterRespond(id, key, silent) {
     var G = root.G; if (!G) return null;
     var L = ensure(G);
     var ev = (L.ev || []).filter(function (x) { return x.id === id; })[0];
@@ -399,8 +411,10 @@
     sync(G);
     if (ev.kind !== "disaster" || ev.ended || ev.relief || !DISASTER_RESP[key] || key === "none") return null;
     var r = applyDisasterImpact(G, ev, key, { auto: false });
-    try { if (typeof root.save === "function") root.save(); } catch (e) { }
-    try { if (typeof root.render === "function") root.render(); } catch (e) { }
+    if (!silent) {
+      try { if (typeof root.save === "function") root.save(); } catch (e) { }
+      try { if (typeof root.render === "function") root.render(); } catch (e2) { }
+    }
     return r;
   }
 
@@ -1072,7 +1086,7 @@
 
   HX.live = {
     ensure: ensure, start: start, sync: sync, tick: tick, monthTick: monthTick, fromIntl: fromIntl, fromWorld: fromWorld, fromPolicy: fromPolicy, fromProject: fromProject,
-    screenHtml: screenHtml, select: select, back: back, respond: disasterRespond,
+    screenHtml: screenHtml, select: select, back: back, respond: disasterRespond, respondSilent: function (id, key) { return disasterRespond(id, key, true); },
     reliefCap: reliefCap, reliefStock: reliefStock, reliefNeed: reliefNeed, casualtiesOf: casualtiesOf,
     KINDS: KINDS, _gen: GENS, _curAbs: curAbs, _revealed: revealedCount, _relief: DISASTER_RESP
   };
