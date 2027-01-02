@@ -487,6 +487,86 @@
     return false;
   }
 
+  /* 标题高优先规则：先于 EV_RULES，避免「致辞/统计公报/工作报告/文化」等被正文泛词或宽泛词抢走 */
+  var HEAD_RULES = [
+    [/讲话|致辞|贺词|献词|贺信|署名文章|政府工作报告|工作报告/, "meet-cadre"],
+    [/全体会议公报|全会公报/, "meet-gov"],
+    [/经济工作会议|经济形势|经济工作/, "meet-econ"],
+    [/春运|跨区域人员流动/, "transit-hub"],
+    [/统计公报|统计报告|统计快报|经济数据|经济运行|国民经济和社会发展|专题报告|行业专题/, "dept-fiscal"],
+    [/居民账本|家庭账本|收支账本|居民收支/, "hh-life"],
+    [/产销平稳|产销两旺|企业产销/, "factory-modern"],
+    [/创新药|新药|获批上市|科技成果|技术攻关|科研团队|重点实验室/, "lab"],
+    [/挂牌上市|证券交易所|首发上市|IPO|综指|股市|股价|证券|基金|银行|金融|汇率|信贷|资本市场/, "cap-cbd"],
+    [/文化节|非遗|庙会|灯会|民俗|市集|文化展/, "shopping-street"],
+    [/电影|上映|票房|执导|影片|首映|出版|新书|小说|诗集|图书|文学|音乐|演出|剧目|艺术|书画/, "ev-forum"],
+    [/运动会|健身跑|马拉松|足球联赛|篮球联赛|联赛|冠军|国际邀请赛|赛事|比赛/, "school"],
+    [/国事访问|正式访问|代表团访问|出访|峰会|国际会议/, "intl-summit"],
+    [/医院|卫生院|门诊|病房|住院|医疗床位|床位缺口|医护人员/, "hospital"],
+    [/中小学|学校|教师|学位缺口|学位供给|在校生|班额|校园/, "school"],
+    [/楼市|房价|购房|房地产/, "residential"],
+    [/有限公司|股份公司|股份|集团公司|公司.*(营收|利润|员工|订单)|集团.*(营收|利润|员工|订单)|月度观察/, "ent-hq"]
+  ];
+
+  /* 正文匹配只保留高特异规则：新闻正文很长，常出现「居民/收入/教育/就业/帮扶/会议/政策/记者/科研」等泛词，
+     整段正文套用主词表会让统计公报、致辞、企业新闻被抢到 hh-life / lab / school / press-hall。 */
+  var BODY_RULES = [
+    [/签约仪式|集中签约|签署.*(合作协议|框架协议|合同|备忘录)/, "ev-signing"],
+    [/奠基|开工仪式|破土动工|动工仪式/, "ev-groundbreaking"],
+    [/竣工仪式|建成投用|正式投运|落成典礼/, "ev-completion"],
+    [/高铁|动车组/, "rail-hsr"],
+    [/地铁|轨道交通/, "metro"],
+    [/航站楼|机场扩建|航线开通/, "airport"],
+    [/港口|码头|泊位|航道/, "port-dock"],
+    [/水库|大坝|水利枢纽/, "reservoir"],
+    [/变电站|特高压/, "substation"],
+    [/电厂|核电站|发电站|冷却塔/, "power-plant"],
+    [/光伏|风电场|储能电站/, "plant-energy"],
+    [/钢铁|炼钢|高炉|热轧/, "plant-steel"],
+    [/整车|汽车总装|新能源汽车/, "plant-auto"],
+    [/芯片|半导体|集成电路|晶圆/, "plant-electronics"],
+    [/化工|炼油|石化/, "plant-chemical"],
+    [/煤矿|矿山|采矿|矿区/, "resource-city"],
+    [/高标准农田|春耕|秋收|播种/, "farmland"],
+    [/乡村振兴|驻村|人居环境整治/, "v9-ev-village"],
+    [/滑坡|山体垮塌|泥石流|转移安置/, "v9-ev-disaster"],
+    [/停产|破产清算|欠薪|裁员|歇业/, "ent-bankrupt"],
+    [/医院|卫生院|病房|门诊|住院/, "hospital"],
+    [/中小学|学校|教师|在校生|班额/, "school"],
+    [/走访慰问|入户慰问|慰问困难|下访/, "ev-livelihood"],
+    [/河水发黑|水质超标|断面水质|黑臭|排污口/, "ev-pollution"],
+    [/征地|补偿争议|堵门|群众诉求/, "ev-livelihood"],
+    [/隐患|监理报告|脚手架|停工整改/, "ent-construction"],
+    [/专项审计|审计组|审计署|巡视组|督查组/, "dept-discipline"],
+    [/台账|调档|调阅|卷宗|档案袋/, "archive-room"],
+    [/举报信|串供|对抗审查|对抗组织/, "v9-ev-investigation"],
+    [/体检|血压|血糖|复查|重病|手术/, "medical-care"],
+    [/两地分居|两口子|家长里短|家里来/, "v9-ev-home"],
+    [/升学|考公|考场|划片|学区|幼儿园/, "school"],
+    [/请托|办事打招呼|递名片|信封|送礼|饭局|宴会/, "reception-room"],
+    [/站队|两边都在|互不相让|分工分歧/, "meet-party"],
+    [/人选|人事安排|借人|岗位竞聘|后备干部|转正/, "meet-appoint"],
+    [/改制|买断工龄|发不出工资|工人.*厂门/, "ent-bankrupt"],
+    [/办厂|回乡办点|扩产|新增产能/, "factory-modern"],
+    [/关税|外部市场|出口企业|出口订单|外贸订单/, "meet-econ"],
+    [/渔港|渔船|海捕/, "port-dock"],
+    [/人才公寓|人才住房|职工宿舍|周转房/, "residential"],
+    [/撂荒|没人种|连片的田/, "farmland"],
+    [/民宿|游客|景区|订满|旺季/, "prov-tourism-a"],
+    [/老宅|古屋|修缮|梁柱|挂牌保护/, "old-town"],
+    [/上解|财力|帮扶资金|配套资金|专项补助/, "dept-fiscal"],
+    [/跑项目|争取项目|跑部/, "reception-room"],
+    [/货架|抢购|超市|囤购|矿泉水|食用油/, "market"],
+    [/听证会/, "press-hall"],
+    [/征求意见稿|审批事项|通稿|措辞|口径/, "ev-policy"],
+    [/专访|记者会|新闻发布|通气会|媒体见面/, "press-hall"],
+    [/开标|中标|招标|采购参数|参数公示/, "ev-signing"],
+    [/退二线|转任非领导|到龄|期满/, "meet-appoint"],
+    [/写材料|说明材料|纪要|起草心得/, "meet-report"],
+    [/验收单|验收组|竣工验收/, "meet-project"],
+    [/工期|检测报告|桩长/, "ent-construction"]
+  ];
+
   function forEvent(ev) {
     var st = forEvent._stats;
     st.total++;
@@ -513,6 +593,12 @@
         if (X.has("story", sk)) return ret("story-" + sk, "story");
       }
     }
+    /* 2b. 标题高优先规则（讲话/公报/统计/文化/体育/企业等） */
+    for (i = 0; i < HEAD_RULES.length; i++) {
+      var th = HEAD_RULES[i][1];
+      if (!intl && th.indexOf("intl-") === 0) continue;
+      if (HEAD_RULES[i][0].test(sTitle)) return ret(th, "title");
+    }
     /* 3. 标题命中事件主规则（intl-* 非国际标题一律跳过） */
     for (i = 0; i < EV_RULES.length; i++) {
       var t0 = EV_RULES[i][1];
@@ -525,11 +611,11 @@
         if (COUNTRY_RULES[j].re.test(sTitle) && okImg(COUNTRY_RULES[j].id)) return ret(COUNTRY_RULES[j].id, "cap");
       }
     }
-    /* 5. 正文匹配事件主规则（同样禁止非国际事件返回 intl-*） */
-    for (i = 0; i < EV_RULES.length; i++) {
-      var t1 = EV_RULES[i][1];
+    /* 5. 正文匹配仅用高特异 BODY_RULES（避免长正文里的泛词劫持配图；同样禁止非国际事件返回 intl-*） */
+    for (i = 0; i < BODY_RULES.length; i++) {
+      var t1 = BODY_RULES[i][1];
       if (!intl && t1.indexOf("intl-") === 0) continue;
-      if (EV_RULES[i][0].test(sAll)) return ret(t1, "body");
+      if (BODY_RULES[i][0].test(sAll)) return ret(t1, "body");
     }
     /* 5b. 回执与私下互动：人物结果与提示卡按动作/事由配专用实景，不让「他没有答应」这类回执落到会议汇报等不相干画面 */
     var KEY_SCENE = {

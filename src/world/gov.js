@@ -45,8 +45,8 @@
     return fin(G && G.startYear, 2000) + fin(y, 1) - 1;
   }
   function fmtYi(v) {
-    v = fin(v, 0);
-    return (Math.abs(v) >= 1000 ? Math.round(v) : r1(v)) + " 亿元";
+    v = Math.round(fin(v, 0) * 10) / 10;
+    return v.toLocaleString("zh-CN", { maximumFractionDigits: 1 }) + " 亿元";
   }
   function fmtW(v) { return Math.round(fin(v, 0)) + " 万元"; }
   function pct(v) { return r1(v) + "%"; }
@@ -326,7 +326,7 @@
     else if (fin(d.un, 0) >= 5.8) pr.push("调查失业率 " + r1(d.un) + "%，结构性就业矛盾仍需正视");
     if (fin(d.df, 0) > 0) pr.push("财政收支缺口约 " + fmtYi(d.df) + "，支出刚性增长与收入增速放缓形成挤压");
     if (fin(d.dr, 0) >= 50) pr.push("政府债务率约 " + r1(d.dr) + "%，付息与化债对发展的约束上升");
-    if (fin(d.cl, 0) > Math.max(4, fin(d.fd, 0) * 2)) pr.push("市场主体注销 " + Math.round(d.cl) + " 家、新设 " + Math.round(d.fd) + " 家，经营预期需要提振");
+    if (fin(d.cl, 0) > Math.max(4, fin(d.fd, 0) * 2)) pr.push("市场主体注销 " + r1(d.cl) + " 万户、新设 " + r1(d.fd) + " 万户，经营预期需要提振");
     if (fin(d.wv, 0) < 62) pr.push((d.wn || "民生保障") + "仍是群众感受最直接的短板（约 " + r1(d.wv) + "/100），资源配置与基层执行还有落差");
     if (d.ds && d.ds.length) pr.push("年内发生" + d.ds.join("、") + "，暴露基础设施抗灾韧性与基层应急准备短板");
     if (!pr.length) pr.push("经济运行总体平稳，但结构性矛盾、基层落实温差与潜在风险仍需重视");
@@ -338,7 +338,7 @@
     else if (fin(d.gy, 0) >= 2) g.push("地区生产总值实现 " + r1(d.gy) + "% 的增长，在压力中守住基本盘");
     if (fin(d.un, 0) <= 5.5) g.push("就业形势总体平稳，调查失业率约 " + r1(d.un) + "%");
     if (fin(d.dr, 0) > 0 && fin(d.dr, 0) < 45) g.push("政府债务率约 " + r1(d.dr) + "%，处于可控区间");
-    if (fin(d.fd, 0) > fin(d.cl, 0)) g.push("市场主体净增 " + Math.round(fin(d.fd, 0) - fin(d.cl, 0)) + " 家，创业活力有所回升");
+    if (fin(d.fd, 0) > fin(d.cl, 0)) g.push("市场主体净增 " + r1(fin(d.fd, 0) - fin(d.cl, 0)) + " 万户，创业活力有所回升");
     if (d.pd && d.pd.length) g.push("建成投用：" + d.pd.join("、"));
     if (d.pn && d.pn.length) g.push("重点政策推进：" + d.pn.join("、"));
     if (!g.length) g.push("各项工作有序推进，民生保障与基层治理保持稳定");
@@ -352,7 +352,7 @@
     if (k === "inc") return "居民人均可支配收入增长 " + target + "% 左右";
     if (k === "dr") return "政府债务率压降至 " + target + "% 左右";
     if (k === "df") return "财政收支缺口压减至 " + target + " 亿元以内";
-    if (k === "fd") return "新增市场主体 " + target + " 户以上";
+    if (k === "fd") return "新增市场主体 " + target + " 万户以上";
     if (k === "dim") return (d && d.wn ? d.wn : "短板指标") + "评价提升至 " + target + " 分";
     return k + " 目标 " + target + unit;
   }
@@ -366,7 +366,7 @@
     gs.push({ k: "inc", target: inT, unit: "%", op: ">=", dept: "drc" });
     if (fin(d.dr, 0) >= 45) gs.push({ k: "dr", target: r1(fin(d.dr, 0) - 0.5), unit: "%", op: "<=", dept: "mof" });
     if (fin(d.df, 0) > 0) gs.push({ k: "df", target: r1(fin(d.df, 0) * 0.92), unit: "亿元", op: "<=", dept: "mof" });
-    if (fin(d.fd, 0) > 0) gs.push({ k: "fd", target: Math.max(1, Math.round(fin(d.fd, 0) * 1.05)), unit: "户", op: ">=", dept: "miit" });
+    if (fin(d.fd, 0) > 0) gs.push({ k: "fd", target: Math.max(1, Math.round(fin(d.fd, 0) * 1.05)), unit: "万户", op: ">=", dept: "miit" });
     if (d.wk && d.wn) gs.push({ k: "dim", dimKey: d.wk, target: clamp(Math.round(fin(d.wv, 60) + 2), 20, 95), unit: "分", op: ">=", dept: dimDept(d.wk) });
     gs.forEach(function (g) {
       g.name = (g.k === "dim" ? d.wn : ({ gdp: "地区生产总值增速", un: "城镇调查失业率", inc: "居民收入增速", dr: "政府债务率", df: "财政收支缺口", fd: "新增市场主体" }[g.k] || g.k));
@@ -538,7 +538,7 @@
     });
     out.push({
       h: "六、企业发展", ps: [
-        "年末在册企业约 " + Math.round(fin(d.en, 0)) + " 家，全年新设市场主体 " + Math.round(fin(d.fd, 0)) + " 家、注销 " + Math.round(fin(d.cl, 0)) + " 家。",
+        "年末重点监测企业约 " + Math.round(fin(d.en, 0)) + " 家，全年新设市场主体 " + r1(d.fd) + " 万户、注销 " + r1(d.cl) + " 万户。",
         fin(d.fd, 0) >= fin(d.cl, 0) ? "市场主体总量保持增长，但部分行业企业盈利承压，需持续优化营商环境。" : "市场主体退出多于新设，需加大助企纾困和稳岗支持力度。"
       ]
     });
@@ -704,7 +704,7 @@
       ];
     } else if (type === "summary") {
       cands = [
-        "总结" + region + (year - 1) + "年政府工作，部署" + year + "年重点任务",
+        "总结" + region + yrAbs(year - 1) + "年政府工作，部署" + yrAbs(year) + "年重点任务",
         "通报" + region + "年度目标完成情况与考核结果"
       ];
     } else if (type === "project") {
@@ -737,7 +737,7 @@
     if (type === "exec") return "会议听取了" + region + "经济运行和重点工作汇报：地区生产总值同比增长 " + r1(nums.gy) + "%，财政收入 " + fmtYi(nums.rev) + "、支出 " + fmtYi(nums.exp) + "，债务率约 " + r1(nums.dr) + "%。会议原则通过有关安排，要求各有关部门逐项抓好落实。";
     if (type === "econ") return "会议认为，" + region + "经济总体" + (fin(nums.gy, 0) >= 5 ? "运行在较快区间" : "保持恢复态势") + "，地区生产总值同比增长 " + r1(nums.gy) + "%，调查失业率约 " + r1(nums.un) + "%。会议确定下阶段重点：稳住投资与消费、支持实体经济和中小微企业、保障重点群体就业，并将目标任务分解到发展改革、财政、工业和信息化、人力资源社会保障等部门。";
     if (type === "special") return "会议围绕上述专题听取汇报、逐项研究，通报了" + region + "财政收支与风险防控有关情况（收支缺口 " + fmtYi(nums.df) + "，债务率约 " + r1(nums.dr) + "%），要求有关部门建立问题清单和整改台账，明确责任人和完成时限，限期整改销号。";
-    if (type === "summary") return "会议总结了" + region + (year - 1) + "年工作：地区生产总值 " + fmtYi(nums.gdp) + "、同比增长 " + r1(nums.gy) + "%，财政收入 " + fmtYi(nums.rev) + "。会议对未完成事项逐一说明原因，明确新一年重点任务、责任部门和完成时限。";
+    if (type === "summary") return "会议总结了" + region + yrAbs(year - 1) + "年工作：地区生产总值 " + fmtYi(nums.gdp) + "、同比增长 " + r1(nums.gy) + "%，财政收入 " + fmtYi(nums.rev) + "。会议对未完成事项逐一说明原因，明确新一年重点任务、责任部门和完成时限。";
     if (type === "project") return "会议逐项调度在建项目进展，要求对资金、用地、审批堵点建立台账、挂图作战，确保按期开工、竣工投产，并对进度滞后项目说明原因。";
     if (type === "emergency") return "会议决定立即启动应急值守和风险排查，落实人员转移安置、抢险物资和救援力量，严格执行信息报送时限，坚决防止迟报、漏报、瞒报。";
     return "会议按程序研究了干部调整与考核事项，强调凭实绩用干部、向基层一线倾斜，具体名单按程序报批后公布。";
@@ -943,7 +943,7 @@
       pd.status = "已上会"; pd.meetId = rec.id; pd.doneYm = ymOf(c.year, c.month);
       keep.push(pd);
     }
-    S.pending = keep.slice(-6);
+    S.pending = keep.slice(-36);
   }
   function runMonthMeetings(G, c) {
     var S = ensure(G); if (!S) return;
@@ -1221,7 +1221,7 @@
       out.push("《" + pol.name + "》在" + insp.prov + "年度执行率 " + Math.round(exec * 100) + "%，状态为「" + stn + "」" + (reg.reason ? ("：" + reg.reason) : "。"));
       out.push(exec < 0.72 ? "配套资金与项目开工进度滞后于计划节点，部分县区尚未形成实物工作量。" : "政策宣传解读到基层不够充分，个别部门对政策口径理解不一。");
     } else if (insp.kind === "fund") {
-      out.push("财政收支缺口约 " + fmtYi(fin(nums.df, 0)) + "，政府债务率约 " + r1(nums.dr) + "%，财政可持续压力较大。");
+      out.push((region ? region + "：" : "") + "财政收支缺口约 " + fmtYi(fin(nums.df, 0)) + "，政府债务率约 " + r1(nums.dr) + "%，财政可持续压力较大。");
       out.push("抽查发现部分专项资金拨付滞后，个别项目存在以拨代支、重投入轻绩效现象。");
     } else if (insp.kind === "project") {
       var pn = "";
@@ -1520,7 +1520,7 @@
         by: G.pcName || "你", ym: nowYm + 1, status: "待上会"
       };
       S.pending.push(pd);
-      if (S.pending.length > 6) S.pending = S.pending.slice(-6);
+      if (S.pending.length > 36) S.pending = S.pending.slice(-36);
       try { if (typeof root.pushLog === "function") root.pushLog("提交政府会议议题：" + txt, ""); } catch (e) { }
       return { ok: true, msg: "已提交议题「" + txt + "」，将列入下一场" + LEVEL_N[lv] + "政府会议研究（耗 2 精力）" };
     }
@@ -1660,7 +1660,7 @@
       dataLines.push("经济发展：地区生产总值 " + fmtYi(d.gdp) + "，同比增长 " + r1(d.gy) + "%；年末常住人口约 " + r1(d.pop) + " 万人，经济发展动能评价 " + r1(fin(d.dm && d.dm[0], 60)) + " 分。");
       dataLines.push("财政运行：财政收入 " + fmtYi(d.rv) + "、支出 " + fmtYi(d.ex) + "，" + (fin(d.df, 0) > 0 ? ("收支缺口 " + fmtYi(d.df)) : ("收支结余 " + fmtYi(-fin(d.df, 0)))) + "，政府债务率约 " + r1(d.dr) + "%。");
       dataLines.push("就业民生：城镇调查失业率约 " + r1(d.un) + "%，居民人均可支配收入约 " + r2(d.inc) + " 万元，民生保障评价 " + r1(fin(d.dm && d.dm[2], 60)) + " 分。");
-      dataLines.push("企业发展：年末在册企业约 " + Math.round(fin(d.en, 0)) + " 家，全年新设市场主体 " + Math.round(fin(d.fd, 0)) + " 家、注销 " + Math.round(fin(d.cl, 0)) + " 家。");
+      dataLines.push("企业发展：年末重点监测企业约 " + Math.round(fin(d.en, 0)) + " 家，全年新设市场主体 " + r1(d.fd) + " 万户、注销 " + r1(d.cl) + " 万户。");
       if ((d.pb && d.pb.length) || (d.pd && d.pd.length)) {
         dataLines.push("基础设施与项目：" + (d.pb && d.pb.length ? "在建 " + d.pb.join("、") : "") + (d.pd && d.pd.length ? "；建成投用 " + d.pd.join("、") : "") + "。");
       }
@@ -1810,7 +1810,13 @@
   function ymText(ym) {
     ym = fin(ym, 0); if (!ym) return "";
     var y = Math.floor((ym - 1) / 12), m = ym - y * 12;
-    return y + "年" + m + "月";
+    var ay = y;
+    try { if (y >= 1 && typeof root.absYearOf === "function") ay = root.absYearOf(y); } catch (e) { }
+    return ay + "年" + m + "月";
+  }
+  function yrAbs(yy) {
+    try { if (yy >= 1 && typeof root.absYearOf === "function") return root.absYearOf(yy); } catch (e) { }
+    return yy;
   }
   function badge(text, cls) { return '<span class="gv-badge' + (cls ? " " + cls : "") + '">' + esc(text) + "</span>"; }
   function meetBelongsToPlayer(G, rec, pp) {

@@ -1,0 +1,438 @@
+{
+ "pass": 16,
+ "total": 16,
+ "fails": [],
+ "details": {
+  "A1 模块与结构：HX.diplomacy / HX.culture 就绪，国际动态九类与十项活动体系齐备，状态存 G.wsim 且自检零告警": {
+   "ok": true,
+   "info": {
+    "hasD": true,
+    "hasC": true,
+    "cats": 9,
+    "catN": 9,
+    "dFlags": [],
+    "cFlags": [],
+    "inWsim": true,
+    "fx0": 100,
+    "kinds": 11,
+    "regD": false
+   }
+  },
+  "D1 国际动态月度推进（24 个月）：十类动态按真实国家状态生成（访问/会议/贸易/投资/经济/科技/冲突/文化均出现），新闻落库，动态与汇率历史有界，自检零告警、时钟零异常": {
+   "ok": true,
+   "info": {
+    "err": null,
+    "ms": 3170,
+    "stat": {
+     "leaderN": 2,
+     "visitN": 12,
+     "summitN": 8,
+     "tradeN": 24,
+     "investN": 14,
+     "econN": 13,
+     "techN": 14,
+     "conflictN": 24,
+     "cultN": 9,
+     "newsN": 69,
+     "actsN": 0,
+     "policyN": 0,
+     "fxWeak": 0,
+     "fxStrong": 0,
+     "tradeLast": 41283
+    },
+    "kinds": {
+     "summit": 2,
+     "trade": 6,
+     "invest": 4,
+     "econ": 4,
+     "conflict": 6,
+     "tech": 3,
+     "culture": 4,
+     "visit": 1
+    },
+    "feedN": 30,
+    "fx": 91.91,
+    "histN": 24,
+    "newsN": 69,
+    "withNews": 17,
+    "flags": [],
+    "errs": 0,
+    "ym": 36,
+    "expYm": 37
+   }
+  },
+  "D2 外国领导人更替：国家元首/政府首脑真实换人时生成更替动态（新旧领导人、政策取向、双边关系），并同步已见领导人记录": {
+   "ok": true,
+   "info": {
+    "co": "铁岭汗国",
+    "old": "大汗 巴图尔",
+    "seen": "新任测试领导人",
+    "title": "铁岭汗国领导人更替：新任测试领导人就任大汗",
+    "sub": "前任 大汗 巴图尔 卸任；对东澜政策尚待观察",
+    "facts": [
+     {
+      "k": "新任",
+      "v": "新任测试领导人"
+     },
+     {
+      "k": "双边关系",
+      "v": 33
+     },
+     {
+      "k": "取向",
+      "v": "对东澜政策尚待观察"
+     }
+    ],
+    "leaderN": 3
+   }
+  },
+  "D3 外汇变化：汇率指数逐月推导（历史有界增长、数值在 70–130），贬值传导至沿海贸易省份 GDP 与经济面下降，趋势判定正确": {
+   "ok": true,
+   "info": {
+    "v0": 91.85,
+    "v1": 91.65,
+    "hist0": 24,
+    "hist1": 24,
+    "touched": 3,
+    "coastalN": 3,
+    "g0": 15564.6,
+    "g1": 15502.3,
+    "dim0": 56.6,
+    "dim1": 55.7,
+    "trTxt": "基本稳定",
+    "trD": -0.2,
+    "inRange": true,
+    "lastYm": 38,
+    "curYm": 39,
+    "dYm": 38
+   }
+  },
+  "D4 外交影响政策：重大外部经济金融动态推入政务院会议议题（待上会、国家层、国际动态来源），与政府运转系统联动": {
+   "ok": true,
+   "info": {
+    "before": 0,
+    "ok": true,
+    "after": 1,
+    "text": "研究应对外部经济金融波动，稳外贸稳外资",
+    "level": "nation",
+    "status": "待上会",
+    "policyN": 1
+   }
+  },
+  "D5 玩家按职务权限参与：乡镇级不可出席国际会议（提示需省级以上），省级以上可出席并发言（耗 2 精力、威望与政绩上升、发新闻、不可重复）": {
+   "ok": true,
+   "info": {
+    "evId": "dp123",
+    "evK": "summit",
+    "lowOk": false,
+    "lowWhy": "需省级及以上职权",
+    "lowActOk": false,
+    "lowMsg": "需省级及以上职权才能「出席并发言」",
+    "acts": [
+     "attend:1"
+    ],
+    "rOk": true,
+    "rMsg": "已办理：出席并发言（耗 2 精力）",
+    "eDelta": 2,
+    "pr0": 51.802400000000006,
+    "pr1": 53.802400000000006,
+    "repeatOk": false,
+    "repeatMsg": "该动态已办理过",
+    "acted": "attend",
+    "newsAct": 1,
+    "actsN": 1
+   }
+  },
+  "C1 文体活动月度推进（14 个月）：十类活动全部出现（体育赛事/足球联赛/全运会/国际比赛/电影/图书/科技展览/文化节/科技成果/工程竣工），联赛整季积分与排名正确，全运会 32 省奖牌榜有序，新闻入地方/社会/文化频道，台账有界、0 异常": {
+   "ok": true,
+   "info": {
+    "err": null,
+    "ms": 2323,
+    "stat": {
+     "gamesN": 0,
+     "leagueN": 9,
+     "matchN": 74,
+     "filmN": 21,
+     "bookN": 21,
+     "expoN": 1,
+     "festN": 28,
+     "techN": 5,
+     "projN": 5,
+     "intlN": 4,
+     "sportN": 28,
+     "exchangeN": 10,
+     "newsN": 104,
+     "tourWan": 966.8,
+     "consWan": 339.9
+    },
+    "statAll": {
+     "gamesN": 1,
+     "leagueN": 25,
+     "matchN": 204,
+     "filmN": 57,
+     "bookN": 56,
+     "expoN": 3,
+     "festN": 80,
+     "techN": 15,
+     "projN": 15,
+     "intlN": 13,
+     "sportN": 80,
+     "exchangeN": 20,
+     "newsN": 301,
+     "tourWan": 2849.1,
+     "consWan": 1001.6
+    },
+    "kinds": {
+     "fest": 10,
+     "sport": 8,
+     "film": 6,
+     "book": 6,
+     "tech": 3,
+     "exchange": 3,
+     "intl": 1,
+     "league": 2,
+     "project": 1
+    },
+    "evN": 40,
+    "newsN": 301,
+    "flags": [],
+    "errs": 0,
+    "league": {
+     "y": 4,
+     "round": 1,
+     "clubs": 16,
+     "champ": "",
+     "lastChamp": "天岚海燕队",
+     "scorers": 12,
+     "ptsOk": true,
+     "sorted": true
+    },
+    "games": {
+     "y": 1,
+     "host": "临沅省",
+     "open": true,
+     "closed": true,
+     "medN": 32,
+     "medOk": true
+    },
+    "works": {
+     "films": 12,
+     "books": 12,
+     "techs": 12,
+     "expos": 3,
+     "projects": 12
+    }
+   }
+  },
+  "C2 普通 NPC 是参与主体：活动记录选手/志愿者/导演/演员/作者/工程师/建设者/市民/球迷等普通角色，无政治人物挂名，覆盖体育/文化/影视/出版/科技/工程各类活动": {
+   "ok": true,
+   "info": {
+    "npcEv": 39,
+    "allNpc": 95,
+    "polN": 0,
+    "roles": {
+     "非遗传承人": 10,
+     "市集摊主": 10,
+     "参赛选手": 8,
+     "青年志愿者": 8,
+     "观赛市民（护士）": 2,
+     "导演": 6,
+     "主演": 12,
+     "作者": 6,
+     "责任编辑": 6,
+     "研发团队": 3,
+     "一线青年科研人员": 3,
+     "文艺志愿者": 3,
+     "参与市民": 3,
+     "观赛市民（中学教师）": 2,
+     "观赛市民（个体店主）": 1,
+     "国家队球员": 1,
+     "现场球迷": 1,
+     "赛事志愿者": 1,
+     "联赛裁判长": 1,
+     "球迷代表": 1,
+     "观赛市民（退休职工）": 2,
+     "观赛市民（基层公务员）": 1,
+     "射手榜首位（1 球）": 1,
+     "项目总工程师": 1,
+     "一线施工人员": 1,
+     "市民代表": 1
+    },
+    "kinds": [
+     "fest",
+     "sport",
+     "film",
+     "book",
+     "tech",
+     "exchange",
+     "intl",
+     "league",
+     "project"
+    ],
+    "roleN": 26
+   }
+  },
+  "C3 带动旅游消费与地方新闻：活动按规模给所在省民生与经济面带来正向增量并计入累计带动（游客/消费），地方与社会新闻覆盖文体活动": {
+   "ok": true,
+   "info": {
+    "liv0": 71.69174999999998,
+    "liv1": 72,
+    "eco0": 79.47654371056963,
+    "eco1": 79.6,
+    "tour0": 2849.1,
+    "tour1": 2879.1,
+    "cons0": 1001.6,
+    "cons1": 1013.6,
+    "locals": 300,
+    "big": 15
+   }
+  },
+  "C4 国际比赛与国际文化交流：国家队与外国队比赛按比分生成并带动主办城市消费；国际文化交流登记进活动体系（kind=exchange）": {
+   "ok": true,
+   "info": {
+    "intlN": 13,
+    "evIntlN": 1,
+    "sample": {
+     "id": "cu478",
+     "y": 4,
+     "m": 2,
+     "ym": 50,
+     "kind": "intl",
+     "kindN": "国际比赛",
+     "n": "东澜队获胜洛迦共和国队 2:1（松川市国际邀请赛）",
+     "prov": "松川省",
+     "place": "松川市",
+     "scale": 2,
+     "tour": 8.2,
+     "cons": 5.4,
+     "npc": [
+      {
+       "name": "费春梅",
+       "role": "国家队球员"
+      },
+      {
+       "name": "顾强",
+       "role": "现场球迷"
+      },
+      {
+       "name": "沈刚",
+       "role": "赛事志愿者"
+      }
+     ],
+     "newsId": "nw1662",
+     "extra": "比分 2:1"
+    },
+    "logHas": false,
+    "has": true,
+    "exchangeN": 21,
+    "selfTest": []
+   }
+  },
+  "H1 存档往返：G.wsim.dip / G.wsim.culture 随档保存（动态/汇率/活动/俱乐部齐全），同档两次写盘一致，自检零告警，体量可控": {
+   "ok": true,
+   "info": {
+    "len": 1156784,
+    "hasD": true,
+    "hasC": true,
+    "feedN": 30,
+    "fxN": 24,
+    "evN": 40,
+    "clubs": 16,
+    "same": true,
+    "dFlags": [],
+    "cFlags": []
+   }
+  },
+  "I1 桌面 1440 国际动态屏：导航入口存在、3 标签、动态列表/国家关系表/汇率走势均渲染、无横向溢出、触控≥44px；返回栈顶层不可回退": {
+   "ok": true,
+   "info": {
+    "navDip": true,
+    "navCul": true,
+    "dWrap": true,
+    "dTabs": 3,
+    "dRows": 4,
+    "dSw": 1440,
+    "iw": 1440,
+    "dSw2": 1440,
+    "dTbl": 10,
+    "dSw3": 1440,
+    "dMinH": 44,
+    "cWrap": true,
+    "cTabs": 4,
+    "cRows": 1,
+    "cSw": 1440,
+    "cSw2": 1440,
+    "cTbl": 24,
+    "cSw3": 1440,
+    "cSw4": 1440,
+    "cTech": true,
+    "cMinH": 44,
+    "dCanBack": false,
+    "cCanBack": false
+   }
+  },
+  "I2 桌面 1440 文化体育屏：4 标签、活动列表/联赛积分榜（16 队）/影视出版/科技与工程均渲染、无横向溢出、触控≥44px": {
+   "ok": true,
+   "info": {
+    "navDip": true,
+    "navCul": true,
+    "dWrap": true,
+    "dTabs": 3,
+    "dRows": 4,
+    "dSw": 1440,
+    "iw": 1440,
+    "dSw2": 1440,
+    "dTbl": 10,
+    "dSw3": 1440,
+    "dMinH": 44,
+    "cWrap": true,
+    "cTabs": 4,
+    "cRows": 1,
+    "cSw": 1440,
+    "cSw2": 1440,
+    "cTbl": 24,
+    "cSw3": 1440,
+    "cSw4": 1440,
+    "cTech": true,
+    "cMinH": 44,
+    "dCanBack": false,
+    "cCanBack": false
+   }
+  },
+  "I3 手机 390：国际动态三标签与文化体育四标签均无横向溢出、触控按钮 ≥44px": {
+   "ok": true,
+   "info": {
+    "d1": 390,
+    "d2": 390,
+    "d3": 390,
+    "c1": 390,
+    "c2": 390,
+    "c3": 390,
+    "c4": 390,
+    "minH": 44,
+    "iw": 390
+   }
+  },
+  "J1 快进 3 年：国际动态与文体活动月度任务不漏（贸易简报/电影数按年增长），动态/汇率/活动台账有界，自检零告警、时钟零异常": {
+   "ok": true,
+   "info": {
+    "y0": 4,
+    "y": 7,
+    "n0": 40,
+    "e0": 57,
+    "tradeN": 72,
+    "filmN": 105,
+    "feedN": 30,
+    "histN": 24,
+    "evN": 40,
+    "dFlags": [],
+    "cFlags": [],
+    "errs": 0
+   }
+  },
+  "K1 全程无脚本异常": {
+   "ok": true,
+   "info": []
+  }
+ }
+}

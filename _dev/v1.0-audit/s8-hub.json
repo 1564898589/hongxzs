@@ -1,0 +1,284 @@
+{
+ "pass": 13,
+ "total": 13,
+ "fails": [],
+ "details": {
+  "A1 模块与结构：HX.natArc / HX.wcenter / HX.ycal 就绪，档案馆十三类与日历六类节点齐备，自检零告警": {
+   "ok": true,
+   "info": {
+    "hasA": true,
+    "hasW": true,
+    "hasY": true,
+    "cats": 13,
+    "catN": 13,
+    "ycKind": 6,
+    "aFlags": [],
+    "wFlags": [],
+    "yFlags": [],
+    "total0": 864,
+    "counts0": {
+     "chronicle": 1,
+     "annualnews": 264,
+     "speech": 0,
+     "report": 0,
+     "personnel": 101,
+     "project": 0,
+     "enterprise": 4,
+     "econ": 0,
+     "society": 0,
+     "diplomacy": 71,
+     "person": 403,
+     "accident": 0,
+     "policy": 20
+    }
+   }
+  },
+  "B1 国家历史档案馆聚合（24 个月真实推进）：十三类全部有档（大事记/年度新闻/讲话/报告/人事/工程/企业/经济/社会/外交/人物/事故/政策），全部条目年份落在合理区间（无二次换算的越界年份），聚合耗时可控、自检零告警、时钟零异常": {
+   "ok": true,
+   "info": {
+    "err": null,
+    "ms": 3339,
+    "colMs": 38,
+    "total": 3080,
+    "counts": {
+     "chronicle": 26,
+     "annualnews": 1282,
+     "speech": 110,
+     "report": 92,
+     "personnel": 103,
+     "project": 73,
+     "enterprise": 156,
+     "econ": 74,
+     "society": 309,
+     "diplomacy": 244,
+     "person": 463,
+     "accident": 84,
+     "policy": 64
+    },
+    "zero": [],
+    "ymin": 1940,
+    "ymax": 2002,
+    "curAbs": 2002,
+    "badY": 0,
+    "badByCat": {},
+    "badSample": [],
+    "flags": [],
+    "errs": 0,
+    "n": 3080
+   }
+  },
+  "B2 多维检索：关键词命中、按年份区间过滤（结果年份全部等于区间年）、按地区命中、按人物命中、按类别过滤（全部为所选类别），结果上限 200 条": {
+   "ok": true,
+   "info": {
+    "allTotal": 3080,
+    "kw": "天岚重大",
+    "kwTotal": 20,
+    "y": 2002,
+    "yTotal": 232,
+    "yBad": 0,
+    "reg": "天岚市",
+    "regTotal": 55,
+    "per": "曲朝宗",
+    "perTotal": 1,
+    "cTotal": 26,
+    "cBad": 0,
+    "cExpect": 26,
+    "cap": 200
+   }
+  },
+  "B3 人物永久档案与历史传承：已故/退休人物在人物生平类可查（可跳转永久人物卡）；新一代干部经档案馆了解本地区退休前辈（含姓名/曾任职务/已退休），认知摘要可随 NPC 生成": {
+   "ok": true,
+   "info": {
+    "dead": 129,
+    "retired": 55,
+    "personCount": 463,
+    "pListN": 200,
+    "pWithRef": 200,
+    "brief": "据国家历史档案馆：岭西省前辈测试前辈（曾任原县长，已退休）、冯立本（曾任部长，已故）",
+    "briefHit": true,
+    "ov2Delta": 1,
+    "ov3Back": true,
+    "learn": {
+     "id": "n1",
+     "name": "刘宇立",
+     "place": "临溪区民政局办公室",
+     "brief": "据国家历史档案馆：临溪区民政局办公室前辈冯立本（曾任部长，已故）、应为民（曾任政务委员，已故）"
+    },
+    "arcBriefN": 0
+   }
+  },
+  "C1 世界动态中心六栏：国家/所在地区/重要人物/企业/社会/重要待处理事件结构齐全，多栏有真实内容，跳转指令全部合法，自检零告警": {
+   "ok": true,
+   "info": {
+    "ks": [
+     "nation",
+     "local",
+     "people",
+     "ent",
+     "soc",
+     "todo"
+    ],
+    "counts": {
+     "nation": 6,
+     "local": 8,
+     "people": 8,
+     "ent": 7,
+     "soc": 11,
+     "todo": 5
+    },
+    "nonEmpty": 6,
+    "goN": 45,
+    "badGo": 0,
+    "flag": [],
+    "htmlLen": 8099,
+    "hasTitle": true
+   }
+  },
+  "C2 重要待处理事件按职级过滤：乡镇级只看到权限内的待办，省级/国家级可见待办不少于乡镇级（职级越高可见越多）": {
+   "ok": true,
+   "info": {
+    "townN": 5,
+    "natN": 5,
+    "townTexts": [
+     "锦原市遭遇洪涝：启动应急响应，紧急转移 54.7 万人",
+     "岭西省发生地质灾害：滑坡体威胁居民点，紧急转移 10.6 万人",
+     "峨川省发生地质灾害：滑坡体威胁居民点，紧急转移 56.7 万人"
+    ],
+    "lv": "town"
+   }
+  },
+  "D1 年度日历：12 个月、节点≥20；12 月含国家新年贺词与省级新年致辞；2 月含春节等节令；当年（全运会年份）9/10 月含全运会；六类节点（会议/节假日/重要讲话/政策/项目/社会）在当年与上一年均出现；上一年同样可查": {
+   "ok": true,
+   "info": {
+    "cur": 2002,
+    "months": 12,
+    "n": 82,
+    "decHasNewYear": true,
+    "febHasCJ": true,
+    "gamesInSepOct": true,
+    "kinds": {
+     "meet": 25,
+     "holiday": 21,
+     "policy": 5,
+     "soc": 28,
+     "speech": 3
+    },
+    "kindsAll": {
+     "meet": 50,
+     "holiday": 42,
+     "policy": 23,
+     "soc": 54,
+     "speech": 6,
+     "project": 4
+    },
+    "nPrev": 97,
+    "flags": []
+   }
+  },
+  "H1 存档往返：档案馆/动态中心/日历全部只读聚合，不在 G 上新增存档字段，同档两次写盘一致，自检零告警，体量可控": {
+   "ok": true,
+   "info": {
+    "len": 1076211,
+    "same": true,
+    "newKeys": [],
+    "aFlags": [],
+    "wFlags": [],
+    "yFlags": []
+   }
+  },
+  "I1 桌面 1440 国家历史档案馆：导航入口存在（历史档案馆/世界动态/年度日历）、14 类别标签、档案列表与详情展开、类别切换正常、无横向溢出、触控≥36px、返回栈顶层": {
+   "ok": true,
+   "info": {
+    "navA": true,
+    "navW": true,
+    "navY": true,
+    "aWrap": true,
+    "aChips": 14,
+    "aRows": 200,
+    "aSw": 1440,
+    "iw": 1440,
+    "aDetail": 1,
+    "aDetailTxt": 119,
+    "aChron": 26,
+    "aMinH": 36,
+    "aCanBack": false,
+    "wWrap": true,
+    "wSec": 6,
+    "wChips": 7,
+    "wSw": 1440,
+    "wSec1": 1,
+    "yWrap": true,
+    "yMonths": 12,
+    "yCur": 1,
+    "ySw": 1440,
+    "yStep": true,
+    "ySw2": 1440,
+    "yMinH": 40,
+    "wCanBack": false,
+    "yCanBack": false
+   }
+  },
+  "I2 桌面 1440 世界动态中心与年度日历：六栏卡片与栏目切换、12 月网格且当前月高亮、切换年份生效、无横向溢出、触控≥36px": {
+   "ok": true,
+   "info": {
+    "navA": true,
+    "navW": true,
+    "navY": true,
+    "aWrap": true,
+    "aChips": 14,
+    "aRows": 200,
+    "aSw": 1440,
+    "iw": 1440,
+    "aDetail": 1,
+    "aDetailTxt": 119,
+    "aChron": 26,
+    "aMinH": 36,
+    "aCanBack": false,
+    "wWrap": true,
+    "wSec": 6,
+    "wChips": 7,
+    "wSw": 1440,
+    "wSec1": 1,
+    "yWrap": true,
+    "yMonths": 12,
+    "yCur": 1,
+    "ySw": 1440,
+    "yStep": true,
+    "ySw2": 1440,
+    "yMinH": 40,
+    "wCanBack": false,
+    "yCanBack": false
+   }
+  },
+  "I3 手机 390：档案馆（含详情展开）/世界动态/年度日历三屏均无横向溢出，主要按钮 ≥44px": {
+   "ok": true,
+   "info": {
+    "a1": 390,
+    "a2": 390,
+    "w1": 390,
+    "w2": 390,
+    "y1": 390,
+    "btnMinH": 44,
+    "iw": 390
+   }
+  },
+  "J1 快进 3 年：档案馆聚合随年代增长（条目更多）、单次聚合仍 < 3 秒、三模块自检零告警、时钟零异常": {
+   "ok": true,
+   "info": {
+    "y0": 3,
+    "y": 6,
+    "total": 6101,
+    "colMs": 487,
+    "kwN": 362,
+    "aFlags": [],
+    "wFlags": [],
+    "yFlags": [],
+    "errs": 0
+   }
+  },
+  "K1 全程无脚本异常": {
+   "ok": true,
+   "info": []
+  }
+ }
+}

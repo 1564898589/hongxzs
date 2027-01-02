@@ -67,7 +67,7 @@
     if (a >= 10000) return (Math.round(v / 1000) / 10) + " 亿元";
     return v + " 万元";
   }
-  function fmtYi(v) { return r1(fin(v, 0)) + " 亿元"; }
+  function fmtYi(v) { return (Math.round(fin(v, 0) * 10) / 10).toLocaleString("zh-CN", { maximumFractionDigits: 1 }) + " 亿元"; }
   function pct(v) { var x = r1(fin(v, 0) * 100); return (x >= 0 ? "+" : "") + x + "%"; }
 
   /* ============================================================
@@ -418,7 +418,7 @@
           eventKey: "econ:transfer:" + actY,
           facts: [{ k: "行业", v: IND_N[gainInd] || gainInd }, { k: "转入地", v: gainProv }, { k: "转出地", v: lossProv }],
           body: [
-            "按各省企业营收账本口径测算，" + actY + " 年" + (IND_N[gainInd] || gainInd) + "业营收增量最集中在" + gainProv + "，较上年增加约 " + fmtWan(bestGain) + "；" + lossProv + "同行业营收则回落约 " + fmtWan(-bestLoss) + "。",
+            "按各省企业营收账本口径测算，" + ay + " 年" + (IND_N[gainInd] || gainInd) + "业营收增量最集中在" + gainProv + "，较上年增加约 " + fmtWan(bestGain) + "；" + lossProv + "同行业营收则回落约 " + fmtWan(-bestLoss) + "。",
             "企业选址随成本、市场与政策环境调整，转入地新设与扩产企业增多，转出地部分低效产能收缩。"
           ]
         });
@@ -549,7 +549,7 @@
           E.stat.fin += loan;
           lifeLog(E, c.year, row.name, en.name, "融资", en.name + "获得流动资金贷款 " + fmtWan(loan));
         } else if (roll < 0.92 && prof > 0 && en.stage === "mature" && fin(en.risk, 0) < 60) {
-          var addInv = Math.round(Math.max(10, fin(en.invest, 0) * (0.004 + r() * 0.01)));
+          var addInv = Math.round(Math.max(30, fin(en.invest, 0) * (0.01 + r() * 0.02)));
           en.invest = Math.round(fin(en.invest, 0) + addInv);
           lifeLog(E, c.year, row.name, en.name, "投资", en.name + "追加技改投资 " + fmtWan(addInv));
         }
@@ -835,7 +835,7 @@
               by: "经济运行监测", ym: ym + 1, status: "待上会"
             };
             Gv.pending.push(pd);
-            if (Gv.pending.length > 6) Gv.pending = Gv.pending.slice(-6);
+            if (Gv.pending.length > 36) Gv.pending = Gv.pending.slice(-36);
             ch.pendingId = pd.id;
           }
         }
@@ -1003,6 +1003,9 @@
   }
   function statsTick(G, E, c) {
     var y = c.year, m = c.month, ym = c.ym, ay = c.ay, seed = fin(G.seed, 0);
+    if (!(ay > 0)) ay = (typeof root.absYearOf === "function" ? root.absYearOf(y) : (fin(G.startYear, 2000) + y - 1));
+    var baseAbs = ay - y;
+    function ayOf(yy) { return yy + baseAbs; } /* 内部相对年 → 展示用绝对年 */
     var agg = latestAgg(G, E);
     var bank = E.bank || {};
     var obs = E.series.length ? E.series[E.series.length - 1] : null;
@@ -1013,24 +1016,24 @@
     (function () {
       var o = {
         cat: "finance", col: "jingji", outlet: "cjgc",
-        title: y + "年" + m + "月经济运行情况：规上企业营收同比" + pct(agg.entOutYoY) + "，城镇调查失业率" + unemp + "%",
+        title: ay + "年" + m + "月经济运行情况：重点监测企业营收同比" + pct(agg.entOutYoY) + "，城镇调查失业率" + unemp + "%",
         sub: "月度统计快报 · 企业池与省账本同口径",
         importance: 1, noAlt: true, noVoice: true, noWatch: true,
         year: y, month: m, day: day, time: "08:30",
         eventKey: "stat:mon:" + y + ":" + m,
         facts: [
-          { k: "规上企业营收", v: fmtWan(agg.entOut) },
+          { k: "重点监测企业营收", v: fmtWan(agg.entOut) },
           { k: "营收同比", v: pct(agg.entOutYoY) },
           { k: "从业人员", v: agg.emp + " 人" },
           { k: "不良率", v: r2(bank.nplRatio) + "%" }
         ],
         body: [
-          "统计部门发布" + y + "年" + m + "月经济运行情况：规模以上企业营业收入 " + fmtWan(agg.entOut) + "，同比" + pct(agg.entOutYoY) + "；利润总额 " + fmtWan(agg.profit) + "，利润率 " + r1(agg.margin * 100) + "%。",
-          "从业人员 " + agg.emp + " 人，一般公共预算收入 " + fmtWan(agg.fiscal) + "；CPI 同比" + pct(obs ? obs.infl / 100 : 0) + "，失业率 " + unemp + "%，周期处于「" + phase + "」区间；银行业不良率 " + r2(bank.nplRatio) + "%，信贷增速 " + r1(bank.creditGrowth) + "%" + (bank.creditTight ? "，信贷偏紧。" : "。")
+          "统计部门发布" + ay + "年" + m + "月经济运行情况：重点监测企业营业收入 " + fmtWan(agg.entOut) + "，同比" + pct(agg.entOutYoY) + "；利润总额 " + fmtWan(agg.profit) + "，利润率 " + r1(agg.margin * 100) + "%。",
+          "重点监测企业从业人员 " + agg.emp + " 人，一般公共预算收入 " + fmtWan(agg.fiscal) + "；CPI 同比" + pct(obs ? obs.infl / 100 : 0) + "，失业率 " + unemp + "%，周期处于「" + phase + "」区间；银行业不良率 " + r2(bank.nplRatio) + "%，信贷增速 " + r1(bank.creditGrowth) + "%" + (bank.creditTight ? "，信贷偏紧。" : "。")
         ]
       };
       var it = publish(G, E, o);
-      if (it) addRelease(G, E, { kind: "mon", y: y, m: m, title: o.title, d: { entOut: agg.entOut, entOutYoY: agg.entOutYoY, emp: agg.emp, profit: agg.profit, fiscal: agg.fiscal, npl: r2(bank.nplRatio), cpi: cpi, unemp: unemp, phase: phase } }, it);
+      if (it) addRelease(G, E, { kind: "mon", y: ay, m: m, title: o.title, d: { entOut: agg.entOut, entOutYoY: agg.entOutYoY, emp: agg.emp, profit: agg.profit, fiscal: agg.fiscal, npl: r2(bank.nplRatio), cpi: cpi, unemp: unemp, phase: phase } }, it);
     })();
 
     /* 2) 季度经济数据（1/4/7/10 月） */
@@ -1049,7 +1052,7 @@
       var qYoY = pRev > 0 ? r3(qRev / pRev - 1) : agg.entOutYoY;
       var oq = {
         cat: "finance", col: "jingji", outlet: "cjgc",
-        title: qy + "年第" + q + "季度经济数据：企业营收同比" + pct(qYoY) + "，地区生产总值同比" + pct(agg.gdpYoY),
+        title: ayOf(qy) + "年第" + q + "季度经济数据：企业营收同比" + pct(qYoY) + "，地区生产总值同比" + pct(agg.gdpYoY),
         sub: "季度统计 · 企业营收与 GDP 同口径",
         importance: 2, noAlt: true, noVoice: true, noWatch: true,
         year: y, month: m, day: 10, time: "09:00",
@@ -1061,12 +1064,12 @@
           { k: "GDP 同比", v: pct(agg.gdpYoY) }
         ],
         body: [
-          "统计部门发布" + qy + "年第" + q + "季度经济数据：季度企业营收月均 " + fmtWan(qRev) + "，同比" + pct(qYoY) + "；利润月均 " + fmtWan(qProfit) + "，从业人员 " + qEmp + " 人。",
+          "统计部门发布" + ayOf(qy) + "年第" + q + "季度经济数据：季度企业营收月均 " + fmtWan(qRev) + "，同比" + pct(qYoY) + "；利润月均 " + fmtWan(qProfit) + "，从业人员 " + qEmp + " 人。",
           "按年度账本口径，地区生产总值 " + fmtYi(agg.gdp) + "，同比" + pct(agg.gdpYoY) + "；财政收入 " + fmtWan(agg.fiscal) + "，不良率 " + r2(bank.nplRatio) + "%。季度与年度指标同源同口径。"
         ]
       };
       var itq = publish(G, E, oq);
-      if (itq) addRelease(G, E, { kind: "q", y: qy, q: q, title: oq.title, d: { qRev: qRev, qYoY: qYoY, qProfit: qProfit, qEmp: qEmp, gdp: agg.gdp, gdpYoY: agg.gdpYoY } }, itq);
+      if (itq) addRelease(G, E, { kind: "q", y: ayOf(qy), q: q, title: oq.title, d: { qRev: qRev, qYoY: qYoY, qProfit: qProfit, qEmp: qEmp, gdp: agg.gdp, gdpYoY: agg.gdpYoY } }, itq);
     }
 
     /* 3) 年度统计公报（每年 1 月，发布上一年度） */
@@ -1074,7 +1077,7 @@
       var ay2 = y - 1;
       var oa = {
         cat: "nation", col: "jingji", outlet: "zsrb",
-        title: ay2 + "年国民经济和社会发展统计公报：地区生产总值" + fmtYi(agg.gdp) + "，同比增长" + pct(agg.gdpYoY),
+        title: ayOf(ay2) + "年国民经济和社会发展统计公报：地区生产总值" + fmtYi(agg.gdp) + "，同比增长" + pct(agg.gdpYoY),
         sub: "年度统计公报 · 同口径发布",
         importance: 3, noAlt: true, noVoice: true, noWatch: true,
         year: y, month: 1, day: 12, time: "09:00",
@@ -1082,7 +1085,7 @@
         facts: [
           { k: "地区生产总值", v: fmtYi(agg.gdp) },
           { k: "GDP 同比", v: pct(agg.gdpYoY) },
-          { k: "规上企业营收", v: fmtWan(agg.entOut) },
+          { k: "重点监测企业营收", v: fmtWan(agg.entOut) },
           { k: "营收同比", v: pct(agg.entOutYoY) },
           { k: "从业人员", v: agg.emp + " 人" },
           { k: "一般公共预算收入", v: fmtWan(agg.fiscal) },
@@ -1091,12 +1094,12 @@
           { k: "银行业不良率", v: r2(bank.nplRatio) + "%" }
         ],
         body: [
-          ay2 + "年，东澜国地区生产总值 " + fmtYi(agg.gdp) + "，按可比口径比上年" + pct(agg.gdpYoY) + "；企业部门营业收入 " + fmtWan(agg.entOut) + "，同比" + pct(agg.entOutYoY) + "，利润总额 " + fmtWan(agg.profit) + "，利润率 " + r1(agg.margin * 100) + "%。",
-          "年末企业从业人员 " + agg.emp + " 人，一般公共预算收入 " + fmtWan(agg.fiscal) + "；CPI " + r2(cpi) + "，城镇调查失业率 " + unemp + "%，周期处于「" + phase + "」区间；银行业不良率 " + r2(bank.nplRatio) + "%，信贷增速 " + r1(bank.creditGrowth) + "%。本公报与月度、季度、地方发布同取一套省账本与企业池数据，口径一致。"
+          ayOf(ay2) + "年，东澜国地区生产总值 " + fmtYi(agg.gdp) + "，按可比口径比上年" + pct(agg.gdpYoY) + "；重点监测企业营业收入 " + fmtWan(agg.entOut) + "，同比" + pct(agg.entOutYoY) + "，利润总额 " + fmtWan(agg.profit) + "，利润率 " + r1(agg.margin * 100) + "%。",
+          "年末重点监测企业从业人员 " + agg.emp + " 人，一般公共预算收入 " + fmtWan(agg.fiscal) + "；CPI " + r2(cpi) + "，城镇调查失业率 " + unemp + "%，周期处于「" + phase + "」区间；银行业不良率 " + r2(bank.nplRatio) + "%，信贷增速 " + r1(bank.creditGrowth) + "%。本公报与月度、季度、地方发布同取一套省账本与企业池数据，口径一致。"
         ]
       };
       var ita = publish(G, E, oa);
-      if (ita) addRelease(G, E, { kind: "year", y: ay2, title: oa.title, d: { gdp: agg.gdp, gdpYoY: agg.gdpYoY, entOut: agg.entOut, entOutYoY: agg.entOutYoY, profit: agg.profit, margin: agg.margin, emp: agg.emp, tax: agg.tax, fiscal: agg.fiscal, cpi: cpi, unemp: unemp, npl: r2(bank.nplRatio), creditGrowth: r1(bank.creditGrowth) } }, ita);
+      if (ita) addRelease(G, E, { kind: "year", y: ayOf(ay2), title: oa.title, d: { gdp: agg.gdp, gdpYoY: agg.gdpYoY, entOut: agg.entOut, entOutYoY: agg.entOutYoY, profit: agg.profit, margin: agg.margin, emp: agg.emp, tax: agg.tax, fiscal: agg.fiscal, cpi: cpi, unemp: unemp, npl: r2(bank.nplRatio), creditGrowth: r1(bank.creditGrowth) } }, ita);
     }
 
     /* 4) 地方统计报告（双月轮值一个省） */
@@ -1125,12 +1128,12 @@
           { k: "一般公共预算收入", v: fmtWan(led.revenue) }
         ],
         body: [
-          row.name + "统计部门发布报告：" + row.name + "地区生产总值 " + fmtYi(row.gdp) + "，同比" + pct(gy) + "；规模以上企业营业收入 " + fmtWan(led.enterpriseOutput) + "，同比" + pct(og) + "，利润总额 " + fmtWan(fin(led.enterpriseOutput, 0) * fin(led.margin, 0)) + "。",
+          row.name + "统计部门发布报告：" + row.name + "地区生产总值 " + fmtYi(row.gdp) + "，同比" + pct(gy) + "；重点监测企业营业收入 " + fmtWan(led.enterpriseOutput) + "，同比" + pct(og) + "，利润总额 " + fmtWan(fin(led.enterpriseOutput, 0) * fin(led.margin, 0)) + "。",
           "全省一般公共预算收入 " + fmtWan(led.revenue) + "，企业从业人员 " + fin(led.sectorEmployment, 0) + " 人，失业率 " + pu + "%，CPI " + r2(fin(mp.cpi, 100)) + "。"
         ]
       };
       var itl = publish(G, E, ol);
-      if (itl) addRelease(G, E, { kind: "local", y: y, m: m, prov: row.name, title: ol.title, d: { prov: row.name, gdp: row.gdp, gdpYoY: gy, entOut: fin(led.enterpriseOutput, 0), entOutYoY: og, revenue: fin(led.revenue, 0), unemp: pu } }, itl);
+      if (itl) addRelease(G, E, { kind: "local", y: ay, m: m, prov: row.name, title: ol.title, d: { prov: row.name, gdp: row.gdp, gdpYoY: gy, entOut: fin(led.enterpriseOutput, 0), entOutYoY: og, revenue: fin(led.revenue, 0), unemp: pu } }, itl);
     })();
 
     /* 5) 行业专题报告（双月轮值一个行业） */
@@ -1170,12 +1173,12 @@
           { k: "主要原料价格指数", v: price }
         ],
         body: [
-          IND_N[k] + "业专题报告：" + y + "年" + m + "月全行业" + cur.n + "家重点企业营业收入 " + fmtWan(baseRev) + "，同比" + pct(yoy) + "；利润总额 " + fmtWan(snap ? snap.profit : cur.profit) + "，从业人员 " + Math.round(cur.emp) + " 人。",
+          IND_N[k] + "业专题报告：" + ay + "年" + m + "月全行业" + cur.n + "家重点企业营业收入 " + fmtWan(baseRev) + "，同比" + pct(yoy) + "；利润总额 " + fmtWan(snap ? snap.profit : cur.profit) + "，从业人员 " + Math.round(cur.emp) + " 人。",
           "行业敏感度：" + SENS[k].note + "。月度景气传导 " + r3(mood.grow) + "、风险传导 " + r3(mood.risk) + "，主要原料价格指数 " + price + "。"
         ]
       };
       var iti = publish(G, E, oi);
-      if (iti) addRelease(G, E, { kind: "ind", y: y, m: m, ind: k, title: oi.title, d: { ind: k, rev: baseRev, yoy: yoy, profit: snap ? snap.profit : cur.profit, emp: Math.round(cur.emp), n: cur.n, price: price, moodGrow: mood.grow, moodRisk: mood.risk } }, iti);
+      if (iti) addRelease(G, E, { kind: "ind", y: ay, m: m, ind: k, title: oi.title, d: { ind: k, rev: baseRev, yoy: yoy, profit: snap ? snap.profit : cur.profit, emp: Math.round(cur.emp), n: cur.n, price: price, moodGrow: mood.grow, moodRisk: mood.risk } }, iti);
     })();
   }
 
@@ -1368,8 +1371,8 @@
       + '<div class="ec-kpi"><span>年度统计公报</span><b>' + fin(rc.year, 0) + ' 期</b></div>'
       + '<div class="ec-kpi"><span>地方 / 行业报告</span><b>' + fin(rc.local, 0) + " / " + fin(rc.ind, 0) + ' 期</b></div>'
       + "</div>";
-    h += '<div class="ec-panel"><h3>最新年度账本口径</h3><div class="ec-meta">地区生产总值 ' + fmtYi(agg.gdp) + "（同比" + pct(agg.gdpYoY) + "） · 企业营收 " + fmtWan(agg.entOut) + "（同比" + pct(agg.entOutYoY) + "） · 利润 " + fmtWan(agg.profit) + " · 就业 " + agg.emp + " 人 · 财政 " + fmtWan(agg.fiscal) + "</div>"
-      + '<div class="ec-meta" style="margin-top:6px">统计发布口径与内部账本同源：GDP 增速取省 GDP 账本同比，企业营收增速取企业营收账本同比；月度/季度/年度/地方/行业五类发布共用一套数据，不出现「公布增长而内部下降」。</div></div>';
+    h += '<div class="ec-panel"><h3>最新年度账本口径</h3><div class="ec-meta">地区生产总值 ' + fmtYi(agg.gdp) + "（同比" + pct(agg.gdpYoY) + "） · 重点企业样本营收 " + fmtWan(agg.entOut) + "（同比" + pct(agg.entOutYoY) + "） · 利润 " + fmtWan(agg.profit) + " · 样本企业就业 " + agg.emp + " 人 · 财政 " + fmtWan(agg.fiscal) + "</div>"
+      + '<div class="ec-meta" style="margin-top:6px">统计发布口径与内部账本同源：GDP 取省 GDP 账本全口径，企业营收、利润、就业取重点企业样本账本（非全部市场主体）；月度/季度/年度/地方/行业五类发布共用一套数据，不出现「公布增长而内部下降」。</div></div>';
     h += '<div class="ec-panel"><h3>已发布统计（最近 ' + E.releases.length + ' 期）</h3>';
     if (!E.releases.length) h += '<div class="ec-meta">尚未到月度统计发布时点。</div>';
     var KN = { mon: "月度经济运行", q: "季度经济数据", year: "年度统计公报", local: "地方统计报告", ind: "行业专题报告" };

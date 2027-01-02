@@ -414,6 +414,12 @@
   }
 
   /* 向政府会议提交议题（直推 HX.gov.pending，由 consumePending 并入下次政府会议议程） */
+  /* 舆情转会议议题标题：标题已含省名简称时不再重复前缀（避免「岭西岭西省…」） */
+  function topicTxt(it, pre, suf) {
+    var sp = shortProv(it.prov || ""), ti = String(it.title || "");
+    var body = (!sp || !ti || ti.indexOf(sp) === 0) ? ti : (sp + ti);
+    return pre + body + suf;
+  }
   function pushGovTopic(G, O, it, text, byWho, levelOverride, isAuto) {
     try {
       var Gv = HX.gov && HX.gov.ensure ? HX.gov.ensure(G) : null;
@@ -668,7 +674,7 @@
           }
         } catch (eMv3) { }
       }
-      if (!it.govId && (lv >= 2 || (lv === 1 && it.sev >= 3 && it.heat >= 40) || it.sev >= 5)) it.govId = pushGovTopic(G, O, it, "督办" + shortProv(it.prov) + it.title + "办理进展（舆情" + SCOPE_N[it.scope] + "）", "上级交办", lv >= 2 ? "prov" : (lv === 1 ? "prov" : "city"), true);
+      if (!it.govId && (lv >= 2 || (lv === 1 && it.sev >= 3 && it.heat >= 40) || it.sev >= 5)) it.govId = pushGovTopic(G, O, it, topicTxt(it, "督办", "办理进展（舆情" + SCOPE_N[it.scope] + "）"), "上级交办", lv >= 2 ? "prov" : (lv === 1 ? "prov" : "city"), true);
     } else if (k === 4) {
       /* 4. 处理结果 */
       var resScore = it.handle * 0.65 + it.deptResp * 0.35 + (it.invest && it.invest.done ? 8 : -6) + (h % 11) - 5;
@@ -783,7 +789,7 @@
 
     try {
       var nItems = (G.news && G.news.items) || [];
-      for (var i = 0; i < Math.min(40, nItems.length) && canSpawn("news"); i++) {
+      for (var i = 0; i < nItems.length && canSpawn("news"); i++) {
         var ni = nItems[i];
         if (!ni || ni.same || fin(ni.importance, 1) < 3) continue;
         if (/^op:/.test(ni.eventKey || "")) continue;
@@ -948,7 +954,7 @@
           if (spawn(G, {
             src: "mededu", prov: topG.r,
             title: shortProv(topG.r) + (isMed ? "看病床位紧张" : "学位供给缺口") + "，群众集中反映" + (isMed ? "就医难" : "入学难"),
-            sub: (isMed ? "床位缺口率约 " : "学位缺口率约 ") + r1(rGap * 100) + "%（缺口约 " + fmtNum(gapN) + "）",
+            sub: (isMed ? "床位缺口率约 " : "学位缺口率约 ") + r1(rGap * 100) + "%（缺口约 " + fmtNum(gapN) + (isMed ? " 张）" : " 个）"),
             sev: rGap >= 0.15 ? 4 : 3, people: Math.max(1200, Math.round(gapN * 3)), spreadCap: "prov",
             vec: srcVec("mededu", { kind: isMed ? "med" : "edu" }), ctx: { kind: isMed ? "med" : "edu" },
             basis: { kind: isMed ? "med" : "edu", rate: r2(rGap), gap: gapN },
@@ -961,21 +967,28 @@
     steps.push({ k: "accident", fn: function () {
 
     try {
-      if (canSpawn("accident", 2)) {
+      /* 直播灾害→公共安全事故舆情：每 3 个月最多 1 起（优先主政地灾害），避免重大灾害频繁时挤占其他来源 */
+      if (canSpawn("accident", 2) && ym - fin(O.srcLast.accident, -99) >= 3) {
         var evs = (G.live && G.live.ev) || [];
+        var pvA = playerProv(G), pickA = null;
         for (var li = evs.length - 1; li >= 0; li--) {
           var lvEv = evs[li];
           if (!lvEv || lvEv.kind !== "disaster") continue;
           if (O.seen["acc:" + lvEv.id]) continue;
-          O.seen["acc:" + lvEv.id] = ym;
-          var lprov = pickProvFromText(G, (lvEv.place || "") + (lvEv.title || ""), "");
-          if (spawn(G, {
+          var lp0 = pickProvFromText(G, (lvEv.place || "") + (lvEv.title || ""), "");
+          if (!pickA) pickA = lvEv;
+          if (pvA && lp0 === pvA) { pickA = lvEv; break; }
+        }
+        if (pickA) {
+          var lprov = pickProvFromText(G, (pickA.place || "") + (pickA.title || ""), "");
+          spawn(G, {
             src: "accident", prov: lprov,
-            title: lvEv.title || (shortProv(lprov) + "发生突发灾害事故"),
-            sub: lvEv.sub || "抢险救援、伤亡善后与物资保障牵动舆论神经",
-            sev: 5, people: 25000 + (h32(lvEv.id) % 50000), spreadCap: "nation", mediaBoost: 16,
-            basis: { liveId: lvEv.id }, dkey: "accl:" + lvEv.id, cd: 36
-          })) { break; }
+            title: pickA.title || (shortProv(lprov) + "发生突发灾害事故"),
+            sub: pickA.sub || "抢险救援、伤亡善后与物资保障牵动舆论神经",
+            sev: 5, people: 25000 + (h32(pickA.id) % 50000), spreadCap: "nation", mediaBoost: 16,
+            basis: { liveId: pickA.id }, dkey: "accl:" + pickA.id, cd: 36
+          });
+          O.seen["acc:" + pickA.id] = ym;
         }
       }
       if (canSpawn("accident") && ym - fin(O.srcLast.accident, -99) >= 3) {
@@ -1231,7 +1244,7 @@
     } else if (key === "coordinate") {
       /* 3. 召开协调会议：写政府 pending 议题 + 减推诿 + 公职人员短期承压 */
       G.energy = clamp(fin(G.energy, 0) - A.cost, 0, 100);
-      var pdId = pushGovTopic(G, O, it, "召开协调会专题研究" + shortProv(it.prov) + it.title + "处置（舆情交办）", G.pcName || "你", it.scope === "nation" ? "nation" : "prov");
+      var pdId = pushGovTopic(G, O, it, topicTxt(it, "召开协调会专题研究", "处置（舆情交办）"), G.pcName || "你", it.scope === "nation" ? "nation" : "prov");
       it.govId = pdId || it.govId;
       it.handle = clamp(it.handle + 18, 0, 100);
       it.deptResp = clamp(it.deptResp + 14, 0, 100);

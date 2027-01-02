@@ -134,7 +134,9 @@
   }
 
   function pushEvent(S, ctx, type, prov, text) {
-    S.events.push({ ym: ctx.ym, y: ctx.year, m: ctx.month, t: type, p: prov || "", x: String(text || "").slice(0, 180) });
+    var yy = fin(ctx.year, 0);
+    try { if (yy >= 1 && yy < 1900 && typeof root.absYearOf === "function") yy = root.absYearOf(yy); } catch (e) { }
+    S.events.push({ ym: ctx.ym, y: yy, m: ctx.month, t: type, p: prov || "", x: String(text || "").slice(0, 180) });
     if (S.events.length > 40) S.events.shift();
   }
 
@@ -354,6 +356,7 @@
 
   function citizenTick(G, S, cal, c) {
     var ym = ymOf(c.year, c.month), m = c.month, seed = fin(G.seed, 0);
+    var ayC = fin(c.ay, 0) || (typeof root.absYearOf === "function" ? root.absYearOf(c.year) : c.year);
     var rows = provRows(G), rmap = {};
     rows.forEach(function (r) { rmap[r.name] = r; });
     function has(id) { return cal.ids.indexOf(id) >= 0; }
@@ -433,10 +436,10 @@
       acts.push(dailyAct(ct, (h >>> 6)));
       if (tag) {
         if (!Array.isArray(ct.life)) ct.life = [];
-        ct.life.push({ ym: ym, y: c.year, m: m, t: tag, a: acts[0] });
+        ct.life.push({ ym: ym, y: ayC, m: m, t: tag, a: acts[0] });
         if (ct.life.length > 16) ct.life.shift();
       }
-      ct.trail.push({ ym: ym, y: c.year, m: m, t: tag, a: acts.slice(0, 4).join("；") });
+      ct.trail.push({ ym: ym, y: ayC, m: m, t: tag, a: acts.slice(0, 4).join("；") });
       if (ct.trail.length > 30) ct.trail.splice(0, ct.trail.length - 30);
     });
   }
@@ -450,10 +453,12 @@
     var prs = provRows(G);
     function h(k) { return h32(seed + "|cj|" + k + "|" + ay); }
     var totPop = 0; prs.forEach(function (r) { totPop += Math.max(1, fin(r.pop, 50)); });
-    var flowYi = Math.max(1, Math.round(totPop * (10.5 + (h("flow") % 30) / 10) / 10000 * 10) / 10);
-    var railYi = Math.round(flowYi * (0.17 + (h("rail") % 30) / 1000) * 10) / 10;
-    var roadYi = Math.round(flowYi * 0.68 * 10) / 10;
-    var airYi = Math.round(flowYi * 0.09 * 10) / 10;
+    /* 人次口径：全国跨区域流动量 = 常住人口 × 人均出行次数（4.2–6.1 人次/人），公路约 84%、铁路 7–9%、民航 2%，其余为水运等 */
+    var flowYi = Math.max(1, Math.round(totPop * (4.2 + (h("flow") % 20) / 10) / 10000 * 10) / 10);
+    var railYi = Math.round(flowYi * (0.07 + (h("rail") % 20) / 1000) * 10) / 10;
+    var roadYi = Math.round(flowYi * 0.84 * 10) / 10;
+    var airYi = Math.round(flowYi * 0.02 * 10) / 10;
+    var otherYi = Math.max(0, Math.round((flowYi - railYi - roadYi - airYi) * 10) / 10);
     var firmsClosed = 28 + (h("firm") % 16);
     var workFactor = r2(1 - firmsClosed / 100 * 0.62);
     var consumeBoost = 26 + (h("cons") % 14);
@@ -503,7 +508,7 @@
       tourism.push({ prov: r0.name, visitors: tv, revenue: Math.round(tv * (0.8 + (h("tr" + r0.name) % 10) / 10)) });
     }
     var sp = {
-      ay: ay, y: ctx.year, flowYi: flowYi, railYi: railYi, roadYi: roadYi, airYi: airYi,
+      ay: ay, y: ctx.year, flowYi: flowYi, railYi: railYi, roadYi: roadYi, airYi: airYi, otherYi: otherYi, cadreN: alive.length,
       firmsClosed: firmsClosed, workFactor: workFactor, consumeBoost: consumeBoost, tourismBoost: tourismBoost,
       visits: visits, visitWan: visitWan, visitFundYi: r2(visitFund / 100000000),
       culture: culture, cultureN: culture.length,
@@ -514,7 +519,7 @@
     S.stat.visitsN += visitWan; S.stat.cultureN += culture.length; S.stat.reunionN += reunionN;
     pushEvent(S, ctx, "visit", "", "全国约 " + visitWan + " 万户困难群众收到春节慰问金和年货，慰问金合计约 " + sp.visitFundYi + " 亿元");
     pushEvent(S, ctx, "culture", "", "各地举办春节文化活动 " + culture.length + " 场（灯会、庙会、社火等）");
-    pushEvent(S, ctx, "reunion", "", "约 " + reunionN + " 名干部职工春节返乡探亲团聚");
+    pushEvent(S, ctx, "reunion", "", "在册干部中约 " + reunionN + " 人春节返乡探亲团聚（占在册干部 " + Math.round(reunionN / Math.max(1, alive.length) * 100) + "%）");
     pushEvent(S, ctx, "travel", "", "春运期间跨区域人员流动量约 " + flowYi + " 亿人次，铁路约 " + railYi + " 亿人次");
     return sp;
   }
@@ -717,15 +722,15 @@
       var bedWan = r2(best.gap / 10000);
       o = {
         cat: "society", col: "yiliao", outlet: provOutlet(G, best.prov),
-        title: best.prov + "医疗床位缺口约 " + bedWan + " 万张：每千人床位数 " + fin(g.perK, 0) + " 张",
+        title: best.prov + "医疗床位缺口约 " + bedWan + " 万张：每千人床位数 " + r2(g.perK) + " 张",
         sub: "低于 2.2 张/千人的配置标准，医生缺口约 " + fin(g.doc, 0) + " 人",
         importance: high ? 3 : 2, noAlt: true, noVoice: true, noWatch: true,
         year: c.year, month: m, day: 11, time: "10:00",
         eventKey: "soc:gap:med:" + best.prov + ":" + ay + ":" + m,
-        facts: [{ k: "地区", v: best.prov }, { k: "床位缺口", v: bedWan + " 万张" }, { k: "每千人床位", v: fin(g.perK, 0) + " 张" }],
+        facts: [{ k: "地区", v: best.prov }, { k: "床位缺口", v: bedWan + " 万张" }, { k: "每千人床位", v: r2(g.perK) + " 张" }],
         body: [
           "按常住人口测算，" + best.prov + "现有医疗床位约 " + r1((g.beds || 0) / 10000) + " 万张，距 2.2 张/千人的配置标准仍有约 " + bedWan + " 万张缺口。",
-          "每千人床位数 " + fin(g.perK, 0) + " 张，医生缺口约 " + fin(g.doc, 0) + " 人，冬季就诊高峰部分医院床位使用率偏高。",
+          "每千人床位数 " + r2(g.perK) + " 张，医生缺口约 " + fin(g.doc, 0) + " 人，冬季就诊高峰部分医院床位使用率偏高。",
           "卫生健康部门表示将通过改扩建医院、补充医护人员等方式逐步补齐，进展接受社会监督。"
         ]
       };
@@ -755,13 +760,13 @@
               level: "prov", prov: best.prov, city: "", county: "",
               by: "社会民生监测", ym: ym + 1, status: "待上会"
             });
-            if (Sg.pending.length > 6) Sg.pending = Sg.pending.slice(-6);
+            if (Sg.pending.length > 36) Sg.pending = Sg.pending.slice(-36);
             pending = true;
           }
         }
       } catch (eP) { }
     }
-    S.gapNews.push({ ym: ym, y: c.year, m: m, prov: best.prov, kind: best.kind, r: best.r, gap: best.gap, newsId: it.id, high: high, watch: watched, pending: pending });
+    S.gapNews.push({ ym: ym, y: ay, m: m, prov: best.prov, kind: best.kind, r: best.r, gap: best.gap, newsId: it.id, high: high, watch: watched, pending: pending });
     if (S.gapNews.length > 20) S.gapNews.shift();
     pushEvent(S, { ym: ym, year: c.year, month: m }, "gap", best.prov,
       (isEdu ? "学位缺口" : "床位缺口") + "约 " + (isEdu ? r2(best.gap / 10000) + " 万个" : r2(best.gap / 10000) + " 万张") + (watched ? "，报道列入督办台账" : "") + (pending ? "，提交省政府会议议题" : ""));
@@ -774,7 +779,9 @@
   var CAL_NEWS = {
     chunyun: function (G, S, cal, c) {
       var totPop = 0; provRows(G).forEach(function (r) { totPop += Math.max(1, fin(r.pop, 50)); });
-      var flowYi = Math.max(1, Math.round(totPop * 11 / 10000 * 10) / 10);
+      var ay0 = (c && c.ay) || curAbsY(G), seed0 = fin(G.seed, 0);
+      var hf = h32(seed0 + "|cj|flow|" + ay0);
+      var flowYi = Math.max(1, Math.round(totPop * (4.2 + (hf % 20) / 10) / 10000 * 10) / 10);
       return {
         title: "春运大幕拉开：全国跨区域人员流动量预计约 " + flowYi + " 亿人次",
         sub: "铁路加开临客、公路民航同步加密，返乡与返程高峰叠加",
@@ -1206,17 +1213,17 @@
     /* 春节专区 */
     var sp = S.spring;
     if (sp) {
-      h += '<div class="so-panel"><h3>春节全社会状态（' + esc(sp.y + " 年") + '）</h3>'
+      h += '<div class="so-panel"><h3>春节全社会状态（' + esc((sp.ay || sp.y) + " 年") + '）</h3>'
         + '<div class="so-kpis">'
         + '<div class="so-kpi"><span>跨区域人员流动</span><b>' + sp.flowYi + ' 亿人次</b></div>'
         + '<div class="so-kpi"><span>企业放假比例</span><b>' + sp.firmsClosed + '%</b></div>'
         + '<div class="so-kpi"><span>消费 / 旅游热度</span><b>+' + sp.consumeBoost + "% / +" + sp.tourismBoost + '%</b></div>'
         + '<div class="so-kpi"><span>走访慰问 / 文化活动</span><b>' + sp.visitWan + " 万户 / " + sp.cultureN + " 场</b></div>"
         + "</div>"
-        + '<div class="so-meta">铁路约 ' + sp.railYi + " 亿人次、公路约 " + sp.roadYi + " 亿人次、民航约 " + sp.airYi + " 亿人次；客流指数 " + sp.transportIndex + "，货运指数 " + sp.freightIndex + "；约 " + sp.reunionN + " 名干部职工返乡探亲团聚。</div>"
+        + '<div class="so-meta">铁路约 ' + sp.railYi + " 亿人次、公路约 " + sp.roadYi + " 亿人次、民航约 " + sp.airYi + " 亿人次、水运等其他约 " + fin(sp.otherYi, 0) + " 亿人次；客流指数 " + sp.transportIndex + "，货运指数 " + sp.freightIndex + "；在册干部中约 " + sp.reunionN + " 人返乡探亲（占在册干部 " + Math.round(sp.reunionN / Math.max(1, fin(sp.cadreN, 1)) * 100) + "%）。</div>"
         + '<div class="so-meta" style="margin-top:6px"><b>各地春节文化活动：</b>' + sp.culture.slice(0, 8).map(function (x) { return esc(x.prov + "·" + x.name); }).join("、") + (sp.culture.length > 8 ? " 等 " + sp.culture.length + " 场" : "") + "</div>"
         + '<div class="so-meta" style="margin-top:6px"><b>走访慰问：</b>' + sp.visits.slice(0, 4).map(function (x) { return esc(x.prov + " " + x.post + " " + x.leader + " 走访 " + x.household + "（" + x.amount + " 元）"); }).join("；") + " 等 " + sp.visits.length + " 个省份</div>"
-        + '<div class="so-meta" style="margin-top:6px"><b>返乡团聚的干部职工：</b>' + (sp.reunion.length ? sp.reunion.map(function (x) { return esc(x.name + (x.post ? "（" + x.post + "）" : "") + " 从 " + x.from + " 回 " + x.to); }).join("；") : "—") + "</div>"
+        + '<div class="so-meta" style="margin-top:6px"><b>返乡团聚的在册干部：</b>' + (sp.reunion.length ? sp.reunion.map(function (x) { return esc(x.name + (x.post ? "（" + x.post + "）" : "") + " 从 " + x.from + " 回 " + x.to); }).join("；") : "—") + "</div>"
         + '<div class="so-meta" style="margin-top:6px"><b>热门旅游目的地：</b>' + sp.tourism.map(function (x) { return esc(x.prov + "（约 " + x.visitors + " 万人次）"); }).join("、") + "</div>"
         + "</div>";
     }
@@ -1262,6 +1269,7 @@
   function schoolTabHtml(G, S) {
     var prov = S.ui.prov;
     var list = schoolsOf(G, prov);
+    if (!S.gaps[prov]) { try { computeGaps(G, S, { year: fin(G.year, 1), month: fin(G.month, 1), ay: curAbsY(G) }); } catch (eG) { } }
     var g = S.gaps[prov] || {};
     var h = provPicks(G, S);
     h += '<div class="so-kpis">'
@@ -1281,6 +1289,7 @@
   function hospTabHtml(G, S) {
     var prov = S.ui.prov;
     var list = hospitalsOf(G, prov);
+    if (!S.gaps[prov]) { try { computeGaps(G, S, { year: fin(G.year, 1), month: fin(G.month, 1), ay: curAbsY(G) }); } catch (eG) { } }
     var g = S.gaps[prov] || {};
     var h = provPicks(G, S);
     h += '<div class="so-kpis">'

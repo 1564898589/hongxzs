@@ -150,7 +150,7 @@
     }
     /* 重大报道（重要度≥4、非次稿）自动列入督办台账，最多 3 项自动条目 */
     if (!o.same && it.importance >= 4) { try { autoWatch(G, N, it); } catch (eAw) { } }
-    if (N.items.length > 420) N.items.length = 420;
+    if (N.items.length > 1600) N.items.length = 1600;
     return it;
   }
 

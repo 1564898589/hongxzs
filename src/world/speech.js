@@ -30,7 +30,8 @@
     return function () { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return (s >>> 0) / 4294967296; };
   }
   function pickSeed(arr, seedStr) { return arr && arr.length ? arr[h32(seedStr) % arr.length] : ""; }
-  function yi(v) { var n = fin(v, 0); return n >= 10000 ? n.toLocaleString("zh-CN", { maximumFractionDigits: 0 }) : (Math.round(n * 10) / 10).toString(); }
+  function yi(v) { var n = Math.round(fin(v, 0) * 10) / 10; return n.toLocaleString("zh-CN", { maximumFractionDigits: 1 }); }
+  function wanHu(v) { var n = fin(v, 0); return n >= 10000 ? ((Math.round(n / 100) / 100).toLocaleString("zh-CN", { maximumFractionDigits: 2 }) + " 亿户") : ((Math.round(n * 10) / 10).toLocaleString("zh-CN", { maximumFractionDigits: 1 }) + " 万户"); }
   function wanToYi(vWan) { return yi(fin(vWan, 0) / 10000); }
 
   var STYLES = {
@@ -218,10 +219,10 @@
     var ds = { scopeName: scope.label, level: scope.level, prov: scope.prov, regionLabel: isNat ? "全国" : scope.label };
 
     /* 汇总或取本级 yHist 末段 */
-    var yh = null, pyh = null, gdp = 0, gdpYoY = 0, revWan = 0, expWan = 0, debtWan = 0, debtRatio = 0, popWan = 0, income = 0, empN = 0, entN = 0, founded = 0, closed = 0;
+    var yh = null, pyh = null, gdp = 0, gdpYoY = 0, revWan = 0, expWan = 0, debtWan = 0, debtRatio = 0, popWan = 0, income = 0, empN = 0, entN = 0, founded = 0, closed = 0, mktStock = 0;
     var u = isNat ? fin(nat.unemployment, 5.5) : fin((G.macro && G.macro.prov && G.macro.prov[scope.prov] && G.macro.prov[scope.prov].unemployment), fin(nat.unemployment, 5.5));
     if (isNat) {
-      var gSum = 0, pgSum = 0, rv = 0, ex = 0, dt = 0, pb = 0, ft = 0, cl = 0, incSum = 0, wSum = 0;
+      var gSum = 0, pgSum = 0, rv = 0, ex = 0, dt = 0, pb = 0, ft = 0, cl = 0, incSum = 0, wSum = 0, mkS = 0;
       rows.forEach(function (x) {
         var y = (x.yHist && x.yHist[x.yHist.length - 1]) || x;
         var yPrev = (x.yHist && x.yHist.length > 1) ? x.yHist[x.yHist.length - 2] : null;
@@ -231,10 +232,11 @@
         ex += fin(x.ledger && x.ledger.expenditure, 0);
         pb += fin(y.pop, x.pop); incSum += fin(y.income, 0) * fin(y.pop, 1); wSum += fin(y.pop, 1);
         ft += fin(x.ledger && x.ledger.mktFounded, 0); cl += fin(x.ledger && x.ledger.mktClosed, 0);
+        mkS += fin(x.ledger && x.ledger.mktStock, 0);
         entN += (x.enterprises || []).filter(function (e) { return e && e.status !== "bankrupt" && !e.bankruptcyYear; }).length;
       });
       gdp = gSum; gdpYoY = pgSum > 0 ? (gSum - pgSum) / pgSum * 100 : 0;
-      revWan = rv; expWan = ex; debtWan = dt; popWan = pb; founded = ft; closed = cl;
+      revWan = rv; expWan = ex; debtWan = dt; popWan = pb; founded = ft; closed = cl; mktStock = mkS;
       income = wSum > 0 ? incSum / wSum : 0;
       debtRatio = gdp > 0 ? (debtWan / 10000) / gdp * 100 : 0;
       entN = entN || Math.round(rows.length * 10);
@@ -265,6 +267,7 @@
       entN = (r.enterprises || []).filter(function (e) { return e && e.status !== "bankrupt" && !e.bankruptcyYear; }).length;
       founded = fin(r.ledger && r.ledger.mktFounded, 0);
       closed = fin(r.ledger && r.ledger.mktClosed, 0);
+      mktStock = fin(r.ledger && r.ledger.mktStock, 0);
       if (r.dims && scope.level !== "prov" && scope.provRow && r !== scope.provRow) {
         u = clamp(u + (fin(r.dims.economy, 60) - fin(scope.provRow.dims && scope.provRow.dims.economy, 60)) * (-0.08), 2.2, 13);
       }
@@ -320,7 +323,8 @@
     ds.gdpYi = gdp; ds.gdpYoY = r1(gdpYoY); ds.revYi = r1(revWan / 10000); ds.expYi = r1(expWan / 10000);
     ds.deficitYi = r1((expWan - revWan) / 10000); ds.debtYi = r1(debtWan / 10000); ds.debtRatio = r1(debtRatio);
     ds.unemp = r1(u); ds.popWan = r1(popWan); ds.income = r2(income); ds.empWan = r1(empN / 10000);
-    ds.entN = entN; ds.founded = fin(founded, 0); ds.closed = fin(closed, 0);
+    if (!(mktStock > 0)) mktStock = Math.round(fin(popWan, 0) * 0.085 + fin(gdp, 0) * 0.004);
+    ds.entN = entN; ds.founded = fin(founded, 0); ds.closed = fin(closed, 0); ds.mktStock = fin(mktStock, 0);
     ds.weakName = DIM_CN[weakK]; ds.weakVal = r1(weakV); ds.dims = dims;
     ds.projBuilding = projB.slice(0, 4).map(function (p) { return p.name; });
     ds.projDone = projD.slice(0, 4).map(function (p) { return p.name; });
@@ -352,7 +356,7 @@
 
     if (ds.deficitYi > 0) probs.push("财政收支缺口约 " + yi(ds.deficitYi) + " 亿元，支出刚性增长与收入增速放缓形成挤压");
     if (ds.debtRatio >= 50) probs.push("债务负担偏高（债务与生产总值之比约 " + ds.debtRatio + "%），付息与化债对发展的约束上升");
-    if (ds.closed > Math.max(4, ds.founded * 2)) probs.push("市场主体退出偏多（年内登记减少/注销 " + yi(ds.closed) + " 万户/家，新设 " + yi(ds.founded) + " 万户/家），经营预期需要提振");
+    if (ds.closed > Math.max(4, ds.founded * 2)) probs.push("市场主体退出偏多（年内注销约 " + yi(ds.closed) + " 万户，新设约 " + yi(ds.founded) + " 万户），经营预期需要提振");
 
     if (ds.disasters.length) {
       ds.disasters.forEach(function (d) {
@@ -476,7 +480,7 @@
 
     var detail = "民生与就业方面，当前调查失业率约 " + ds.unemp + "%，居民人均可支配收入约 " + ds.income + " 万元"
       + (ds.popWan ? ("，辖区常住人口约 " + yi(ds.popWan) + " 万人") : "")
-      + "。在册存续企业约 " + yi(ds.entN) + " 家，年内市场主体新设登记约 " + yi(ds.founded) + " 户、减少注销约 " + yi(ds.closed) + " 户。";
+      + "。重点监测企业约 " + yi(ds.entN) + " 家，全口径市场主体约 " + wanHu(ds.mktStock) + "，年内新设登记约 " + yi(ds.founded) + " 万户、注销约 " + yi(ds.closed) + " 万户。";
     if (ds.policyNames.length) detail += "重大政策层面，「" + ds.policyNames.join("」、「") + "」等正在推进实施，关键在执行末梢能不能接住。";
     paras.push(detail);
 
@@ -1175,7 +1179,7 @@
           var title = spTitle + " " + spName + "发表" + (Y + 1) + "年新年致辞";
           var outR = publishNpcNewYear(G, { sp: sp, scope: scope, ds: ds, style: style, ay: Y + 1, m: 1, d: 1, time: pTime, greetYear: Y + 1, salt: seed, nyKind: "prov", imp: pcHere ? 2 : 2 });
           /* 32 省献词并存入省级媒体本台卷宗；主流卷宗放本省 + 4 个轮替省避免刷屏 */
-          if (!pcHere && prow.name !== pPl.prov && (qIdx + Y) % 6 !== 1 && outR && outR.primaryId) {
+          if (!pcHere && prow.name !== pPl.prov && (qIdx + Y) % 16 !== 1 && outR && outR.primaryId) {
             var N = HX.news.ensure(G);
             var pid = outR.primaryId;
             var pkeepCopy = G.wsim.pkeep[pid];
@@ -1190,8 +1194,8 @@
 
     /* 城市与县级新年致辞抽样（玩家所在市县必含 + 跨年份轮替城市/县） */
     pushTask(out, "ny:" + (Y + 1) + ":citySpeech", ms(Y + 1, 1, 1, 9, 0), (Y + 1) + " 地市新年致辞", function (G, t, c) {
-      emitCityCountyNewYear(G, Y + 1, c, "city", 8);
-      emitCityCountyNewYear(G, Y + 1, c, "county", 5);
+      emitCityCountyNewYear(G, Y + 1, c, "city", 5);
+      emitCityCountyNewYear(G, Y + 1, c, "county", 4);
     });
 
     /* 春节团拜与走访慰问（2 月春节窗口，Stage 1 接入报道层） */

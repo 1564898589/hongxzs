@@ -99,10 +99,11 @@ export default async function (page) {
     var prevStat=prevNat?(prevNat.g||[]).map(function(g){return g.status;}):[];
     var badG=[]; (S.natRep||[]).concat(S.reports||[]).forEach(function(r){ if(!r||!r.g) { badG.push('nog:'+(r&&r.id)); return; } r.g.forEach(function(g){ if(!g.dept||!g.deptName||!isFinite(g.target)) badG.push(r.id); }); });
     var natNews=(HX.news.ensure(G).items||[]).filter(function(x){return nat&&x.eventKey==='govrep:'+nat.id;})[0]||null;
+    var plainNC=String(plain).replace(/,/g,'');
     var badSecs=[]; (S.natRep||[]).slice(-3).concat((S.reports||[]).slice(-6)).forEach(function(r){ if(!r) return; var ss=HX.gov.sections(G,r); if(ss.length!==8||ss.some(function(s){return !s.ps||!s.ps.length;})) badSecs.push(r.id); });
     return {nat:nat?{title:nat.title, ay:nat.ay, region:nat.region, gdp:nat.d.gdp, gy:nat.d.gy, rev:nat.d.rv, dr:nat.d.dr, un:nat.d.un, gN:nat.g.length, newsId:nat.newsId||''}:null,
       heads:heads, secN:secs.length, badSecs:badSecs, lv:lv, latestSub:latestSub, own:own?own.title:'', evalStat:evalStat, prevStat:prevStat, badG:badG,
-      plainHas:{gdp:plain.indexOf(String(Math.round(nat?nat.d.gdp:0)))>=0, rev:plain.indexOf(String(Math.round(nat?nat.d.rv:0)))>=0, un:plain.indexOf(String(nat?nat.d.un:''))>=0},
+      plainHas:{gdp:plainNC.indexOf(String(Math.round(nat?nat.d.gdp:0)))>=0, rev:plainNC.indexOf(String(Math.round(nat?nat.d.rv:0)))>=0, un:plainNC.indexOf(String(nat?nat.d.un:''))>=0},
       natNews:natNews?{title:natNews.title,sub:natNews.sub,outlet:natNews.outlet}:null,
       statN:S.stat.repN, goalsN:(S.goals||[]).length};
   })()`);

@@ -207,6 +207,7 @@
     p.bio = row.post + "，自" + term + "年起在" + place + "任职（岗位名录建档）。";
     p.posts = [{ y: term, title: row.post, org: place, src: "岗位名录" }];
     p.touchYear = absY();
+    try { if (root.HX && HX.natArc && HX.natArc.npcBrief) { var _ab = HX.natArc.npcBrief(G, p); if (_ab) p.arcBrief = _ab; } } catch (eB) { }
     return p;
   }
 

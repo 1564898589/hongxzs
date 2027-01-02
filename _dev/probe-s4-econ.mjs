@@ -145,7 +145,7 @@ export default async function (page) {
   const pa = run.prevAgg;
   const d05 = (function () {
     const eq = la && ld.gdp === ag.gdp && ld.gdpYoY === ag.gdpYoY && ld.entOut === ag.entOut && ld.entOutYoY === ag.entOutYoY;
-    const titleHas = la && typeof la.title === "string" && la.title.indexOf(ag.gdp + "") >= 0;
+    const titleHas = la && typeof la.title === "string" && la.title.replace(/,/g, "").indexOf(ag.gdp + "") >= 0;
     const signOk = (function () {
       if (!pa) return true;
       const gChg = ag.gdp - pa.gdp, eChg = ag.entOut - pa.entOut;
